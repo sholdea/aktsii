@@ -57,18 +57,29 @@ function buyPos(i){const pos=cur().positions[i];if(!pos)return;
  if(isNaN(amount)||amount<=0){alert("Введи сумму покупки больше нуля, например 500");return}
  pos.amount=posValue(pos)+amount;pos.qty=0;pos.priceEur=0;
  if(!Array.isArray(cur().purchases))cur().purchases=[];
- cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount});
+ cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount,type:"buy"});
+ savePF();render()}
+function sellPos(i){const pos=cur().positions[i];if(!pos)return;
+ const raw=prompt("На какую сумму в евро ты продал "+pos.ticker+"? Сейчас позиция "+fmt(posValue(pos))+" €. Например 500 или 500,50:");if(raw==null)return;
+ const amount=parseFloat(String(raw).replace(/\s/g,"").replace(",","."));
+ if(isNaN(amount)||amount<=0){alert("Введи сумму продажи больше нуля, например 500");return}
+ if(amount>posValue(pos)){alert("Сумма продажи "+fmt(amount)+" € больше суммы позиции "+fmt(posValue(pos))+" €. Позиция не может уйти в минус: проверь сумму.");return}
+ pos.amount=posValue(pos)-amount;pos.qty=0;pos.priceEur=0;
+ if(!Array.isArray(cur().purchases))cur().purchases=[];
+ cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount,type:"sell"});
  savePF();render()}
 function delPurchase(i){const c=cur();const b=(c.purchases||[])[i];if(!b)return;
- if(!confirm("Убрать запись о покупке "+b.ticker+" на "+fmt(b.amount)+" € и вычесть эту сумму из позиции?"))return;
+ const isSell=b.type==="sell";
+ if(!confirm("Убрать запись о "+(isSell?"продаже":"покупке")+" "+b.ticker+" на "+fmt(b.amount)+" € и "+(isSell?"вернуть эту сумму в позицию":"вычесть эту сумму из позиции")+"?"))return;
  const pos=c.positions.find(x=>x.ticker===b.ticker);
- if(pos)pos.amount=Math.max(0,posValue(pos)-b.amount);
+ if(pos)pos.amount=Math.max(0,posValue(pos)+(isSell?b.amount:-b.amount));
  c.purchases.splice(i,1);savePF();render()}
 function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchases:[];
- const total=list.reduce((s,b)=>s+(Number(b.amount)||0),0);
- const rows=list.map((b,i)=>({b,i})).reverse().slice(0,50).map(x=>`<tr><td>${esc(x.b.date)}</td><td><b>${esc(x.b.ticker)}</b></td><td>${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
- return `<div class="card"><b>Журнал покупок</b><br><span class="small">При каждой покупке нажимай «Купил» у нужного ETF и вводи сумму в евро: сумма позиции увеличится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
- ${list.length?`<br>Всего покупок записано: ${list.length} на ${fmt(total)} €<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Дата</th><th>ETF</th><th>Сумма покупки</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
+ const bought=list.filter(b=>b.type!=="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
+ const sold=list.filter(b=>b.type==="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
+ const rows=list.map((b,i)=>({b,i})).reverse().slice(0,50).map(x=>`<tr><td>${esc(x.b.date)}</td><td>${x.b.type==="sell"?'<span class="neg">Продал</span>':'<span class="pos">Купил</span>'}</td><td><b>${esc(x.b.ticker)}</b></td><td>${x.b.type==="sell"?"−":"+"}${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
+ return `<div class="card"><b>Журнал покупок и продаж</b><br><span class="small">При каждой сделке нажимай «Купил» или «Продал» у нужного ETF и вводи сумму в евро: сумма позиции увеличится или уменьшится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
+ ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
 function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
 
 let PH=null,pfRange="all",pfLoading=false;
@@ -219,7 +230,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td class="${Math.abs(dev)>=5?"warnrow":""}">${dev>=0?"+":""}${fmt(dev,1)} п.п.</td>
   <td>${Math.abs(trade)<1?"—":(trade>0?"докупить ":"продать ")+fmt(Math.abs(trade))+" €"}</td>
   <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
-  <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
+  <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><button onclick="copyPF()">Скопировать резервную копию</button>
  <div class="small" style="margin-top:8px">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
