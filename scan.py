@@ -4,6 +4,7 @@ Writes data/data.json consumed by index.html. No API keys needed.
 SEC fair-access: identify with a contact email, stay under 10 req/s.
 """
 import json, math, os, re, statistics, sys, time, urllib.request, csv, io
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
 UA = {"User-Agent": "Andrey Stocks Research andrei.sholdea@gmail.com",
@@ -48,7 +49,7 @@ def prices(tickers):
     for i in range(0, len(tickers), 20):
         batch = tickers[i:i+20]
         url = ("https://query1.finance.yahoo.com/v7/finance/spark?symbols="
-               + ",".join(batch) + "&range=5d&interval=1d")
+               + ",".join(batch) + "&range=1y&interval=1mo")
         for attempt in range(3):
             try:
                 data = json.loads(get(url, ua="Mozilla/5.0"))
@@ -57,9 +58,15 @@ def prices(tickers):
                     meta = item["response"][0]["meta"]
                     if meta.get("regularMarketPrice"):
                         got += 1
+                    closes = [v for v in (item["response"][0]
+                              .get("indicators", {}).get("quote", [{}])[0]
+                              .get("close") or []) if v]
+                    mom6 = (closes[-1] / closes[-7] - 1
+                            if len(closes) >= 7 and closes[-7] else None)
                     out[item["symbol"]] = {
                         "price": meta.get("regularMarketPrice"),
                         "changePct": meta.get("regularMarketChangePercent"),
+                        "momentum6m": mom6,
                     }
                 if got >= len(batch) * 0.9:
                     break
@@ -71,22 +78,75 @@ def prices(tickers):
         time.sleep(0.5)
     return out
 
-def latest(facts, tag, unit="USD"):
+def annual_items(facts, tag, unit="USD"):
     try:
         items = facts["facts"]["us-gaap"][tag]["units"][unit]
     except (KeyError, TypeError):
-        return None
-    annual = [i for i in items if i.get("form") in ("10-K", "10-K/A") and i.get("fp") == "FY"]
-    pool = annual or items
-    if not pool:
-        return None
-    return max(pool, key=lambda i: i.get("end", ""))["val"]
+        return []
+    return [i for i in items
+            if i.get("form") in ("10-K", "10-K/A") and i.get("fp") == "FY"
+            and i.get("end")]
 
-def latest_any(facts, tags, unit="USD"):
-    for t in tags:
-        v = latest(facts, t, unit)
-        if v is not None:
-            return v
+def _days(item):
+    try:
+        return (date.fromisoformat(item["end"])
+                - date.fromisoformat(item["start"])).days
+    except Exception:
+        return None
+
+def fiscal_anchor(facts):
+    """Latest fiscal year end shared by the main flow statements.
+
+    All flow metrics (income, revenue, cash flow, EPS, dividends) and
+    balance metrics are then taken at this same period end instead of
+    mixing whatever happens to be newest for each tag.
+    """
+    ends = []
+    for tag in ("NetIncomeLoss", "ProfitLoss",
+                "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "Revenues", "SalesRevenueNet",
+                "NetCashProvidedByUsedInOperatingActivities"):
+        for i in annual_items(facts, tag):
+            d = _days(i)
+            if d is not None and 300 <= d <= 400:
+                ends.append(i["end"])
+    return max(ends) if ends else None
+
+def at_anchor(facts, tags, anchor, unit="USD", flow=True):
+    """Value of the first tag reported for the anchor fiscal year."""
+    if not anchor:
+        return None
+    for tag in tags:
+        cands = [i for i in annual_items(facts, tag, unit)
+                 if i["end"] == anchor]
+        if flow:
+            cands = [i for i in cands
+                     if _days(i) is not None and 300 <= _days(i) <= 400]
+        if cands:
+            return cands[-1]["val"]
+    return None
+
+def prior_flow(facts, tags, anchor):
+    """Same flow metric one fiscal year before the anchor (for growth)."""
+    if not anchor:
+        return None
+    for tag in tags:
+        cands = sorted(
+            (i for i in annual_items(facts, tag)
+             if i["end"] < anchor
+             and _days(i) is not None and 300 <= _days(i) <= 400),
+            key=lambda i: i["end"])
+        if cands:
+            return cands[-1]["val"]
+    return None
+
+def latest_shares(facts):
+    for tag, unit in (("EntityCommonStockSharesOutstanding", "shares"),
+                      ("WeightedAverageNumberOfDilutedSharesOutstanding",
+                       "shares")):
+        items = annual_items(facts, tag, unit)
+        if items:
+            return max(items, key=lambda i: i["end"])["val"]
     return None
 
 def clamp(x, lo=0, hi=100):
@@ -105,8 +165,11 @@ def score_company(c):
     if c.get("currentRatio") is not None: quality.append(clamp(30 + c["currentRatio"]*28))
     c["valueScore"] = round(statistics.mean(value), 1) if value else None
     c["qualityScore"] = round(statistics.mean(quality), 1) if quality else None
-    c["momentumScore"] = None
-    parts = [s for s in (c["valueScore"], c["qualityScore"]) if s is not None]
+    mom = c.get("momentum6m")
+    c["momentumScore"] = (round(clamp(50 + mom * 120), 1)
+                          if mom is not None else None)
+    parts = [s for s in (c["valueScore"], c["qualityScore"],
+                         c["momentumScore"]) if s is not None]
     # No score without a market price and at least two components:
     # a lone quality score must never look like a valuation verdict.
     if c.get("price") and len(parts) >= 2:
@@ -117,6 +180,279 @@ def score_company(c):
                     "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60
                     else "нейтрально по модели")
     return c
+
+# DCF assumptions by sector: (5y FCF growth, discount, terminal growth).
+# Financials and real estate: FCF-based DCF is not meaningful there
+# (debt is raw material / depreciation dominates), so no fair value.
+DCF_SECTORS = {
+    "Financials": None,
+    "Real Estate": None,
+    "Utilities": (0.03, 0.07, 0.02),
+    "Energy": (0.02, 0.10, 0.01),
+    "Materials": (0.03, 0.10, 0.015),
+    "Consumer Staples": (0.04, 0.08, 0.025),
+    "Health Care": (0.06, 0.09, 0.025),
+    "Information Technology": (0.08, 0.10, 0.03),
+    "Technology": (0.08, 0.10, 0.03),
+    "Communication Services": (0.06, 0.09, 0.025),
+    "Consumer Discretionary": (0.05, 0.09, 0.025),
+    "Industrials": (0.05, 0.09, 0.02),
+}
+DCF_DEFAULT = (0.05, 0.09, 0.025)
+
+def fill_metrics(c, facts):
+    """Fill valuation metrics from one fiscal year (the anchor period)."""
+    anchor = fiscal_anchor(facts)
+    c["fiscalYearEnd"] = anchor
+    if not anchor:
+        c["dcfNote"] = "нет годового отчёта SEC за один период"
+        return c
+    A = lambda tags, **kw: at_anchor(facts, tags, anchor, **kw)
+    ni = A(["NetIncomeLoss", "ProfitLoss"])
+    rev = A(["RevenueFromContractWithCustomerExcludingAssessedTax",
+             "Revenues", "SalesRevenueNet"])
+    equity = A(["StockholdersEquity"], flow=False)
+    assets = A(["Assets"], flow=False)
+    liab_cur = A(["LiabilitiesCurrent"], flow=False)
+    assets_cur = A(["AssetsCurrent"], flow=False)
+    debt = (A(["LongTermDebtNoncurrent", "LongTermDebt"], flow=False)
+            or 0) + (A(["DebtCurrent"], flow=False) or 0)
+    cash = A(["CashAndCashEquivalentsAtCarryingValue"], flow=False) or 0
+    ocf = A(["NetCashProvidedByUsedInOperatingActivities"])
+    capex = A(["PaymentsToAcquirePropertyPlantAndEquipment"]) or 0
+    div = A(["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
+    eps = A(["EarningsPerShareDiluted"], unit="USD/shares")
+    opinc = A(["OperatingIncomeLoss"])
+    shares = latest_shares(facts)
+    price = c.get("price")
+    if shares and price:
+        c["marketCap"] = shares * price
+    mc = c.get("marketCap")
+    if ni and mc and ni > 0:
+        c["pe"] = mc / ni
+    if equity and mc and equity > 0:
+        c["pb"] = mc / equity
+        if ni:
+            c["roe"] = ni / equity
+    if rev and mc:
+        c["ps"] = mc / rev
+    if ocf is not None and mc:
+        c["fcfYield"] = (ocf - capex) / mc
+    if div and mc:
+        c["divYield"] = div / mc
+    if assets_cur and liab_cur:
+        c["currentRatio"] = assets_cur / liab_cur
+    if equity and assets:
+        c["equityRatio"] = equity / assets
+    if opinc and opinc > 0:
+        c["netDebtEbitda"] = (debt - cash) / opinc
+    c["eps"] = eps
+    prev_rev = prior_flow(
+        facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",
+                "Revenues", "SalesRevenueNet"], anchor)
+    if rev and prev_rev and prev_rev > 0:
+        c["revGrowth"] = rev / prev_rev - 1
+    prev_ni = prior_flow(facts, ["NetIncomeLoss", "ProfitLoss"], anchor)
+    if ni and prev_ni and prev_ni > 0:
+        c["epsGrowth"] = ni / prev_ni - 1
+    # --- DCF with sector assumptions and honesty guards ---
+    sector = c.get("sector") or ""
+    assumptions = DCF_SECTORS.get(sector, DCF_DEFAULT)
+    fcf = (ocf - capex) if ocf is not None else None
+    if assumptions is None:
+        c["dcfNote"] = ("DCF по FCF неприменим для сектора «" + sector +
+                        "»: справедливая цена не считается")
+    elif fcf is None or not shares:
+        c["dcfNote"] = "нет данных FCF или числа акций для DCF"
+    elif fcf <= 0:
+        c["dcfNote"] = "отрицательный свободный денежный поток: DCF неприменим"
+    elif mc and fcf / mc > 0.35:
+        c["dcfNote"] = ("FCF аномально велик против капитализации "
+                        "(разовый доход?): DCF недостоверен, не показан")
+    else:
+        g, disc, term = assumptions
+        pv = 0.0
+        for yr in range(1, 6):
+            pv += fcf * (1 + g) ** yr / (1 + disc) ** yr
+        pv += (fcf * (1 + g) ** 5 * (1 + term)
+               / (disc - term)) / (1 + disc) ** 5
+        fair = (pv - (debt - cash)) / shares
+        if fair > 0 and price and fair / price > 4:
+            c["dcfNote"] = ("модельная цена в разы выше рыночной: "
+                            "допущения DCF, скорее всего, не подходят, "
+                            "цифра не показана")
+        elif fair > 0:
+            c["fairValue"] = fair
+            c["fairLow"] = fair * 0.7
+            c["fairHigh"] = fair * 1.25
+            if price:
+                c["margin"] = fair / price - 1
+            c["dcfNote"] = (f"DCF: рост FCF {g:.0%}/год 5 лет, "
+                            f"дисконт {disc:.0%}, терминальный {term:.1%} "
+                            f"(допущения сектора)")
+        else:
+            c["dcfNote"] = "DCF даёт неположительную цену: не показан"
+    if eps and equity and shares and eps > 0 and equity > 0:
+        c["graham"] = math.sqrt(22.5 * eps * equity / shares)
+    return c
+
+def fetch_facts(cik):
+    return json.loads(get(
+        f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
+
+def fill_in_chunks(pairs):
+    """Fill metrics for (company, cik) pairs in small chunks.
+
+    SEC companyfacts JSON is huge; holding 900 of them at once runs
+    out of memory. Fetch 40 at a time with 4 workers (SEC fair access
+    is under 10 req/s), fill, then drop the raw facts.
+    """
+    todo = [(c, cik) for c, cik in pairs if cik]
+    done = 0
+    for i in range(0, len(todo), 40):
+        chunk = todo[i:i+40]
+        def one(pair):
+            c, cik = pair
+            try:
+                return c, fetch_facts(cik)
+            except Exception as e:
+                print(c.get("ticker"), "SEC error", e)
+                return c, None
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for c, facts in ex.map(one, chunk):
+                if facts:
+                    try:
+                        fill_metrics(c, facts)
+                    except Exception as e:
+                        print(c.get("ticker"), "metrics error", e)
+                    done += 1
+        print("SEC filled", min(i+40, len(todo)), "/", len(todo))
+    return done
+
+def blank_company(comp, p):
+    return dict(comp, price=p.get("price"), changePct=p.get("changePct"),
+                momentum6m=p.get("momentum6m"),
+                pe=None, pb=None, ps=None, fcfYield=None, divYield=None,
+                roe=None, roic=None, eps=None, epsGrowth=None,
+                revGrowth=None, netDebtEbitda=None, currentRatio=None,
+                equityRatio=None, marketCap=None, fairValue=None,
+                fairLow=None, fairHigh=None, graham=None, margin=None,
+                dcfNote=None, fiscalYearEnd=None, risks=[])
+
+def growth_scan(prev_growth, ciks):
+    """Refresh the known growth universe with fresh prices and SEC data.
+
+    The original universe (1164 scanned, 380 shown) came from a wider
+    screen that is not ported; this refreshes those 380 names honestly
+    and reports how many were actually refreshed.
+    """
+    tickers = [g["ticker"] for g in prev_growth if g.get("ticker")]
+    if not tickers:
+        return [], 0
+    px = prices(tickers)
+    out = [blank_company({"ticker": g["ticker"],
+                          "name": g.get("name", g["ticker"]),
+                          "sector": g.get("sector", "")},
+                         px.get(g["ticker"], {}))
+           for g in prev_growth]
+    fill_in_chunks([(c, ciks.get(c["ticker"])) for c in out])
+    for c in out:
+        score_company(c)
+        growth_parts = []
+        if c.get("revGrowth") is not None:
+            growth_parts.append(clamp(45 + c["revGrowth"] * 90))
+        if c.get("epsGrowth") is not None:
+            growth_parts.append(clamp(45 + c["epsGrowth"] * 45))
+        c["growthScore"] = (round(statistics.mean(growth_parts), 1)
+                            if growth_parts else None)
+        parts = [x for x in (c["growthScore"], c["qualityScore"],
+                             c["valueScore"], c["momentumScore"])
+                 if x is not None]
+        c["score"] = (round(statistics.mean(parts), 1)
+                      if c.get("price") and len(parts) >= 2 else None)
+        c["strengthScore"] = c["qualityScore"]
+        c["verdict"] = ("недостаточно данных" if c["score"] is None else
+                        "высокий потенциал по модели"
+                        if c["score"] >= 65 else "нейтрально по модели")
+        if (c.get("revGrowth") or 0) > 0.8:
+            c["risks"] = ["Выручка выросла очень резко: возможен разовый "
+                          "доход или низкая база прошлого года"]
+    out.sort(key=lambda c: c["score"] if c["score"] is not None else -1,
+             reverse=True)
+    refreshed = sum(1 for c in out if c.get("price"))
+    print("growth refreshed:", refreshed, "/", len(out))
+    return out, refreshed
+
+PAPER_START = "2026-12-15"
+PAPER_SPY_START = 693.97
+PAPER_TOTAL = 10000.0
+
+def paper_update(prev_paper):
+    """Revalue the paper portfolio at fresh prices vs SPY from start."""
+    tickers = [p[0] for p in prev_paper] + ["SPY"]
+    px = prices(tickers)
+    per = PAPER_TOTAL / len(prev_paper) if prev_paper else 0
+    rows, total, missing = [], 0.0, []
+    for ticker, name, buy in prev_paper:
+        now = px.get(ticker, {}).get("price")
+        if not now or not buy:
+            missing.append(ticker)
+            rows.append({"ticker": ticker, "name": name, "buy": buy,
+                         "now": now, "value": None, "returnPct": None})
+            continue
+        value = per * now / buy
+        total += value
+        rows.append({"ticker": ticker, "name": name, "buy": buy,
+                     "now": now, "value": round(value, 2),
+                     "returnPct": round((now / buy - 1) * 100, 2)})
+    spy_now = px.get("SPY", {}).get("price")
+    return {
+        "start": PAPER_START, "updated": date.today().isoformat(),
+        "startTotal": PAPER_TOTAL,
+        "total": round(total, 2) if not missing else None,
+        "returnPct": (round((total / PAPER_TOTAL - 1) * 100, 2)
+                      if not missing else None),
+        "spyStart": PAPER_SPY_START, "spyNow": spy_now,
+        "spyReturnPct": (round((spy_now / PAPER_SPY_START - 1) * 100, 2)
+                         if spy_now else None),
+        "missing": missing, "positions": rows,
+    }
+
+def validate(data, prev):
+    """Automatic data checks; returns list of fatal problems."""
+    problems = []
+    value = data.get("value") or []
+    if not LIMIT and len(value) < 450:
+        problems.append(f"компаний в скане {len(value)}, нужно не меньше 450")
+    priced = sum(1 for c in value if c.get("price"))
+    if value and priced < len(value) * 0.95:
+        problems.append(f"цены только у {priced} из {len(value)} компаний")
+    for c in value:
+        for key in ("score", "valueScore", "qualityScore", "momentumScore"):
+            v = c.get(key)
+            if v is not None and not (0 <= v <= 100):
+                problems.append(f"{c.get('ticker')}: {key}={v} вне 0..100")
+                break
+        if c.get("score") is not None and not c.get("price"):
+            problems.append(f"{c.get('ticker')}: балл без цены")
+        if len(problems) > 5:
+            break
+    scored = sum(1 for c in value if c.get("score") is not None)
+    if value and scored < len(value) * 0.5:
+        problems.append(f"балл только у {scored} из {len(value)} компаний")
+    growth = data.get("growth") or []
+    if growth:
+        gpriced = sum(1 for c in growth if c.get("price"))
+        if gpriced < len(growth) * 0.9:
+            problems.append(f"в «Потенциале» цены у {gpriced} из "
+                            f"{len(growth)}")
+    paper = data.get("paperCurrent") or {}
+    if paper.get("missing"):
+        problems.append("в «Проверке» нет цен: "
+                        + ", ".join(paper["missing"]))
+    if data.get("scanDate") != date.today().isoformat():
+        problems.append("дата скана не сегодняшняя")
+    return problems
 
 PORTFOLIO_SYMBOLS = ["VWCE.DE", "PPFB.DE", "XDWT.DE", "SXR8.DE"]
 
@@ -201,85 +537,27 @@ def main():
             print("kept previous good scan in", path)
             return
         raise SystemExit("scan rejected and no previous good data: " + msg)
-    out = []
-    for i, comp in enumerate(companies):
-        t = comp["ticker"]; cik = ciks.get(t)
-        p = px.get(t, {})
-        c = dict(comp, price=p.get("price"), changePct=p.get("changePct"),
-                 pe=None, pb=None, ps=None, fcfYield=None, divYield=None, roe=None,
-                 roic=None, eps=None, epsGrowth=None, revGrowth=None,
-                 netDebtEbitda=None, currentRatio=None, equityRatio=None,
-                 marketCap=None, fairValue=None, fairLow=None, fairHigh=None,
-                 graham=None, margin=None, risks=[])
-        if cik:
-            try:
-                facts = json.loads(get(
-                    f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
-                ni = latest_any(facts, ["NetIncomeLoss", "ProfitLoss"])
-                rev = latest_any(facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",
-                                         "Revenues", "SalesRevenueNet"])
-                equity = latest(facts, "StockholdersEquity")
-                assets = latest(facts, "Assets")
-                liab_cur = latest(facts, "LiabilitiesCurrent")
-                assets_cur = latest(facts, "AssetsCurrent")
-                debt = (latest_any(facts, ["LongTermDebtNoncurrent", "LongTermDebt"]) or 0) + \
-                       (latest(facts, "DebtCurrent") or 0)
-                cash = latest_any(facts, ["CashAndCashEquivalentsAtCarryingValue"]) or 0
-                ocf = latest(facts, "NetCashProvidedByUsedInOperatingActivities")
-                capex = latest_any(facts, ["PaymentsToAcquirePropertyPlantAndEquipment"]) or 0
-                div = latest_any(facts, ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
-                shares = latest_any(facts, ["EntityCommonStockSharesOutstanding",
-                                            "WeightedAverageNumberOfDilutedSharesOutstanding"],
-                                    unit="shares")
-                eps = latest_any(facts, ["EarningsPerShareDiluted"], unit="USD/shares")
-                opinc = latest(facts, "OperatingIncomeLoss")
-                price = c["price"]
-                if shares and price:
-                    c["marketCap"] = shares * price
-                if ni and c["marketCap"]:
-                    c["pe"] = c["marketCap"] / ni if ni > 0 else None
-                if equity and c["marketCap"] and equity > 0:
-                    c["pb"] = c["marketCap"] / equity
-                    c["roe"] = ni / equity if ni else None
-                if rev and c["marketCap"]:
-                    c["ps"] = c["marketCap"] / rev
-                if ocf is not None and c["marketCap"]:
-                    c["fcfYield"] = (ocf - capex) / c["marketCap"]
-                if div and c["marketCap"]:
-                    c["divYield"] = div / c["marketCap"]
-                if assets_cur and liab_cur:
-                    c["currentRatio"] = assets_cur / liab_cur
-                if equity and assets:
-                    c["equityRatio"] = equity / assets
-                if opinc and opinc > 0:
-                    c["netDebtEbitda"] = (debt - cash) / opinc
-                c["eps"] = eps
-                # Simple DCF on free cash flow: 5y growth fading, 9% discount, 2.5% terminal
-                if ocf is not None and shares:
-                    fcf = ocf - capex
-                    if fcf > 0:
-                        pv, g = 0.0, 0.06
-                        for yr in range(1, 6):
-                            pv += fcf * (1+g)**yr / 1.09**yr
-                        pv += (fcf * (1+g)**5 * 1.025 / (0.09-0.025)) / 1.09**5
-                        c["fairValue"] = (pv - (debt - cash)) / shares
-                        c["fairLow"] = c["fairValue"] * 0.7
-                        c["fairHigh"] = c["fairValue"] * 1.25
-                        if price:
-                            c["margin"] = c["fairValue"] / price - 1
-                if eps and equity and shares and eps > 0 and equity > 0:
-                    c["graham"] = math.sqrt(22.5 * eps * equity / shares)
-            except Exception as e:
-                print(t, "SEC error", e)
-            time.sleep(0.12)  # stay well under SEC 10 req/s
-        out.append(score_company(c))
-        if (i+1) % 100 == 0:
-            print(i+1, "done")
+    out = [blank_company(comp, px.get(comp["ticker"], {}))
+           for comp in companies]
+    fill_in_chunks([(c, ciks.get(c["ticker"])) for c in out])
+    out = [score_company(c) for c in out]
     out.sort(key=lambda c: c["score"] if c["score"] is not None else -1,
              reverse=True)
     pes = [c["pe"] for c in out if c.get("pe")]
     chart = prev.get("chart") or {}
     chart_dates = chart.get("dates") or []
+    # «Потенциал» and «Проверка» are refreshed by this same scan.
+    growth, growth_refreshed = [], 0
+    try:
+        growth, growth_refreshed = growth_scan(prev.get("growth", []), ciks)
+    except Exception as e:
+        print("growth scan error (kept previous):", e)
+        growth = prev.get("growth", [])
+    paper_current = prev.get("paperCurrent")
+    try:
+        paper_current = paper_update(prev.get("paper", []))
+    except Exception as e:
+        print("paper update error (kept previous):", e)
     data = {
         "scanDate": date.today().isoformat(),
         "scanWarning": None,
@@ -291,25 +569,45 @@ def main():
                                 and (c.get("margin") or 0) > 0.25),
                    "medianPe": round(statistics.median(pes), 1) if pes else None},
         "value": out,
-        # Growth scan, portfolios chart and paper portfolio carry over
-        # until their scanners are ported; their dates stay honest.
-        "growth": prev.get("growth", []),
-        "growthScanned": prev.get("growthScanned"),
-        "growthDate": prev.get("growthDate") or "2026-12-15",
+        "growth": growth,
+        "growthScanned": growth_refreshed or prev.get("growthScanned"),
+        "growthUniverse": len(prev.get("growth", [])),
+        "growthDate": (date.today().isoformat() if growth_refreshed
+                       else prev.get("growthDate") or "2026-12-15"),
         "chart": prev.get("chart"),
         "portfoliosDate": prev.get("portfoliosDate")
                           or (chart_dates[-1] if chart_dates else "2026-12-15"),
         "paper": prev.get("paper", []),
-        "paperDate": prev.get("paperDate") or "2026-12-15",
+        "paperCurrent": paper_current,
+        "paperDate": (paper_current.get("updated")
+                      if paper_current else "2026-12-15"),
         "portfolioHistory": prev.get("portfolioHistory"),
     }
     try:
         data["portfolioHistory"] = portfolio_history()
     except Exception as e:
         print("portfolio history error (kept previous):", e)
+    problems = validate(data, prev)
+    data["validation"] = {"checked": date.today().isoformat(),
+                          "problems": problems}
+    if problems and prev.get("value") and not LIMIT:
+        msg = ("Скан " + date.today().isoformat()
+               + " не опубликован, автоматические проверки не пройдены: "
+               + "; ".join(problems[:5])
+               + ". Показан предыдущий хороший скан от "
+               + str(prev.get("scanDate", "неизвестной даты")) + ".")
+        print("SCAN REJECTED:", msg)
+        prev["scanWarning"] = msg
+        prev["scanAttemptDate"] = date.today().isoformat()
+        prev["portfolioHistory"] = data["portfolioHistory"]
+        with open(path, "w") as f:
+            json.dump(prev, f, ensure_ascii=False)
+        print("kept previous good scan in", path)
+        return
     with open(path, "w") as f:
         json.dump(data, f, ensure_ascii=False)
-    print("wrote", path, len(out), "companies")
+    print("wrote", path, len(out), "companies, growth", len(growth),
+          "paper total", (paper_current or {}).get("total"))
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,42 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Поиск недооценённых акций</title>
-<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px;background:#16203a}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0cc;font-size:13px}nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}button{background:#1d2a47;color:#e8ecf4;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px}button.on{background:#2f6fed}main{padding:0 16px 40px}input,select{background:#16203a;color:#e8ecf4;border:1px solid #33507f;border-radius:8px;padding:8px;margin:4px 4px 10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #223254;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{cursor:pointer;color:#9fb0cc}.pos{color:#4ade80}.neg{color:#f87171}.card{background:#16203a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.warn{color:#fbbf24}canvas{width:100%;height:260px;background:#101a30;border-radius:12px}.small{font-size:12px;color:#9fb0cc}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.form label{font-size:13px;color:#9fb0cc;display:block}.form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}.big{font-size:22px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350}.warnrow{color:#fbbf24}.alert{background:#3a2a12;border:1px solid #b45309;color:#fde68a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.okbox{background:#12301f;border:1px solid #166534;color:#bbf7d0;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}</style></head><body>
-<header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div></header>
+<style>:root{--bg:#0f1420;--card:#16203a;--line:#223254;--btn:#1d2a47;--btnline:#33507f;--text:#e8ecf4;--muted:#9fb0cc;--canvas:#101a30;--fs:16px}
+body.light{--bg:#f4f6fb;--card:#ffffff;--line:#d7deeb;--btn:#eef2fa;--btnline:#b9c7e2;--text:#16203a;--muted:#55678a;--canvas:#ffffff}
+body.big{--fs:19px}
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);font-size:var(--fs)}
+header{padding:16px;background:var(--card)}h1{font-size:20px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}
+button{background:var(--btn);color:var(--text);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;min-height:40px;cursor:pointer}
+button.on{background:#2f6fed;color:#fff}
+main{padding:0 16px 40px}
+input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--btnline);border-radius:8px;padding:9px;margin:4px 4px 10px 0;font-size:16px}
+textarea{width:100%;box-sizing:border-box}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;position:sticky;left:0;background:var(--bg);z-index:1}
+.card th:first-child,.card td:first-child{background:var(--card)}
+th{cursor:pointer;color:var(--muted)}
+.pos{color:#22c55e}.neg{color:#ef4444}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}
+.warn{color:#d97706}canvas{width:100%;height:260px;background:var(--canvas);border-radius:12px}
+.small{font-size:12px;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.form label{font-size:13px;color:var(--muted);display:block}
+.form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}
+.big{font-size:22px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350;color:#fecdd3}
+body.light .del{background:#fde8ee;color:#9f1239}
+.warnrow{color:#d97706}
+.alert{background:#3a2a12;border:1px solid #b45309;color:#fde68a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}
+body.light .alert{background:#fef3c7;color:#92400e}
+.okbox{background:#12301f;border:1px solid #166534;color:#bbf7d0;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}
+body.light .okbox{background:#dcfce7;color:#166534}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.prefs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:700px){main{padding:0 10px 32px}table{font-size:12px}th,td{padding:6px 5px}button{padding:9px 10px}.card{padding:12px}}
+</style></style></head><body>
+<header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div><div class="prefs" id="prefs"></div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
 let D=null;
@@ -10,6 +45,12 @@ const fmt=(x,d=2)=>x==null||isNaN(x)?"—":Number(x).toLocaleString("ru-RU",{max
 const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="";
+const PREF_KEY="aktsii-prefs-v1";
+let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
+function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="light");document.body.classList.toggle("big",!!PREFS.big);
+ const el=document.getElementById("prefs");if(el)el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><button class="${PREFS.big?"on":""}" onclick="PREFS.big=!PREFS.big;savePrefs()">Крупный шрифт</button>`}
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}applyPrefs();if(tab==="mine")drawPFChart()}
+let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
 const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
 const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:0,qty:0,priceEur:0,target:35},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:0,qty:0,priceEur:0,target:25},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:0,qty:0,priceEur:0,target:40}];
@@ -21,21 +62,37 @@ function seedMainEtfs(p){try{
   localStorage.setItem(PF_SEED_KEY,"1")}
 }catch(e){}return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
  return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half",startDate:"2024-09-23"}],active:"main"})}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
-function newPF(){const name=prompt("Название нового портфеля, например Эксперимент или Пенсия:");if(!name||!name.trim())return;
- const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:"2024-09-23"});PF.active=id;editIdx=-1;savePF();render()}
-function renamePF(){const c=cur();const name=prompt("Новое название портфеля:",c.name);if(!name||!name.trim())return;c.name=name.trim();savePF();render()}
+function newPF(){pfForm="new";render();const i=$("#pf-name");if(i)i.focus()}
+function renamePF(){pfForm="rename";render();const i=$("#pf-name");if(i){i.focus();i.select()}}
+function savePFName(){const i=$("#pf-name");const name=i?i.value.trim():"";if(!name){alert("Введи название портфеля.");return}
+ if(pfForm==="new"){const id="pf"+Date.now();PF.portfolios.push({id:id,name:name,positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:"2024-09-23"});PF.active=id}
+ else cur().name=name;
+ pfForm=null;editIdx=-1;savePF();render()}
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
  PF.portfolios=PF.portfolios.filter(x=>x.id!==c.id);PF.active=PF.portfolios[0].id;editIdx=-1;savePF();render()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
-function posValue(p){if(p.amount>0)return p.amount;if(p.qty>0&&p.priceEur>0)return p.qty*p.priceEur;return 0}
+const ETF_SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE"};
+function etfPrice(p){const sym=ETF_SYM[String(p.ticker||"").toUpperCase().replace(/\.DE$/,"")];
+ const hist=(typeof PH!=="undefined"&&PH)||(D&&D.portfolioHistory);
+ if(!sym||!hist||!hist.series||!hist.series[sym])return null;
+ const arr=hist.series[sym];for(let i=arr.length-1;i>=0;i--)if(arr[i]!=null)return{price:arr[i],date:hist.dates[i]};
+ return null}
+function posValue(p){const m=etfPrice(p);
+ if(p.qty>0&&m)return p.qty*m.price;
+ if(p.amount>0)return p.amount;
+ if(p.qty>0&&p.priceEur>0)return p.qty*p.priceEur;return 0}
+function posValueNote(p){const m=etfPrice(p);
+ if(p.qty>0&&m)return `по рынку: ${fmt(p.qty)} шт. × ${fmt(m.price)} € (цена ${fmtDate(m.date)})`;
+ if(p.qty>0)return `${fmt(p.qty)} шт., сумма введена вручную`;
+ return "сумма введена вручную"}
 function addPos(){const t=$("#pf-ticker").value.trim().toUpperCase();if(!t){alert("Введи тикер, например AAPL или SAP.DE");return}
  const num=id=>{const v=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(v)||v<0?0:v};
  const p={ticker:t,amount:num("pf-amount"),qty:num("pf-qty"),priceEur:num("pf-price"),target:num("pf-target")};
@@ -44,40 +101,47 @@ function addPos(){const t=$("#pf-ticker").value.trim().toUpperCase();if(!t){aler
  savePF();render()}
 function delPos(i){if(confirm("Удалить позицию "+cur().positions[i].ticker+"?")){cur().positions.splice(i,1);editIdx=-1;savePF();render()}}
 function editPos(i){editIdx=i;render();window.scrollTo(0,0)}
-function buyPos(i){const pos=cur().positions[i];if(!pos)return;
- const raw=prompt("На какую сумму в евро ты купил "+pos.ticker+"? Например 500 или 500,50:");if(raw==null)return;
- const amount=parseFloat(String(raw).replace(/\s/g,"").replace(",","."));
- if(isNaN(amount)||amount<=0){alert("Введи сумму покупки больше нуля, например 500");return}
- pos.amount=posValue(pos)+amount;pos.qty=0;pos.priceEur=0;
+function buyPos(i){tradeIdx=i;tradeType="buy";render();const el=$("#trade-amount");if(el)el.focus()}
+function sellPos(i){tradeIdx=i;tradeType="sell";render();const el=$("#trade-amount");if(el)el.focus()}
+function cancelTrade(){tradeIdx=-1;render()}
+function confirmTrade(){const pos=cur().positions[tradeIdx];if(!pos)return;
+ const el=$("#trade-amount");const amount=parseFloat(String(el?el.value:"").replace(/\s/g,"").replace(",","."));
+ if(isNaN(amount)||amount<=0){alert("Введи сумму больше нуля, например 500");return}
+ const isSell=tradeType==="sell",value=posValue(pos),m=etfPrice(pos);
+ if(isSell&&amount>value){alert("Сумма продажи "+fmt(amount)+" € больше суммы позиции "+fmt(value)+" €. Позиция не может уйти в минус: проверь сумму.");return}
+ if(pos.qty>0&&m){pos.qty=Math.max(0,pos.qty+(isSell?-amount:amount)/m.price);pos.amount=pos.qty*m.price}
+ else{pos.amount=value+(isSell?-amount:amount);pos.qty=0;pos.priceEur=0}
  if(!Array.isArray(cur().purchases))cur().purchases=[];
- cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount,type:"buy"});
- savePF();render()}
-function sellPos(i){const pos=cur().positions[i];if(!pos)return;
- const raw=prompt("На какую сумму в евро ты продал "+pos.ticker+"? Сейчас позиция "+fmt(posValue(pos))+" €. Например 500 или 500,50:");if(raw==null)return;
- const amount=parseFloat(String(raw).replace(/\s/g,"").replace(",","."));
- if(isNaN(amount)||amount<=0){alert("Введи сумму продажи больше нуля, например 500");return}
- if(amount>posValue(pos)){alert("Сумма продажи "+fmt(amount)+" € больше суммы позиции "+fmt(posValue(pos))+" €. Позиция не может уйти в минус: проверь сумму.");return}
- pos.amount=posValue(pos)-amount;pos.qty=0;pos.priceEur=0;
- if(!Array.isArray(cur().purchases))cur().purchases=[];
- cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount,type:"sell"});
- savePF();render()}
+ cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount,type:isSell?"sell":"buy"});
+ tradeIdx=-1;savePF();render()}
+function tradeForm(){if(tradeIdx<0)return"";const pos=cur().positions[tradeIdx];if(!pos)return"";
+ const isSell=tradeType==="sell";
+ return `<div class="card" style="border:1px solid #2f6fed"><b>${isSell?"Продал":"Купил"} ${esc(pos.ticker)}</b><br>
+ <span class="small">Сейчас позиция ${fmt(posValue(pos))} € (${posValueNote(pos)}). Введи сумму сделки в евро${pos.qty>0&&etfPrice(pos)?": количество штук пересчитается по последней рыночной цене":""}.</span>
+ <div class="form"><div><label>Сумма, €<input id="trade-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="500"></label></div></div>
+ <button class="on" onclick="confirmTrade()">${isSell?"Записать продажу":"Записать покупку"}</button> <button onclick="cancelTrade()">Отмена</button></div>`}
 function delPurchase(i){const c=cur();const b=(c.purchases||[])[i];if(!b)return;
  const isSell=b.type==="sell";
  if(!confirm("Убрать запись о "+(isSell?"продаже":"покупке")+" "+b.ticker+" на "+fmt(b.amount)+" € и "+(isSell?"вернуть эту сумму в позицию":"вычесть эту сумму из позиции")+"?"))return;
  const pos=c.positions.find(x=>x.ticker===b.ticker);
- if(pos)pos.amount=Math.max(0,posValue(pos)+(isSell?b.amount:-b.amount));
+ if(pos){const m=etfPrice(pos);const delta=isSell?b.amount:-b.amount;
+  if(pos.qty>0&&m){pos.qty=Math.max(0,pos.qty+delta/m.price);pos.amount=pos.qty*m.price}
+  else pos.amount=Math.max(0,posValue(pos)+delta)}
  c.purchases.splice(i,1);savePF();render()}
 function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchases:[];
  const bought=list.filter(b=>b.type!=="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
  const sold=list.filter(b=>b.type==="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
  const rows=list.map((b,i)=>({b,i})).reverse().slice(0,50).map(x=>`<tr><td>${esc(x.b.date)}</td><td>${x.b.type==="sell"?'<span class="neg">Продал</span>':'<span class="pos">Купил</span>'}</td><td><b>${esc(x.b.ticker)}</b></td><td>${x.b.type==="sell"?"−":"+"}${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
  return `<div class="card"><b>Журнал покупок и продаж</b><br><span class="small">При каждой сделке нажимай «Купил» или «Продал» у нужного ETF и вводи сумму в евро: сумма позиции увеличится или уменьшится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
- ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
-function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
+ ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div class="tablewrap";margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
+function markBackup(){PF.lastBackupAt=new Date().toISOString().slice(0,10);savePF()}
+function copyPF(){const txt=JSON.stringify(PF);
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{markBackup();alert("Резервная копия скопирована. Сохрани её в заметки.");render()});
+ else{restoreOpen=true;render();const t=$("#restore-text");if(t){t.value=txt;t.focus();t.select()}}}
 function exportPF(){const blob=new Blob([JSON.stringify(PF,null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="aktsii-portfolio-backup-"+new Date().toISOString().slice(0,10)+".json";
- document.body.appendChild(a);a.click();a.remove();
+ document.body.appendChild(a);a.click();a.remove();markBackup();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  alert("Файл резервной копии сохранён. Храни его вне браузера: из него портфель восстанавливается кнопкой «Восстановить из файла».")}
 function applyBackup(txt){let p;try{p=JSON.parse(txt)}catch(e){alert("Не удалось прочитать резервную копию: это не текст копии из этого приложения.");return}
@@ -91,14 +155,22 @@ function applyBackup(txt){let p;try{p=JSON.parse(txt)}catch(e){alert("Не уд�
 function importPFFile(input){const f=input.files&&input.files[0];if(!f)return;
  const r=new FileReader();r.onload=()=>{applyBackup(String(r.result||""));input.value=""};
  r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
-function restorePFText(){const txt=prompt("Вставь текст резервной копии, который раньше копировал кнопкой «Скопировать резервную копию»:");if(txt)applyBackup(txt)}
-function backupCard(){return `<div class="card"><b>Резервная копия портфелей</b><br>
+function restorePFText(){restoreOpen=!restoreOpen;render();const t=$("#restore-text");if(t)t.focus()}
+function applyRestoreText(){const t=$("#restore-text");if(t&&t.value.trim())applyBackup(t.value.trim());else alert("Вставь текст резервной копии в поле выше.")}
+function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
+ const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
+ const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
+ const remind=stale?`<div class="alert" style="margin:10px 0"><b>⚠ Пора сделать резервную копию:</b> ${PF.lastBackupAt?"последняя копия была "+fmtDate(PF.lastBackupAt)+", больше месяца назад":"копия ещё ни разу не сохранялась из этого браузера"}. Скачай копию файлом и храни вне браузера.</div>`:"";
+ return `<div class="card"><b>Резервная копия портфелей</b>${PF.lastBackupAt?`<br><span class="small">Последняя копия: ${fmtDate(PF.lastBackupAt)}. Напоминание появится, если копии не будет больше месяца.</span>`:""}${remind}
  <span class="small">Портфели, журнал, цель и налог хранятся только в браузере этого устройства. Сохраняй копию файлом время от времени и после крупных покупок: при очистке Safari или смене устройства восстановишь всё одной кнопкой.</span>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
  <button class="on" onclick="exportPF()">Скачать копию файлом</button>
  <button onclick="copyPF()">Скопировать копию текстом</button>
- <label style="background:#1d2a47;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
- <button onclick="restorePFText()">Восстановить из текста</button></div></div>`}
+ <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
+ <button onclick="restorePFText()">Восстановить из текста</button></div>
+ ${restoreOpen?`<div style="margin-top:12px"><label class="small">Вставь текст резервной копии:</label>
+ <textarea id="restore-text" rows="5" placeholder="{&quot;portfolios&quot;:[...]}"></textarea>
+ <button class="on" onclick="applyRestoreText()">Восстановить из этого текста</button></div>`:""}</div>`}
 
 let PH=null,pfRange="all",pfLoading=false;
 const PF_CHART_ETFS=[["VWCE","VWCE.DE",60],["PPFB","PPFB.DE",20],["XDWT","XDWT.DE",20]];
@@ -210,7 +282,7 @@ function recCard(){
  Ребалансировка раз в полгода, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br>
  На истории: с 2019 года +16,85% в год, просадка −25,2% против S&amp;P 500 +14,76% и −33,8%; с 2021 года +15,36% в год, просадка −18,9% против +13,42% и −23,3%.<br>
  <span class="warn">Прошлое не гарантирует будущее: золото и технологии в эти годы были сильными, налоги и комиссии не учтены.</span>
- <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
+ <div class="tablewrap";margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
  <div class="small" style="margin-top:8px">Оповещение работает внутри приложения при открытии вкладки: статический сайт не может присылать push-уведомления. Дополнительно Tinka проверяет распределение в чате раз в месяц и напишет, если рекомендуется что-то поменять.</div></div>`}
 
 function recRows(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
@@ -243,7 +315,7 @@ function buyNowCard(){const{rows,total}=recRows();
   const lines=alloc.filter(r=>r.buy>=0.01).map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.share,1)}%</td><td>${r.target}%</td><td><b>${fmt(r.buy)} €</b></td><td>${fmt(r.newShare,1)}%</td></tr>`).join("");
   body=`Сильнее всего отстаёт <b>${under.ticker}</b>: сейчас ${fmt(under.share,1)}% при цели ${under.target}% (${fmt(under.dev,1)} п.п.).<br>
   ${amount>0?`Если покупаешь на <b>${fmt(amount)} €</b>, распредели так, без продаж:
-  <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Купить</th><th>Сейчас</th><th>Цель</th><th>Сумма</th><th>Станет</th></tr>${lines}</table></div>`
+  <div class="tablewrap";margin-top:10px"><table><tr><th>Купить</th><th>Сейчас</th><th>Цель</th><th>Сумма</th><th>Станет</th></tr>${lines}</table></div>`
   :`<span class="small">Введи сумму покупки, и приложение распределит её по ETF.</span>`}
   <div class="small" style="margin-top:8px">Пропустил месяц — ничего страшного: обязательного плана нет. Когда будешь покупать, открой эту вкладку, введи сумму, и распределение посчитается по долям на тот момент. После покупки нажми «Купил» у нужного ETF в таблице позиций.</div>`}
  return `<div class="card" style="border:1px solid #2f6fed"><b>🛒 Что купить сейчас</b>
@@ -267,7 +339,7 @@ function goalCard(){const{total}=recRows();const g=cur().goal||{amount:0,year:0}
   body=`Цель: <b>${fmt(g.amount,0)} € к концу ${g.year} года</b>. Сейчас ${fmt(total)} €, это <b>${fmt(prog,1)}%</b> цели, осталось ${fmt(Math.max(0,g.amount-total))} € и примерно ${months} мес.
   <div style="background:#0f1420;border-radius:8px;height:16px;margin:10px 0;overflow:hidden"><div style="background:#4ade80;height:16px;width:${Math.min(100,prog)}%"></div></div>
   ${total>=g.amount?`<b class="pos">Цель уже достигнута по текущей сумме.</b>`:
-  `Сколько откладывать в месяц, если портфель растёт в среднем:<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Рост в год</th><th>5%</th><th>7%</th><th>9%</th></tr><tr><td>В месяц</td><td>${fmt(need(0.05),0)} €</td><td><b>${fmt(need(0.07),0)} €</b></td><td>${fmt(need(0.09),0)} €</td></tr></table></div>`}
+  `Сколько откладывать в месяц, если портфель растёт в среднем:<div class="tablewrap";margin-top:10px"><table><tr><th>Рост в год</th><th>5%</th><th>7%</th><th>9%</th></tr><tr><td>В месяц</td><td>${fmt(need(0.05),0)} €</td><td><b>${fmt(need(0.07),0)} €</b></td><td>${fmt(need(0.09),0)} €</td></tr></table></div>`}
   <div class="small" style="margin-top:8px">Это расчёт при ровном росте, а не обещание: реальная доходность будет неравномерной, в отдельные годы возможны падения. Пропущенный месяц просто сдвигает срок, догонять его удвоенной покупкой не обязательно.</div>`}
  return `<div class="card"><b>🎯 Цель портфеля</b>
  <div class="form"><div><label>Сумма цели, €<input id="goal-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="150000" value="${g.amount||""}"></label></div>
@@ -302,19 +374,21 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  const e=editIdx>=0?pos[editIdx]:null;
  const periods=[["month","Раз в месяц"],["quarter","Раз в квартал"],["half","Раз в полгода"],["year","Раз в год"],["threshold","По порогу отклонения"]];
  const pfBtns=PF.portfolios.map(x=>`<button class="${x.id===PF.active?"on":""}" onclick="switchPF('${x.id}')">${esc(x.name)}</button>`).join(" ");
- let h=buyNowCard()+`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
+ let h=buyNowCard()+tradeForm()+`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
+ ${pfForm?`<div class="form"><div><label>${pfForm==="new"?"Название нового портфеля, например Эксперимент или Пенсия":"Новое название портфеля"}<input id="pf-name" value="${pfForm==="rename"?esc(cur().name):""}" placeholder="Название"></label></div></div>
+ <button class="on" onclick="savePFName()">Сохранить название</button> <button onclick="pfForm=null;render()">Отмена</button><br><br>`:""}
  <button onclick="renamePF()">Переименовать «${esc(cur().name)}»</button> <button class="del" onclick="deletePF()">Удалить «${esc(cur().name)}»</button><br><br><b>Портфель «${esc(cur().name)}»</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
  <b>${e?"Изменить позицию "+esc(e.ticker):"Добавить позицию"}</b>
  <div class="form">
  <div><label>Тикер<input id="pf-ticker" placeholder="AAPL или SAP.DE" value="${e?esc(e.ticker):""}" autocapitalize="characters"></label></div>
  <div><label>Сумма сейчас, €<input id="pf-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="1000" value="${e&&e.amount?e.amount:""}"></label></div>
- <div><label>Количество акций (необязательно)<input id="pf-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10" value="${e&&e.qty?e.qty:""}"></label></div>
- <div><label>Цена одной акции, € (если нет суммы)<input id="pf-price" type="number" inputmode="decimal" min="0" step="any" placeholder="150" value="${e&&e.priceEur?e.priceEur:""}"></label></div>
+ <div><label>Количество штук (для VWCE/PPFB/XDWT сумма обновится по рынку)<input id="pf-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10" value="${e&&e.qty?e.qty:""}"></label></div>
+ <div><label>Цена одной штуки, € (если нет суммы и рыночной цены)<input id="pf-price" type="number" inputmode="decimal" min="0" step="any" placeholder="150" value="${e&&e.priceEur?e.priceEur:""}"></label></div>
  <div><label>Целевая доля, % (необязательно)<input id="pf-target" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="равные доли" value="${e&&e.target?e.target:""}"></label></div>
  </div>
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
- <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Живых котировок здесь нет: сумма в евро — та, что ты ввёл, обновляй её вручную при проверке портфеля.</div></div>`;
+ <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Для VWCE, PPFB и XDWT введи количество штук — сумма будет пересчитываться по последней цене Xetra из ежедневного скана. Без количества сумма в евро — та, что ты ввёл вручную.</div></div>`;
  if(!pos.length){h+=recCard()+backupCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
@@ -325,13 +399,13 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  h+=pfChartCard();
  const rows=pos.map((p,i)=>{const v=posValue(p),share=total?v/total*100:0;
   const target=anyTarget?(p.target||0):100/pos.length,dev=share-target,trade=total*target/100-v,info=scanInfo(p.ticker);
-  return`<tr><td><b>${esc(p.ticker)}</b>${p.name?`<div class="small">${esc(p.name)}</div>`:info?`<div class="small">${esc(info.name)}</div>`:""}${p.isin?`<div class="small">ISIN ${esc(p.isin)}</div>`:""}${p.qty?`<div class="small">${fmt(p.qty)} шт.</div>`:""}${v<=0?`<div class="small warn">Сумма не введена — нажми «Изменить» и введи сумму в евро.</div>`:""}</td>
+  return`<tr><td><b>${esc(p.ticker)}</b>${p.name?`<div class="small">${esc(p.name)}</div>`:info?`<div class="small">${esc(info.name)}</div>`:""}${p.isin?`<div class="small">ISIN ${esc(p.isin)}</div>`:""}${p.qty?`<div class="small">${posValueNote(p)}</div>`:`<div class="small">${posValueNote(p)}</div>`}${v<=0?`<div class="small warn">Сумма не введена — нажми «Изменить» и введи сумму в евро.</div>`:""}</td>
   <td>${fmt(v)} €</td><td>${fmt(share,1)}%</td><td>${fmt(target,1)}%</td>
   <td class="${Math.abs(dev)>=5?"warnrow":""}">${dev>=0?"+":""}${fmt(dev,1)} п.п.</td>
   <td>${Math.abs(trade)<1?"—":(trade>0?"докупить ":"продать ")+fmt(Math.abs(trade))+" €"}</td>
   <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
- h+=`<div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
+ h+=`<div class="tablewrap""><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
  h+=purchasesCard()+backupCard();
  return h}
@@ -346,20 +420,27 @@ function table(rows,cols){
  const body=r.slice(0,300).map(c=>"<tr>"+cols.map(col=>{let v=c[col[0]];let t=col[2]?col[2](v,c):(v==null?"—":v);return `<td class="${col[3]?cls(v):""}">${t}</td>`}).join("")+"</tr>").join("");
  return `<input placeholder="Поиск: тикер, компания, сектор" value="${query}" oninput="query=this.value.toLowerCase();renderTableOnly()">
  <div class="small">Показано ${Math.min(r.length,300)} из ${r.length}. Нажми на заголовок столбца для сортировки.</div>
- <div style="overflow-x:auto"><table><tr>${head}</tr>${body}</table></div>`}
+ <div class="tablewrap""><table><tr>${head}</tr>${body}</table></div>`}
 function renderTableOnly(){const q=query;render();query=q;const i=$("input");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 function render(){nav();const m=$("#main");if(!D)return;
- if(tab==="value"){m.innerHTML=scanAgeWarn()+`<div class="card"><b>Данные раздела: скан S&P 500 от ${fmtDate(D.scanDate)}</b>${D.pricedCount?`, цены получены для ${D.pricedCount} из ${D.totals.count} компаний`:""}. Компаний ${D.totals.count}, дешёвых по модели ${D.totals.cheap}, медианный P/E ${fmt(D.totals.medianPe,1)}. Балл — сводная оценка качества и дешевизны; без рыночной цены или при менее чем двух компонентах балл не ставится, в таблице «недостаточно данных». Запас прочности — насколько модельная справедливая цена выше рыночной.</div>`+
+ if(tab==="value"){m.innerHTML=scanAgeWarn()+`<div class="card"><b>Данные раздела: скан S&P 500 от ${fmtDate(D.scanDate)}</b>${D.pricedCount?`, цены получены для ${D.pricedCount} из ${D.totals.count} компаний`:""}. Компаний ${D.totals.count}, дешёвых по модели ${D.totals.cheap}, медианный P/E ${fmt(D.totals.medianPe,1)}. Балл — сводная оценка качества, дешевизны и импульса за 6 месяцев; без рыночной цены или при менее чем двух компонентах балл не ставится. Финансовые показатели берутся из одного годового отчёта SEC. Справедливая цена по DCF считается с допущениями сектора; для банков, недвижимости, отрицательного FCF и аномальных цифр DCF честно не показывается. Запас прочности — насколько модельная цена выше рыночной.</div>`+
   table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["netDebtEbitda","Долг/EBITDA",v=>fmt(v,1)]])}
- else if(tab==="growth"){m.innerHTML=`<div class="card"><b>Данные раздела: от ${fmtDate(D.growthDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br>Компании вне S&P 500, просканировано ${D.growthScanned}. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Смотри риски в живой версии и не вкладывай в одну такую компанию большую долю.</div>`+
+ else if(tab==="growth"){m.innerHTML=`<div class="card"><b>Данные раздела: свежий скан от ${fmtDate(D.growthDate||D.scanDate)}</b>, цены и отчёты SEC обновляет тот же ежедневный робот, что и основной рейтинг. Обновлено компаний: ${D.growthScanned||(D.growth||[]).length} из известного списка ${D.growthUniverse||(D.growth||[]).length} (компании вне S&P 500; первоначальный широкий отбор был из 1 164 компаний, робот обновляет этот список, а не ищет новые).<br>Потенциал — сводная оценка роста выручки и прибыли, качества, дешевизны и импульса за 6 месяцев по данным одного годового отчёта. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Не вкладывай в одну такую компанию большую долю.</div>`+
   table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
  else if(tab==="port"){m.innerHTML=`<div class="card"><b>Данные раздела: расчёт по истории до ${fmtDate(D.portfoliosDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br><br><b>Базовый ETF-портфель:</b> QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п.<br>2014–2026: $10 000 → $49 434, +13,18% в год, просадка −26,1%. S&P 500: $46 932, +12,68% в год, просадка −33,7%.<br><br><b>Портфель компаний</b> (равные доли): Berkshire Hathaway, Microsoft, Apple, Alphabet, Costco, Waste Management, Home Depot, Visa, Mastercard, P&G, McDonald's, Eli Lilly.<br>2014–2026: $10 000 → $96 879, +19,24% в год, просадка −28,7%. <span class="warn">Компании выбраны задним числом — в будущем такой доходности ждать нельзя.</span><br><br>Проверенные улучшения: тренд-фильтр вредит (+11,12%), контроль волатильности спокойнее, но доходность ниже (+10,78%, просадка −22,8%).</div><canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&P 500. Прошлый результат не гарантирует будущий.</div>`;draw()}
  else if(tab==="mine"){m.innerHTML=myPortfolio();drawPFChart()}
- else if(tab==="paper"){m.innerHTML=`<div class="card"><b>Данные раздела: состав на ${fmtDate(D.paperDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br><br><b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Здесь — состав на старте, по $666,67 в каждую позицию; текущий результат этой вкладкой не считается.</div><div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки $</th></tr>${D.paper.map(p=>`<tr><td><b>${p[0]}</b></td><td style="text-align:left">${p[1]}</td><td>${fmt(p[2])}</td></tr>`).join("")}</table></div>`}
- else{m.innerHTML=`<div class="card"><b>Как читать цифры</b><br>P/E — цена к прибыли, ниже обычно дешевле. P/B — цена к балансовой стоимости. FCF доходность — свободный денежный поток к цене. ROE — отдача на капитал. Долг/EBITDA выше 3–4 — осторожно. Запас прочности — модельная оценка, а не обещание: справедливая цена по DCF очень чувствительна к допущениям.<br><br><b>Правила</b><br>• Дешёвые акции могут упасть до нуля. Проверяй долг, денежный поток и размытие акций.<br>• Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.<br>• Доход в Германии нужно декларировать. Для покупки из Германии смотри UCITS-аналоги ETF в живой версии.<br>• Никаких гарантий обогнать рынок нет. Это инструмент изучения, а не финансовый совет.</div>`}
+ else if(tab==="paper"){const pc=D.paperCurrent;
+  const head=pc&&pc.total!=null?`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, равные доли по $666,67.<br>
+  <span class="big">${fmt(pc.total)} $</span> <b class="${cls(pc.returnPct)}">${pc.returnPct>=0?"+":""}${fmt(pc.returnPct,1)}%</b> с ${fmtDate(pc.start)} по ${fmtDate(pc.updated)} (цены обновляет ежедневный робот).<br>
+  S&P 500 (SPY): ${fmt(pc.spyStart)} $ → ${fmt(pc.spyNow)} $, <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b> за тот же срок.`
+  :`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Текущий результат пока не посчитан: нет свежих цен.`;
+  const rows=pc&&pc.positions?pc.positions.map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} $</td><td>${r.now?fmt(r.now)+" $":"—"}</td><td>${r.value?fmt(r.value)+" $":"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("")
+  :D.paper.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td><td>${fmt(r[2])} $</td><td>—</td><td>—</td><td>—</td></tr>`).join("");
+  m.innerHTML=`<div class="card">${head}<br><span class="small">Это честная проверка модели на будущих данных, а не обещание: короткий срок ничего не доказывает, комиссии и налоги не учтены.</span></div><div class="tablewrap"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th></tr>${rows}</table></div>`}
+ else{m.innerHTML=`<div class="card"><b>Как читать цифры</b><br>P/E — цена к прибыли, ниже обычно дешевле. P/B — цена к балансовой стоимости. FCF доходность — свободный денежный поток к цене. ROE — отдача на капитал. Долг/EBITDA выше 3–4 — осторожно. Запас прочности — модельная оценка, а не обещание: справедливая цена по DCF считается с допущениями сектора (рост FCF, дисконт и терминальный рост разные для технологий, энергетики, коммунальных компаний и других) и очень чувствительна к ним. Для банков и недвижимости DCF по свободному денежному потоку неприменим, поэтому справедливая цена там не показывается; то же при отрицательном или аномально большом FCF. Финансовые показатели берутся из одного годового отчёта SEC, а не смешиваются из разных периодов. Импульс — изменение цены за 6 месяцев.<br><br><b>Правила</b><br>• Дешёвые акции могут упасть до нуля. Проверяй долг, денежный поток и размытие акций.<br>• Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.<br>• Доход в Германии нужно декларировать. Для покупки из Германии смотри UCITS-аналоги ETF в живой версии.<br>• Никаких гарантий обогнать рынок нет. Это инструмент изучения, а не финансовый совет.</div>`}
 }
 function draw(){const c=$("#ch");if(!c)return;const x=c.getContext("2d");const all=[...D.chart.etf,...D.chart.comp,...D.chart.spy];const mx=Math.max(...all),mn=0;
  const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{const px=i/(arr.length-1)*880+10,py=250-(v-mn)/(mx-mn)*235;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()};
  line(D.chart.spy,"#8a97ad");line(D.chart.etf,"#2f6fed");line(D.chart.comp,"#4ade80")}
-fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script></body></html>
