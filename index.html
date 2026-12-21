@@ -28,14 +28,14 @@ function seedMainEtfs(p){try{
    pos.target=seed.target});
   localStorage.setItem(PF_AMOUNTS_SEED_KEY,"1")}}catch(e){}return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()}});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
- if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half"}],active:"main"})}catch(e){}
- return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half"}],active:"main"})}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
+ return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half",startDate:"2024-09-23"}],active:"main"})}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
 function newPF(){const name=prompt("Название нового портфеля, например Эксперимент или Пенсия:");if(!name||!name.trim())return;
- const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()}});PF.active=id;editIdx=-1;savePF();render()}
+ const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:"2024-09-23"});PF.active=id;editIdx=-1;savePF();render()}
 function renamePF(){const c=cur();const name=prompt("Новое название портфеля:",c.name);if(!name||!name.trim())return;c.name=name.trim();savePF();render()}
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
@@ -88,54 +88,50 @@ function pfWeights(){
  const pos=cur().positions,norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
  const found=PF_CHART_ETFS.map(e=>({ticker:e[0],sym:e[1],def:e[2],pos:pos.find(x=>norm(x.ticker)===e[0])})).filter(x=>x.pos);
  const use=found.length?found:PF_CHART_ETFS.map(e=>({ticker:e[0],sym:e[1],def:e[2],pos:null}));
- let w=use.map(x=>x.pos&&x.pos.target>0?x.pos.target:0),src="целевые доли из портфеля";
- if(w.reduce((a,b)=>a+b,0)<=0){w=use.map(x=>x.pos?posValue(x.pos):0);src="доли по введённым суммам"}
+ let w=use.map(x=>x.pos?posValue(x.pos):0),src="доли по введённым суммам";
+ if(w.reduce((a,b)=>a+b,0)<=0){w=use.map(x=>x.pos&&x.pos.target>0?x.pos.target:0);src="целевые доли из портфеля"}
  if(w.reduce((a,b)=>a+b,0)<=0){w=use.map(x=>x.def);src="целевые доли 60/20/20"}
  const sum=w.reduce((a,b)=>a+b,0);
  return{items:use.map((x,i)=>({ticker:x.ticker,sym:x.sym,w:w[i]/sum})).filter(x=>x.w>0),src}}
 function pfChartCard(){
- const btns=[["1","1 год"],["3","3 года"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
+ const btns=[["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["start","С моего старта"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
+ const sd=cur().startDate||"2024-09-23";
  return `<div class="card"><b>Теперешний портфель, рекомендация и S&amp;P 500</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
+ <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2024-09-23';savePF();if(pfRange==='start')render()"></label></div></div>
  <div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
- <div class="small" id="pf-note" style="margin-top:8px"></div></div>`}
+ <div class="small" id="pf-note" style="margin-top:8px"></div>
+ <div class="small" style="margin-top:6px">10 лет честно не показываем: VWCE появился в 2019 году, золото PPFB на Xetra — в июле 2021 года, поэтому точное сравнение всех трёх ETF возможно максимум за 5 лет, а «Всё» — с июля 2021 года.</div></div>`}
 function pfSeries(){
  if(!PH||!PH.dates)return null;
- const {items,src}=pfWeights(),bench="SXR8.DE";
+ const {items,src}=pfWeights(),bench="SXR8.DE",recSyms=["VWCE.DE","PPFB.DE","XDWT.DE"],recW=[0.35,0.25,0.40];
+ const allSyms=[...new Set([...items.map(x=>x.sym),...recSyms])];
  const rows=[];
  for(let i=0;i<PH.dates.length;i++){
-  const px=items.map(x=>PH.series[x.sym][i]),b=PH.series[bench][i];
-  if(b==null||px.some(v=>v==null))continue;
-  rows.push({d:PH.dates[i],px,b})}
+  const px={};let ok=PH.series[bench][i]!=null;
+  for(const sym of allSyms){px[sym]=PH.series[sym][i];if(px[sym]==null)ok=false}
+  if(ok)rows.push({d:PH.dates[i],px,b:PH.series[bench][i]})}
  if(rows.length<30)return null;
  let start=0;
  if(pfRange!=="all"){
-  const last=new Date(rows[rows.length-1].d+"T00:00:00Z");
-  last.setUTCFullYear(last.getUTCFullYear()-Number(pfRange));
-  const cut=last.toISOString().slice(0,10);
+  let cut;
+  if(pfRange==="start")cut=cur().startDate||"2024-09-23";
+  else{const last=new Date(rows[rows.length-1].d+"T00:00:00Z");
+   if(pfRange==="6m")last.setUTCMonth(last.getUTCMonth()-6);
+   else last.setUTCFullYear(last.getUTCFullYear()-Number(pfRange));
+   cut=last.toISOString().slice(0,10)}
   start=rows.findIndex(r=>r.d>=cut);if(start<0)start=0}
  const r=rows.slice(start);
- const recW=[0.35,0.25,0.40],recSyms=["VWCE.DE","PPFB.DE","XDWT.DE"];
- const recRows=[];
- for(let i=0;i<PH.dates.length;i++){const px=recSyms.map(sym=>PH.series[sym][i]),b=PH.series[bench][i];
-  if(b==null||px.some(v=>v==null))continue;recRows.push({d:PH.dates[i],px})}
- let recStart=0;
- if(pfRange!=="all"){const last=new Date(recRows[recRows.length-1].d+"T00:00:00Z");
-  last.setUTCFullYear(last.getUTCFullYear()-Number(pfRange));
-  const cut=last.toISOString().slice(0,10);recStart=recRows.findIndex(x=>x.d>=cut);if(recStart<0)recStart=0}
- const rr=recRows.slice(recStart);
- let recUnits=recW.map((w,i)=>100*w/rr[0].px[i]),rec=[],recReb=0;
- rr.forEach((row,i)=>{if(i>0&&i-recReb>=126){const val=recUnits.reduce((a,u,j)=>a+u*row.px[j],0);
-   recUnits=recW.map((w,j)=>val*w/row.px[j]);recReb=i}
-  rec.push(recUnits.reduce((a,u,j)=>a+u*row.px[j],0))});
- // Rebalance to target weights every ~6 months (126 trading days).
- let units=items.map((x,i)=>100*x.w/r[0].px[i]),port=[],lastReb=0;
- r.forEach((row,i)=>{
-  if(i>0&&i-lastReb>=126){
-   const val=units.reduce((a,u,j)=>a+u*row.px[j],0);
-   units=items.map((x,j)=>val*x.w/row.px[j]);lastReb=i}
-  port.push(units.reduce((a,u,j)=>a+u*row.px[j],0))});
+ const build=(syms,weights)=>{
+  let units=syms.map((sym,i)=>100*weights[i]/r[0].px[sym]),out=[],reb=0;
+  r.forEach((row,i)=>{
+   if(i>0&&i-reb>=126){const val=units.reduce((a,u,j)=>a+u*row.px[syms[j]],0);
+    units=syms.map((sym,j)=>val*weights[j]/row.px[sym]);reb=i}
+   out.push(units.reduce((a,u,j)=>a+u*row.px[syms[j]],0))});
+  return out};
+ const port=build(items.map(x=>x.sym),items.map(x=>x.w));
+ const rec=build(recSyms,recW);
  const spy=r.map(row=>100*row.b/r[0].b);
  return{dates:r.map(x=>x.d),port,spy,rec,items,src}}
 function drawPFChart(){
