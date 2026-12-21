@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Поиск недооценённых акций</title>
-<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px;background:#16203a}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0cc;font-size:13px}nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}button{background:#1d2a47;color:#e8ecf4;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px}button.on{background:#2f6fed}main{padding:0 16px 40px}input,select{background:#16203a;color:#e8ecf4;border:1px solid #33507f;border-radius:8px;padding:8px;margin:4px 4px 10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #223254;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{cursor:pointer;color:#9fb0cc}.pos{color:#4ade80}.neg{color:#f87171}.card{background:#16203a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.warn{color:#fbbf24}canvas{width:100%;height:260px;background:#101a30;border-radius:12px}.small{font-size:12px;color:#9fb0cc}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.form label{font-size:13px;color:#9fb0cc;display:block}.form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}.big{font-size:22px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350}.warnrow{color:#fbbf24}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}</style></head><body>
+<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px;background:#16203a}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0cc;font-size:13px}nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}button{background:#1d2a47;color:#e8ecf4;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px}button.on{background:#2f6fed}main{padding:0 16px 40px}input,select{background:#16203a;color:#e8ecf4;border:1px solid #33507f;border-radius:8px;padding:8px;margin:4px 4px 10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #223254;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{cursor:pointer;color:#9fb0cc}.pos{color:#4ade80}.neg{color:#f87171}.card{background:#16203a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.warn{color:#fbbf24}canvas{width:100%;height:260px;background:#101a30;border-radius:12px}.small{font-size:12px;color:#9fb0cc}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.form label{font-size:13px;color:#9fb0cc;display:block}.form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}.big{font-size:22px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350}.warnrow{color:#fbbf24}.alert{background:#3a2a12;border:1px solid #b45309;color:#fde68a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.okbox{background:#12301f;border:1px solid #166534;color:#bbf7d0;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}</style></head><body>
 <header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
@@ -57,7 +57,7 @@ function pfWeights(){
  return{items:use.map((x,i)=>({ticker:x.ticker,sym:x.sym,w:w[i]/sum})).filter(x=>x.w>0),src}}
 function pfChartCard(){
  const btns=[["1","1 год"],["3","3 года"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
- return `<div class="card"><b>Мой портфель одной линией против S&amp;P 500</b>
+ return `<div class="card"><b>Теперешний портфель, рекомендация и S&amp;P 500</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
  <div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
@@ -78,6 +78,19 @@ function pfSeries(){
   const cut=last.toISOString().slice(0,10);
   start=rows.findIndex(r=>r.d>=cut);if(start<0)start=0}
  const r=rows.slice(start);
+ const recW=[0.35,0.25,0.40],recSyms=["VWCE.DE","PPFB.DE","XDWT.DE"];
+ const recRows=[];
+ for(let i=0;i<PH.dates.length;i++){const px=recSyms.map(sym=>PH.series[sym][i]),b=PH.series[bench][i];
+  if(b==null||px.some(v=>v==null))continue;recRows.push({d:PH.dates[i],px})}
+ let recStart=0;
+ if(pfRange!=="all"){const last=new Date(recRows[recRows.length-1].d+"T00:00:00Z");
+  last.setUTCFullYear(last.getUTCFullYear()-Number(pfRange));
+  const cut=last.toISOString().slice(0,10);recStart=recRows.findIndex(x=>x.d>=cut);if(recStart<0)recStart=0}
+ const rr=recRows.slice(recStart);
+ let recUnits=recW.map((w,i)=>100*w/rr[0].px[i]),rec=[],recReb=0;
+ rr.forEach((row,i)=>{if(i>0&&i-recReb>=126){const val=recUnits.reduce((a,u,j)=>a+u*row.px[j],0);
+   recUnits=recW.map((w,j)=>val*w/row.px[j]);recReb=i}
+  rec.push(recUnits.reduce((a,u,j)=>a+u*row.px[j],0))});
  // Rebalance to target weights every ~6 months (126 trading days).
  let units=items.map((x,i)=>100*x.w/r[0].px[i]),port=[],lastReb=0;
  r.forEach((row,i)=>{
@@ -86,7 +99,7 @@ function pfSeries(){
    units=items.map((x,j)=>val*x.w/row.px[j]);lastReb=i}
   port.push(units.reduce((a,u,j)=>a+u*row.px[j],0))});
  const spy=r.map(row=>100*row.b/r[0].b);
- return{dates:r.map(x=>x.d),port,spy,items,src}}
+ return{dates:r.map(x=>x.d),port,spy,rec,items,src}}
 function drawPFChart(){
  const c=document.getElementById("pfch");if(!c)return;
  if(!PH&&D&&D.portfolioHistory)PH=D.portfolioHistory;
@@ -100,14 +113,15 @@ function drawPFChart(){
  const years=Math.max((new Date(s.dates[s.dates.length-1])-new Date(s.dates[0]))/31557600000,0.01);
  const ret=a=>a[a.length-1]-100,cagr=a=>(Math.pow(a[a.length-1]/100,1/years)-1)*100;
  const wtxt=s.items.map(x=>x.ticker+" "+fmt(x.w*100,0)+"%").join(" / ");
- if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Мой портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период, ${fmt(cagr(s.port),1)}% в год</span>
+ if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период, ${fmt(cagr(s.port),1)}% в год</span>
+ <span><span class="sw" style="background:#f59e0b"></span>По рекомендации 35/25/40: <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период, ${fmt(cagr(s.rec),1)}% в год</span>
  <span><span class="sw" style="background:#8a97ad"></span>S&amp;P 500 (SXR8): <b class="${cls(ret(s.spy))}">${ret(s.spy)>=0?"+":""}${fmt(ret(s.spy),1)}%</b> за период, ${fmt(cagr(s.spy),1)}% в год</span>`;
  if(note)note.textContent=`Период ${s.dates[0]} — ${s.dates[s.dates.length-1]}, старт 100. Портфель: ${wtxt} (${s.src}), ребалансировка раз в полгода. Цены Xetra в евро, обновлено ${PH.updated||""} ежедневным роботом. Прошлое не гарантирует будущее; налоги и комиссии не учтены.`;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=300;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=52,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const all=[...s.port,...s.spy];let mn=Math.min(...all),mx=Math.max(...all);
+ const all=[...s.port,...s.rec,...s.spy];let mn=Math.min(...all),mx=Math.max(...all);
  const pad=(mx-mn)*0.06||5;mn-=pad;mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
@@ -119,9 +133,33 @@ function drawPFChart(){
   x.fillText(s.dates[i].slice(0,7),Math.min(Math.max(X(i),L+24),L+iw-24),H-8)});
  const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();
   arr.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()};
- line(s.spy,"#8a97ad");line(s.port,"#4ade80");
+ line(s.spy,"#8a97ad");line(s.rec,"#f59e0b");line(s.port,"#4ade80");
  x.fillStyle="#4ade80";x.textAlign="right";x.fillText(fmt(s.port[s.port.length-1],0),L+iw,Y(s.port[s.port.length-1])-6);
+ x.fillStyle="#f59e0b";x.fillText(fmt(s.rec[s.rec.length-1],0),L+iw,Y(s.rec[s.rec.length-1])-6);
  x.fillStyle="#8a97ad";x.fillText(fmt(s.spy[s.spy.length-1],0),L+iw,Y(s.spy[s.spy.length-1])+16)}
+
+const REC=[["VWCE",35],["PPFB",25],["XDWT",40]];
+function recCard(){
+ const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
+ const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
+ const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
+  const v=p?posValue(p):0,share=total?v/total*100:0,dev=share-r[1],trade=total*r[1]/100-v;
+  return{ticker:r[0],target:r[1],value:v,share,dev,trade}});
+ let banner;
+ if(total<=0){banner=`<div class="alert"><b>⚠ Оповещение:</b> введи суммы по VWCE, PPFB и XDWT кнопкой «Изменить», тогда приложение сравнит твои доли с рекомендуемыми 35/25/40 и покажет, что поменять.</div>`}
+ else{
+  const bad=rows.filter(r=>Math.abs(r.dev)>=5);
+  if(bad.length){banner=`<div class="alert"><b>⚠ Оповещение: рекомендуется поменять распределение.</b><br>`+
+   bad.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}%, цель ${r.target}%, отклонение ${r.dev>=0?"+":""}${fmt(r.dev,1)} п.п. — ${r.trade>0?"докупить":"продать"} примерно ${fmt(Math.abs(r.trade))} €`).join("<br>")+
+   `<br><span class="small">Порог оповещения 5 процентных пунктов. Проверяй раз в полгода, не каждый день.</span></div>`}
+  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к рекомендуемым 35/25/40, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
+ const table=rows.map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.value)} €</td><td>${total?fmt(r.share,1)+"%":"—"}</td><td>${r.target}%</td><td class="${Math.abs(r.dev)>=5&&total?"warnrow":""}">${total?(r.dev>=0?"+":"")+fmt(r.dev,1)+" п.п.":"—"}</td><td>${total&&Math.abs(r.trade)>=1?(r.trade>0?"докупить ":"продать ")+fmt(Math.abs(r.trade))+" €":"—"}</td></tr>`).join("");
+ return banner+`<div class="card"><b>Рекомендация: 35% VWCE / 25% PPFB золото / 40% XDWT</b><br>
+ Ребалансировка раз в полгода, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br>
+ На истории: с 2019 года +16,85% в год, просадка −25,2% против S&amp;P 500 +14,76% и −33,8%; с 2021 года +15,36% в год, просадка −18,9% против +13,42% и −23,3%.<br>
+ <span class="warn">Прошлое не гарантирует будущее: золото и технологии в эти годы были сильными, налоги и комиссии не учтены.</span>
+ <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
+ <div class="small" style="margin-top:8px">Оповещение работает внутри приложения при открытии вкладки: статический сайт не может присылать push-уведомления. Дополнительно Tinka проверяет распределение в чате раз в месяц и напишет, если рекомендуется что-то поменять.</div></div>`}
 function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
  const e=editIdx>=0?pos[editIdx]:null;
@@ -140,11 +178,12 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
  <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Живых котировок здесь нет: сумма в евро — та, что ты ввёл, обновляй её вручную при проверке портфеля.</div></div>`;
- if(!pos.length){h+=`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
+ if(!pos.length){h+=recCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
  <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
  <div class="small">Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
+ h+=recCard();
  h+=pfChartCard();
  const rows=pos.map((p,i)=>{const v=posValue(p),share=total?v/total*100:0;
   const target=anyTarget?(p.target||0):100/pos.length,dev=share-target,trade=total*target/100-v,info=scanInfo(p.ticker);
