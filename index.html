@@ -28,14 +28,14 @@ function seedMainEtfs(p){try{
    pos.target=seed.target});
   localStorage.setItem(PF_AMOUNTS_SEED_KEY,"1")}}catch(e){}return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()}});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half"}],active:"main"})}catch(e){}
  return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half"}],active:"main"})}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
 function newPF(){const name=prompt("Название нового портфеля, например Эксперимент или Пенсия:");if(!name||!name.trim())return;
- const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half"});PF.active=id;editIdx=-1;savePF();render()}
+ const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()}});PF.active=id;editIdx=-1;savePF();render()}
 function renamePF(){const c=cur();const name=prompt("Новое название портфеля:",c.name);if(!name||!name.trim())return;c.name=name.trim();savePF();render()}
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
@@ -198,12 +198,97 @@ function recCard(){
  <span class="warn">Прошлое не гарантирует будущее: золото и технологии в эти годы были сильными, налоги и комиссии не учтены.</span>
  <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
  <div class="small" style="margin-top:8px">Оповещение работает внутри приложения при открытии вкладки: статический сайт не может присылать push-уведомления. Дополнительно Tinka проверяет распределение в чате раз в месяц и напишет, если рекомендуется что-то поменять.</div></div>`}
+
+function recRows(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
+ const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
+ const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
+  const v=p?posValue(p):0,share=total?v/total*100:0;
+  return{ticker:r[0],target:r[1],value:v,share,dev:share-r[1],trade:total*r[1]/100-v}});
+ return{rows,total}}
+function allocBuy(amount){const{rows,total}=recRows();const T=total+amount;
+ // Water-filling: bring the most underweight positions up first, no sales.
+ let lo=-1,hi=1;
+ for(let k=0;k<80;k++){const d=(lo+hi)/2;
+  const sum=rows.reduce((s,r)=>s+Math.max(0,(r.target/100-d)*T-r.value),0);
+  if(sum>amount)lo=d;else hi=d}
+ const d=(lo+hi)/2;
+ let alloc=rows.map(r=>Math.max(0,(r.target/100-d)*T-r.value));
+ const sum=alloc.reduce((a,b)=>a+b,0);
+ if(sum>0)alloc=alloc.map(x=>x*amount/sum);
+ return rows.map((r,i)=>({...r,buy:alloc[i],newShare:T?(r.value+alloc[i])/T*100:0}))}
+function setBuyAmount(v){const n=parseFloat(String(v).replace(",","."));
+ cur().buyAmount=isNaN(n)||n<0?0:n;savePF();render()}
+function buyNowCard(){const{rows,total}=recRows();
+ const amount=cur().buyAmount==null?500:(cur().buyAmount>0?cur().buyAmount:0);
+ const quick=[100,250,500,1000].map(v=>`<button class="${amount===v?"on":""}" onclick="setBuyAmount(${v})">${v} €</button>`).join(" ");
+ let body;
+ if(total<=0){body=`<span class="small">Сначала введи суммы позиций ниже, тогда приложение скажет, что купить.</span>`}
+ else{
+  const under=[...rows].sort((a,b)=>a.dev-b.dev)[0];
+  const alloc=amount>0?allocBuy(amount):[];
+  const lines=alloc.filter(r=>r.buy>=0.01).map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.share,1)}%</td><td>${r.target}%</td><td><b>${fmt(r.buy)} €</b></td><td>${fmt(r.newShare,1)}%</td></tr>`).join("");
+  body=`Сильнее всего отстаёт <b>${under.ticker}</b>: сейчас ${fmt(under.share,1)}% при цели ${under.target}% (${fmt(under.dev,1)} п.п.).<br>
+  ${amount>0?`Если покупаешь на <b>${fmt(amount)} €</b>, распредели так, без продаж:
+  <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Купить</th><th>Сейчас</th><th>Цель</th><th>Сумма</th><th>Станет</th></tr>${lines}</table></div>`
+  :`<span class="small">Введи сумму покупки, и приложение распределит её по ETF.</span>`}
+  <div class="small" style="margin-top:8px">Пропустил месяц — ничего страшного: обязательного плана нет. Когда будешь покупать, открой эту вкладку, введи сумму, и распределение посчитается по долям на тот момент. После покупки нажми «Купил» у нужного ETF в таблице позиций.</div>`}
+ return `<div class="card" style="border:1px solid #2f6fed"><b>🛒 Что купить сейчас</b>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">${quick}
+ <input type="number" inputmode="decimal" min="0" step="any" value="${amount||""}" placeholder="Своя сумма, €" style="width:150px;margin:0" onchange="setBuyAmount(this.value)"></div>
+ ${body}</div>`}
+function setGoal(){const a=parseFloat(($("#goal-amount").value||"").replace(",","."));
+ const y=parseInt($("#goal-year").value,10);
+ cur().goal={amount:isNaN(a)||a<0?0:a,year:isNaN(y)?0:y};savePF();render()}
+function goalCard(){const{total}=recRows();const g=cur().goal||{amount:0,year:0};
+ const now=new Date(),cy=now.getFullYear();
+ let body=`<span class="small">Например 150 000 € к 2030 году. Цель хранится в браузере этого устройства.</span>`;
+ if(g.amount>0&&g.year>=cy){
+  const months=Math.max(0,(g.year-cy)*12+(12-(now.getMonth()+1)));
+  const years=months/12,prog=total/g.amount*100;
+  const need=r=>{if(total>=g.amount)return 0;
+   if(months<=0)return g.amount-total;
+   const rm=Math.pow(1+r,1/12)-1,fv=total*Math.pow(1+r,years);
+   if(fv>=g.amount)return 0;
+   return (g.amount-fv)*rm/(Math.pow(1+rm,months)-1)};
+  body=`Цель: <b>${fmt(g.amount,0)} € к концу ${g.year} года</b>. Сейчас ${fmt(total)} €, это <b>${fmt(prog,1)}%</b> цели, осталось ${fmt(Math.max(0,g.amount-total))} € и примерно ${months} мес.
+  <div style="background:#0f1420;border-radius:8px;height:16px;margin:10px 0;overflow:hidden"><div style="background:#4ade80;height:16px;width:${Math.min(100,prog)}%"></div></div>
+  ${total>=g.amount?`<b class="pos">Цель уже достигнута по текущей сумме.</b>`:
+  `Сколько откладывать в месяц, если портфель растёт в среднем:<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Рост в год</th><th>5%</th><th>7%</th><th>9%</th></tr><tr><td>В месяц</td><td>${fmt(need(0.05),0)} €</td><td><b>${fmt(need(0.07),0)} €</b></td><td>${fmt(need(0.09),0)} €</td></tr></table></div>`}
+  <div class="small" style="margin-top:8px">Это расчёт при ровном росте, а не обещание: реальная доходность будет неравномерной, в отдельные годы возможны падения. Пропущенный месяц просто сдвигает срок, догонять его удвоенной покупкой не обязательно.</div>`}
+ return `<div class="card"><b>🎯 Цель портфеля</b>
+ <div class="form"><div><label>Сумма цели, €<input id="goal-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="150000" value="${g.amount||""}"></label></div>
+ <div><label>Год<input id="goal-year" type="number" inputmode="numeric" min="${cy}" max="2100" step="1" placeholder="2030" value="${g.year||""}"></label></div></div>
+ <button class="on" onclick="setGoal()">Сохранить цель</button><div style="margin-top:10px">${body}</div></div>`}
+function setTaxUsed(v){const n=parseFloat(String(v).replace(",","."));
+ cur().tax={used:isNaN(n)||n<0?0:Math.min(1000,n),year:new Date().getFullYear()};savePF();render()}
+function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFullYear(),month=now.getMonth()+1;
+ let tax=cur().tax||{used:0,year:cy};
+ if(tax.year!==cy)tax={used:0,year:cy};
+ const remaining=Math.max(0,1000-(tax.used||0));
+ const over=rows.filter(r=>r.trade<-1).sort((a,b)=>b.dev-a.dev);
+ const bad=rows.filter(r=>Math.abs(r.dev)>=5);
+ let sell;
+ if(total<=0)sell=`<span class="small">Сначала введи суммы позиций.</span>`;
+ else if(bad.length)sell=`<b>Продать для возврата к 35/25/40:</b><br>`+
+  over.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}% при цели ${r.target}% — продать примерно <b>${fmt(-r.trade)} €</b>`).join("<br>")+
+  `<br><span class="small">Выручку направить в отстающие позиции из карточки «Что купить сейчас». Перед продажей проверь налог: он считается с прибыли, а не со всей суммы продажи.</span>`;
+ else sell=`<b>Продавать сейчас не нужно:</b> отклонения от 35/25/40 меньше 5 процентных пунктов`+
+  (over.length?` (${over.map(r=>r.ticker+" "+fmt(r.share,1)+"% при цели "+r.target+"%").join(", ")})`:"")+
+  `. Доли выравнивай новыми покупками, это дешевле и без налога.`+
+  (over.length&&remaining>0?`<br>Если хочешь использовать необлагаемый минимум до конца года, кандидат на продажу — <b>${over[0].ticker}</b>, самая перевешенная позиция, но только если по ней есть прибыль и льгота ещё не использована. Размер продажи подбирай по прибыли из налогового отчёта брокера, а не по сумме позиции.`:"");
+ const remind=(month>=11&&remaining>0)?`<div class="alert" style="margin:10px 0"><b>⚠ Напоминание:</b> сейчас ${month===11?"ноябрь":"декабрь"}, а необлагаемый минимум использован не полностью, осталось ${fmt(remaining)} €. Неиспользованная льгота на следующий год не переносится. Проверь в Trade Republic налоговый отчёт, есть ли прибыль, которую имеет смысл зафиксировать до конца года.</div>`:"";
+ return `<div class="card"><b>🧾 Налог и что продать</b><br>
+ Необлагаемый минимум (Freibetrag) в Германии: <b>1 000 € в год</b> на доход от капитала для одного человека.
+ <div class="form"><div><label>Уже использовано в ${cy} году, €<input type="number" inputmode="decimal" min="0" max="1000" step="any" value="${tax.used||0}" onchange="setTaxUsed(this.value)"></label></div></div>
+ Осталось льготы: <b>${fmt(remaining)} €</b>. Посмотреть использованную сумму можно в налоговом отчёте брокера.
+ ${remind}<div style="margin-top:10px">${sell}</div>
+ <div class="small" style="margin-top:8px">Льгота применяется к налогооблагаемой прибыли после льгот и зачёта убытков, а не к сумме продажи, поэтому точный налог приложение не считает. Продажа ради льготы имеет смысл только если есть прибыль и льгота не использована; учитывай спред и комиссии. Это не налоговая консультация.</div></div>`}
 function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
  const e=editIdx>=0?pos[editIdx]:null;
  const periods=[["month","Раз в месяц"],["quarter","Раз в квартал"],["half","Раз в полгода"],["year","Раз в год"],["threshold","По порогу отклонения"]];
  const pfBtns=PF.portfolios.map(x=>`<button class="${x.id===PF.active?"on":""}" onclick="switchPF('${x.id}')">${esc(x.name)}</button>`).join(" ");
- let h=`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
+ let h=buyNowCard()+`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
  <button onclick="renamePF()">Переименовать «${esc(cur().name)}»</button> <button class="del" onclick="deletePF()">Удалить «${esc(cur().name)}»</button><br><br><b>Портфель «${esc(cur().name)}»</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
  <b>${e?"Изменить позицию "+esc(e.ticker):"Добавить позицию"}</b>
  <div class="form">
@@ -222,6 +307,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
  <div class="small">Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
  h+=recCard();
+ h+=goalCard()+taxCard();
  h+=pfChartCard();
  const rows=pos.map((p,i)=>{const v=posValue(p),share=total?v/total*100:0;
   const target=anyTarget?(p.target||0):100/pos.length,dev=share-target,trade=total*target/100-v,info=scanInfo(p.ticker);
