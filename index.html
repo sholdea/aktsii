@@ -11,22 +11,15 @@ const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="";
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
-const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1",PF_AMOUNTS_SEED_KEY="aktsii-my-portfolio-seed-amounts-2026-12-21-v1";
-const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:28564.07,qty:0,priceEur:0,target:35},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:20466.49,qty:0,priceEur:0,target:25},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:28878.47,qty:0,priceEur:0,target:40}];
+const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
+const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:0,qty:0,priceEur:0,target:35},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:0,qty:0,priceEur:0,target:25},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:0,qty:0,priceEur:0,target:40}];
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){try{
  const main=p.portfolios.find(x=>x.name==="Основной");
  if(main&&!localStorage.getItem(PF_SEED_KEY)){
   if(!main.positions.length)main.positions=MAIN_ETF_SEED.map(x=>({...x}));
   localStorage.setItem(PF_SEED_KEY,"1")}
- if(main&&!localStorage.getItem(PF_AMOUNTS_SEED_KEY)){
-  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
-  MAIN_ETF_SEED.forEach(seed=>{let pos=main.positions.find(x=>norm(x.ticker)===seed.ticker);
-   if(!pos){pos={...seed};main.positions.push(pos)}
-   else{if(!(pos.amount>0)&&!(pos.qty>0&&pos.priceEur>0))pos.amount=seed.amount;
-    pos.name=pos.name||seed.name;pos.isin=pos.isin||seed.isin}
-   pos.target=seed.target});
-  localStorage.setItem(PF_AMOUNTS_SEED_KEY,"1")}}catch(e){}return p}
+}catch(e){}return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
  if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
@@ -81,6 +74,31 @@ function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchas
  return `<div class="card"><b>Журнал покупок и продаж</b><br><span class="small">При каждой сделке нажимай «Купил» или «Продал» у нужного ETF и вводи сумму в евро: сумма позиции увеличится или уменьшится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
  ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
 function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
+function exportPF(){const blob=new Blob([JSON.stringify(PF,null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="aktsii-portfolio-backup-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ alert("Файл резервной копии сохранён. Храни его вне браузера: из него портфель восстанавливается кнопкой «Восстановить из файла».")}
+function applyBackup(txt){let p;try{p=JSON.parse(txt)}catch(e){alert("Не удалось прочитать резервную копию: это не текст копии из этого приложения.");return}
+ const ok=p&&((Array.isArray(p.portfolios)&&p.portfolios.length&&p.portfolios.every(x=>x&&Array.isArray(x.positions)))||Array.isArray(p.positions));
+ if(!ok){alert("В этой копии нет портфелей этого приложения. Проверь файл или текст.");return}
+ const names=Array.isArray(p.portfolios)?p.portfolios.map(x=>x.name||"Основной").join(", "):"Основной";
+ if(!confirm("Восстановить резервную копию? Текущие портфели в этом браузере будут заменены. В копии: "+names))return;
+ try{localStorage.setItem(PF_KEY,JSON.stringify(p))}catch(e){}
+ PF=loadPF();editIdx=-1;savePF();render();
+ alert("Резервная копия восстановлена: "+names)}
+function importPFFile(input){const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{applyBackup(String(r.result||""));input.value=""};
+ r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
+function restorePFText(){const txt=prompt("Вставь текст резервной копии, который раньше копировал кнопкой «Скопировать резервную копию»:");if(txt)applyBackup(txt)}
+function backupCard(){return `<div class="card"><b>Резервная копия портфелей</b><br>
+ <span class="small">Портфели, журнал, цель и налог хранятся только в браузере этого устройства. Сохраняй копию файлом время от времени и после крупных покупок: при очистке Safari или смене устройства восстановишь всё одной кнопкой.</span>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ <button class="on" onclick="exportPF()">Скачать копию файлом</button>
+ <button onclick="copyPF()">Скопировать копию текстом</button>
+ <label style="background:#1d2a47;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
+ <button onclick="restorePFText()">Восстановить из текста</button></div></div>`}
 
 let PH=null,pfRange="all",pfLoading=false;
 const PF_CHART_ETFS=[["VWCE","VWCE.DE",60],["PPFB","PPFB.DE",20],["XDWT","XDWT.DE",20]];
@@ -297,7 +315,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
  <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Живых котировок здесь нет: сумма в евро — та, что ты ввёл, обновляй её вручную при проверке портфеля.</div></div>`;
- if(!pos.length){h+=recCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
+ if(!pos.length){h+=recCard()+backupCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
  <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
@@ -314,10 +332,12 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
- <div class="card"><button onclick="copyPF()">Скопировать резервную копию</button>
- <div class="small" style="margin-top:8px">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
- h+=purchasesCard();
+ <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
+ h+=purchasesCard()+backupCard();
  return h}
+function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
+function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
+ const t=Date.parse(D.scanDate||"");if(!isNaN(t)&&(Date.now()-t)>5*86400000)return `<div class="alert"><b>⚠ Данные скана от ${fmtDate(D.scanDate)}:</b> свежий скан пока не опубликован, цены и рейтинг могут устареть.</div>`;return ""}
 function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")}
 function table(rows,cols){
  let r=rows.filter(c=>!query||(c.ticker+" "+c.name+" "+(c.sector||"")).toLowerCase().includes(query));
@@ -328,14 +348,14 @@ function table(rows,cols){
  <div class="small">Показано ${Math.min(r.length,300)} из ${r.length}. Нажми на заголовок столбца для сортировки.</div>
  <div style="overflow-x:auto"><table><tr>${head}</tr>${body}</table></div>`}
 function renderTableOnly(){const q=query;render();query=q;const i=$("input");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
-function render(){nav();const m=$("#main");
- if(tab==="value"){m.innerHTML=`<div class="card">Скан ${D.scanDate}: компаний ${D.totals.count}, дешёвых по модели ${D.totals.cheap}, медианный P/E ${fmt(D.totals.medianPe,1)}. Балл — сводная оценка качества, дешевизны и импульса. Запас прочности — насколько модельная справедливая цена выше рыночной.</div>`+
-  table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["netDebtEbitda","Долг/EBITDA",v=>fmt(v,1)]])}
- else if(tab==="growth"){m.innerHTML=`<div class="card">Компании вне S&P 500, просканировано ${D.growthScanned}. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Смотри риски в живой версии и не вкладывай в одну такую компанию большую долю.</div>`+
-  table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
- else if(tab==="port"){m.innerHTML=`<div class="card"><b>Базовый ETF-портфель:</b> QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п.<br>2014–2026: $10 000 → $49 434, +13,18% в год, просадка −26,1%. S&P 500: $46 932, +12,68% в год, просадка −33,7%.<br><br><b>Портфель компаний</b> (равные доли): Berkshire Hathaway, Microsoft, Apple, Alphabet, Costco, Waste Management, Home Depot, Visa, Mastercard, P&G, McDonald's, Eli Lilly.<br>2014–2026: $10 000 → $96 879, +19,24% в год, просадка −28,7%. <span class="warn">Компании выбраны задним числом — в будущем такой доходности ждать нельзя.</span><br><br>Проверенные улучшения: тренд-фильтр вредит (+11,12%), контроль волатильности спокойнее, но доходность ниже (+10,78%, просадка −22,8%).</div><canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&P 500. Прошлый результат не гарантирует будущий.</div>`;draw()}
+function render(){nav();const m=$("#main");if(!D)return;
+ if(tab==="value"){m.innerHTML=scanAgeWarn()+`<div class="card"><b>Данные раздела: скан S&P 500 от ${fmtDate(D.scanDate)}</b>${D.pricedCount?`, цены получены для ${D.pricedCount} из ${D.totals.count} компаний`:""}. Компаний ${D.totals.count}, дешёвых по модели ${D.totals.cheap}, медианный P/E ${fmt(D.totals.medianPe,1)}. Балл — сводная оценка качества и дешевизны; без рыночной цены или при менее чем двух компонентах балл не ставится, в таблице «недостаточно данных». Запас прочности — насколько модельная справедливая цена выше рыночной.</div>`+
+  table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["netDebtEbitda","Долг/EBITDA",v=>fmt(v,1)]])}
+ else if(tab==="growth"){m.innerHTML=`<div class="card"><b>Данные раздела: от ${fmtDate(D.growthDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br>Компании вне S&P 500, просканировано ${D.growthScanned}. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Смотри риски в живой версии и не вкладывай в одну такую компанию большую долю.</div>`+
+  table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
+ else if(tab==="port"){m.innerHTML=`<div class="card"><b>Данные раздела: расчёт по истории до ${fmtDate(D.portfoliosDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br><br><b>Базовый ETF-портфель:</b> QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п.<br>2014–2026: $10 000 → $49 434, +13,18% в год, просадка −26,1%. S&P 500: $46 932, +12,68% в год, просадка −33,7%.<br><br><b>Портфель компаний</b> (равные доли): Berkshire Hathaway, Microsoft, Apple, Alphabet, Costco, Waste Management, Home Depot, Visa, Mastercard, P&G, McDonald's, Eli Lilly.<br>2014–2026: $10 000 → $96 879, +19,24% в год, просадка −28,7%. <span class="warn">Компании выбраны задним числом — в будущем такой доходности ждать нельзя.</span><br><br>Проверенные улучшения: тренд-фильтр вредит (+11,12%), контроль волатильности спокойнее, но доходность ниже (+10,78%, просадка −22,8%).</div><canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&P 500. Прошлый результат не гарантирует будущий.</div>`;draw()}
  else if(tab==="mine"){m.innerHTML=myPortfolio();drawPFChart()}
- else if(tab==="paper"){m.innerHTML=`<div class="card"><b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). В живой версии он сам двигается с каждым дневным сканом и ребалансируется примерно раз в месяц. Здесь — состав на старте, по $666,67 в каждую позицию.</div><div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки $</th></tr>${D.paper.map(p=>`<tr><td><b>${p[0]}</b></td><td style="text-align:left">${p[1]}</td><td>${fmt(p[2])}</td></tr>`).join("")}</table></div>`}
+ else if(tab==="paper"){m.innerHTML=`<div class="card"><b>Данные раздела: состав на ${fmtDate(D.paperDate||"2026-12-15")}, ежедневный робот этот раздел пока не обновляет.</b><br><br><b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Здесь — состав на старте, по $666,67 в каждую позицию; текущий результат этой вкладкой не считается.</div><div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки $</th></tr>${D.paper.map(p=>`<tr><td><b>${p[0]}</b></td><td style="text-align:left">${p[1]}</td><td>${fmt(p[2])}</td></tr>`).join("")}</table></div>`}
  else{m.innerHTML=`<div class="card"><b>Как читать цифры</b><br>P/E — цена к прибыли, ниже обычно дешевле. P/B — цена к балансовой стоимости. FCF доходность — свободный денежный поток к цене. ROE — отдача на капитал. Долг/EBITDA выше 3–4 — осторожно. Запас прочности — модельная оценка, а не обещание: справедливая цена по DCF очень чувствительна к допущениям.<br><br><b>Правила</b><br>• Дешёвые акции могут упасть до нуля. Проверяй долг, денежный поток и размытие акций.<br>• Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.<br>• Доход в Германии нужно декларировать. Для покупки из Германии смотри UCITS-аналоги ETF в живой версии.<br>• Никаких гарантий обогнать рынок нет. Это инструмент изучения, а не финансовый совет.</div>`}
 }
 function draw(){const c=$("#ch");if(!c)return;const x=c.getContext("2d");const all=[...D.chart.etf,...D.chart.comp,...D.chart.spy];const mx=Math.max(...all),mn=0;

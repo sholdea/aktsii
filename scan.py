@@ -39,22 +39,35 @@ def cik_map():
     return {v["ticker"].replace(".", "-"): int(v["cik_str"]) for v in data.values()}
 
 def prices(tickers):
-    """Yahoo Finance spark endpoint, 50 symbols per request (no key)."""
+    """Yahoo Finance spark endpoint, 20 symbols per request (no key).
+
+    Batches of 50 started returning HTTP 400 in Dec 2026, which
+    silently produced a scan without prices; 20 works.
+    """
     out = {}
-    for i in range(0, len(tickers), 50):
-        batch = tickers[i:i+50]
+    for i in range(0, len(tickers), 20):
+        batch = tickers[i:i+20]
         url = ("https://query1.finance.yahoo.com/v7/finance/spark?symbols="
                + ",".join(batch) + "&range=5d&interval=1d")
-        try:
-            data = json.loads(get(url, ua="Mozilla/5.0"))
-            for item in data["spark"]["result"]:
-                meta = item["response"][0]["meta"]
-                out[item["symbol"]] = {
-                    "price": meta.get("regularMarketPrice"),
-                    "changePct": meta.get("regularMarketChangePercent"),
-                }
-        except Exception as e:
-            print("price error", e)
+        for attempt in range(3):
+            try:
+                data = json.loads(get(url, ua="Mozilla/5.0"))
+                got = 0
+                for item in data["spark"]["result"]:
+                    meta = item["response"][0]["meta"]
+                    if meta.get("regularMarketPrice"):
+                        got += 1
+                    out[item["symbol"]] = {
+                        "price": meta.get("regularMarketPrice"),
+                        "changePct": meta.get("regularMarketChangePercent"),
+                    }
+                if got >= len(batch) * 0.9:
+                    break
+                print("price batch incomplete", got, "/", len(batch),
+                      "attempt", attempt + 1)
+            except Exception as e:
+                print("price error", e, "attempt", attempt + 1)
+            time.sleep(2 * (attempt + 1))
         time.sleep(0.5)
     return out
 
@@ -94,8 +107,14 @@ def score_company(c):
     c["qualityScore"] = round(statistics.mean(quality), 1) if quality else None
     c["momentumScore"] = None
     parts = [s for s in (c["valueScore"], c["qualityScore"]) if s is not None]
-    c["score"] = round(statistics.mean(parts), 1) if parts else None
-    c["verdict"] = ("дешёвая по модели" if (margin or 0) > 0.25 and (c["score"] or 0) >= 60
+    # No score without a market price and at least two components:
+    # a lone quality score must never look like a valuation verdict.
+    if c.get("price") and len(parts) >= 2:
+        c["score"] = round(statistics.mean(parts), 1)
+    else:
+        c["score"] = None
+    c["verdict"] = ("недостаточно данных" if c["score"] is None else
+                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60
                     else "нейтрально по модели")
     return c
 
@@ -154,7 +173,34 @@ def main():
     print("S&P 500 companies:", len(companies))
     ciks = cik_map()
     px = prices([c["ticker"] for c in companies])
-    print("prices:", len(px))
+    priced = sum(1 for c in companies if px.get(c["ticker"], {}).get("price"))
+    print("prices:", priced, "/", len(companies))
+    path = os.path.join(os.path.dirname(__file__), "data", "data.json")
+    prev = {}
+    if os.path.exists(path):
+        try: prev = json.load(open(path))
+        except Exception: prev = {}
+    if companies and priced < len(companies) * 0.95:
+        # Broken scan: never overwrite the previous good rating.
+        # Keep old data, stamp a warning the app shows, still refresh
+        # the ETF portfolio history if that source works.
+        msg = (f"Скан {date.today().isoformat()} не опубликован: цены получены "
+               f"только для {priced} из {len(companies)} компаний "
+               f"(нужно не меньше 95%). Показан предыдущий хороший скан "
+               f"от {prev.get('scanDate', 'неизвестной даты')}.")
+        print("SCAN REJECTED:", msg)
+        if prev.get("value"):
+            prev["scanWarning"] = msg
+            prev["scanAttemptDate"] = date.today().isoformat()
+            try:
+                prev["portfolioHistory"] = portfolio_history()
+            except Exception as e:
+                print("portfolio history error (kept previous):", e)
+            with open(path, "w") as f:
+                json.dump(prev, f, ensure_ascii=False)
+            print("kept previous good scan in", path)
+            return
+        raise SystemExit("scan rejected and no previous good data: " + msg)
     out = []
     for i, comp in enumerate(companies):
         t = comp["ticker"]; cik = ciks.get(t)
@@ -229,24 +275,32 @@ def main():
         out.append(score_company(c))
         if (i+1) % 100 == 0:
             print(i+1, "done")
-    out.sort(key=lambda c: c["score"] or -1, reverse=True)
-    path = os.path.join(os.path.dirname(__file__), "data", "data.json")
-    prev = {}
-    if os.path.exists(path):
-        try: prev = json.load(open(path))
-        except Exception: prev = {}
+    out.sort(key=lambda c: c["score"] if c["score"] is not None else -1,
+             reverse=True)
     pes = [c["pe"] for c in out if c.get("pe")]
+    chart = prev.get("chart") or {}
+    chart_dates = chart.get("dates") or []
     data = {
         "scanDate": date.today().isoformat(),
+        "scanWarning": None,
+        "scanAttemptDate": date.today().isoformat(),
+        "pricedCount": priced,
         "totals": {"count": len(out),
-                   "cheap": sum(1 for c in out if (c.get("margin") or 0) > 0.25),
+                   "cheap": sum(1 for c in out
+                                if c.get("score") is not None
+                                and (c.get("margin") or 0) > 0.25),
                    "medianPe": round(statistics.median(pes), 1) if pes else None},
         "value": out,
-        # Growth scan and portfolio history carry over until their scanners are ported
+        # Growth scan, portfolios chart and paper portfolio carry over
+        # until their scanners are ported; their dates stay honest.
         "growth": prev.get("growth", []),
         "growthScanned": prev.get("growthScanned"),
+        "growthDate": prev.get("growthDate") or "2026-12-15",
         "chart": prev.get("chart"),
+        "portfoliosDate": prev.get("portfoliosDate")
+                          or (chart_dates[-1] if chart_dates else "2026-12-15"),
         "paper": prev.get("paper", []),
+        "paperDate": prev.get("paperDate") or "2026-12-15",
         "portfolioHistory": prev.get("portfolioHistory"),
     }
     try:
