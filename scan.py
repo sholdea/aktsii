@@ -4,7 +4,7 @@ Writes data/data.json consumed by index.html. No API keys needed.
 SEC fair-access: identify with a contact email, stay under 10 req/s.
 """
 import json, math, os, re, statistics, sys, time, urllib.request, csv, io
-from datetime import date
+from datetime import date, datetime, timezone
 
 UA = {"User-Agent": "Andrey Stocks Research andrei.sholdea@gmail.com",
       "Accept-Encoding": "gzip"}
@@ -98,6 +98,55 @@ def score_company(c):
     c["verdict"] = ("дешёвая по модели" if (margin or 0) > 0.25 and (c["score"] or 0) >= 60
                     else "нейтрально по модели")
     return c
+
+PORTFOLIO_SYMBOLS = ["VWCE.DE", "PPFB.DE", "XDWT.DE", "SXR8.DE"]
+
+def portfolio_history():
+    """Daily EUR price history for the owner's ETF portfolio vs S&P 500.
+
+    Yahoo Finance chart endpoint, adjusted close where available. Writes
+    data/portfolio_history.json consumed by the "Мой портфель" chart.
+    Non-fatal: on any error the previous file is left untouched.
+    """
+    start = int(datetime(2019, 1, 1, tzinfo=timezone.utc).timestamp())
+    end = int(datetime.now(timezone.utc).timestamp()) + 86400
+    series = {}
+    for sym in PORTFOLIO_SYMBOLS:
+        url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
+               f"?period1={start}&period2={end}&interval=1d&events=div%2Csplit")
+        data = json.loads(get(url, ua="Mozilla/5.0"))
+        result = data["chart"]["result"][0]
+        stamps = result["timestamp"]
+        quote = result["indicators"]["quote"][0]
+        adj = (result["indicators"].get("adjclose") or [{}])[0].get("adjclose")
+        closes = adj or quote.get("close") or []
+        by_date = {}
+        for ts, val in zip(stamps, closes):
+            if val is None:
+                continue
+            d = datetime.fromtimestamp(ts, timezone.utc).date().isoformat()
+            by_date[d] = round(float(val), 4)
+        if len(by_date) < 100:
+            raise ValueError(f"{sym}: too few points {len(by_date)}")
+        series[sym] = by_date
+        print("portfolio history", sym, len(by_date),
+              min(by_date), max(by_date))
+        time.sleep(0.5)
+    dates = sorted(set().union(*[set(v) for v in series.values()]))
+    out = {
+        "updated": date.today().isoformat(),
+        "currency": "EUR",
+        "source": "Yahoo Finance, Xetra, adjusted close",
+        "dates": dates,
+        "series": {sym: [series[sym].get(d) for d in dates]
+                   for sym in PORTFOLIO_SYMBOLS},
+    }
+    path = os.path.join(os.path.dirname(__file__), "data",
+                        "portfolio_history.json")
+    with open(path, "w") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print("wrote", path, len(dates), "dates")
+    return out
 
 def main():
     companies = sp500()
@@ -198,7 +247,12 @@ def main():
         "growthScanned": prev.get("growthScanned"),
         "chart": prev.get("chart"),
         "paper": prev.get("paper", []),
+        "portfolioHistory": prev.get("portfolioHistory"),
     }
+    try:
+        data["portfolioHistory"] = portfolio_history()
+    except Exception as e:
+        print("portfolio history error (kept previous):", e)
     with open(path, "w") as f:
         json.dump(data, f, ensure_ascii=False)
     print("wrote", path, len(out), "companies")
