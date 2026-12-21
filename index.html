@@ -11,22 +11,31 @@ const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="";
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
-const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
-const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:0,qty:0,priceEur:0,target:0},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:0,qty:0,priceEur:0,target:0},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:0,qty:0,priceEur:0,target:0}];
+const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1",PF_AMOUNTS_SEED_KEY="aktsii-my-portfolio-seed-amounts-2026-12-21-v1";
+const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:28564.07,qty:0,priceEur:0,target:35},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:20466.49,qty:0,priceEur:0,target:25},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:28878.47,qty:0,priceEur:0,target:40}];
 let PF=loadPF(),editIdx=-1;savePF();
-function seedMainEtfs(p){try{if(localStorage.getItem(PF_SEED_KEY))return p;
+function seedMainEtfs(p){try{
  const main=p.portfolios.find(x=>x.name==="Основной");
- if(main&&!main.positions.length)main.positions=MAIN_ETF_SEED.map(x=>({...x}));
- localStorage.setItem(PF_SEED_KEY,"1")}catch(e){}return p}
+ if(main&&!localStorage.getItem(PF_SEED_KEY)){
+  if(!main.positions.length)main.positions=MAIN_ETF_SEED.map(x=>({...x}));
+  localStorage.setItem(PF_SEED_KEY,"1")}
+ if(main&&!localStorage.getItem(PF_AMOUNTS_SEED_KEY)){
+  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
+  MAIN_ETF_SEED.forEach(seed=>{let pos=main.positions.find(x=>norm(x.ticker)===seed.ticker);
+   if(!pos){pos={...seed};main.positions.push(pos)}
+   else{if(!(pos.amount>0)&&!(pos.qty>0&&pos.priceEur>0))pos.amount=seed.amount;
+    pos.name=pos.name||seed.name;pos.isin=pos.isin||seed.isin}
+   pos.target=seed.target});
+  localStorage.setItem(PF_AMOUNTS_SEED_KEY,"1")}}catch(e){}return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.period=x.period||"half"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
- if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,period:p.period||"half"}],active:"main"})}catch(e){}
- return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],period:"half"}],active:"main"})}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half"}],active:"main"})}catch(e){}
+ return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half"}],active:"main"})}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
 function newPF(){const name=prompt("Название нового портфеля, например Эксперимент или Пенсия:");if(!name||!name.trim())return;
- const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],period:"half"});PF.active=id;editIdx=-1;savePF();render()}
+ const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],purchases:[],period:"half"});PF.active=id;editIdx=-1;savePF();render()}
 function renamePF(){const c=cur();const name=prompt("Новое название портфеля:",c.name);if(!name||!name.trim())return;c.name=name.trim();savePF();render()}
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
@@ -38,10 +47,28 @@ function addPos(){const t=$("#pf-ticker").value.trim().toUpperCase();if(!t){aler
  const num=id=>{const v=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(v)||v<0?0:v};
  const p={ticker:t,amount:num("pf-amount"),qty:num("pf-qty"),priceEur:num("pf-price"),target:num("pf-target")};
  if(posValue(p)<=0){alert("Введи сумму в евро, или количество и цену одной акции в евро.");return}
- if(editIdx>=0){cur().positions[editIdx]=p;editIdx=-1}else{const ex=cur().positions.findIndex(x=>x.ticker===t);if(ex>=0)cur().positions[ex]=p;else cur().positions.push(p)}
+ if(editIdx>=0){const old=cur().positions[editIdx];p.name=old.name;p.isin=old.isin;cur().positions[editIdx]=p;editIdx=-1}else{const ex=cur().positions.findIndex(x=>x.ticker===t);if(ex>=0)cur().positions[ex]=p;else cur().positions.push(p)}
  savePF();render()}
 function delPos(i){if(confirm("Удалить позицию "+cur().positions[i].ticker+"?")){cur().positions.splice(i,1);editIdx=-1;savePF();render()}}
 function editPos(i){editIdx=i;render();window.scrollTo(0,0)}
+function buyPos(i){const pos=cur().positions[i];if(!pos)return;
+ const raw=prompt("На какую сумму в евро ты купил "+pos.ticker+"? Например 500 или 500,50:");if(raw==null)return;
+ const amount=parseFloat(String(raw).replace(/\s/g,"").replace(",","."));
+ if(isNaN(amount)||amount<=0){alert("Введи сумму покупки больше нуля, например 500");return}
+ pos.amount=posValue(pos)+amount;pos.qty=0;pos.priceEur=0;
+ if(!Array.isArray(cur().purchases))cur().purchases=[];
+ cur().purchases.push({date:new Date().toISOString().slice(0,10),ticker:pos.ticker,amount});
+ savePF();render()}
+function delPurchase(i){const c=cur();const b=(c.purchases||[])[i];if(!b)return;
+ if(!confirm("Убрать запись о покупке "+b.ticker+" на "+fmt(b.amount)+" € и вычесть эту сумму из позиции?"))return;
+ const pos=c.positions.find(x=>x.ticker===b.ticker);
+ if(pos)pos.amount=Math.max(0,posValue(pos)-b.amount);
+ c.purchases.splice(i,1);savePF();render()}
+function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchases:[];
+ const total=list.reduce((s,b)=>s+(Number(b.amount)||0),0);
+ const rows=list.map((b,i)=>({b,i})).reverse().slice(0,50).map(x=>`<tr><td>${esc(x.b.date)}</td><td><b>${esc(x.b.ticker)}</b></td><td>${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
+ return `<div class="card"><b>Журнал покупок</b><br><span class="small">При каждой покупке нажимай «Купил» у нужного ETF и вводи сумму в евро: сумма позиции увеличится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
+ ${list.length?`<br>Всего покупок записано: ${list.length} на ${fmt(total)} €<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Дата</th><th>ETF</th><th>Сумма покупки</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
 function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
 
 let PH=null,pfRange="all",pfLoading=false;
@@ -192,10 +219,11 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td class="${Math.abs(dev)>=5?"warnrow":""}">${dev>=0?"+":""}${fmt(dev,1)} п.п.</td>
   <td>${Math.abs(trade)<1?"—":(trade>0?"докупить ":"продать ")+fmt(Math.abs(trade))+" €"}</td>
   <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
-  <td><button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
+  <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><button onclick="copyPF()">Скопировать резервную копию</button>
  <div class="small" style="margin-top:8px">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
+ h+=purchasesCard();
  return h}
 function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")}
 function table(rows,cols){
