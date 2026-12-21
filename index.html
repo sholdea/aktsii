@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Поиск недооценённых акций</title>
-<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px;background:#16203a}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0cc;font-size:13px}nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}button{background:#1d2a47;color:#e8ecf4;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px}button.on{background:#2f6fed}main{padding:0 16px 40px}input,select{background:#16203a;color:#e8ecf4;border:1px solid #33507f;border-radius:8px;padding:8px;margin:4px 4px 10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #223254;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{cursor:pointer;color:#9fb0cc}.pos{color:#4ade80}.neg{color:#f87171}.card{background:#16203a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.warn{color:#fbbf24}canvas{width:100%;height:260px;background:#101a30;border-radius:12px}.small{font-size:12px;color:#9fb0cc}</style></head><body>
+<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px;background:#16203a}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0cc;font-size:13px}nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}button{background:#1d2a47;color:#e8ecf4;border:1px solid #33507f;border-radius:10px;padding:8px 12px;font-size:14px}button.on{background:#2f6fed}main{padding:0 16px 40px}input,select{background:#16203a;color:#e8ecf4;border:1px solid #33507f;border-radius:8px;padding:8px;margin:4px 4px 10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #223254;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{cursor:pointer;color:#9fb0cc}.pos{color:#4ade80}.neg{color:#f87171}.card{background:#16203a;border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}.warn{color:#fbbf24}canvas{width:100%;height:260px;background:#101a30;border-radius:12px}.small{font-size:12px;color:#9fb0cc}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.form label{font-size:13px;color:#9fb0cc;display:block}.form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}.big{font-size:22px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350}.warnrow{color:#fbbf24}</style></head><body>
 <header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
@@ -10,7 +10,56 @@ const fmt=(x,d=2)=>x==null||isNaN(x)?"—":Number(x).toLocaleString("ru-RU",{max
 const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="";
-const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["paper","Проверка"],["about","Как читать"]];
+const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
+const PF_KEY="aktsii-my-portfolio-v1";
+let PF=loadPF(),editIdx=-1;
+function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));if(p&&Array.isArray(p.positions))return{positions:p.positions,period:p.period||"half"}}catch(e){}return{positions:[],period:"half"}}
+function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
+function posValue(p){if(p.amount>0)return p.amount;if(p.qty>0&&p.priceEur>0)return p.qty*p.priceEur;return 0}
+function addPos(){const t=$("#pf-ticker").value.trim().toUpperCase();if(!t){alert("Введи тикер, например AAPL или SAP.DE");return}
+ const num=id=>{const v=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(v)||v<0?0:v};
+ const p={ticker:t,amount:num("pf-amount"),qty:num("pf-qty"),priceEur:num("pf-price"),target:num("pf-target")};
+ if(posValue(p)<=0){alert("Введи сумму в евро, или количество и цену одной акции в евро.");return}
+ if(editIdx>=0){PF.positions[editIdx]=p;editIdx=-1}else{const ex=PF.positions.findIndex(x=>x.ticker===t);if(ex>=0)PF.positions[ex]=p;else PF.positions.push(p)}
+ savePF();render()}
+function delPos(i){if(confirm("Удалить позицию "+PF.positions[i].ticker+"?")){PF.positions.splice(i,1);editIdx=-1;savePF();render()}}
+function editPos(i){editIdx=i;render();window.scrollTo(0,0)}
+function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
+function myPortfolio(){const pos=PF.positions,total=pos.reduce((s,p)=>s+posValue(p),0);
+ const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
+ const e=editIdx>=0?pos[editIdx]:null;
+ const periods=[["month","Раз в месяц"],["quarter","Раз в квартал"],["half","Раз в полгода"],["year","Раз в год"],["threshold","По порогу отклонения"]];
+ let h=`<div class="card"><b>Мой портфель</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
+ <b>${e?"Изменить позицию "+esc(e.ticker):"Добавить позицию"}</b>
+ <div class="form">
+ <div><label>Тикер<input id="pf-ticker" placeholder="AAPL или SAP.DE" value="${e?esc(e.ticker):""}" autocapitalize="characters"></label></div>
+ <div><label>Сумма сейчас, €<input id="pf-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="1000" value="${e&&e.amount?e.amount:""}"></label></div>
+ <div><label>Количество акций (необязательно)<input id="pf-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10" value="${e&&e.qty?e.qty:""}"></label></div>
+ <div><label>Цена одной акции, € (если нет суммы)<input id="pf-price" type="number" inputmode="decimal" min="0" step="any" placeholder="150" value="${e&&e.priceEur?e.priceEur:""}"></label></div>
+ <div><label>Целевая доля, % (необязательно)<input id="pf-target" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="равные доли" value="${e&&e.target?e.target:""}"></label></div>
+ </div>
+ <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
+ ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
+ <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Живых котировок здесь нет: сумма в евро — та, что ты ввёл, обновляй её вручную при проверке портфеля.</div></div>`;
+ if(!pos.length){h+=`<div class="card">Портфель пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`;return h}
+ h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
+ ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
+ <div class="form"><div><label>Периодичность ребалансировки<select onchange="PF.period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${PF.period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
+ <div class="small">Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
+ const rows=pos.map((p,i)=>{const v=posValue(p),share=total?v/total*100:0;
+  const target=anyTarget?(p.target||0):100/pos.length,dev=share-target,trade=total*target/100-v,info=scanInfo(p.ticker);
+  return`<tr><td><b>${esc(p.ticker)}</b>${info?`<div class="small">${esc(info.name)}</div>`:""}${p.qty?`<div class="small">${fmt(p.qty)} шт.</div>`:""}</td>
+  <td>${fmt(v)} €</td><td>${fmt(share,1)}%</td><td>${fmt(target,1)}%</td>
+  <td class="${Math.abs(dev)>=5?"warnrow":""}">${dev>=0?"+":""}${fmt(dev,1)} п.п.</td>
+  <td>${Math.abs(trade)<1?"—":(trade>0?"докупить ":"продать ")+fmt(Math.abs(trade))+" €"}</td>
+  <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
+  <td><button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
+ h+=`<div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
+ <div class="card"><button onclick="copyPF()">Скопировать резервную копию</button>
+ <div class="small" style="margin-top:8px">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
+ return h}
 function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")}
 function table(rows,cols){
  let r=rows.filter(c=>!query||(c.ticker+" "+c.name+" "+(c.sector||"")).toLowerCase().includes(query));
@@ -27,6 +76,7 @@ function render(){nav();const m=$("#main");
  else if(tab==="growth"){m.innerHTML=`<div class="card">Компании вне S&P 500, просканировано ${D.growthScanned}. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Смотри риски в живой версии и не вкладывай в одну такую компанию большую долю.</div>`+
   table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
  else if(tab==="port"){m.innerHTML=`<div class="card"><b>Базовый ETF-портфель:</b> QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п.<br>2014–2026: $10 000 → $49 434, +13,18% в год, просадка −26,1%. S&P 500: $46 932, +12,68% в год, просадка −33,7%.<br><br><b>Портфель компаний</b> (равные доли): Berkshire Hathaway, Microsoft, Apple, Alphabet, Costco, Waste Management, Home Depot, Visa, Mastercard, P&G, McDonald's, Eli Lilly.<br>2014–2026: $10 000 → $96 879, +19,24% в год, просадка −28,7%. <span class="warn">Компании выбраны задним числом — в будущем такой доходности ждать нельзя.</span><br><br>Проверенные улучшения: тренд-фильтр вредит (+11,12%), контроль волатильности спокойнее, но доходность ниже (+10,78%, просадка −22,8%).</div><canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&P 500. Прошлый результат не гарантирует будущий.</div>`;draw()}
+ else if(tab==="mine"){m.innerHTML=myPortfolio()}
  else if(tab==="paper"){m.innerHTML=`<div class="card"><b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). В живой версии он сам двигается с каждым дневным сканом и ребалансируется примерно раз в месяц. Здесь — состав на старте, по $666,67 в каждую позицию.</div><div style="overflow-x:auto"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки $</th></tr>${D.paper.map(p=>`<tr><td><b>${p[0]}</b></td><td style="text-align:left">${p[1]}</td><td>${fmt(p[2])}</td></tr>`).join("")}</table></div>`}
  else{m.innerHTML=`<div class="card"><b>Как читать цифры</b><br>P/E — цена к прибыли, ниже обычно дешевле. P/B — цена к балансовой стоимости. FCF доходность — свободный денежный поток к цене. ROE — отдача на капитал. Долг/EBITDA выше 3–4 — осторожно. Запас прочности — модельная оценка, а не обещание: справедливая цена по DCF очень чувствительна к допущениям.<br><br><b>Правила</b><br>• Дешёвые акции могут упасть до нуля. Проверяй долг, денежный поток и размытие акций.<br>• Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.<br>• Доход в Германии нужно декларировать. Для покупки из Германии смотри UCITS-аналоги ETF в живой версии.<br>• Никаких гарантий обогнать рынок нет. Это инструмент изучения, а не финансовый совет.</div>`}
 }
