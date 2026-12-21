@@ -13,8 +13,19 @@ let tab="value",sortKey="score",sortDir=-1,query="";
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
 const PF_KEY="aktsii-my-portfolio-v1";
 let PF=loadPF(),editIdx=-1;
-function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));if(p&&Array.isArray(p.positions))return{positions:p.positions,period:p.period||"half"}}catch(e){}return{positions:[],period:"half"}}
+function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.period=x.period||"half"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;return p}
+ if(p&&Array.isArray(p.positions))return{portfolios:[{id:"main",name:"Основной",positions:p.positions,period:p.period||"half"}],active:"main"}}catch(e){}
+ return{portfolios:[{id:"main",name:"Основной",positions:[],period:"half"}],active:"main"}}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
+function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
+function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
+function newPF(){const name=prompt("Название нового портфеля, например Эксперимент или Пенсия:");if(!name||!name.trim())return;
+ const id="pf"+Date.now();PF.portfolios.push({id:id,name:name.trim(),positions:[],period:"half"});PF.active=id;editIdx=-1;savePF();render()}
+function renamePF(){const c=cur();const name=prompt("Новое название портфеля:",c.name);if(!name||!name.trim())return;c.name=name.trim();savePF();render()}
+function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
+ if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
+ PF.portfolios=PF.portfolios.filter(x=>x.id!==c.id);PF.active=PF.portfolios[0].id;editIdx=-1;savePF();render()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
 function posValue(p){if(p.amount>0)return p.amount;if(p.qty>0&&p.priceEur>0)return p.qty*p.priceEur;return 0}
@@ -22,16 +33,18 @@ function addPos(){const t=$("#pf-ticker").value.trim().toUpperCase();if(!t){aler
  const num=id=>{const v=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(v)||v<0?0:v};
  const p={ticker:t,amount:num("pf-amount"),qty:num("pf-qty"),priceEur:num("pf-price"),target:num("pf-target")};
  if(posValue(p)<=0){alert("Введи сумму в евро, или количество и цену одной акции в евро.");return}
- if(editIdx>=0){PF.positions[editIdx]=p;editIdx=-1}else{const ex=PF.positions.findIndex(x=>x.ticker===t);if(ex>=0)PF.positions[ex]=p;else PF.positions.push(p)}
+ if(editIdx>=0){cur().positions[editIdx]=p;editIdx=-1}else{const ex=cur().positions.findIndex(x=>x.ticker===t);if(ex>=0)cur().positions[ex]=p;else cur().positions.push(p)}
  savePF();render()}
-function delPos(i){if(confirm("Удалить позицию "+PF.positions[i].ticker+"?")){PF.positions.splice(i,1);editIdx=-1;savePF();render()}}
+function delPos(i){if(confirm("Удалить позицию "+cur().positions[i].ticker+"?")){cur().positions.splice(i,1);editIdx=-1;savePF();render()}}
 function editPos(i){editIdx=i;render();window.scrollTo(0,0)}
 function copyPF(){const txt=JSON.stringify(PF);if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert("Резервная копия скопирована. Сохрани её в заметки."));else prompt("Скопируй резервную копию:",txt)}
-function myPortfolio(){const pos=PF.positions,total=pos.reduce((s,p)=>s+posValue(p),0);
+function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
  const e=editIdx>=0?pos[editIdx]:null;
  const periods=[["month","Раз в месяц"],["quarter","Раз в квартал"],["half","Раз в полгода"],["year","Раз в год"],["threshold","По порогу отклонения"]];
- let h=`<div class="card"><b>Мой портфель</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
+ const pfBtns=PF.portfolios.map(x=>`<button class="${x.id===PF.active?"on":""}" onclick="switchPF('${x.id}')">${esc(x.name)}</button>`).join(" ");
+ let h=`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
+ <button onclick="renamePF()">Переименовать «${esc(cur().name)}»</button> <button class="del" onclick="deletePF()">Удалить «${esc(cur().name)}»</button><br><br><b>Портфель «${esc(cur().name)}»</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
  <b>${e?"Изменить позицию "+esc(e.ticker):"Добавить позицию"}</b>
  <div class="form">
  <div><label>Тикер<input id="pf-ticker" placeholder="AAPL или SAP.DE" value="${e?esc(e.ticker):""}" autocapitalize="characters"></label></div>
@@ -43,10 +56,10 @@ function myPortfolio(){const pos=PF.positions,total=pos.reduce((s,p)=>s+posValue
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
  <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Живых котировок здесь нет: сумма в евро — та, что ты ввёл, обновляй её вручную при проверке портфеля.</div></div>`;
- if(!pos.length){h+=`<div class="card">Портфель пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`;return h}
+ if(!pos.length){h+=`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`;return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
- <div class="form"><div><label>Периодичность ребалансировки<select onchange="PF.period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${PF.period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
+ <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
  <div class="small">Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
  const rows=pos.map((p,i)=>{const v=posValue(p),share=total?v/total*100:0;
   const target=anyTarget?(p.target||0):100/pos.length,dev=share-target,trade=total*target/100-v,info=scanInfo(p.ticker);
