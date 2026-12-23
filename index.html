@@ -170,7 +170,7 @@ function importBrokerCSV(txt){
   else if(c==='"')q=true;else if(c===delim){out.push(cur);cur=""}else cur+=c}
   out.push(cur);return out.map(x=>x.trim().replace(/^"|"$/g,""))};
  const head=split(lines[0]).map(x=>x.toLowerCase());
- const col=(...names)=>{for(const n of names){const i=head.findIndex(h=>h===n||h.includes(n));if(i>=0)return i}return -1};
+ const col=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}for(const n of names){const i=head.findIndex(h=>h.includes(n));if(i>=0)return i}return -1};
  const ci={date:col("date","datum","datetime"),cat:col("category","kategorie"),type:col("type","typ","transaction type","buchungsart"),
   name:col("name","security","wertpapier","bezeichnung"),sym:col("symbol","isin","ticker","wkn"),
   shares:col("shares","quantity","anzahl","stück","stueck","units"),amount:col("amount","betrag","value","gesamtbetrag")};
