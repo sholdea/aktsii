@@ -412,12 +412,18 @@ function goalCard(){const{total}=recRows();const g=cur().goal||{amount:0,year:0}
  <div class="form"><div><label>Сумма цели, €<input id="goal-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="150000" value="${g.amount||""}"></label></div>
  <div><label>Год<input id="goal-year" type="number" inputmode="numeric" min="${cy}" max="2100" step="1" placeholder="2030" value="${g.year||""}"></label></div></div>
  <button class="on" onclick="setGoal()">Сохранить цель</button><div style="margin-top:10px">${body}</div></div>`}
+function taxLimit(){const x=cur().tax||{};return x.limit>0?x.limit:(x.married?2000:1000)}
 function setTaxUsed(v){const n=parseFloat(String(v).replace(",","."));
- cur().tax={used:isNaN(n)||n<0?0:Math.min(1000,n),year:new Date().getFullYear()};savePF();render()}
+ const old=cur().tax||{};cur().tax={used:isNaN(n)||n<0?0:Math.min(taxLimit(),n),year:new Date().getFullYear(),married:!!old.married};savePF();render()}
+function setTaxMarried(m){const old=cur().tax||{};cur().tax={used:Math.min(old.used||0,m?2000:1000),year:new Date().getFullYear(),married:!!m,country:"DE",limit:m?2000:1000};savePF();render()}
+function setTaxCountry(c){const old=cur().tax||{};const limits={DE:old.married?2000:1000,AT:0,CH:0,OTHER:0};
+ cur().tax={used:old.used||0,year:new Date().getFullYear(),married:!!old.married,country:c,limit:limits[c]||0};savePF();render()}
+function setTaxLimit(v){const n=parseFloat(String(v).replace(",","."));const old=cur().tax||{};
+ cur().tax={used:old.used||0,year:new Date().getFullYear(),married:!!old.married,country:old.country||"OTHER",limit:isNaN(n)||n<0?0:n};savePF();render()}
 function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFullYear(),month=now.getMonth()+1;
  let tax=cur().tax||{used:0,year:cy};
  if(tax.year!==cy)tax={used:0,year:cy};
- const remaining=Math.max(0,1000-(tax.used||0));
+ const limit=tax.limit>0?tax.limit:(tax.married?2000:1000);const country=tax.country||"DE";const remaining=Math.max(0,limit-(tax.used||0));
  const over=rows.filter(r=>r.trade<-1).sort((a,b)=>b.dev-a.dev);
  const bad=rows.filter(r=>Math.abs(r.dev)>=5);
  let sell;
@@ -431,8 +437,8 @@ function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFu
   (over.length&&remaining>0?`<br>Если хочешь использовать необлагаемый минимум до конца года, кандидат на продажу — <b>${over[0].ticker}</b>, самая перевешенная позиция, но только если по ней есть прибыль и льгота ещё не использована. Размер продажи подбирай по прибыли из налогового отчёта брокера, а не по сумме позиции.`:"");
  const remind=(month>=11&&remaining>0)?`<div class="alert" style="margin:10px 0"><b>⚠ Напоминание:</b> сейчас ${month===11?"ноябрь":"декабрь"}, а необлагаемый минимум использован не полностью, осталось ${fmt(remaining)} €. Неиспользованная льгота на следующий год не переносится. Проверь в Trade Republic налоговый отчёт, есть ли прибыль, которую имеет смысл зафиксировать до конца года.</div>`:"";
  return `<div class="card"><b>🧾 Налог и что продать</b><br>
- Необлагаемый минимум (Freibetrag) в Германии: <b>1 000 € в год</b> на доход от капитала для одного человека.
- <div class="form"><div><label>Уже использовано в ${cy} году, €<input type="number" inputmode="decimal" min="0" max="1000" step="any" value="${tax.used||0}" onchange="setTaxUsed(this.value)"></label></div></div>
+ Необлагаемый минимум зависит от страны. Германия, Sparer-Pauschbetrag § 20 Abs. 9 EStG: <b>1 000 € в год</b> на человека, <b>2 000 €</b> супругам при совместной декларации. В Австрии и Швейцарии такого общего минимума нет. Другая страна: введи свой минимум вручную ниже.
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="${country==="DE"?"on":""}" onclick="setTaxCountry('DE')">Германия</button><button class="${country==="AT"?"on":""}" onclick="setTaxCountry('AT')">Австрия</button><button class="${country==="CH"?"on":""}" onclick="setTaxCountry('CH')">Швейцария</button><button class="${country==="OTHER"?"on":""}" onclick="setTaxCountry('OTHER')">Другая страна</button></div>${country==="DE"?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="${tax.married?"":"on"}" onclick="setTaxMarried(false)">Один человек: 1 000 €</button><button class="${tax.married?"on":""}" onclick="setTaxMarried(true)">Супруги совместно: 2 000 €</button></div>`:""}<div class="form"><div><label>Необлагаемый минимум в год, €<input type="number" inputmode="decimal" min="0" step="any" value="${limit}" onchange="setTaxLimit(this.value)"></label></div></div><div class="form"><div><label>Уже использовано в ${cy} году, €<input type="number" inputmode="decimal" min="0" max="${limit}" step="any" value="${tax.used||0}" onchange="setTaxUsed(this.value)"></label></div></div>
  Осталось льготы: <b>${fmt(remaining)} €</b>. Посмотреть использованную сумму можно в налоговом отчёте брокера.
  ${remind}<div style="margin-top:10px">${sell}</div>
  <div class="small" style="margin-top:8px">Льгота применяется к налогооблагаемой прибыли после льгот и зачёта убытков, а не к сумме продажи, поэтому точный налог приложение не считает. Продажа ради льготы имеет смысл только если есть прибыль и льгота не использована; учитывай спред и комиссии. Это не налоговая консультация.</div></div>`}
@@ -519,7 +525,7 @@ function render(){nav();const m=$("#main");if(!D)return;
 Важно: американские ETF QQQ, MTUM, SCHD, USMV из Германии напрямую не купить, для них даны европейские UCITS-аналоги с ISIN. Отдельные американские компании купить можно. Прошлая доходность не обещание будущей, компании портфеля выбраны задним числом.<br><br>
 <b>4. Мой портфель</b><br>
 Твои позиции, доли и сравнение с рекомендуемыми 35% VWCE / 25% золото PPFB / 40% XDWT. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
-Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Что купить сейчас» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Freibetrag €1 000 и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
+Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Что купить сейчас» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Sparer-Pauschbetrag €1 000 одному человеку и €2 000 супругам при совместной декларации и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
 Как работать: новые деньги направляй туда, где доля ниже цели. Ребалансировка раз в полгода, если отклонение больше 5 процентных пунктов. Не проверяй портфель каждый день, это ведёт к лишним сделкам.<br><br>
 <b>5. Проверка</b><br>
 Бумажный портфель на виртуальные $10 000 с 15 декабря 2026 года по сигналам приложения против S&P 500. Здесь видно честно, работают ли сигналы вперёд, а не на истории. Пока проверка отстаёт от индекса, сигналы рейтинга это список для изучения, а не покупка.<br><br>
@@ -530,7 +536,7 @@ P/E — цена к прибыли, ниже обычно дешевле. P/B �
 • Не клади больше 5% в одну компанию и больше 10% в «Потенциал» суммарно.<br>
 • Покупай регулярно, а не всё в один день. Пропустил месяц, докупи по совету приложения в момент покупки.<br>
 • Ребалансировка держит риск под контролем, сама прибыль не создаёт.<br>
-• Следи за расходами ETF и налогами Германии, доход нужно декларировать, Freibetrag €1 000 в год.<br>
+• Следи за расходами ETF и налогами Германии, доход нужно декларировать, Sparer-Pauschbetrag €1 000 в год на человека, €2 000 супругам совместно.<br>
 • Дешёвые акции могут упасть до нуля. Проверяй долг, денежный поток и размытие акций.<br>
 • Никаких гарантий обогнать рынок нет. Это инструмент изучения, а не финансовый совет.</div>`}
 }
