@@ -519,7 +519,7 @@ def validate(data, prev):
         problems.append("дата скана не сегодняшняя")
     return problems
 
-PORTFOLIO_SYMBOLS = ["VWCE.DE", "PPFB.DE", "XDWT.DE", "SXR8.DE"]
+PORTFOLIO_SYMBOLS = ["VWCE.DE","PPFB.DE","XDWT.DE","SXR8.DE","AGGH.AS","VHYL.L","QQQ","MTUM","SCHD","USMV","GLD","TLT","BRK-B","MSFT","AAPL","GOOGL","COST","WM","HD","V","MA","PG","MCD","LLY"]
 
 def portfolio_history():
     """Daily EUR price history for the owner's ETF portfolio vs S&P 500.
