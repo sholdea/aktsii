@@ -93,8 +93,8 @@ const READY_PORTFOLIOS=[
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
- if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2026-12-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2026-12-23"}],active:"main"})}catch(e){}
  return {portfolios:[{id:"main",name:"Осторожный",positions:READY_PORTFOLIOS[0].positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)}],active:"main"}}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
@@ -102,7 +102,7 @@ function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
 function newPF(){pfForm="new";render();const i=$("#pf-name");if(i)i.focus()}
 function renamePF(){pfForm="rename";render();const i=$("#pf-name");if(i){i.focus();i.select()}}
 function savePFName(){const i=$("#pf-name");const name=i?i.value.trim():"";if(!name){alert("Введи название портфеля.");return}
- if(pfForm==="new"){const id="pf"+Date.now();PF.portfolios.push({id:id,name:name,positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:"2024-09-23"});PF.active=id}
+ if(pfForm==="new"){const id="pf"+Date.now();PF.portfolios.push({id:id,name:name,positions:[],purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:"2026-12-23"});PF.active=id}
  else cur().name=name;
  pfForm=null;editIdx=-1;savePF();render()}
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
@@ -298,10 +298,10 @@ function pfWeights(){
  return{items:pos.map((x,i)=>({ticker:x.ticker,sym:symMap[x.ticker]||x.ticker,w:w[i]/sum,target:(x.target||0)/100})).filter(x=>x.w>0),src}}
 function pfChartCard(){
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["start","С моего старта"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
- const sd=cur().startDate||"2024-09-23";
+ const sd=cur().startDate||"2026-12-23";
  return `<div class="card"><b>Теперешний портфель, рекомендация и S&amp;P 500</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
- <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2024-09-23';savePF();render()"></label></div></div>
+ <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2026-12-23';savePF();render()"></label></div></div>
  <div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
  <div class="small" id="pf-note" style="margin-top:8px"></div>
@@ -319,7 +319,7 @@ function pfSeries(){
  let start=0;
  if(pfRange!=="all"){
   let cut;
-  if(pfRange==="start")cut=cur().startDate||"2024-09-23";
+  if(pfRange==="start")cut=cur().startDate||"2026-12-23";
   else{const last=new Date(rows[rows.length-1].d+"T00:00:00Z");
    if(pfRange==="1d")last.setUTCDate(last.getUTCDate()-1);
    else if(pfRange==="1m")last.setUTCMonth(last.getUTCMonth()-1);
