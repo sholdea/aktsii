@@ -661,7 +661,7 @@ function render(){nav();const m=$("#main");if(!D)return;
  else if(tab==="paper"){const pc=D.paperCurrent;
   const head=pc&&pc.total!=null?`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, равные доли по $666,67.<br>
   <span class="big">${fmt(pc.total)} $</span> <b class="${cls(pc.returnPct)}">${pc.returnPct>=0?"+":""}${fmt(pc.returnPct,1)}%</b> с ${fmtDate(pc.start)} по ${fmtDate(pc.updated)} (цены обновляет ежедневный робот).<br>
-  S&P 500 (SPY): ${fmt(pc.spyStart)} $ → ${fmt(pc.spyNow)} $, <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b> за тот же срок.`
+  S&P 500: те же $10 000 превратились в ${fmt(10000*(1+pc.spyReturnPct/100))} $, <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b> за тот же срок. SPY это ETF на S&P 500, одна акция ${fmt(pc.spyStart)} $ → ${fmt(pc.spyNow)} $.`
   :`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Текущий результат пока не посчитан: нет свежих цен.`;
   const rows=pc&&pc.positions?pc.positions.map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} $</td><td>${r.now?fmt(r.now)+" $":"—"}</td><td>${r.value?fmt(r.value)+" $":"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("")
   :D.paper.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td><td>${fmt(r[2])} $</td><td>—</td><td>—</td><td>—</td></tr>`).join("");
