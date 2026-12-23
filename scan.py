@@ -480,7 +480,7 @@ def paper_update(prev_paper):
         "spyStart": PAPER_SPY_START, "spyNow": spy_now,
         "spyReturnPct": (round((spy_now / PAPER_SPY_START - 1) * 100, 2)
                          if spy_now else None),
-        "missing": missing, "positions": rows,
+        "missing": missing, "positions": rows, "history": (prev_history + [{"date": date.today().isoformat(), "total": round(total,2) if not missing else None, "spy": round(PAPER_TOTAL*spy_now/PAPER_SPY_START,2) if spy_now else None}])[-400:] if "prev_history" in dir() else [{"date": PAPER_START, "total": PAPER_TOTAL, "spy": PAPER_TOTAL}, {"date": date.today().isoformat(), "total": round(total,2) if not missing else None, "spy": round(PAPER_TOTAL*spy_now/PAPER_SPY_START,2) if spy_now else None}],
     }
 
 def validate(data, prev):
