@@ -365,7 +365,10 @@ function drawAccountChart(){
  const note=document.getElementById("acct-note");
  if(!purch.length){if(note)note.textContent="Загрузи CSV истории брокера, и здесь появится история твоего счёта.";return}
  const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
- const dates=PH.dates.filter(d=>d>=purch[0].date);
+ let dates=PH.dates.filter(d=>d>=purch[0].date);
+ const daysMap={"1d":1,"1m":30,"3m":90,"6m":180,"1":365,"3":1095,"5":1825};
+ if(daysMap[pfRange]){const cut=new Date(dates[dates.length-1]);cut.setDate(cut.getDate()-daysMap[pfRange]);dates=dates.filter(d=>d>=cut.toISOString().slice(0,10))}
+ if(pfRange==="start"&&cur().startDate)dates=dates.filter(d=>d>=cur().startDate);
  const invested=[],value=[];
  dates.forEach(d=>{
   let inv=0;const qty={};
