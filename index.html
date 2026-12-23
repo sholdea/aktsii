@@ -252,7 +252,7 @@ function pfChartCard(){
  const sd=cur().startDate||"2024-09-23";
  return `<div class="card"><b>Теперешний портфель, рекомендация и S&amp;P 500</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
- <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2024-09-23';savePF();if(pfRange==='start')render()"></label></div></div>
+ <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2024-09-23';savePF();render()"></label></div></div>
  <div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
  <div class="small" id="pf-note" style="margin-top:8px"></div>
@@ -463,6 +463,14 @@ function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFu
  Осталось льготы: <b>${fmt(remaining)} €</b>. Посмотреть использованную сумму можно в налоговом отчёте брокера.
  ${remind}<div style="margin-top:10px">${taxSellAdvice(remaining)}</div><div style="margin-top:10px">${sell}</div>
  <div class="small" style="margin-top:8px">Льгота применяется к налогооблагаемой прибыли после льгот и зачёта убытков, а не к сумме продажи, поэтому точный налог приложение не считает. Продажа ради льготы имеет смысл только если есть прибыль и льгота не использована; учитывай спред и комиссии. Это не налоговая консультация.</div></div>`}
+
+function rebalanceNote(){const per=cur().period||"half";
+ if(per==="threshold")return "<b>Следующая ребалансировка:</b> по порогу, когда доля отклонится на 5 процентных пунктов и больше.";
+ const months={month:1,quarter:3,half:6,year:12}[per]||6;
+ const base=cur().periodSetAt?new Date(cur().periodSetAt+"T12:00:00"):new Date();
+ const next=new Date(base);next.setMonth(next.getMonth()+months);
+ const label={month:"раз в месяц",quarter:"раз в квартал",half:"раз в полгода",year:"раз в год"}[per];
+ return `<b>Следующая ребалансировка:</b> ${next.toLocaleDateString("ru-RU")} (${label}, отсчёт от ${base.toLocaleDateString("ru-RU")}).`}
 function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
  const e=editIdx>=0?pos[editIdx]:null;
@@ -486,8 +494,8 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  if(!pos.length){h+=recCard()+backupCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  ${anyTarget&&Math.abs(targetSum-100)>0.5?`<br><span class="warn">Сумма целевых долей ${fmt(targetSum,1)}%, а не 100%. Отклонения посчитаны от введённых целей как есть.</span>`:""}
- <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;savePF()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
- <div class="small">Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
+ <div class="form"><div><label>Периодичность ребалансировки<select onchange="cur().period=this.value;cur().periodSetAt=new Date().toISOString().slice(0,10);savePF();render()">${periods.map(p=>`<option value="${p[0]}" ${cur().period===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label></div></div>
+ <div class="small">${rebalanceNote()} Рекомендация: ребалансировка раз в полгода и дополнительно при отклонении доли на 5 процентных пунктов и больше. Ребалансировка держит риск под контролем, сама по себе прибыль не создаёт.</div></div>`;
  h+=recCard();
  h+=goalCard()+taxCard();
  h+=pfChartCard();
