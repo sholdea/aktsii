@@ -36,7 +36,7 @@ body.light .okbox{background:#dcfce7;color:#166534}
 .prefs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:700px){main{padding:0 10px 32px}table{font-size:12px}th,td{padding:6px 5px}button{padding:9px 10px}.card{padding:12px}}
 </style></style></head><body>
-<header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div><div class="prefs" id="prefs"></div><button onclick="location.reload()" style="margin-top:8px">↻ Показать свежие данные</button></header>
+<header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div><div class="prefs" id="prefs"></div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
 let D=null;
@@ -48,7 +48,7 @@ let tab="value",sortKey="score",sortDir=-1,query="";
 const PREF_KEY="aktsii-prefs-v1";
 let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
 function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="light");document.body.classList.toggle("big",!!PREFS.big);
- const el=document.getElementById("prefs");if(el)el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><button class="${PREFS.big?"on":""}" onclick="PREFS.big=!PREFS.big;savePrefs()">Крупный шрифт</button>`}
+ const el=document.getElementById("prefs");if(el)el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><button class="${PREFS.big?"on":""}" onclick="PREFS.big=!PREFS.big;savePrefs()">Крупный шрифт</button><button onclick="location.reload()">↻ Показать свежие данные</button>`}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}applyPrefs();if(tab==="mine")drawPFChart()}
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
