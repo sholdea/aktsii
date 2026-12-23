@@ -679,7 +679,7 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const sel0=chartSel();const all=[...s.spy];if(sel0.includes("base"))all.push(...s.etf);if(sel0.includes("companies"))all.push(...s.comp);let mn=Math.min(...all),mx=Math.max(...all);mn=Math.min(mn,9000);mx=Math.max(mx,22000);
+ const sel0=chartSel();const all=[...s.spy];if(sel0.includes("base"))all.push(...s.etf);if(sel0.includes("companies"))all.push(...s.comp);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.08||500;mn-=pad;mx+=pad;
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
