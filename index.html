@@ -304,7 +304,7 @@ function pfChartCard(){
  <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2026-12-23';savePF();render()"></label></div></div>
  <div class="small" style="margin:8px 0">Как читать график: это не твои евро, а рост условных 100 в начале периода. Линия на 215 означает: вложенные 100 превратились в 215, рост +115%. Реальная сумма портфеля видна в позициях выше. График нужен для сравнения доходности с S&amp;P 500.</div><div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
- <div class="small" id="pf-note" style="margin-top:8px"></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Голубая линия — внесено, зелёная — стоимость портфеля. Разница между линиями — прибыль или убыток.</div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div>
+ <div class="small" id="pf-note" style="margin-top:8px"></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Голубая линия — внесено, зелёная — стоимость портфеля. Разница между линиями — прибыль или убыток.</div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Голубая линия — внесено, зелёная — стоимость портфеля. Разница между линиями — прибыль или убыток.</div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div>
  <div class="small" style="margin-top:6px">10 лет честно не показываем: VWCE появился в 2019 году, золото PPFB на Xetra — в июле 2021 года, поэтому точное сравнение всех трёх ETF возможно максимум за 5 лет, а «Всё» — с июля 2021 года.</div></div>`}
 function pfSeries(){
  if(!PH||!PH.dates)return null;
@@ -340,6 +340,32 @@ function pfSeries(){
  const rec=build(recSyms,recW);
  const spy=r.map(row=>100*row.b/r[0].b);
  return{dates:r.map(x=>x.d),port,spy,rec,items,src}}
+function drawAccountChart(){
+ const c=document.getElementById("acctch");if(!c||!PH||!PH.dates)return;
+ const purch=(cur().purchases||[]).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
+ const note=document.getElementById("acct-note");
+ if(!purch.length){if(note)note.textContent="Загрузи CSV истории брокера, и здесь появится история твоего счёта.";return}
+ const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
+ const dates=PH.dates.filter(d=>d>=purch[0].date);
+ const invested=[],value=[];
+ dates.forEach(d=>{
+  let inv=0;const qty={};
+  purch.filter(x=>x.date<=d).forEach(x=>{inv+=x.type==="sell"?-x.amount:x.amount;qty[x.ticker]=(qty[x.ticker]||0)+(x.type==="sell"?-x.shares:x.shares)});
+  invested.push(inv);
+  let val=0;const idx=PH.dates.indexOf(d);
+  Object.entries(qty).forEach(([tk,q])=>{const sym=symMap[tk]||tk;const px=PH.series[sym]?PH.series[sym][idx]:null;if(px&&q>0)val+=q*px});
+  value.push(val)});
+ const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
+ const x=c.getContext("2d");x.scale(dpr,dpr);
+ const L=64,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
+ const all=[...invested,...value,0];let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.08||100;mn-=pad;mx+=pad;
+ const X=i=>L+i/(dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
+ x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" €",L-6,y+4)}
+ x.textAlign="center";[0,0.5,1].forEach(f=>{const i=Math.round(f*(dates.length-1));x.fillText(dates[i].slice(0,7),Math.min(Math.max(X(i),L+24),L+iw-24),H-8)});
+ const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();arr.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()};
+ line(invested,"#38bdf8");line(value,"#4ade80");
+ if(note)note.textContent=`Внесено ${fmt(invested[invested.length-1])} €, стоимость по ценам скана ${fmt(value[value.length-1])} €, разница ${fmt(value[value.length-1]-invested[invested.length-1])} €.`}
 function drawPFChart(){
  const c=document.getElementById("pfch");if(!c)return;
  if(!PH&&D&&D.portfolioHistory)PH=D.portfolioHistory;
