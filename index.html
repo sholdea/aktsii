@@ -537,7 +537,7 @@ function render(){nav();const m=$("#main");if(!D)return;
   table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["netDebtEbitda","Долг/EBITDA",v=>fmt(v,1)]])}
  else if(tab==="growth"){m.innerHTML=`<div class="card"><b>Данные раздела: свежий скан от ${fmtDate(D.growthDate||D.scanDate)}</b>, цены и отчёты SEC обновляет тот же ежедневный робот, что и основной рейтинг. Обновлено компаний: ${D.growthScanned||(D.growth||[]).length} из известного списка ${D.growthUniverse||(D.growth||[]).length} (компании вне S&P 500; первоначальный широкий отбор был из 1 164 компаний, робот обновляет этот список, а не ищет новые).<br>Потенциал — сводная оценка роста выручки и прибыли, качества, дешевизны и импульса за 6 месяцев по данным одного годового отчёта. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Не вкладывай в одну такую компанию большую долю.</div>`+
   table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
- else if(tab==="port"){m.innerHTML=portfoliosCard();draw()}
+ else if(tab==="port"){m.innerHTML=readyPortfoliosCard()+portfoliosCard();draw()}
  else if(tab==="mine"){m.innerHTML=myPortfolio();drawPFChart()}
  else if(tab==="paper"){const pc=D.paperCurrent;
   const head=pc&&pc.total!=null?`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, равные доли по $666,67.<br>
@@ -594,6 +594,30 @@ function portSlice(){const daily=["1d","1m","3m","6m","1"].includes(portRange)&&
 function portStats(a,dates){const years=Math.max((new Date(dates[dates.length-1])-new Date(dates[0]))/31557600000,0.01);
  let peak=a[0],dd=0;for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}
  return{end:a[a.length-1],cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
+
+const READY_PORTFOLIOS=[
+ {id:"careful",name:"🛡 Осторожный",desc:"Меньше просадка, больше защиты.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:20},
+  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:30},
+  {ticker:"VHYL",name:"Vanguard FTSE All-World High Dividend Yield UCITS ETF",isin:"IE00B8GKDB10",target:10}]},
+ {id:"balanced",name:"⚖️ Сбалансированный",desc:"Рост и защита примерно поровну.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:50},
+  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:20},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:15},
+  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:15}]},
+ {id:"growth",name:"🚀 Рост",desc:"Больше прибыли на длинном сроке, просадка больше.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
+  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:35},
+  {ticker:"MTUM",name:"iShares Edge MSCI USA Momentum Factor UCITS ETF",isin:"IE00BD1F4N44",target:15},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:10}]}];
+function chooseReady(id){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)return;
+ if(!confirm("Добавить готовый портфель «"+r.name+"» в «Мой портфель»? Суммы введёшь сам, доли можно менять."))return;
+ const pid="pf"+Date.now();
+ PF.portfolios.push({id:pid,name:r.name.replace(/^[^\wА-Яа-я]+/,""),positions:r.positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)});
+ PF.active=pid;savePF();tab="my";render()}
+function readyPortfoliosCard(){return `<div class="card"><b>Готовые портфели для выбора</b><div class="small">Европейские UCITS с ISIN, целевые доли заданы, суммы вводит пользователь. Прошлый результат не гарантирует будущий, график против S&amp;P 500 выше.</div>`+
+ READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${esc(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+" ("+esc(x.isin)+")").join("<br>")}</div><button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Выбрать этот портфель</button></div>`).join("")+`</div>`}
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
