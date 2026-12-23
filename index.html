@@ -376,6 +376,8 @@ function drawAccountChart(){
   invested.push(inv);
   let val=0;const idx=PH.dates.indexOf(d);
   Object.entries(qty).forEach(([tk,q])=>{const sym=symMap[tk]||tk;let px=PH.series[sym]?PH.series[sym][idx]:null;if(!px&&PH.series[sym]){for(let j=idx;j>=0;j--){if(PH.series[sym][j]){px=PH.series[sym][j];break}}}if(px&&q>0)val+=q*px});
+  const known=new Set(Object.keys(symMap));
+  purch.filter(x=>x.date<=d&&!known.has(x.ticker)).forEach(x=>{val+=x.type==="sell"?-x.amount:x.amount});
   value.push(val)});
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
@@ -390,7 +392,7 @@ function drawAccountChart(){
  const spyPx=dates.map(d=>{let idx=PH.dates.indexOf(d),px=PH.series["SXR8.DE"][idx];while(!px&&idx>0){idx--;px=PH.series["SXR8.DE"][idx]}return px});
  const spyVal=dates.map((d,i)=>{let units=0;purch.filter(x=>x.date<=d).forEach(x=>{const px=PH.series["SXR8.DE"][PH.dates.indexOf(x.date)]||spyPx[i];units+=(x.type==="sell"?-x.amount:x.amount)/px});return units*spyPx[i]});
  line(spyVal,"#8a97ad");
- if(note)note.textContent=`Внесено ${fmt(invested[invested.length-1])} €, стоимость по ценам скана ${fmt(value[value.length-1])} €, разница ${fmt(value[value.length-1]-invested[invested.length-1])} €. Честно: стоимость считается только по бумагам, для которых есть цены в ежедневном скане. Закрытые позиции и бумаги без цены в зелёную линию не входят, поэтому в начале линии могут не совпадать.`}
+ if(note)note.textContent=`Внесено ${fmt(invested[invested.length-1])} €, стоимость по ценам скана ${fmt(value[value.length-1])} €, разница ${fmt(value[value.length-1]-invested[invested.length-1])} €. Бумаги без цены в скане считаются по сумме покупки, как наличные, поэтому линии начинаются в одной точке.`}
 function drawPFChart(){
  const c=document.getElementById("pfch");if(!c)return;
  if(!PH&&D&&D.portfolioHistory)PH=D.portfolioHistory;
