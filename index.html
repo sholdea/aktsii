@@ -157,6 +157,37 @@ function importPFFile(input){const f=input.files&&input.files[0];if(!f)return;
  r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
 function restorePFText(){restoreOpen=!restoreOpen;render();const t=$("#restore-text");if(t)t.focus()}
 function applyRestoreText(){const t=$("#restore-text");if(t&&t.value.trim())applyBackup(t.value.trim());else alert("Вставь текст резервной копии в поле выше.")}
+
+function importTRFile(input){const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{input.value="";try{importTR(String(r.result||""))}catch(e){alert("Не удалось прочитать CSV Trade Republic: "+e.message)}};
+ r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
+function importTR(txt){
+ const lines=txt.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim());
+ if(lines.length<2)throw new Error("пустой файл");
+ const split=s=>{const out=[];let cur="",q=false;for(let i=0;i<s.length;i++){const c=s[i];
+  if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;else if(c===","||c===";"){out.push(cur);cur=""}else cur+=c}
+  out.push(cur);return out.map(x=>x.trim())};
+ const head=split(lines[0]).map(x=>x.replace(/^"|"$/g,""));
+ const col=n=>head.indexOf(n);
+ const ci={date:col("date"),cat:col("category"),type:col("type"),name:col("name"),sym:col("symbol"),shares:col("shares"),amount:col("amount")};
+ if(ci.cat<0||ci.sym<0||ci.shares<0)throw new Error("это не Transaction export Trade Republic");
+ const ISIN={IE00BK5BQT80:["VWCE",35],IE00B4ND3602:["PPFB",25],IE00BM67HT60:["XDWT",40]};
+ const pos={},purch=[];let trades=0,skipped=0;
+ for(const line of lines.slice(1)){const v=split(line);
+  if(v[ci.cat]!=="TRADING")continue;
+  const m=ISIN[v[ci.sym]];if(!m){skipped++;continue}
+  const sh=parseFloat(v[ci.shares])||0,amt=Math.abs(parseFloat(v[ci.amount])||0);
+  if(!pos[m[0]])pos[m[0]]={ticker:m[0],name:v[ci.name]||m[0],isin:v[ci.sym],amount:0,qty:0,priceEur:0,target:m[1]};
+  pos[m[0]].qty+=sh;trades++;
+  purch.push({date:v[ci.date],ticker:m[0],amount:Math.round(amt*100)/100,type:v[ci.type]==="SELL"?"sell":"buy"})}
+ const positions=Object.values(pos).filter(x=>x.qty>0.000001);
+ if(!positions.length)throw new Error("сделок по VWCE, PPFB и XDWT в файле нет");
+ positions.forEach(x=>x.qty=Math.round(x.qty*1e6)/1e6);
+ const names=positions.map(x=>x.ticker+" "+x.qty+" шт.").join(", ");
+ if(!confirm("Импортировать историю Trade Republic? Сделок: "+trades+(skipped?", пропущено других бумаг: "+skipped:"")+". Позиции: "+names+". Текущий портфель «"+cur().name+"» будет заменён."))return;
+ cur().positions=positions;cur().purchases=purch;editIdx=-1;savePF();render();
+ alert("История Trade Republic импортирована: "+trades+" сделок, позиции "+names)}
 function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
  const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
  const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
@@ -167,7 +198,9 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
  <button class="on" onclick="exportPF()">Скачать копию файлом</button>
  <button onclick="copyPF()">Скопировать копию текстом</button>
  <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
- <button onclick="restorePFText()">Восстановить из текста</button></div>
+ <button onclick="restorePFText()">Восстановить из текста</button>
+ <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Импорт истории Trade Republic CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="importTRFile(this)"></label></div>
+ <br><span class="small">Trade Republic: профиль → Statements → Transaction export → период с первой покупки → Create. Файл обрабатывается только в этом браузере.</span>
  ${restoreOpen?`<div style="margin-top:12px"><label class="small">Вставь текст резервной копии:</label>
  <textarea id="restore-text" rows="5" placeholder="{&quot;portfolios&quot;:[...]}"></textarea>
  <button class="on" onclick="applyRestoreText()">Восстановить из этого текста</button></div>`:""}</div>`}
