@@ -159,35 +159,47 @@ function restorePFText(){restoreOpen=!restoreOpen;render();const t=$("#restore-t
 function applyRestoreText(){const t=$("#restore-text");if(t&&t.value.trim())applyBackup(t.value.trim());else alert("Вставь текст резервной копии в поле выше.")}
 
 function importTRFile(input){const f=input.files&&input.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{input.value="";try{importTR(String(r.result||""))}catch(e){alert("Не удалось прочитать CSV Trade Republic: "+e.message)}};
+ const r=new FileReader();r.onload=()=>{input.value="";try{importBrokerCSV(String(r.result||""))}catch(e){alert("Не удалось прочитать CSV: "+e.message)}};
  r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
-function importTR(txt){
+function importBrokerCSV(txt){
  const lines=txt.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim());
  if(lines.length<2)throw new Error("пустой файл");
+ const delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
  const split=s=>{const out=[];let cur="",q=false;for(let i=0;i<s.length;i++){const c=s[i];
   if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
-  else if(c==='"')q=true;else if(c===","||c===";"){out.push(cur);cur=""}else cur+=c}
-  out.push(cur);return out.map(x=>x.trim())};
- const head=split(lines[0]).map(x=>x.replace(/^"|"$/g,""));
- const col=n=>head.indexOf(n);
- const ci={date:col("date"),cat:col("category"),type:col("type"),name:col("name"),sym:col("symbol"),shares:col("shares"),amount:col("amount")};
- if(ci.cat<0||ci.sym<0||ci.shares<0)throw new Error("это не Transaction export Trade Republic");
+  else if(c==='"')q=true;else if(c===delim){out.push(cur);cur=""}else cur+=c}
+  out.push(cur);return out.map(x=>x.trim().replace(/^"|"$/g,""))};
+ const head=split(lines[0]).map(x=>x.toLowerCase());
+ const col=(...names)=>{for(const n of names){const i=head.findIndex(h=>h===n||h.includes(n));if(i>=0)return i}return -1};
+ const ci={date:col("date","datum","datetime"),cat:col("category","kategorie"),type:col("type","typ","transaction type","buchungsart"),
+  name:col("name","security","wertpapier","bezeichnung"),sym:col("symbol","isin","ticker","wkn"),
+  shares:col("shares","quantity","anzahl","stück","stueck","units"),amount:col("amount","betrag","value","gesamtbetrag")};
+ if(ci.sym<0||ci.shares<0)throw new Error("не нашла колонки ISIN/тикер и количество. Поддерживаются CSV Trade Republic, Scalable Capital, ING, DKB, comdirect, Flatex и похожие экспорты с датой, бумагой, количеством и суммой");
  const ISIN={IE00BK5BQT80:["VWCE",35],IE00B4ND3602:["PPFB",25],IE00BM67HT60:["XDWT",40]};
- const pos={},purch=[];let trades=0,skipped=0;
+ const num=s=>{let x=String(s||"").replace(/\s/g,"").replace(/€|EUR/g,"");
+  if(delim===";"&&x.includes(","))x=x.replace(/\./g,"").replace(",",".");
+  return parseFloat(x)||0};
+ const pos={},purch=[];let trades=0;
  for(const line of lines.slice(1)){const v=split(line);
-  if(v[ci.cat]!=="TRADING")continue;
-  const m=ISIN[v[ci.sym]];if(!m){skipped++;continue}
-  const sh=parseFloat(v[ci.shares])||0,amt=Math.abs(parseFloat(v[ci.amount])||0);
-  if(!pos[m[0]])pos[m[0]]={ticker:m[0],name:v[ci.name]||m[0],isin:v[ci.sym],amount:0,qty:0,priceEur:0,target:m[1]};
-  pos[m[0]].qty+=sh;trades++;
-  purch.push({date:v[ci.date],ticker:m[0],amount:Math.round(amt*100)/100,type:v[ci.type]==="SELL"?"sell":"buy"})}
+  if(ci.cat>=0&&v[ci.cat]&&v[ci.cat].toUpperCase()!=="TRADING")continue;
+  const raw=String(v[ci.sym]||"").trim().toUpperCase();if(!raw)continue;
+  const type=ci.type>=0?String(v[ci.type]||"").toUpperCase():"";
+  if(type&&!/BUY|SELL|KAUF|VERKAUF|PURCHASE|SALE/.test(type))continue;
+  let sh=num(v[ci.shares]);if(!sh)continue;
+  const isSell=/SELL|VERKAUF|SALE/.test(type);
+  if(isSell&&sh>0)sh=-sh;
+  const amt=Math.abs(num(ci.amount>=0?v[ci.amount]:""));
+  const known=ISIN[raw],ticker=known?known[0]:raw;
+  if(!pos[ticker])pos[ticker]={ticker,name:(ci.name>=0&&v[ci.name])||ticker,isin:/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(raw)?raw:"",amount:0,qty:0,priceEur:0,target:known?known[1]:0};
+  pos[ticker].qty+=sh;trades++;
+  purch.push({date:ci.date>=0?String(v[ci.date]).slice(0,10):"",ticker,amount:Math.round(amt*100)/100,type:isSell?"sell":"buy"})}
  const positions=Object.values(pos).filter(x=>x.qty>0.000001);
- if(!positions.length)throw new Error("сделок по VWCE, PPFB и XDWT в файле нет");
+ if(!positions.length)throw new Error("открытых позиций в файле нет");
  positions.forEach(x=>x.qty=Math.round(x.qty*1e6)/1e6);
  const names=positions.map(x=>x.ticker+" "+x.qty+" шт.").join(", ");
- if(!confirm("Импортировать историю Trade Republic? Сделок: "+trades+(skipped?", пропущено других бумаг: "+skipped:"")+". Позиции: "+names+". Текущий портфель «"+cur().name+"» будет заменён."))return;
+ if(!confirm("Импортировать историю брокера? Сделок: "+trades+". Позиции: "+names+". Текущий портфель «"+cur().name+"» будет заменён."))return;
  cur().positions=positions;cur().purchases=purch;editIdx=-1;savePF();render();
- alert("История Trade Republic импортирована: "+trades+" сделок, позиции "+names)}
+ alert("История импортирована: "+trades+" сделок, позиции "+names)}
 function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
  const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
  const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
@@ -199,8 +211,8 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
  <button onclick="copyPF()">Скопировать копию текстом</button>
  <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
  <button onclick="restorePFText()">Восстановить из текста</button>
- <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Импорт истории Trade Republic CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="importTRFile(this)"></label></div>
- <br><span class="small">Trade Republic: профиль → Statements → Transaction export → период с первой покупки → Create. Файл обрабатывается только в этом браузере.</span>
+ <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Импорт истории брокера CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="importTRFile(this)"></label></div>
+ <br><span class="small">Trade Republic: профиль → Statements → Transaction export. Другие брокеры: экспорт истории сделок CSV с датой, ISIN или тикером, количеством и суммой. Файл обрабатывается только в этом браузере.</span>
  ${restoreOpen?`<div style="margin-top:12px"><label class="small">Вставь текст резервной копии:</label>
  <textarea id="restore-text" rows="5" placeholder="{&quot;portfolios&quot;:[...]}"></textarea>
  <button class="on" onclick="applyRestoreText()">Восстановить из этого текста</button></div>`:""}</div>`}
