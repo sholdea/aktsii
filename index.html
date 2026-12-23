@@ -632,13 +632,15 @@ function portStats(a,dates){const years=Math.max((new Date(dates[dates.length-1]
  let peak=a[0],dd=0;for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}
  return{end:a[a.length-1],cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
 
+function chartSel(){try{return JSON.parse(localStorage.getItem("aktsii_chart_sel"))||["base","companies"]}catch(e){return["base","companies"]}}
+function toggleChartSel(id){let s=chartSel();s=s.includes(id)?s.filter(x=>x!==id):[...s,id];localStorage.setItem("aktsii_chart_sel",JSON.stringify(s));render()}
 function chooseReady(id){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)return;
  if(!confirm("Добавить готовый портфель «"+r.name+"» в «Мой портфель»? Суммы введёшь сам, доли можно менять."))return;
  const pid="pf"+Date.now();
  PF.portfolios.push({id:pid,name:r.name.replace(/^[^\wА-Яа-я]+/,""),positions:r.positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)});
  PF.active=pid;savePF();tab="my";render()}
-function readyPortfoliosCard(){return `<div class="card"><b>Готовые портфели для выбора</b><div class="small">Европейские UCITS с ISIN, целевые доли заданы, суммы вводит пользователь. Прошлый результат не гарантирует будущий, график против S&amp;P 500 выше.</div>`+
- READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${esc(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+" ("+esc(x.isin)+")").join("<br>")}</div><button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Выбрать этот портфель</button></div>`).join("")+`</div>`}
+function readyPortfoliosCard(){return `<div class="card"><b>Готовые портфели для выбора</b><div class="small">Выбор здесь добавляет портфель только на график этой вкладки, S&amp;P 500 всегда для сравнения. В «Мой портфель» готовый портфель добавляется отдельной кнопкой, там же можно создать свой.</div>`+
+ READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${esc(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+" ("+esc(x.isin)+")").join("<br>")}</div><button class="${chartSel().includes(r.id)?"on":""}" style="margin-top:8px" onclick="toggleChartSel('${r.id}')">${chartSel().includes(r.id)?"✓ На графике":"Показать на графике"}</button> <button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Добавить в «Мой портфель»</button></div>`).join("")+`</div>`}
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
@@ -672,6 +674,6 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   x.fillText(s.dates[i].slice(0,7),Math.min(Math.max(X(i),L+24),L+iw-24),H-8)});
  const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();
   arr.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()};
- line(s.spy,"#8a97ad");line(s.etf,"#2f6fed");line(s.comp,"#4ade80")}
+ line(s.spy,"#8a97ad");const sel=chartSel();if(sel.includes("base")||sel.includes("careful")||sel.includes("balanced")||sel.includes("growth"))line(s.etf,"#2f6fed");if(sel.includes("companies"))line(s.comp,"#4ade80")}
 applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script></body></html>
