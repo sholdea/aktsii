@@ -503,6 +503,68 @@ def portfolio_history():
     print("wrote", path, len(dates), "dates")
     return out
 
+BASE_ETF_WEIGHTS = {"QQQ": .40, "MTUM": .15, "SCHD": .15,
+                    "USMV": .10, "GLD": .10, "TLT": .10}
+COMPANY_TICKERS = ["BRK-B", "MSFT", "AAPL", "GOOGL", "COST", "WM",
+                   "HD", "V", "MA", "PG", "MCD", "LLY"]
+
+def _daily_closes(sym, start):
+    start_ts = int(datetime.fromisoformat(start).replace(
+        tzinfo=timezone.utc).timestamp()) - 7 * 86400
+    end_ts = int(datetime.now(timezone.utc).timestamp()) + 86400
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
+           f"?period1={start_ts}&period2={end_ts}&interval=1d"
+           "&events=div%2Csplit")
+    data = json.loads(get(url, ua="Mozilla/5.0"))
+    result = data["chart"]["result"][0]
+    adj = (result["indicators"].get("adjclose") or [{}])[0].get("adjclose")
+    closes = adj or result["indicators"]["quote"][0].get("close") or []
+    out = {}
+    for ts, val in zip(result["timestamp"], closes):
+        if val:
+            out[datetime.fromtimestamp(ts, timezone.utc).date().isoformat()] = float(val)
+    return out
+
+def portfolios_chart(prev_chart, prev_date):
+    """Extend the «Портфели» chart to today with fresh component prices.
+
+    Historical monthly points stay as originally calculated; the new
+    point scales the last values by each portfolio's weighted price
+    change since the previous portfolios date. Light: 19 symbols.
+    """
+    chart = {k: list(v) for k, v in (prev_chart or {}).items()}
+    if not chart.get("dates"):
+        raise ValueError("no previous portfolios chart")
+    base_date = prev_date or chart["dates"][-1]
+    today = date.today().isoformat()
+    if chart["dates"][-1] >= today:
+        return chart, base_date
+    symbols = list(BASE_ETF_WEIGHTS) + COMPANY_TICKERS + ["SPY"]
+    series = {}
+    for sym in symbols:
+        series[sym] = _daily_closes(sym, base_date)
+        time.sleep(0.2)
+    def factor(weights):
+        total = 0.0
+        for sym, w in weights.items():
+            pts = series[sym]
+            base = [v for d, v in sorted(pts.items()) if d <= base_date]
+            last = [v for d, v in sorted(pts.items())]
+            if not base or not last:
+                raise ValueError(f"{sym}: no prices around {base_date}")
+            total += w * last[-1] / base[-1]
+        return total
+    etf_f = factor(BASE_ETF_WEIGHTS)
+    comp_f = factor({t: 1 / len(COMPANY_TICKERS) for t in COMPANY_TICKERS})
+    spy_f = factor({"SPY": 1.0})
+    chart["dates"].append(today)
+    chart["etf"].append(round(chart["etf"][-1] * etf_f))
+    chart["comp"].append(round(chart["comp"][-1] * comp_f))
+    chart["spy"].append(round(chart["spy"][-1] * spy_f))
+    print("portfolios chart extended to", today, etf_f, comp_f, spy_f)
+    return chart, today
+
+
 def main():
     companies = sp500()
     if LIMIT: companies = companies[:LIMIT]
@@ -583,6 +645,11 @@ def main():
                       if paper_current else "2026-12-15"),
         "portfolioHistory": prev.get("portfolioHistory"),
     }
+    try:
+        data["chart"], data["portfoliosDate"] = portfolios_chart(
+            prev.get("chart"), prev.get("portfoliosDate"))
+    except Exception as e:
+        print("portfolios chart error (kept previous):", e)
     try:
         data["portfolioHistory"] = portfolio_history()
     except Exception as e:
