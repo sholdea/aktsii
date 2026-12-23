@@ -372,30 +372,23 @@ const REC=[["VWCE",35],["PPFB",25],["XDWT",40]];
 function recCard(){
  const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
- const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
-  const v=p?posValue(p):0,share=total?v/total*100:0,dev=share-r[1],trade=total*r[1]/100-v;
-  return{ticker:r[0],target:r[1],value:v,share,dev,trade}});
+ const rows=pos.map(p=>{const target=p.target||(pos.length?100/pos.length:0);const v=posValue(p),share=total?v/total*100:0,dev=share-target,trade=total*target/100-v;return{ticker:p.ticker,target,value:v,share,dev,trade}});
  let banner;
- if(total<=0){banner=`<div class="alert"><b>⚠ Оповещение:</b> введи суммы по VWCE, PPFB и XDWT кнопкой «Изменить», тогда приложение сравнит твои доли с рекомендуемыми 35/25/40 и покажет, что поменять.</div>`}
+ if(total<=0){banner=`<div class="alert"><b>⚠ Оповещение:</b> введи суммы по позициям кнопкой «Изменить», тогда приложение сравнит твои доли с целевыми и покажет, что поменять.</div>`}
  else{
   const bad=rows.filter(r=>Math.abs(r.dev)>=5);
   if(bad.length){banner=`<div class="alert"><b>⚠ Оповещение: рекомендуется поменять распределение.</b><br>`+
    bad.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}%, цель ${r.target}%, отклонение ${r.dev>=0?"+":""}${fmt(r.dev,1)} п.п. — ${r.trade>0?"докупить":"продать"} примерно ${fmt(Math.abs(r.trade))} €`).join("<br>")+
    `<br><span class="small">Порог оповещения 5 процентных пунктов. Проверяй раз в полгода, не каждый день.</span></div>`}
-  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к рекомендуемым 35/25/40, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
+  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к целевым, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
  const table=rows.map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.value)} €</td><td>${total?fmt(r.share,1)+"%":"—"}</td><td>${r.target}%</td><td class="${Math.abs(r.dev)>=5&&total?"warnrow":""}">${total?(r.dev>=0?"+":"")+fmt(r.dev,1)+" п.п.":"—"}</td><td>${total&&Math.abs(r.trade)>=1?(r.trade>0?"докупить ":"продать ")+fmt(Math.abs(r.trade))+" €":"—"}</td></tr>`).join("");
- return banner+`<div class="card"><b>Рекомендация: 35% VWCE / 25% PPFB золото / 40% XDWT</b><br>
- Ребалансировка раз в полгода, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br>
- На истории: с 2019 года +16,85% в год, просадка −25,2% против S&amp;P 500 +14,76% и −33,8%; с 2021 года +15,36% в год, просадка −18,9% против +13,42% и −23,3%.<br>
- <span class="warn">Прошлое не гарантирует будущее: золото и технологии в эти годы были сильными, налоги и комиссии не учтены.</span>
+ return banner+`<div class="card"><b>Целевые доли портфеля «${esc(cur().name)}»: ${rows.map(r=>fmt(r.target,0)+"% "+esc(r.ticker)).join(" / ")}</b><br>Ребалансировка по выбранной периодичности, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br><span class="warn">Прошлое не гарантирует будущее, налоги и комиссии не учтены.</span>
  <div class="tablewrap";margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
  <div class="small" style="margin-top:8px">Оповещение работает внутри приложения при открытии вкладки: статический сайт не может присылать push-уведомления. Дополнительно Tinka проверяет распределение в чате раз в месяц и напишет, если рекомендуется что-то поменять.</div></div>`}
 
 function recRows(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
- const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
-  const v=p?posValue(p):0,share=total?v/total*100:0;
-  return{ticker:r[0],target:r[1],value:v,share,dev:share-r[1],trade:total*r[1]/100-v}});
+ const rows=pos.map(p=>{const target=p.target||(pos.length?100/pos.length:0);const v=posValue(p),share=total?v/total*100:0;return{ticker:p.ticker,target,value:v,share,dev:share-target,trade:total*target/100-v}});
  return{rows,total}}
 function allocBuy(amount){const{rows,total}=recRows();const T=total+amount;
  // Water-filling: bring the most underweight positions up first, no sales.
@@ -598,7 +591,7 @@ function render(){nav();const m=$("#main");if(!D)return;
 Кнопка «Показать свежие данные» в шапке перезагружает страницу со свежими цифрами, расчёт запускает ежедневный робот сам по будням.<br>
 Важно: американские ETF QQQ, MTUM, SCHD, USMV из Германии напрямую не купить, для них даны европейские UCITS-аналоги с ISIN. Отдельные американские компании купить можно. Прошлая доходность не обещание будущей, компании портфеля выбраны задним числом.<br><br>
 <b>4. Мой портфель</b><br>
-Твои позиции, доли и сравнение с рекомендуемыми 35% VWCE / 25% золото PPFB / 40% XDWT. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
+Твои позиции, доли и сравнение с целевыми долями выбранного портфеля. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
 Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Что купить сейчас» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Sparer-Pauschbetrag €1 000 одному человеку и €2 000 супругам при совместной декларации и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
 Как работать: новые деньги направляй туда, где доля ниже цели. Ребалансировка раз в полгода, если отклонение больше 5 процентных пунктов. Не проверяй портфель каждый день, это ведёт к лишним сделкам.<br><br>
 <b>5. Проверка</b><br>
