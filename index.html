@@ -399,7 +399,7 @@ function drawPFChart(){
   x.fillText(s.dates[i].slice(0,7),Math.min(Math.max(X(i),L+24),L+iw-24),H-8)});
  const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();
   arr.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()};
- line(s.spy,"#8a97ad");line(s.rec,"#f59e0b");line(s.port,"#4ade80");
+ line(s.spy,"#8a97ad");line(s.rec,"#f59e0b");line(s.port,"#4ade80");drawAccountChart();
  x.fillStyle="#4ade80";x.textAlign="right";x.fillText(fmt(s.port[s.port.length-1],0),L+iw,Y(s.port[s.port.length-1])-6);
  x.fillStyle="#f59e0b";x.fillText(fmt(s.rec[s.rec.length-1],0),L+iw,Y(s.rec[s.rec.length-1])-6);
  x.fillStyle="#8a97ad";x.fillText(fmt(s.spy[s.spy.length-1],0),L+iw,Y(s.spy[s.spy.length-1])+16)}
