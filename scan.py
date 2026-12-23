@@ -565,6 +565,30 @@ def portfolios_chart(prev_chart, prev_date):
     return chart, today
 
 
+def portfolios_daily(days=400):
+    """Daily normalized series for short chart periods (day to year)."""
+    symbols = list(BASE_ETF_WEIGHTS) + COMPANY_TICKERS + ["SPY"]
+    start = (date.today() - __import__("datetime").timedelta(days=days + 30)).isoformat()
+    series = {}
+    for sym in symbols:
+        series[sym] = _daily_closes(sym, start)
+        time.sleep(0.2)
+    dates = sorted(set.intersection(*[set(v) for v in series.values()]))[-days:]
+    if len(dates) < 30:
+        raise ValueError("too few daily portfolio points")
+    def build(weights):
+        return [round(10000 * sum(w * series[sym][d] / series[sym][dates[0]]
+                                   for sym, w in weights.items()))
+                for d in dates]
+    out = {"dates": dates,
+           "etf": build(BASE_ETF_WEIGHTS),
+           "comp": build({t: 1 / len(COMPANY_TICKERS)
+                          for t in COMPANY_TICKERS}),
+           "spy": build({"SPY": 1.0})}
+    print("portfolios daily", dates[0], dates[-1], len(dates))
+    return out
+
+
 def main():
     companies = sp500()
     if LIMIT: companies = companies[:LIMIT]
@@ -650,6 +674,11 @@ def main():
             prev.get("chart"), prev.get("portfoliosDate"))
     except Exception as e:
         print("portfolios chart error (kept previous):", e)
+    try:
+        data["portfoliosDaily"] = portfolios_daily()
+    except Exception as e:
+        print("portfolios daily error (kept previous):", e)
+        data["portfoliosDaily"] = prev.get("portfoliosDaily")
     try:
         data["portfolioHistory"] = portfolio_history()
     except Exception as e:
