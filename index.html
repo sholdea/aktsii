@@ -372,6 +372,18 @@ function drawPaperChart(){
  const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();hist.forEach((r,i)=>{if(r[key]==null)return;i?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]))});x.stroke()};
  line("spy","#8a97ad");line("total","#4ade80");
  x.textAlign="center";x.fillText(hist[0].date,L+30,H-8);x.fillText(hist[hist.length-1].date,L+iw-30,H-8)}
+function drawPaperGrowthChart(){
+ const c=document.getElementById("papergch");if(!c)return;
+ const pc=D.paperGrowthCurrent,hist=pc&&pc.history?pc.history:[{date:"2026-12-23",total:10000,spy:10000}];
+ const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
+ const x=c.getContext("2d");x.scale(dpr,dpr);
+ const L=64,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
+ const all=hist.flatMap(r=>[r.total,r.spy]).filter(v=>v!=null);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.1||100;mn-=pad;mx+=pad;
+ const X=i=>L+(hist.length>1?i/(hist.length-1):0.5)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
+ x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" $",L-6,y+4)}
+ const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();hist.forEach((r,i)=>{if(r[key]==null)return;i?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]))});x.stroke()};
+ line("spy","#8a97ad");line("total","#f59e0b")}
 function drawAccountChart(){
  const c=document.getElementById("acctch");if(!c||!PH||!PH.dates)return;
  const purch=(cur().purchases||[]).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
@@ -653,8 +665,10 @@ function render(){nav();const m=$("#main");if(!D)return;
   :`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Текущий результат пока не посчитан: нет свежих цен.`;
   const rows=pc&&pc.positions?pc.positions.map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} $</td><td>${r.now?fmt(r.now)+" $":"—"}</td><td>${r.value?fmt(r.value)+" $":"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("")
   :D.paper.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td><td>${fmt(r[2])} $</td><td>—</td><td>—</td><td>—</td></tr>`).join("");
-  m.innerHTML=`<div class="card">${head}<br><span class="small">Как выбрано: приложение просканировало 503 компании S&P 500, балл по качеству бизнеса, дешевизне цены и импульсу за 6 месяцев. Верхние 15 компаний разных отраслей куплены поровну, это диверсификация: одна компания не решает результат. Зелёная линия бумажный портфель, серая S&P 500, старт $10 000. Это честная проверка на будущих данных, короткий срок ничего не доказывает, комиссии и налоги не учтены.</span></div><canvas id="paperch" height="260"></canvas></div><div class="tablewrap"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th></tr>${rows}</table></div>`}
- if(tab==="paper")drawPaperChart();
+  const pg=D.paperGrowthCurrent;
+  const growthBlock=pg?`<div class="card"><b>Проверка «Потенциала»</b> на виртуальные $10 000, старт 23.12.2026, верхние 15 компаний вкладки «Потенциал» поровну. Риск выше, чем у S&P 500: маленькие компании.<br><span class="big">${pg.total!=null?fmt(pg.total)+" $":"—"}</span> <b class="${cls(pg.returnPct)}">${pg.returnPct!=null?(pg.returnPct>=0?"+":"")+fmt(pg.returnPct,1)+"%":""}</b><canvas id="papergch" height="260"></canvas><div class="small">Оранжевая линия проверка «Потенциала», серая S&P 500.</div></div>`:"";
+  m.innerHTML=`<div class="card">${head}<br><span class="small">Как выбрано: приложение просканировало 503 компании S&P 500, балл по качеству бизнеса, дешевизне цены и импульсу за 6 месяцев. Верхние 15 компаний разных отраслей куплены поровну, это диверсификация: одна компания не решает результат. Зелёная линия бумажный портфель, серая S&P 500, старт $10 000. Это честная проверка на будущих данных, короткий срок ничего не доказывает, комиссии и налоги не учтены.</span></div><canvas id="paperch" height="260"></canvas></div><div class="tablewrap"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th></tr>${rows}</table></div>${growthBlock}`}
+ if(tab==="paper"){drawPaperChart();drawPaperGrowthChart()}
  else{m.innerHTML=`<div class="card"><b>Полная инструкция: как работать с приложением</b><br>
 <span class="small">Приложение помогает изучать компании и держать портфель в порядке. Оно не предсказывает цены и не говорит «покупай сейчас». Цель разумного инвестора: лучшая прибыль при небольшом риске, а не угадать одну акцию.</span><br><br>
 <b>1. Недооценённые S&P 500</b><br>
