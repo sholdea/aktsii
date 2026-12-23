@@ -271,7 +271,7 @@ function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:pos
  if(!warn.length)warn.push("Явных ошибок не видно: доли в порядке, лишних продаж нет.");
  return `<div class="card"><b>Проверка инвестора: твои ошибки и риски</b><br><span class="small">Считается из твоих позиций и журнала сделок на этом устройстве.</span><br>`+
   warn.map(x=>"• "+esc(x)).join("<br>")+
-  `<br><span class="small">Правило: новые деньги по целевым долям, ребалансировка раз в полгода при отклонении больше 5 пунктов.</span></div>`}
+  `<br><span class="small">Правило: новые деньги по целевым долям, ребалансировка ${periodLabel()} при отклонении больше 5 пунктов.</span></div>`}
 
 function settingsCard(){const curCode=localStorage.getItem("aktsii_currency")||"EUR";const lang=localStorage.getItem("aktsii_lang")||"ru";
  return `<div class="card"><b>Настройки приложения</b>
@@ -404,7 +404,7 @@ function drawPFChart(){
  if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период, ${fmt(cagr(s.port),1)}% в год</span>
  <span><span class="sw" style="background:#f59e0b"></span>По целевым долям (${esc(s.items.map(x=>x.ticker+" "+fmt((x.target||x.w)*100,0)+"%").join(" / "))}): <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период, ${fmt(cagr(s.rec),1)}% в год</span>
  <span><span class="sw" style="background:#8a97ad"></span>S&amp;P 500 (SXR8): <b class="${cls(ret(s.spy))}">${ret(s.spy)>=0?"+":""}${fmt(ret(s.spy),1)}%</b> за период, ${fmt(cagr(s.spy),1)}% в год</span>`;
- if(note)note.textContent=`Период ${s.dates[0]} — ${s.dates[s.dates.length-1]}, в начале периода вложено условных 100 евро, дальше видно, во сколько они выросли. Портфель: ${wtxt} (${s.src}), ребалансировка раз в полгода. Цены Xetra в евро, обновлено ${PH.updated||""} ежедневным роботом. Прошлое не гарантирует будущее; налоги и комиссии не учтены.`;
+ if(note)note.textContent=`Период ${s.dates[0]} — ${s.dates[s.dates.length-1]}, в начале периода вложено условных 100 евро, дальше видно, во сколько они выросли. Портфель: ${wtxt} (${s.src}), ребалансировка ${periodLabel()}. Цены Xetra в евро, обновлено ${PH.updated||""} ежедневным роботом. Прошлое не гарантирует будущее; налоги и комиссии не учтены.`;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=300;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
@@ -437,8 +437,8 @@ function recCard(){
   const bad=rows.filter(r=>Math.abs(r.dev)>=5);
   if(bad.length){banner=`<div class="alert"><b>⚠ Оповещение: рекомендуется поменять распределение.</b><br>`+
    bad.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}%, цель ${r.target}%, отклонение ${r.dev>=0?"+":""}${fmt(r.dev,1)} п.п. — ${r.trade>0?"докупить":"продать"} примерно ${fmt(Math.abs(r.trade))} €`).join("<br>")+
-   `<br><span class="small">Порог оповещения 5 процентных пунктов. Проверяй раз в полгода, не каждый день.</span></div>`}
-  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к целевым, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
+   `<br><span class="small">Порог оповещения 5 процентных пунктов. Проверяй ${periodLabel()}, не каждый день.</span></div>`}
+  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к целевым, отклонение меньше 5 процентных пунктов. Следующая проверка ${periodLabel()}.</div>`}}
  const table=rows.map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.value)} €</td><td>${total?fmt(r.share,1)+"%":"—"}</td><td>${r.target}%</td><td class="${Math.abs(r.dev)>=5&&total?"warnrow":""}">${total?(r.dev>=0?"+":"")+fmt(r.dev,1)+" п.п.":"—"}</td><td>${total&&Math.abs(r.trade)>=1?(r.trade>0?"докупить ":"продать ")+fmt(Math.abs(r.trade))+" €":"—"}</td></tr>`).join("");
  return banner+`<div class="card"><b>Целевые доли портфеля «${esc(cur().name)}»: ${rows.map(r=>fmt(r.target,0)+"% "+esc(r.ticker)).join(" / ")}</b><br>Ребалансировка по выбранной периодичности, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br><span class="warn">Прошлое не гарантирует будущее, налоги и комиссии не учтены.</span>
  <div class="tablewrap";margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
@@ -560,6 +560,7 @@ function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFu
  ${remind}<div style="margin-top:10px">${taxSellAdvice(remaining)}</div><div style="margin-top:10px">${sell}</div>
  <div class="small" style="margin-top:8px">Льгота применяется к налогооблагаемой прибыли после льгот и зачёта убытков, а не к сумме продажи, поэтому точный налог приложение не считает. Продажа ради льготы имеет смысл только если есть прибыль и льгота не использована; учитывай спред и комиссии. Это не налоговая консультация.</div></div>`}
 
+function periodLabel(){return {month:"раз в месяц",quarter:"раз в квартал",half:"раз в полгода",year:"раз в год",threshold:"по порогу отклонения"}[cur().period||"half"]}
 function rebalanceNote(){const per=cur().period||"half";
  if(per==="threshold")return "<b>Следующая ребалансировка:</b> по порогу, когда доля отклонится на 5 процентных пунктов и больше.";
  const months={month:1,quarter:3,half:6,year:12}[per]||6;
