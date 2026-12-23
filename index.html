@@ -53,14 +53,8 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}ca
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
 const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
-const MAIN_ETF_SEED=[{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",amount:0,qty:0,priceEur:0,target:35},{ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",amount:0,qty:0,priceEur:0,target:25},{ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",amount:0,qty:0,priceEur:0,target:40}];
 let PF=loadPF(),editIdx=-1;savePF();
-function seedMainEtfs(p){try{
- const main=p.portfolios.find(x=>x.name==="Основной");
- if(main&&!localStorage.getItem(PF_SEED_KEY)){
-  if(!main.positions.length)main.positions=MAIN_ETF_SEED.map(x=>({...x}));
-  localStorage.setItem(PF_SEED_KEY,"1")}
-}catch(e){}return p}
+function seedMainEtfs(p){return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
  if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
