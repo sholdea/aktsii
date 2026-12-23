@@ -240,7 +240,7 @@ function importBrokerCSV(txt){
     if(String(x.date).startsWith(String(cy))&&gain>0)realized+=gain;
     lot.shares-=take;lot.amount-=cost;left-=take;if(lot.shares<0.000001)lots[x.ticker].shift()}}});
  if(!cur().tax)cur().tax={used:0,year:cy};
- cur().tax.used=Math.round(realized*100)/100;cur().tax.year=cy;editIdx=-1;savePF();render();
+ cur().tax.used=Math.round(realized*100)/100;cur().tax.year=cy;const firstDate=purch.map(x=>x.date).filter(Boolean).sort()[0];if(firstDate)cur().startDate=firstDate;editIdx=-1;savePF();render();
  alert("История импортирована: "+trades+" сделок, позиции "+names)}
 
 function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:posValue(x)})).filter(x=>x.v>0);
