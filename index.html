@@ -683,11 +683,14 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   if(id==="base"){line(s.etf,colors[id]);continue}
   if(id==="companies"){line(s.comp,colors[id]);continue}
   const rs=readySeries(r);if(!rs)continue;
-  const vals=rs.values.filter(v=>v!==null);if(vals.length<2)continue;
-  const step=Math.max(1,Math.floor(vals.length/s.dates.length));
-  const sampled=[];for(let i=0;i<vals.length;i+=step)sampled.push(vals[i]);
-  const scaled=sampled.map(v=>v/sampled[0]*10000);
+  const pts=[];rs.values.forEach((v,i)=>{if(v!==null)pts.push({d:rs.dates[i],v})});
+  if(pts.length<2)continue;
+  const startD=s.dates[0],endD=s.dates[s.dates.length-1];
+  const inRange=pts.filter(p=>p.d>=startD&&p.d<=endD);
+  if(inRange.length<2)continue;
+  const baseV=inRange[0].v;
+  const t0=Date.parse(startD),t1=Date.parse(endD);
   x.strokeStyle=colors[id];x.lineWidth=2.5;x.beginPath();
-  scaled.forEach((v,i)=>{const px=X(Math.min(s.dates.length-1,Math.round(i*(s.dates.length-1)/Math.max(1,scaled.length-1))));const py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
+  inRange.forEach((p,i)=>{const px=L+(Date.parse(p.d)-t0)/(t1-t0)*iw;const py=Y(p.v/baseV*10000);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
 applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script></body></html>
