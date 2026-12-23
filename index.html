@@ -618,6 +618,9 @@ function portSlice(){const daily=["1d","1m","3m","6m","1"].includes(portRange)&&
   else last.setUTCFullYear(last.getUTCFullYear()-Number(portRange));
   const cut=last.toISOString().slice(0,10);
   start=ch.dates.findIndex(d=>d>=cut);if(start<0)start=0}
+ const sel=(typeof chartSel==="function")?chartSel():[];
+ if(sel.some(id=>["careful","balanced","growth"].includes(id))){
+  const idx=ch.dates.findIndex(d=>d>="2021-07-16");if(idx>start)start=idx}
  if(ch.dates.length-start<2)start=Math.max(0,ch.dates.length-2);
  const norm=a=>a.slice(start).map(v=>10000*v/a[start]);
  return{dates:ch.dates.slice(start),etf:norm(ch.etf),comp:norm(ch.comp),spy:norm(ch.spy)}}
