@@ -229,7 +229,7 @@ function importBrokerCSV(txt){
  positions.forEach(x=>x.qty=Math.round(x.qty*1e6)/1e6);
  const names=positions.map(x=>x.ticker+" "+x.qty+" шт.").join(", ");
  if(!confirm("Импортировать историю брокера? Сделок: "+trades+". Позиции: "+names+". Текущий портфель «"+cur().name+"» будет заменён."))return;
- cur().positions=positions;cur().purchases=purch;editIdx=-1;savePF();render();
+ cur().positions=positions;cur().purchases=purch;if(cur().name==="Осторожный")cur().name="Мой портфель";editIdx=-1;savePF();render();
  alert("История импортирована: "+trades+" сделок, позиции "+names)}
 
 function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:posValue(x)})).filter(x=>x.v>0);
