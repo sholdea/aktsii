@@ -304,7 +304,7 @@ function pfChartCard(){
  <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2026-12-23';savePF();render()"></label></div></div>
  <div class="small" style="margin:8px 0">Как читать график: это не твои евро, а рост условных 100 в начале периода. Линия на 215 означает: вложенные 100 превратились в 215, рост +115%. Реальная сумма портфеля видна в позициях выше. График нужен для сравнения доходности с S&amp;P 500.</div><div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
- <div class="small" id="pf-note" style="margin-top:8px"></div>
+ <div class="small" id="pf-note" style="margin-top:8px"></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Голубая линия — внесено, зелёная — стоимость портфеля. Разница между линиями — прибыль или убыток.</div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div>
  <div class="small" style="margin-top:6px">10 лет честно не показываем: VWCE появился в 2019 году, золото PPFB на Xetra — в июле 2021 года, поэтому точное сравнение всех трёх ETF возможно максимум за 5 лет, а «Всё» — с июля 2021 года.</div></div>`}
 function pfSeries(){
  if(!PH||!PH.dates)return null;
