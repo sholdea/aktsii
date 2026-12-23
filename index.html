@@ -53,49 +53,12 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}ca
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
 const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
-const READY_PORTFOLIOS=[
- {id:"careful",name:"🛡 Осторожный",desc:"Меньше просадка, больше защиты.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:20},
-  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:30},
-  {ticker:"VHYL",name:"Vanguard FTSE All-World High Dividend Yield UCITS ETF",isin:"IE00B8GKDB10",target:10}]},
- {id:"balanced",name:"⚖️ Сбалансированный",desc:"Рост и защита примерно поровну.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:50},
-  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:20},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:15},
-  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:15}]},
- {id:"growth",name:"🚀 Рост",desc:"Больше прибыли на длинном сроке, просадка больше.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
-  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:35},
-  {ticker:"MTUM",name:"iShares Edge MSCI USA Momentum Factor UCITS ETF",isin:"IE00BD1F4N44",target:15},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:10}]},
- {id:"base",name:"📊 Базовый ETF-портфель",desc:"QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п. Американские ETF из Германии напрямую не купить, нужны европейские UCITS-аналоги.",positions:[
-  {ticker:"QQQ",name:"Invesco QQQ Trust",isin:"",target:40},
-  {ticker:"MTUM",name:"iShares MSCI USA Momentum Factor ETF",isin:"",target:15},
-  {ticker:"SCHD",name:"Schwab US Dividend Equity ETF",isin:"",target:15},
-  {ticker:"USMV",name:"iShares MSCI USA Min Vol Factor ETF",isin:"",target:10},
-  {ticker:"GLD",name:"SPDR Gold Shares",isin:"",target:10},
-  {ticker:"TLT",name:"iShares 20+ Year Treasury Bond ETF",isin:"",target:10}]},
- {id:"companies",name:"🏢 Портфель компаний",desc:"Равные доли. Компании выбраны задним числом, в будущем такой доходности ждать нельзя.",positions:[
-  {ticker:"BRK-B",name:"Berkshire Hathaway",isin:"",target:8.33},
-  {ticker:"MSFT",name:"Microsoft",isin:"",target:8.33},
-  {ticker:"AAPL",name:"Apple",isin:"",target:8.33},
-  {ticker:"GOOGL",name:"Alphabet",isin:"",target:8.33},
-  {ticker:"COST",name:"Costco",isin:"",target:8.33},
-  {ticker:"WM",name:"Waste Management",isin:"",target:8.33},
-  {ticker:"HD",name:"Home Depot",isin:"",target:8.33},
-  {ticker:"V",name:"Visa",isin:"",target:8.33},
-  {ticker:"MA",name:"Mastercard",isin:"",target:8.33},
-  {ticker:"PG",name:"P&G",isin:"",target:8.33},
-  {ticker:"MCD",name:"McDonald's",isin:"",target:8.33},
-  {ticker:"LLY",name:"Eli Lilly",isin:"",target:8.37}]}
-];
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
  if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
- return {portfolios:[{id:"main",name:"Осторожный",positions:READY_PORTFOLIOS[0].positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)}],active:"main"}}
+ return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half",startDate:"2024-09-23"}],active:"main"})}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
@@ -372,23 +335,30 @@ const REC=[["VWCE",35],["PPFB",25],["XDWT",40]];
 function recCard(){
  const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
- const rows=pos.map(p=>{const target=p.target||(pos.length?100/pos.length:0);const v=posValue(p),share=total?v/total*100:0,dev=share-target,trade=total*target/100-v;return{ticker:p.ticker,target,value:v,share,dev,trade}});
+ const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
+  const v=p?posValue(p):0,share=total?v/total*100:0,dev=share-r[1],trade=total*r[1]/100-v;
+  return{ticker:r[0],target:r[1],value:v,share,dev,trade}});
  let banner;
- if(total<=0){banner=`<div class="alert"><b>⚠ Оповещение:</b> введи суммы по позициям кнопкой «Изменить», тогда приложение сравнит твои доли с целевыми и покажет, что поменять.</div>`}
+ if(total<=0){banner=`<div class="alert"><b>⚠ Оповещение:</b> введи суммы по VWCE, PPFB и XDWT кнопкой «Изменить», тогда приложение сравнит твои доли с рекомендуемыми 35/25/40 и покажет, что поменять.</div>`}
  else{
   const bad=rows.filter(r=>Math.abs(r.dev)>=5);
   if(bad.length){banner=`<div class="alert"><b>⚠ Оповещение: рекомендуется поменять распределение.</b><br>`+
    bad.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}%, цель ${r.target}%, отклонение ${r.dev>=0?"+":""}${fmt(r.dev,1)} п.п. — ${r.trade>0?"докупить":"продать"} примерно ${fmt(Math.abs(r.trade))} €`).join("<br>")+
    `<br><span class="small">Порог оповещения 5 процентных пунктов. Проверяй раз в полгода, не каждый день.</span></div>`}
-  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к целевым, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
+  else{banner=`<div class="okbox"><b>✓ Оповещений нет:</b> доли близки к рекомендуемым 35/25/40, отклонение меньше 5 процентных пунктов. Следующая проверка через полгода.</div>`}}
  const table=rows.map(r=>`<tr><td><b>${r.ticker}</b></td><td>${fmt(r.value)} €</td><td>${total?fmt(r.share,1)+"%":"—"}</td><td>${r.target}%</td><td class="${Math.abs(r.dev)>=5&&total?"warnrow":""}">${total?(r.dev>=0?"+":"")+fmt(r.dev,1)+" п.п.":"—"}</td><td>${total&&Math.abs(r.trade)>=1?(r.trade>0?"докупить ":"продать ")+fmt(Math.abs(r.trade))+" €":"—"}</td></tr>`).join("");
- return banner+`<div class="card"><b>Целевые доли портфеля «${esc(cur().name)}»: ${rows.map(r=>fmt(r.target,0)+"% "+esc(r.ticker)).join(" / ")}</b><br>Ребалансировка по выбранной периодичности, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br><span class="warn">Прошлое не гарантирует будущее, налоги и комиссии не учтены.</span>
+ return banner+`<div class="card"><b>Рекомендация: 35% VWCE / 25% PPFB золото / 40% XDWT</b><br>
+ Ребалансировка раз в полгода, дополнительно при отклонении доли на 5 процентных пунктов и больше.<br>
+ На истории: с 2019 года +16,85% в год, просадка −25,2% против S&amp;P 500 +14,76% и −33,8%; с 2021 года +15,36% в год, просадка −18,9% против +13,42% и −23,3%.<br>
+ <span class="warn">Прошлое не гарантирует будущее: золото и технологии в эти годы были сильными, налоги и комиссии не учтены.</span>
  <div class="tablewrap";margin-top:10px"><table><tr><th>Позиция</th><th>Сумма</th><th>Сейчас</th><th>Рекомендация</th><th>Отклонение</th><th>Что поменять</th></tr>${table}</table></div>
  <div class="small" style="margin-top:8px">Оповещение работает внутри приложения при открытии вкладки: статический сайт не может присылать push-уведомления. Дополнительно Tinka проверяет распределение в чате раз в месяц и напишет, если рекомендуется что-то поменять.</div></div>`}
 
 function recRows(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const norm=t=>String(t||"").toUpperCase().replace(/\.DE$/,"");
- const rows=pos.map(p=>{const target=p.target||(pos.length?100/pos.length:0);const v=posValue(p),share=total?v/total*100:0;return{ticker:p.ticker,target,value:v,share,dev:share-target,trade:total*target/100-v}});
+ const rows=REC.map(r=>{const p=pos.find(x=>norm(x.ticker)===r[0]);
+  const v=p?posValue(p):0,share=total?v/total*100:0;
+  return{ticker:r[0],target:r[1],value:v,share,dev:share-r[1],trade:total*r[1]/100-v}});
  return{rows,total}}
 function allocBuy(amount){const{rows,total}=recRows();const T=total+amount;
  // Water-filling: bring the most underweight positions up first, no sales.
@@ -567,7 +537,7 @@ function render(){nav();const m=$("#main");if(!D)return;
   table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["netDebtEbitda","Долг/EBITDA",v=>fmt(v,1)]])}
  else if(tab==="growth"){m.innerHTML=`<div class="card"><b>Данные раздела: свежий скан от ${fmtDate(D.growthDate||D.scanDate)}</b>, цены и отчёты SEC обновляет тот же ежедневный робот, что и основной рейтинг. Обновлено компаний: ${D.growthScanned||(D.growth||[]).length} из известного списка ${D.growthUniverse||(D.growth||[]).length} (компании вне S&P 500; первоначальный широкий отбор был из 1 164 компаний, робот обновляет этот список, а не ищет новые).<br>Потенциал — сводная оценка роста выручки и прибыли, качества, дешевизны и импульса за 6 месяцев по данным одного годового отчёта. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Не вкладывай в одну такую компанию большую долю.</div>`+
   table(D.growth,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания"],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн.",v=>pct(v),1],["fairValue","Справедл. $",v=>fmt(v)],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)]])}
- else if(tab==="port"){m.innerHTML=readyPortfoliosCard()+portfoliosCard();draw()}
+ else if(tab==="port"){m.innerHTML=portfoliosCard();draw()}
  else if(tab==="mine"){m.innerHTML=myPortfolio();drawPFChart()}
  else if(tab==="paper"){const pc=D.paperCurrent;
   const head=pc&&pc.total!=null?`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, равные доли по $666,67.<br>
@@ -591,7 +561,7 @@ function render(){nav();const m=$("#main");if(!D)return;
 Кнопка «Показать свежие данные» в шапке перезагружает страницу со свежими цифрами, расчёт запускает ежедневный робот сам по будням.<br>
 Важно: американские ETF QQQ, MTUM, SCHD, USMV из Германии напрямую не купить, для них даны европейские UCITS-аналоги с ISIN. Отдельные американские компании купить можно. Прошлая доходность не обещание будущей, компании портфеля выбраны задним числом.<br><br>
 <b>4. Мой портфель</b><br>
-Твои позиции, доли и сравнение с целевыми долями выбранного портфеля. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
+Твои позиции, доли и сравнение с рекомендуемыми 35% VWCE / 25% золото PPFB / 40% XDWT. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
 Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Что купить сейчас» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Sparer-Pauschbetrag €1 000 одному человеку и €2 000 супругам при совместной декларации и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
 Как работать: новые деньги направляй туда, где доля ниже цели. Ребалансировка раз в полгода, если отклонение больше 5 процентных пунктов. Не проверяй портфель каждый день, это ведёт к лишним сделкам.<br><br>
 <b>5. Проверка</b><br>
@@ -624,16 +594,6 @@ function portSlice(){const daily=["1d","1m","3m","6m","1"].includes(portRange)&&
 function portStats(a,dates){const years=Math.max((new Date(dates[dates.length-1])-new Date(dates[0]))/31557600000,0.01);
  let peak=a[0],dd=0;for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}
  return{end:a[a.length-1],cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
-
-function chartSel(){try{return JSON.parse(localStorage.getItem("aktsii_chart_sel"))||["base","companies"]}catch(e){return["base","companies"]}}
-function toggleChartSel(id){let s=chartSel();s=s.includes(id)?s.filter(x=>x!==id):[...s,id];localStorage.setItem("aktsii_chart_sel",JSON.stringify(s));render()}
-function chooseReady(id){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)return;
- if(!confirm("Добавить готовый портфель «"+r.name+"» в «Мой портфель»? Суммы введёшь сам, доли можно менять."))return;
- const pid="pf"+Date.now();
- PF.portfolios.push({id:pid,name:r.name.replace(/^[^\wА-Яа-я]+/,""),positions:r.positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)});
- PF.active=pid;savePF();tab="my";render()}
-function readyPortfoliosCard(){return `<div class="card"><b>Готовые портфели для выбора</b><div class="small">Выбор здесь добавляет портфель только на график этой вкладки, S&amp;P 500 всегда для сравнения. В «Мой портфель» готовый портфель добавляется отдельной кнопкой, там же можно создать свой.</div>`+
- READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${esc(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+" ("+esc(x.isin)+")").join("<br>")}</div><button class="${chartSel().includes(r.id)?"on":""}" style="margin-top:8px" onclick="toggleChartSel('${r.id}')">${chartSel().includes(r.id)?"✓ На графике":"Показать на графике"}</button> <button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Добавить в «Мой портфель»</button></div>`).join("")+`</div>`}
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
@@ -650,23 +610,12 @@ function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Н
 </div></div>
  <canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&amp;P 500.</div>`}
 
-
-function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
- const sym={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
- const parts=r.positions.map(x=>({w:x.target/100,s:PH.series[sym[x.ticker]||x.ticker]})).filter(x=>x.s);
- if(parts.length<r.positions.length)return null;
- const bases=parts.map(part=>part.s.find(v=>v));
- const out=[];
- for(let i=0;i<PH.dates.length;i++){let v=0,ok=true;
-  parts.forEach((part,j)=>{const px=part.s[i];if(!px)ok=false;else v+=part.w*px/bases[j]});
-  out.push(ok?10000*v:null)}
- return{dates:PH.dates,values:out}}
 function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const all=[...s.etf,...s.comp,...s.spy,10000,60000];let mn=Math.min(...all),mx=Math.max(...all);
+ const all=[...s.etf,...s.comp,...s.spy];let mn=Math.min(...all),mx=Math.max(...all);
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
@@ -678,16 +627,6 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   x.fillText(s.dates[i].slice(0,7),Math.min(Math.max(X(i),L+24),L+iw-24),H-8)});
  const line=(arr,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();
   arr.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()};
- line(s.spy,"#8a97ad");const sel=chartSel();const colors={careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6",base:"#2f6fed",companies:"#4ade80"};
- for(const id of sel){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)continue;
-  if(id==="base"){line(s.etf,colors[id]);continue}
-  if(id==="companies"){line(s.comp,colors[id]);continue}
-  const rs=readySeries(r);if(!rs)continue;
-  const vals=rs.values.filter(v=>v!==null);if(vals.length<2)continue;
-  const step=Math.max(1,Math.floor(vals.length/s.dates.length));
-  const sampled=[];for(let i=0;i<vals.length;i+=step)sampled.push(vals[i]);
-  const scaled=sampled.map(v=>v/sampled[0]*10000);
-  x.strokeStyle=colors[id];x.lineWidth=2.5;x.beginPath();
-  scaled.forEach((v,i)=>{const px=X(Math.min(s.dates.length-1,Math.round(i*(s.dates.length-1)/Math.max(1,scaled.length-1))));const py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
+ line(s.spy,"#8a97ad");line(s.etf,"#2f6fed");line(s.comp,"#4ade80")}
 applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script></body></html>
