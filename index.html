@@ -363,7 +363,7 @@ function drawAccountChart(){
  const c=document.getElementById("acctch");if(!c||!PH||!PH.dates)return;
  const purch=(cur().purchases||[]).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
  const note=document.getElementById("acct-note");
- if(!purch.length){if(note)note.textContent="Загрузи CSV истории брокера, и здесь появится история твоего счёта.";return}
+ if(!purch.length){const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";const x=c.getContext("2d");x.scale(dpr,dpr);x.fillStyle="#9fb0cc";x.font="16px -apple-system,system-ui,sans-serif";x.textAlign="center";x.fillText("График появится после загрузки CSV истории брокера",W/2,H/2);if(note)note.textContent="";return}
  const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
  let dates=PH.dates.filter(d=>d>=purch[0].date);
  const daysMap={"1d":1,"1m":30,"3m":90,"6m":180,"1":365,"3":1095,"5":1825};
