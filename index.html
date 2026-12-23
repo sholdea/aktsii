@@ -655,18 +655,18 @@ function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
  const sym={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
  const parts=r.positions.map(x=>({w:x.target/100,s:PH.series[sym[x.ticker]||x.ticker]})).filter(x=>x.s);
  if(parts.length<r.positions.length)return null;
- const out=[];let base=null;
+ const bases=parts.map(part=>part.s.find(v=>v));
+ const out=[];
  for(let i=0;i<PH.dates.length;i++){let v=0,ok=true;
-  for(const part of parts){const px=part.s[i];if(!px){ok=false;break}v+=part.w*px}
-  if(!ok){out.push(null);continue}
-  if(base===null)base=v;out.push(10000*v/base)}
+  parts.forEach((part,j)=>{const px=part.s[i];if(!px)ok=false;else v+=part.w*px/bases[j]});
+  out.push(ok?10000*v:null)}
  return{dates:PH.dates,values:out}}
 function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const all=[...s.etf,...s.comp,...s.spy];let mn=Math.min(...all),mx=Math.max(...all);
+ const all=[...s.etf,...s.comp,...s.spy,10000,60000];let mn=Math.min(...all),mx=Math.max(...all);
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
@@ -686,7 +686,7 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   const vals=rs.values.filter(v=>v!==null);if(vals.length<2)continue;
   const step=Math.max(1,Math.floor(vals.length/s.dates.length));
   const sampled=[];for(let i=0;i<vals.length;i+=step)sampled.push(vals[i]);
-  const scaled=sampled.map(v=>v* (s.spy[0]/10000));
+  const scaled=sampled.map(v=>v/sampled[0]*10000);
   x.strokeStyle=colors[id];x.lineWidth=2.5;x.beginPath();
   scaled.forEach((v,i)=>{const px=X(Math.min(s.dates.length-1,Math.round(i*(s.dates.length-1)/Math.max(1,scaled.length-1))));const py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
 applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
