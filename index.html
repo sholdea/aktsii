@@ -219,6 +219,14 @@ function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:pos
  return `<div class="card"><b>Проверка инвестора: твои ошибки и риски</b><br><span class="small">Считается из твоих позиций и журнала сделок на этом устройстве.</span><br>`+
   warn.map(x=>"• "+esc(x)).join("<br>")+
   `<br><span class="small">Правило: новые деньги по целевым долям, ребалансировка раз в полгода при отклонении больше 5 пунктов.</span></div>`}
+
+function settingsCard(){const curCode=localStorage.getItem("aktsii_currency")||"EUR";const lang=localStorage.getItem("aktsii_lang")||"ru";
+ return `<div class="card"><b>Настройки приложения</b>
+ <div class="form"><div><label>Валюта сумм<select onchange="localStorage.setItem('aktsii_currency',this.value);render()">
+ ${["EUR","USD","GBP","CHF"].map(c=>`<option ${c===curCode?"selected":""}>${c}</option>`).join("")}</select></label></div>
+ <div><label>Язык / Language<select onchange="localStorage.setItem('aktsii_lang',this.value);render()">
+ <option value="ru" ${lang==="ru"?"selected":""}>Русский</option><option value="en" ${lang==="en"?"selected":""}>English (tabs)</option></select></label></div></div>
+ <div class="small">Валюта меняет подпись сумм, пересчёт по курсу не делается: вводи суммы в выбранной валюте. English переводит вкладки и заголовки, полный перевод инструкции позже.</div></div>`}
 function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
  const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
  const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
@@ -421,26 +429,32 @@ function setTaxCountry(c){const old=cur().tax||{};const limits={DE:old.married?2
 function setTaxLimit(v){const n=parseFloat(String(v).replace(",","."));const old=cur().tax||{};
  cur().tax={used:old.used||0,year:new Date().getFullYear(),married:!!old.married,country:old.country||"OTHER",limit:isNaN(n)||n<0?0:n};savePF();render()}
 
+function fifoLots(ticker){const lots=[];
+ for(const b of (cur().purchases||[]).filter(x=>x.ticker===ticker)){
+  if(b.shares>0){if(b.type==="sell"){let left=b.shares;while(left>1e-9&&lots.length){const take=Math.min(left,lots[0].qty);lots[0].qty-=take;left-=take;if(lots[0].qty<1e-9)lots.shift()}}
+   else lots.push({qty:b.shares,costPer:b.amount/b.shares})}
+  else if(b.type!=="sell")lots.push({qty:1,costPer:b.amount});
+  else{let left=b.amount;while(left>0&&lots.length){const take=Math.min(left,lots[0].qty*lots[0].costPer);lots[0].qty-=lots[0].costPer?take/lots[0].costPer:0;left-=take;if(lots[0].qty<1e-9)lots.shift()}}}
+ return lots}
 function taxSellAdvice(remaining){
  if(remaining<=0)return `<b>Необлагаемый минимум уже использован:</b> продавать ради льготы в этом году смысла нет.`;
- const list=Array.isArray(cur().purchases)?cur().purchases:[];
  const rows=[];
  for(const pos of cur().positions){const value=posValue(pos);if(value<=0)continue;
-  let qty=0,cost=0;
-  for(const b of list.filter(x=>x.ticker===pos.ticker)){
-   if(b.shares>0){if(b.type==="sell"){const avg=qty>0?cost/qty:0;qty=Math.max(0,qty-b.shares);cost=avg*qty}
-    else{qty+=b.shares;cost+=b.amount}}
-   else if(b.type!=="sell")cost+=b.amount;else cost=Math.max(0,cost-b.amount)}
+  const lots=fifoLots(pos.ticker);if(!lots.length)continue;
+  const qty=lots.reduce((a,l)=>a+l.qty,0),cost=lots.reduce((a,l)=>a+l.qty*l.costPer,0);
   if(cost<=0||value<=cost)continue;
-  const gain=value-cost,gainShare=gain/value;
-  const sellAmt=Math.min(value,remaining/gainShare);
-  rows.push({ticker:pos.ticker,value,cost,gain,gainShare,sellAmt,realized:sellAmt*gainShare})}
- if(!rows.length)return `<b>Что продать ради льготы:</b> по журналу сделок прибыли в позициях не видно или журнал пустой. Импортируй историю брокера CSV, тогда приложение посчитает среднюю цену покупки и прибыль каждой позиции.`;
- rows.sort((a,b)=>b.gain-a.gain);
- const best=rows[0];
- return `<b>Что продать, чтобы использовать необлагаемый минимум ${fmt(remaining)} €:</b><br>`+
-  rows.map(r=>`${esc(r.ticker)}: стоимость ${fmt(r.value)} €, вложено по журналу ${fmt(r.cost)} €, прибыль ${fmt(r.gain)} € (${fmt(r.gainShare*100,1)}% суммы продажи). Продать примерно <b>${fmt(r.sellAmt)} €</b>, прибыль в продаже около ${fmt(r.realized)} €.`).join("<br>")+
-  `<br><span class="small">Самый простой вариант: ${esc(best.ticker)}, продать примерно ${fmt(best.sellAmt)} €. Расчёт по средней цене из журнала, брокер может считать по FIFO и с льготами ETF, поэтому перед продажей сверься с налоговым отчётом брокера. После продажи можно сразу купить обратно, если позиция нужна по плану, учитывай спред и комиссии.</span>`}
+  const price=value/(pos.shares>0?pos.shares:qty);
+  let need=remaining,sellAmt=0,realized=0;
+  for(const l of lots){const gainPer=price-l.costPer;if(gainPer<=0)continue;
+   const maxGain=l.qty*gainPer,takeGain=Math.min(need,maxGain),takeQty=takeGain/gainPer;
+   sellAmt+=takeQty*price;realized+=takeGain;need-=takeGain;if(need<=0)break}
+  if(sellAmt<=0)continue;
+  rows.push({ticker:pos.ticker,value,cost,gain:value-cost,sellAmt,realized})}
+ if(!rows.length)return `<b>Что продать ради льготы:</b> по журналу сделок прибыли в позициях не видно или журнал пустой. Импортируй историю брокера CSV, тогда приложение посчитает прибыль каждой позиции по FIFO.`;
+ rows.sort((a,b)=>b.gain-a.gain);const best=rows[0];
+ return `<b>Что продать, чтобы использовать необлагаемый минимум ${fmt(remaining)} € (расчёт FIFO, как брокер):</b><br>`+
+  rows.map(r=>`${esc(r.ticker)}: стоимость ${fmt(r.value)} €, вложено ${fmt(r.cost)} €, прибыль ${fmt(r.gain)} €. Продать примерно <b>${fmt(r.sellAmt)} €</b>, прибыль в продаже около ${fmt(r.realized)} €.`).join("<br>")+
+  `<br><span class="small">Самый простой вариант: ${esc(best.ticker)}, продать примерно ${fmt(best.sellAmt)} €. FIFO: сначала продаются самые ранние покупки. Льготы ETF и Vorabpauschale брокер учитывает отдельно, сверься с его налоговым отчётом. После продажи можно сразу купить обратно по плану, учитывай спред и комиссии.</span>`}
 function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFullYear(),month=now.getMonth()+1;
  let tax=cur().tax||{used:0,year:cy};
  if(tax.year!==cy)tax={used:0,year:cy};
@@ -509,7 +523,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div class="tablewrap""><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
- h+=investorCheckCard()+purchasesCard()+backupCard();
+ h+=investorCheckCard()+purchasesCard()+settingsCard()+backupCard();
  return h}
 function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
