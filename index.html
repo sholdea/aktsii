@@ -211,7 +211,7 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
  <button onclick="copyPF()">Скопировать копию текстом</button>
  <div style="flex-basis:100%"><b>Восстановить из файла</b><br><input type="file" accept=".json,application/json,text/plain" onchange="importPFFile(this)" style="margin-top:8px;max-width:100%"></div>
  <button onclick="restorePFText()">Восстановить из текста</button>
- <div style="flex-basis:100%"><b>Импорт истории брокера CSV · версия 23.12</b><br><input type="file" accept=".csv,.txt,text/csv,text/plain" onchange="importTRFile(this)" style="margin-top:8px;max-width:100%"></div></div>
+ <div style="flex-basis:100%"><b>Импорт истории брокера CSV · версия 23.12b</b><br><input type="file" accept=".csv,.txt,text/csv,text/plain" onchange="importTRFile(this)" style="margin-top:8px;max-width:100%"></div></div>
  <br><span class="small">Trade Republic: профиль → Statements → Transaction export. Другие брокеры: экспорт истории сделок CSV с датой, ISIN или тикером, количеством и суммой. Файл обрабатывается только в этом браузере.</span>
  ${restoreOpen?`<div style="margin-top:12px"><label class="small">Вставь текст резервной копии:</label>
  <textarea id="restore-text" rows="5" placeholder="{&quot;portfolios&quot;:[...]}"></textarea>
