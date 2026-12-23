@@ -383,6 +383,71 @@ def growth_scan(prev_growth, ciks):
     print("growth refreshed:", refreshed, "/", len(out))
     return out, refreshed
 
+
+def listed_universe():
+    """All Nasdaq/NYSE listed symbols from Nasdaq Trader files."""
+    out={}
+    for url in ("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+                "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"):
+        try:
+            text=get(url)
+        except Exception as e:
+            print("listed universe error",e); continue
+        lines=text.strip().splitlines()
+        if not lines: continue
+        head=lines[0].split("|")
+        sym_i=0
+        name_i=1 if len(head)>1 else 0
+        for line in lines[1:]:
+            if line.startswith("File Creation Time"): continue
+            cells=line.split("|")
+            if len(cells)<=max(sym_i,name_i): continue
+            sym=cells[sym_i].strip().replace(".","-")
+            name=cells[name_i].strip()
+            if not re.fullmatch(r"[A-Z][A-Z\-]{0,5}",sym): continue
+            if any(w in name for w in (" ETF"," Fund"," Trust"," Preferred"," Warrant"," Unit"," Note"," Bond")): continue
+            out[sym]=name
+    return out
+
+def growth_discovery(prev_growth, ciks, exclude):
+    """Weekly rotating wide scan outside S&P 500 and known growth list.
+
+    Each run checks the next 800 listed symbols (rotation by ISO week),
+    scores them like the growth tab, and merges any with score>=60.
+    Over about three months the whole listed universe is covered.
+    """
+    universe=listed_universe()
+    known={g["ticker"] for g in prev_growth}
+    candidates=sorted(s for s in universe if s not in known and s not in exclude)
+    if not candidates:
+        return prev_growth,0
+    week=date.today().isocalendar()[1]
+    start=(week*800)%len(candidates)
+    batch=[candidates[(start+i)%len(candidates)] for i in range(min(800,len(candidates)))]
+    print("wide discovery batch:",len(batch),"of",len(candidates),"offset",start)
+    px=prices(batch)
+    out=[blank_company({"ticker":s,"name":universe.get(s,s),"sector":""},
+                       px.get(s,{})) for s in batch if px.get(s,{}).get("price")]
+    fill_in_chunks([(c,ciks.get(c["ticker"])) for c in out])
+    found=[]
+    for c in out:
+        score_company(c)
+        parts=[]
+        if c.get("revGrowth") is not None: parts.append(clamp(45+c["revGrowth"]*90))
+        if c.get("epsGrowth") is not None: parts.append(clamp(45+c["epsGrowth"]*45))
+        c["growthScore"]=round(statistics.mean(parts),1) if parts else None
+        allparts=[x for x in (c["growthScore"],c["qualityScore"],c["valueScore"],c["momentumScore"]) if x is not None]
+        c["score"]=round(statistics.mean(allparts),1) if c.get("price") and len(allparts)>=2 else None
+        c["strengthScore"]=c["qualityScore"]
+        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 else "нейтрально по модели")
+        c["discovered"]=date.today().isoformat()
+        if (c["score"] or 0)>=60:
+            found.append(c)
+    print("wide discovery found:",len(found))
+    merged=list(prev_growth)+found
+    merged.sort(key=lambda c:c["score"] if c.get("score") is not None else -1,reverse=True)
+    return merged[:500],len(found)
+
 PAPER_START = "2026-12-15"
 PAPER_SPY_START = 693.97
 PAPER_TOTAL = 10000.0
@@ -636,6 +701,10 @@ def main():
     growth, growth_refreshed = [], 0
     try:
         growth, growth_refreshed = growth_scan(prev.get("growth", []), ciks)
+        if os.environ.get("WIDE_SCAN")=="1" or date.today().weekday()==0:
+            growth, found = growth_discovery(
+                growth, ciks, {c["ticker"] for c in companies})
+            print("wide scan merged, new candidates:", found)
     except Exception as e:
         print("growth scan error (kept previous):", e)
         growth = prev.get("growth", [])
