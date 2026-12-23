@@ -192,7 +192,7 @@ function importBrokerCSV(txt){
   const known=ISIN[raw],ticker=known?known[0]:raw;
   if(!pos[ticker])pos[ticker]={ticker,name:(ci.name>=0&&v[ci.name])||ticker,isin:/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(raw)?raw:"",amount:0,qty:0,priceEur:0,target:known?known[1]:0};
   pos[ticker].qty+=sh;trades++;
-  purch.push({date:ci.date>=0?String(v[ci.date]).slice(0,10):"",ticker,amount:Math.round(amt*100)/100,type:isSell?"sell":"buy"})}
+  purch.push({date:ci.date>=0?String(v[ci.date]).slice(0,10):"",ticker,amount:Math.round(amt*100)/100,shares:Math.round(Math.abs(sh)*1e6)/1e6,type:isSell?"sell":"buy"})}
  const positions=Object.values(pos).filter(x=>x.qty>0.000001);
  if(!positions.length)throw new Error("открытых позиций в файле нет");
  positions.forEach(x=>x.qty=Math.round(x.qty*1e6)/1e6);
@@ -420,6 +420,27 @@ function setTaxCountry(c){const old=cur().tax||{};const limits={DE:old.married?2
  cur().tax={used:old.used||0,year:new Date().getFullYear(),married:!!old.married,country:c,limit:limits[c]||0};savePF();render()}
 function setTaxLimit(v){const n=parseFloat(String(v).replace(",","."));const old=cur().tax||{};
  cur().tax={used:old.used||0,year:new Date().getFullYear(),married:!!old.married,country:old.country||"OTHER",limit:isNaN(n)||n<0?0:n};savePF();render()}
+
+function taxSellAdvice(remaining){
+ if(remaining<=0)return `<b>Необлагаемый минимум уже использован:</b> продавать ради льготы в этом году смысла нет.`;
+ const list=Array.isArray(cur().purchases)?cur().purchases:[];
+ const rows=[];
+ for(const pos of cur().positions){const value=posValue(pos);if(value<=0)continue;
+  let qty=0,cost=0;
+  for(const b of list.filter(x=>x.ticker===pos.ticker)){
+   if(b.shares>0){if(b.type==="sell"){const avg=qty>0?cost/qty:0;qty=Math.max(0,qty-b.shares);cost=avg*qty}
+    else{qty+=b.shares;cost+=b.amount}}
+   else if(b.type!=="sell")cost+=b.amount;else cost=Math.max(0,cost-b.amount)}
+  if(cost<=0||value<=cost)continue;
+  const gain=value-cost,gainShare=gain/value;
+  const sellAmt=Math.min(value,remaining/gainShare);
+  rows.push({ticker:pos.ticker,value,cost,gain,gainShare,sellAmt,realized:sellAmt*gainShare})}
+ if(!rows.length)return `<b>Что продать ради льготы:</b> по журналу сделок прибыли в позициях не видно или журнал пустой. Импортируй историю брокера CSV, тогда приложение посчитает среднюю цену покупки и прибыль каждой позиции.`;
+ rows.sort((a,b)=>b.gain-a.gain);
+ const best=rows[0];
+ return `<b>Что продать, чтобы использовать необлагаемый минимум ${fmt(remaining)} €:</b><br>`+
+  rows.map(r=>`${esc(r.ticker)}: стоимость ${fmt(r.value)} €, вложено по журналу ${fmt(r.cost)} €, прибыль ${fmt(r.gain)} € (${fmt(r.gainShare*100,1)}% суммы продажи). Продать примерно <b>${fmt(r.sellAmt)} €</b>, прибыль в продаже около ${fmt(r.realized)} €.`).join("<br>")+
+  `<br><span class="small">Самый простой вариант: ${esc(best.ticker)}, продать примерно ${fmt(best.sellAmt)} €. Расчёт по средней цене из журнала, брокер может считать по FIFO и с льготами ETF, поэтому перед продажей сверься с налоговым отчётом брокера. После продажи можно сразу купить обратно, если позиция нужна по плану, учитывай спред и комиссии.</span>`}
 function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFullYear(),month=now.getMonth()+1;
  let tax=cur().tax||{used:0,year:cy};
  if(tax.year!==cy)tax={used:0,year:cy};
@@ -440,7 +461,7 @@ function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFu
  Необлагаемый минимум зависит от страны. Германия, Sparer-Pauschbetrag § 20 Abs. 9 EStG: <b>1 000 € в год</b> на человека, <b>2 000 €</b> супругам при совместной декларации. В Австрии и Швейцарии такого общего минимума нет. Другая страна: введи свой минимум вручную ниже.
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="${country==="DE"?"on":""}" onclick="setTaxCountry('DE')">Германия</button><button class="${country==="AT"?"on":""}" onclick="setTaxCountry('AT')">Австрия</button><button class="${country==="CH"?"on":""}" onclick="setTaxCountry('CH')">Швейцария</button><button class="${country==="OTHER"?"on":""}" onclick="setTaxCountry('OTHER')">Другая страна</button></div>${country==="DE"?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="${tax.married?"":"on"}" onclick="setTaxMarried(false)">Один человек: 1 000 €</button><button class="${tax.married?"on":""}" onclick="setTaxMarried(true)">Супруги совместно: 2 000 €</button></div>`:""}<div class="form"><div><label>Необлагаемый минимум в год, €<input type="number" inputmode="decimal" min="0" step="any" value="${limit}" onchange="setTaxLimit(this.value)"></label></div></div><div class="form"><div><label>Уже использовано в ${cy} году, €<input type="number" inputmode="decimal" min="0" max="${limit}" step="any" value="${tax.used||0}" onchange="setTaxUsed(this.value)"></label></div></div>
  Осталось льготы: <b>${fmt(remaining)} €</b>. Посмотреть использованную сумму можно в налоговом отчёте брокера.
- ${remind}<div style="margin-top:10px">${sell}</div>
+ ${remind}<div style="margin-top:10px">${taxSellAdvice(remaining)}</div><div style="margin-top:10px">${sell}</div>
  <div class="small" style="margin-top:8px">Льгота применяется к налогооблагаемой прибыли после льгот и зачёта убытков, а не к сумме продажи, поэтому точный налог приложение не считает. Продажа ради льготы имеет смысл только если есть прибыль и льгота не использована; учитывай спред и комиссии. Это не налоговая консультация.</div></div>`}
 function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posValue(p),0);
  const anyTarget=pos.some(p=>p.target>0),targetSum=pos.reduce((s,p)=>s+(p.target||0),0);
