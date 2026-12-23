@@ -53,12 +53,49 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}ca
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Недооценённые S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];
 const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
+const READY_PORTFOLIOS=[
+ {id:"careful",name:"🛡 Осторожный",desc:"Меньше просадка, больше защиты.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:20},
+  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:30},
+  {ticker:"VHYL",name:"Vanguard FTSE All-World High Dividend Yield UCITS ETF",isin:"IE00B8GKDB10",target:10}]},
+ {id:"balanced",name:"⚖️ Сбалансированный",desc:"Рост и защита примерно поровну.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:50},
+  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:20},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:15},
+  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:15}]},
+ {id:"growth",name:"🚀 Рост",desc:"Больше прибыли на длинном сроке, просадка больше.",positions:[
+  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
+  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:35},
+  {ticker:"MTUM",name:"iShares Edge MSCI USA Momentum Factor UCITS ETF",isin:"IE00BD1F4N44",target:15},
+  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:10}]},
+ {id:"base",name:"📊 Базовый ETF-портфель",desc:"QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п. Американские ETF из Германии напрямую не купить, нужны европейские UCITS-аналоги.",positions:[
+  {ticker:"QQQ",name:"Invesco QQQ Trust",isin:"",target:40},
+  {ticker:"MTUM",name:"iShares MSCI USA Momentum Factor ETF",isin:"",target:15},
+  {ticker:"SCHD",name:"Schwab US Dividend Equity ETF",isin:"",target:15},
+  {ticker:"USMV",name:"iShares MSCI USA Min Vol Factor ETF",isin:"",target:10},
+  {ticker:"GLD",name:"SPDR Gold Shares",isin:"",target:10},
+  {ticker:"TLT",name:"iShares 20+ Year Treasury Bond ETF",isin:"",target:10}]},
+ {id:"companies",name:"🏢 Портфель компаний",desc:"Равные доли. Компании выбраны задним числом, в будущем такой доходности ждать нельзя.",positions:[
+  {ticker:"BRK-B",name:"Berkshire Hathaway",isin:"",target:8.33},
+  {ticker:"MSFT",name:"Microsoft",isin:"",target:8.33},
+  {ticker:"AAPL",name:"Apple",isin:"",target:8.33},
+  {ticker:"GOOGL",name:"Alphabet",isin:"",target:8.33},
+  {ticker:"COST",name:"Costco",isin:"",target:8.33},
+  {ticker:"WM",name:"Waste Management",isin:"",target:8.33},
+  {ticker:"HD",name:"Home Depot",isin:"",target:8.33},
+  {ticker:"V",name:"Visa",isin:"",target:8.33},
+  {ticker:"MA",name:"Mastercard",isin:"",target:8.33},
+  {ticker:"PG",name:"P&G",isin:"",target:8.33},
+  {ticker:"MCD",name:"McDonald's",isin:"",target:8.33},
+  {ticker:"LLY",name:"Eli Lilly",isin:"",target:8.37}]}
+];
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
  if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>{x.id=x.id||("pf"+i);x.name=x.name||"Основной";x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];x.period=x.period||"half";x.buyAmount=x.buyAmount>0?x.buyAmount:500;x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2024-09-23"});if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2024-09-23"}],active:"main"})}catch(e){}
- return seedMainEtfs({portfolios:[{id:"main",name:"Основной",positions:[],purchases:[],period:"half",startDate:"2024-09-23"}],active:"main"})}
+ return {portfolios:[{id:"main",name:"Осторожный",positions:READY_PORTFOLIOS[0].positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)}],active:"main"}}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
 function cur(){return PF.portfolios.find(x=>x.id===PF.active)||PF.portfolios[0]}
 function switchPF(id){PF.active=id;editIdx=-1;savePF();render()}
@@ -595,22 +632,6 @@ function portStats(a,dates){const years=Math.max((new Date(dates[dates.length-1]
  let peak=a[0],dd=0;for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}
  return{end:a[a.length-1],cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
 
-const READY_PORTFOLIOS=[
- {id:"careful",name:"🛡 Осторожный",desc:"Меньше просадка, больше защиты.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:20},
-  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:30},
-  {ticker:"VHYL",name:"Vanguard FTSE All-World High Dividend Yield UCITS ETF",isin:"IE00B8GKDB10",target:10}]},
- {id:"balanced",name:"⚖️ Сбалансированный",desc:"Рост и защита примерно поровну.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:50},
-  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:20},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:15},
-  {ticker:"AGGH",name:"iShares Core Global Aggregate Bond UCITS ETF",isin:"IE00BDBRDM35",target:15}]},
- {id:"growth",name:"🚀 Рост",desc:"Больше прибыли на длинном сроке, просадка больше.",positions:[
-  {ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF Accumulating",isin:"IE00BK5BQT80",target:40},
-  {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:35},
-  {ticker:"MTUM",name:"iShares Edge MSCI USA Momentum Factor UCITS ETF",isin:"IE00BD1F4N44",target:15},
-  {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:10}]}];
 function chooseReady(id){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)return;
  if(!confirm("Добавить готовый портфель «"+r.name+"» в «Мой портфель»? Суммы введёшь сам, доли можно менять."))return;
  const pid="pf"+Date.now();
