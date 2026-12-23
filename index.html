@@ -647,11 +647,11 @@ function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Н
  Период графика:<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
  <div class="small">${fmtDate(s.dates[0])} — ${fmtDate(s.dates[s.dates.length-1])}, старт $10 000 в начале выбранного периода.</div>
  <div class="tablewrap"><table><tr><th>Портфель</th><th>$10 000 →</th><th>В год</th><th>Просадка</th></tr>
- ${row("ETF-портфель",e,"#2f6fed")}${row("Компании",c,"#4ade80")}${row("S&amp;P 500",p,"#8a97ad")}</table></div>
+ ${chartSel().includes("base")?row("Базовый ETF",e,"#2f6fed"):""}${chartSel().includes("companies")?row("Компании",c,"#4ade80"):""}${chartSel().filter(id=>["careful","balanced","growth"].includes(id)).map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=readySeries(r);if(!rs)return "";const pts=rs.values.map((v,i)=>({d:rs.dates[i],v})).filter(x=>x.v!==null&&x.d>=s.dates[0]);if(pts.length<2)return "";const vals=pts.map(x=>x.v/pts[0].v*10000);return row(r.name,portStats(vals,pts.map(x=>x.d)),{careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6"}[id])}).join("")}${row("S&amp;P 500",p,"#8a97ad")}</table></div>
  <div class="small" style="margin-top:8px">Проверенные улучшения базового: тренд-фильтр вредит, контроль волатильности спокойнее, но доходность ниже. Прошлый результат не гарантирует будущий.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
 </div></div>
- <canvas id="ch" width="900" height="260"></canvas><div class="small">Синий — ETF-портфель, зелёный — компании, серый — S&amp;P 500.</div>`}
+ <canvas id="ch" width="900" height="260"></canvas><div class="small">${chartSel().map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const col={careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6",base:"#2f6fed",companies:"#4ade80"}[id];return r?`<span class="sw" style="background:${col}"></span>${esc(r.name)}`:""}).join(" · ")} · <span class="sw" style="background:#8a97ad"></span>S&amp;P 500</div>`}
 
 
 function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
@@ -669,7 +669,7 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const all=[...s.etf,...s.comp,...s.spy,10000,60000];let mn=Math.min(...all),mx=Math.max(...all);
+ const sel0=chartSel();const all=[...s.spy];if(sel0.includes("base"))all.push(...s.etf);if(sel0.includes("companies"))all.push(...s.comp);let mn=Math.min(...all),mx=Math.max(...all);mn=Math.min(mn,9000);mx=Math.max(mx,22000);
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
