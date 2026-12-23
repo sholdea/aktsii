@@ -158,7 +158,7 @@ function importPFFile(input){const f=input.files&&input.files[0];if(!f)return;
 function restorePFText(){restoreOpen=!restoreOpen;render();const t=$("#restore-text");if(t)t.focus()}
 function applyRestoreText(){const t=$("#restore-text");if(t&&t.value.trim())applyBackup(t.value.trim());else alert("Вставь текст резервной копии в поле выше.")}
 
-function importTRFile(input){const f=input.files&&input.files[0];if(!f)return;
+function importTRFile(input){const f=input.files&&input.files[0];if(!f){alert("Файл не выбран");return}alert("Читаю файл: "+f.name);
  const r=new FileReader();r.onload=()=>{input.value="";try{importBrokerCSV(String(r.result||""))}catch(e){alert("Не удалось прочитать CSV: "+e.message)}};
  r.onerror=()=>alert("Не удалось прочитать файл.");r.readAsText(f)}
 function importBrokerCSV(txt){
@@ -211,7 +211,7 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
  <button onclick="copyPF()">Скопировать копию текстом</button>
  <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Восстановить из файла<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importPFFile(this)"></label>
  <button onclick="restorePFText()">Восстановить из текста</button>
- <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Импорт истории брокера CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="importTRFile(this)"></label></div>
+ <label style="background:var(--btn);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box">Импорт истории брокера CSV<input type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none" onchange="importTRFile(this)"></label></div>
  <br><span class="small">Trade Republic: профиль → Statements → Transaction export. Другие брокеры: экспорт истории сделок CSV с датой, ISIN или тикером, количеством и суммой. Файл обрабатывается только в этом браузере.</span>
  ${restoreOpen?`<div style="margin-top:12px"><label class="small">Вставь текст резервной копии:</label>
  <textarea id="restore-text" rows="5" placeholder="{&quot;portfolios&quot;:[...]}"></textarea>
