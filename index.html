@@ -200,6 +200,25 @@ function importBrokerCSV(txt){
  if(!confirm("Импортировать историю брокера? Сделок: "+trades+". Позиции: "+names+". Текущий портфель «"+cur().name+"» будет заменён."))return;
  cur().positions=positions;cur().purchases=purch;editIdx=-1;savePF();render();
  alert("История импортирована: "+trades+" сделок, позиции "+names)}
+
+function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:posValue(x)})).filter(x=>x.v>0);
+ const total=pos.reduce((s,x)=>s+x.v,0);if(total<=0)return"";
+ const share=t=>{const x=pos.find(y=>y.t===t);return x?x.v/total*100:0};
+ const list=Array.isArray(cur().purchases)?cur().purchases:[];
+ const buys=list.filter(x=>x.type!=="sell"),sells=list.filter(x=>x.type==="sell");
+ const months=new Set(buys.map(x=>String(x.date||"").slice(0,7)).filter(Boolean));
+ const closed=[...new Set(list.map(x=>x.ticker))].filter(t=>!pos.some(x=>x.t===t));
+ const warn=[];
+ if(share("XDWT")>35&&share("VWCE")>0)warn.push("Секторный ETF XDWT "+fmt(share("XDWT"),1)+"% портфеля, а те же компании есть внутри широкого VWCE. Реальная концентрация сектора выше видимой.");
+ const gold=pos.find(x=>x.t==="PPFB"||/gold|золот/i.test(x.t));if(gold&&gold.v/total>0.25)warn.push("Золото "+fmt(gold.v/total*100,1)+"% портфеля. Проверь, такая доля защиты соответствует твоему плану.");
+ const big=pos.filter(x=>x.v/total>0.4);big.forEach(x=>warn.push(x.t+" занимает "+fmt(x.v/total*100,1)+"% портфеля, одна позиция решает результат."));
+ if(sells.length>10)warn.push("Продаж в журнале: "+sells.length+". Частые продажи в плюсе платят налог раньше времени, продавай только при ребалансировке.");
+ if(closed.length)warn.push("Закрытые идеи: "+closed.join(", ")+". Новые идеи сначала проверяй бумажным портфелем, не реальными деньгами.");
+ if(months.size&&months.size<12)warn.push("Покупки были в "+months.size+" месяцах. Регулярный план спокойнее попыток угадать момент.");
+ if(!warn.length)warn.push("Явных ошибок не видно: доли в порядке, лишних продаж нет.");
+ return `<div class="card"><b>Проверка инвестора: твои ошибки и риски</b><br><span class="small">Считается из твоих позиций и журнала сделок на этом устройстве.</span><br>`+
+  warn.map(x=>"• "+esc(x)).join("<br>")+
+  `<br><span class="small">Правило: новые деньги по целевым долям, ребалансировка раз в полгода при отклонении больше 5 пунктов.</span></div>`}
 function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
  const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
  const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
@@ -455,7 +474,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div class="tablewrap""><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
- h+=purchasesCard()+backupCard();
+ h+=investorCheckCard()+purchasesCard()+backupCard();
  return h}
 function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
