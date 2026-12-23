@@ -354,7 +354,7 @@ function drawPFChart(){
  const ret=a=>a[a.length-1]-100,cagr=a=>(Math.pow(a[a.length-1]/100,1/years)-1)*100;
  const wtxt=s.items.map(x=>x.ticker+" "+fmt(x.w*100,0)+"%").join(" / ");
  if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период, ${fmt(cagr(s.port),1)}% в год</span>
- <span><span class="sw" style="background:#f59e0b"></span>По целевым долям выбранного портфеля: <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период, ${fmt(cagr(s.rec),1)}% в год</span>
+ <span><span class="sw" style="background:#f59e0b"></span>По целевым долям (${esc(s.items.map(x=>x.ticker+" "+fmt((x.target||x.w)*100,0)+"%").join(" / "))}): <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период, ${fmt(cagr(s.rec),1)}% в год</span>
  <span><span class="sw" style="background:#8a97ad"></span>S&amp;P 500 (SXR8): <b class="${cls(ret(s.spy))}">${ret(s.spy)>=0?"+":""}${fmt(ret(s.spy),1)}%</b> за период, ${fmt(cagr(s.spy),1)}% в год</span>`;
  if(note)note.textContent=`Период ${s.dates[0]} — ${s.dates[s.dates.length-1]}, старт 100. Портфель: ${wtxt} (${s.src}), ребалансировка раз в полгода. Цены Xetra в евро, обновлено ${PH.updated||""} ежедневным роботом. Прошлое не гарантирует будущее; налоги и комиссии не учтены.`;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=300;
