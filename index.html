@@ -166,6 +166,17 @@ function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchas
  return `<div class="card"><b>Журнал покупок и продаж</b><br><span class="small">При каждой сделке нажимай «Купил» или «Продал» у нужного ETF и вводи сумму в евро: сумма позиции увеличится или уменьшится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
  ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div class="tablewrap";margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
 function markBackup(){PF.lastBackupAt=new Date().toISOString().slice(0,10);savePF()}
+function sharePFLink(){
+ const data=btoa(unescape(encodeURIComponent(JSON.stringify(PF))));
+ const url=location.origin+location.pathname+"#import="+data;
+ if(navigator.share){navigator.share({title:"Мой портфель",url}).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>alert("Ссылка скопирована. Открой её на другом устройстве, портфель импортируется. Никому чужому ссылку не давай, там твои суммы."))}
+ else prompt("Скопируй ссылку:",url)}
+function checkImportLink(){
+ if(!location.hash.startsWith("#import="))return;
+ try{const txt=decodeURIComponent(escape(atob(location.hash.slice(8))));
+  history.replaceState(null,"",location.pathname+location.search);
+  applyBackup(txt)}catch(e){alert("Ссылка импорта повреждена.")}}
 function copyPF(){const txt=JSON.stringify(PF);
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{markBackup();alert("Резервная копия скопирована. Сохрани её в заметки.");render()});
  else{restoreOpen=true;render();const t=$("#restore-text");if(t){t.value=txt;t.focus();t.select()}}}
@@ -269,6 +280,14 @@ function settingsCard(){const curCode=localStorage.getItem("aktsii_currency")||"
  <div><label>Язык / Language<select onchange="localStorage.setItem('aktsii_lang',this.value);render()">
  <option value="ru" ${lang==="ru"?"selected":""}>Русский</option><option value="en" ${lang==="en"?"selected":""}>English (tabs)</option></select></label></div></div>
  <div class="small">Валюта меняет подпись сумм, пересчёт по курсу не делается: вводи суммы в выбранной валюте. English переводит вкладки и заголовки, полный перевод инструкции позже.</div></div>`}
+function warningsCard(){
+ const pos=cur().positions,total=pos.reduce((a,x)=>a+posValue(x),0);if(total<=0)return "";
+ const warns=[];
+ pos.forEach(x=>{const share=posValue(x)/total*100;if(x.target&&Math.abs(share-x.target)>=5)warns.push(`${x.ticker}: ${fmt(share,1)}% при цели ${x.target}%, отклонение больше 5 пунктов, пора ребалансировка новыми покупками или продажей.`)});
+ const month=new Date().getMonth()+1,tax=cur().tax||{},limit=tax.limit>0?tax.limit:(tax.married?2000:1000);
+ if(month===12&&limit-(tax.used||0)>0)warns.push(`Декабрь, а необлагаемый минимум использован не полностью, осталось ${fmt(limit-(tax.used||0))} €.`);
+ if(!warns.length)return "";
+ return `<div class="card"><b>⚠ Предупреждения</b><br>`+warns.map(w=>`<div style="margin-top:6px">${esc(w)}</div>`).join("")+`</div>`}
 function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.reduce((a,p)=>a+posValue(p),0),0);
  const last=PF.lastBackupAt?Date.parse(PF.lastBackupAt):NaN;
  const stale=total>0&&(isNaN(last)||(Date.now()-last)>30*86400000);
@@ -277,7 +296,7 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
  <span class="small">Портфели, журнал, цель и налог хранятся только в браузере этого устройства. Сохраняй копию файлом время от времени и после крупных покупок: при очистке Safari или смене устройства восстановишь всё одной кнопкой.</span>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
  <button class="on" onclick="exportPF()">Скачать копию файлом</button>
- <button onclick="copyPF()">Скопировать копию текстом</button>
+ <button onclick="copyPF()">Скопировать копию текстом</button><button onclick="sharePFLink()">Поделиться ссылкой на другое устройство</button>
  <div style="flex-basis:100%"><b>Восстановить из файла</b><br><input type="file" accept=".json,application/json,text/plain" onchange="importPFFile(this)" style="margin-top:8px;max-width:100%"></div>
  <button onclick="restorePFText()">Восстановить из текста</button>
  <div style="flex-basis:100%"><b>Импорт истории брокера CSV</b><br><input type="file" accept=".csv,.txt,text/csv,text/plain" onchange="importTRFile(this)" style="margin-top:8px;max-width:100%"></div></div>
@@ -586,7 +605,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div class="tablewrap""><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
- h+=investorCheckCard()+purchasesCard()+settingsCard()+backupCard();
+ h+=warningsCard()+investorCheckCard()+purchasesCard()+settingsCard()+backupCard();
  return h}
 function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
@@ -734,5 +753,5 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   const t0=Date.parse(startD),t1=Date.parse(endD);
   x.strokeStyle=colors[id];x.lineWidth=2.5;x.beginPath();
   inRange.forEach((p,i)=>{const px=L+(Date.parse(p.d)-t0)/(t1-t0)*iw;const py=Y(p.v/baseV*10000);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
-applyPrefs();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+applyPrefs();checkImportLink();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script></body></html>
