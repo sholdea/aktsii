@@ -37,6 +37,16 @@
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
   ul{margin:8px 0;padding-left:20px}
   .small{color:#9fb0c0;font-size:14px}
+
+  .chartgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:12px 0}
+  .chartcard{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px;min-width:0}
+  .chartcard h3{margin:0 0 6px;font-size:17px}
+  .barrow{display:grid;grid-template-columns:minmax(92px,1.15fr) minmax(90px,2fr) minmax(64px,.8fr);gap:8px;align-items:center;margin:9px 0;font-size:13px}
+  .barlabel{overflow-wrap:anywhere;color:#c7d3df}.barvalue{text-align:right;font-weight:700;overflow-wrap:anywhere}
+  .track{height:16px;background:#0f1419;border:1px solid #2a3644;border-radius:999px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:999px;background:#35d07f}.fill.red{background:#ff7a7a}.fill.amber{background:#ffd479}.fill.blue{background:#58a6ff}.fill.grey{background:#8a97a5}.fill.teal{background:#12b5a5}
+  .chartnote{color:#9fb0c0;font-size:13px;margin:8px 0 0}
+  @media(max-width:560px){.barrow{grid-template-columns:minmax(78px,1fr) minmax(70px,1.4fr) minmax(58px,.8fr);font-size:12px}}
   @media(max-width:560px){h1{font-size:22px}th,td{padding:8px;font-size:13px}}
 </style>
 </head>
@@ -77,6 +87,57 @@
     </div>
   </div>
 
+
+  <h2>Графики настоящего бумажного экзамена</h2>
+  <p class="sub">Только настоящие бумажные данные с 24.12.2026. Учебный график ниже сюда не входит.</p>
+  <div class="chartgrid">
+    <div class="chartcard"><h3>Капитал против S&amp;P 500</h3>
+      <svg viewBox="0 0 720 260" role="img" aria-label="Настоящий бумажный капитал 4995 евро 63 цента против S and P 500 5000 евро">
+        <line x1="78" x2="660" y1="55" y2="55" stroke="#2a3644"/><line x1="78" x2="660" y1="130" y2="130" stroke="#2a3644"/><line x1="78" x2="660" y1="205" y2="205" stroke="#2a3644"/>
+        <text x="8" y="60" fill="#9fb0c0" font-size="15">5 010 €</text><text x="8" y="135" fill="#9fb0c0" font-size="15">5 000 €</text><text x="8" y="210" fill="#9fb0c0" font-size="15">4 990 €</text>
+        <polyline fill="none" stroke="#8a97a5" stroke-width="4" points="110,130 620,130"/>
+        <polyline fill="none" stroke="#35d07f" stroke-width="4" points="110,130 620,163"/>
+        <circle cx="110" cy="130" r="6" fill="#e8eef4"/><circle cx="620" cy="130" r="6" fill="#8a97a5"/><circle cx="620" cy="163" r="6" fill="#35d07f"/>
+        <text x="82" y="238" fill="#9fb0c0" font-size="15">Старт 24.12</text><text x="520" y="238" fill="#9fb0c0" font-size="15">После входа</text>
+        <text x="438" y="112" fill="#c7d3df" font-size="16">S&amp;P 500: 5 000 €</text><text x="398" y="190" fill="#35d07f" font-size="16">Радар: 4 995,63 €</text>
+      </svg>
+      <p class="chartnote">Шкала специально увеличена от 4 990 до 5 010 €, иначе разница 4,37 € не видна. Это пока только расходы входа.</p>
+    </div>
+    <div class="chartcard"><h3>Просадка и границы риска</h3>
+      <div class="barrow"><div class="barlabel">Сейчас</div><div class="track"><div class="fill red" style="width:0.6%"></div></div><div class="barvalue">−0,09%</div></div>
+      <div class="barrow"><div class="barlabel">Сообщение тебе</div><div class="track"><div class="fill amber" style="width:66.7%"></div></div><div class="barvalue">−10%</div></div>
+      <div class="barrow"><div class="barlabel">Граница экзамена</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="barvalue">−15%</div></div>
+      <p class="chartnote">Просадка — насколько капитал ниже старта или прежнего пика. Сейчас почти ноль, потому что рынок после входа ещё не двигал позиции.</p>
+    </div>
+    <div class="chartcard"><h3>Результат и риск открытых позиций</h3>
+      <div class="barrow"><div class="barlabel">RGP сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">CMRC сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">GPRO сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">Риск до стопа, каждая</div><div class="track"><div class="fill amber" style="width:100.0%"></div></div><div class="barvalue">−25 €</div></div>
+      <p class="chartnote">Красная часть — уже учтённые расходы. Жёлтая шкала показывает максимальный плановый риск одной сделки до стопа −12%.</p>
+    </div>
+    <div class="chartcard"><h3>Воронка настоящего скана 24.12</h3>
+      <div class="barrow"><div class="barlabel">Просканировано</div><div class="track"><div class="fill blue" style="width:100.0%"></div></div><div class="barvalue">5 866</div></div>
+      <div class="barrow"><div class="barlabel">Рост по цене</div><div class="track"><div class="fill teal" style="width:61.3%"></div></div><div class="barvalue">204</div></div>
+      <div class="barrow"><div class="barlabel">Объём от 3×</div><div class="track"><div class="fill amber" style="width:36.2%"></div></div><div class="barvalue">23</div></div>
+      <div class="barrow"><div class="barlabel">Ликвидные</div><div class="track"><div class="fill grey" style="width:18.6%"></div></div><div class="barvalue">5</div></div>
+      <div class="barrow"><div class="barlabel">Бумажные входы</div><div class="track"><div class="fill " style="width:12.7%"></div></div><div class="barvalue">3</div></div>
+      <p class="chartnote">Ширина полос логарифмическая, иначе 3 входа рядом с 5 866 акциями не увидеть. Цифры справа точные.</p>
+    </div>
+    <div class="chartcard"><h3>Причины сегодняшних решений</h3>
+      <div class="barrow"><div class="barlabel">Контракт / сделка</div><div class="track"><div class="fill blue" style="width:11.1%"></div></div><div class="barvalue">2 входа</div></div>
+      <div class="barrow"><div class="barlabel">Слух</div><div class="track"><div class="fill red" style="width:5.6%"></div></div><div class="barvalue">1 вход</div></div>
+      <div class="barrow"><div class="barlabel">Причины нет</div><div class="track"><div class="fill grey" style="width:11.1%"></div></div><div class="barvalue">2 наблюдение</div></div>
+      <div class="barrow"><div class="barlabel">Неликвидные</div><div class="track"><div class="fill amber" style="width:100.0%"></div></div><div class="barvalue">18 пропущено</div></div>
+      <p class="chartnote">Всего 23 вспышки с объёмом: 3 входа, 2 наблюдения без причины и 18 пропущены из-за низкой ликвидности. Полосы в одном масштабе: 18 неликвидных намного больше остальных.</p>
+    </div>
+    <div class="chartcard"><h3>Что уже в рынке, что в наличных</h3>
+      <div class="barrow"><div class="barlabel">3 позиции</div><div class="track"><div class="fill blue" style="width:12.5%"></div></div><div class="barvalue">625 €</div></div>
+      <div class="barrow"><div class="barlabel">Наличные</div><div class="track"><div class="fill grey" style="width:87.5%"></div></div><div class="barvalue">4 370,63 €</div></div>
+      <p class="chartnote">В рынке только восьмая часть бумажного капитала. Остальное ждёт следующих сигналов, поэтому один стоп не может увести весь портфель.</p>
+    </div>
+  </div>
+
   <div class="banner">🟢 Настоящий мониторинг запущен 24.12.2026. Сканер цен и объёмов по 5 866 акциям США включая маленькие (список Nasdaq Trader), бесплатные данные Yahoo Finance с возможной задержкой. Проверки в торговые дни около 17:30 и 22:30 по Германии. Рост без названной причины не покупаем, только список наблюдения.</div>
   <h2>Настоящий скан: 24.12.2026, 22:32</h2>
   <div class="card"><b>Просканировано 5 866 акций, вспышек с объёмом от 3× — 23, ликвидных 5.</b> Бумажные входы по правилам, позиция 208,33 € (риск 25 € при стопе −12%), вход по закрытию скана с расходами 0,7%; реальный вход был бы следующим открытием. <b>RGP 2,87 $</b> (+42,1%, объём 15,7×, шорт 3,0 дня на покрытие): продажа бизнеса Countsy за 74 млн $. <b>CMRC 4,16 $</b> (+28,0%, объём 47,4×, шорт 12,21 дня): покупка компании за 4,15 $ наличными — цена уже на уровне сделки, вверх почти некуда, вход механический по правилам. <b>GPRO 0,71 $</b> (+47,4% за три дня, объём 4,8×, шорт 2,67 дня): слух о доле ютубера около 1%, подтверждения в SEC нет. WNW (+82,3%) и MF (+9,1%) ликвидны, но свежей причины нет — только наблюдение. Остальные 18 вспышек неликвидны (средний долларовый объём ниже 250 тыс. $) — не покупаем. Портфель 4 995,63 € (−0,09%, только расходы входа), S&amp;P 500 от старта 24.12.2026 (закрытие 7 430,93) — 0%. Ниже — учебная демонстрация правил на выдуманных данных.</div>
@@ -85,6 +146,23 @@
   <div class="card">
     <p class="reason">Те же правила на 3 годах истории 5 866 акций: 18 321 сигнал цены и объёма. Портфель 5 000 €, позиция 500 €, максимум 5 открытых, расходы учтены: <b>307 сделок, итог 488,60 € (−90,2%)</b>, дальше наличные кончились. S&amp;P 500 за тот же отрезок <b>+27,3%</b>.</p>
     <p class="reason">Выигрышных сделок 28%, средняя сделка −2,94%, типичная сделка — стоп −12% (221 раз из 307). Чем сильнее вспышка, тем хуже следующий день. Минус во все годы 2024–2026.</p>
+
+    <div class="chartgrid">
+      <div class="chartcard"><h3>Итог истории: старт 5 000 €</h3>
+        <div class="barrow"><div class="barlabel">Радар без фильтра причины</div><div class="track"><div class="fill red" style="width:7.7%"></div></div><div class="barvalue">489 €</div></div>
+        <div class="barrow"><div class="barlabel">Старт</div><div class="track"><div class="fill grey" style="width:78.5%"></div></div><div class="barvalue">5 000 €</div></div>
+        <div class="barrow"><div class="barlabel">S&amp;P 500 за тот же отрезок</div><div class="track"><div class="fill blue" style="width:100.0%"></div></div><div class="barvalue">6 367 €</div></div>
+        <p class="chartnote">S&amp;P 500 вырос на 27,3%: 5 000 € превратились бы примерно в 6 367 €. Радар потерял 90,2%.</p>
+      </div>
+      <div class="chartcard"><h3>Чем заканчивались сделки в истории</h3>
+        <div class="barrow"><div class="barlabel">Стоп −12%</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="barvalue">221 раз</div></div>
+        <div class="barrow"><div class="barlabel">Фиксация +25%</div><div class="track"><div class="fill " style="width:32.1%"></div></div><div class="barvalue">71 раз</div></div>
+        <div class="barrow"><div class="barlabel">Выход по времени</div><div class="track"><div class="fill grey" style="width:24.0%"></div></div><div class="barvalue">53 раза</div></div>
+        <div class="barrow"><div class="barlabel">Фиксация +50%</div><div class="track"><div class="fill teal" style="width:15.4%"></div></div><div class="barvalue">34 раза</div></div>
+        <div class="barrow"><div class="barlabel">Трейлинг остатка</div><div class="track"><div class="fill blue" style="width:14.9%"></div></div><div class="barvalue">33 раза</div></div>
+        <p class="chartnote">Одна сделка может дать несколько частичных выходов, поэтому сумма больше 307 сделок. Главный вывод виден сразу: стоп срабатывал чаще всего.</p>
+      </div>
+    </div>
     <p class="reason"><b>Что это значит:</b> цена и объём сами по себе края не дают. Живой радар покупает только с названной причиной и только ликвидное — этот фильтр в истории проверить бесплатно нельзя, он и есть недоказанная надежда. Настоящий ответ даст бумажный экзамен на будущих данных: 30 закрытых сделок против S&amp;P 500. До этого настоящие деньги не ставим и сигналы не продаём.</p>
     <p class="small">Чего ещё не хватает: процент шорта от флоата (бесплатный FINRA даёт только акции в шорте и дни на покрытие, отчёт дважды в месяц с задержкой), данные внутри дня без задержки, доказанный результат.</p>
   </div>
