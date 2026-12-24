@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Охотник за находками — прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1419;color:#e8eef4;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px 18px 8px}h1{margin:0;font-size:26px}.sub{color:#9fb0c0;margin-top:6px;max-width:760px}
+.badge{display:inline-block;background:#3a2b12;color:#ffd27a;border:1px solid #8a6a2a;border-radius:999px;padding:2px 10px;font-size:13px;margin-top:10px}
+.searchwrap{padding:14px 16px 0;max-width:1100px}.searchwrap label{display:block;font-weight:800;margin-bottom:7px}.searchbar{display:flex;gap:10px}
+.searchbar input{flex:1;background:#1a222c;color:#e8eef4;border:1px solid #2b3947;border-radius:12px;padding:13px 14px;font-size:16px}
+.searchbar button{background:#2dd4bf;color:#06251f;border:0;border-radius:12px;padding:0 20px;font-weight:800;font-size:16px;cursor:pointer}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px;align-items:start;max-width:1180px}aside{position:sticky;top:12px}.content{min-width:0}.content .tabs{padding:0 0 14px}.view{display:block}
+aside,main{background:#1a222c;border:1px solid #2b3947;border-radius:16px;padding:16px}
+h2{font-size:18px;margin:0 0 12px}
+.group{border-top:1px solid #2b3947;padding:6px 0}
+.group:first-of-type{border-top:0}
+.ghead{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;color:#e8eef4;font:inherit;font-weight:700;padding:9px 6px;cursor:pointer;text-align:left}
+.ghead .arrow{color:#9fb0c0}
+.subs{padding:0 0 8px 8px}
+.cat{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;color:#c9d6e2}
+.cat:hover{background:#232f3c}.cat input{width:18px;height:18px;accent-color:#2dd4bf;flex:none}
+.cats-toggle{display:none;width:100%;background:#232f3c;color:#e8eef4;border:1px solid #2b3947;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:12px}
+.filters{display:grid;gap:12px;margin-top:16px;border-top:1px solid #2b3947;padding-top:16px}
+label.small{color:#9fb0c0;font-size:14px}select,input[type=range]{width:100%}
+select{background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.deal{display:grid;grid-template-columns:86px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid #2b3947}
+.thumb{height:86px;border-radius:14px;background:linear-gradient(145deg,#173b3a,#12314a);display:grid;place-items:center;font-size:36px}
+.title{font-weight:700}.title a{color:#e8eef4;text-decoration:none}.title a:hover{color:#2dd4bf;text-decoration:underline}
+.cond{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-top:6px;border:1px solid}
+.cond-new{background:#12351f;color:#4ade80;border-color:#2f7a45}
+.cond-like{background:#0d3330;color:#2dd4bf;border-color:#1f7a6e}
+.cond-used{background:#3a2b12;color:#ffd27a;border-color:#8a6a2a}
+.cond-defect{background:#3a1616;color:#f87171;border-color:#8a2a2a}
+.seller{color:#9fb0c0;font-size:13px;margin-top:5px}
+.condnote{color:#c9d6e2;font-size:13px;margin-top:5px}.meta{color:#9fb0c0;font-size:14px;margin-top:4px}
+.prices{text-align:right;min-width:150px}.price{font-size:22px;font-weight:800}.market{color:#9fb0c0}
+.gain{color:#4ade80;font-weight:800;margin-top:4px}.risk{color:#ffd27a;font-size:13px}
+a.btn,button.btn{display:inline-block;margin-top:8px;color:#06251f;background:#2dd4bf;text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font:inherit}
+.empty{color:#9fb0c0;padding:24px 0}.note{color:#9fb0c0;font-size:14px;margin-top:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static}.cats-toggle{display:block}#catsWrap{display:none}#catsWrap.open{display:block}.deal{grid-template-columns:64px 1fr}.thumb{height:64px;font-size:28px}.prices{grid-column:2;text-align:left}}
+
+.tabs{display:flex;gap:10px;padding:14px 16px 0;max-width:1100px}
+.tab{flex:1;background:#1a222c;color:#c9d6e2;border:1px solid #2b3947;border-radius:12px;padding:13px;font:inherit;font-weight:800;cursor:pointer}
+.tab.active{background:#2dd4bf;color:#06251f;border-color:#2dd4bf}
+.warn{background:#3a2b12;border:1px solid #8a6a2a;color:#ffe1a1;border-radius:14px;padding:14px;margin-bottom:14px}
+.auc{border:1px solid #2b3947;border-radius:14px;padding:14px;margin-bottom:14px;background:#141c25}
+.auc .top{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start}
+.count{font-size:22px;font-weight:900;color:#f87171;text-align:right;white-space:nowrap}
+.count small{display:block;font-size:12px;color:#9fb0c0;font-weight:600}
+.bidrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:12px}
+.bidrow label{color:#9fb0c0;font-size:14px;display:block}
+.bidrow input{width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:11px;font-size:17px;margin-top:5px}
+.hint{color:#4ade80;font-weight:700;margin-top:7px}
+.calc{color:#9fb0c0;font-size:13px;margin-top:3px}
+.status{margin-top:10px;color:#9fb0c0}.status.on{color:#4ade80;font-weight:700}
+@media(max-width:760px){.auc .top{grid-template-columns:52px 1fr}.count{grid-column:2;text-align:left}.bidrow{grid-template-columns:1fr}}
+
+.platgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:18px}
+.plat{border:1px solid #2b3947;border-radius:14px;padding:14px;background:#141c25}
+.plat h3{margin:0 0 6px;font-size:17px}.plat .meta{margin-top:3px}
+.access{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-top:8px;border:1px solid}
+.acc-api{background:#12351f;color:#4ade80;border-color:#2f7a45}
+.acc-partner{background:#0d3330;color:#2dd4bf;border-color:#1f7a6e}
+.acc-manual{background:#3a2b12;color:#ffd27a;border-color:#8a6a2a}
+.acc-no{background:#3a1616;color:#f87171;border-color:#8a2a2a}
+.tabs{flex-wrap:wrap}.tab{min-width:150px}
+
+/* overflow hardening 2026-12-24 */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg{max-width:100%}
+h1,h2,h3,.title,.meta,.seller,.condnote,.risk,.note,.warn,.hint,.calc,.status,.plat .meta{overflow-wrap:anywhere;word-break:break-word}
+.badge,.cond,.access{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.searchbar input{min-width:0}.searchbar button{flex:none}
+.deal{grid-template-columns:86px minmax(0,1fr) minmax(120px,auto)}.deal>*{min-width:0}
+.prices{min-width:0;max-width:190px;overflow-wrap:anywhere}.price{overflow-wrap:anywhere}
+a.btn,button.btn{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.tab{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.auc .top{grid-template-columns:64px minmax(0,1fr) auto}.auc .top>*{min-width:0}
+.bidrow{grid-template-columns:minmax(0,1fr) auto}.bidrow>*{min-width:0}
+.platgrid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.cat span,.ghead span{min-width:0;overflow-wrap:anywhere}
+select{max-width:100%;text-overflow:ellipsis}
+@media(max-width:760px){
+ header{padding:16px 14px 6px}h1{font-size:24px}
+ .searchwrap,.layout{padding-left:12px;padding-right:12px}
+ .searchbar input{font-size:15px;padding:12px}.searchbar button{padding:0 14px}
+ .tabs{gap:8px}.tab{flex:1 1 30%;padding:10px 6px;font-size:14px}
+ aside,main{padding:13px}
+ .deal{grid-template-columns:56px minmax(0,1fr);gap:10px}.thumb{height:56px;font-size:24px}
+ .title{font-size:15px}.prices{grid-column:2;max-width:100%;text-align:left}
+ .price{font-size:20px;display:inline-block;margin-right:10px}.market{display:inline-block}.gain{margin-top:2px}
+ .auc .top{grid-template-columns:48px minmax(0,1fr);gap:10px}.count{font-size:19px}
+ .bidrow{grid-template-columns:1fr}.bidrow .btn{width:100%}
+}
+@media(max-width:380px){.tab{flex-basis:100%}.searchbar{flex-direction:column}.searchbar button{padding:12px}}
+
+/* buyer features 2026-12-24: confidence, net profit, saved searches */
+.conf{margin-top:7px;font-size:13px;color:#c9d6e2}.conf b{color:#2dd4bf}.spark{vertical-align:middle;margin-left:6px}
+.net{color:#4ade80;font-weight:800;margin-top:3px}.net small{color:#9fb0c0;font-weight:600}
+details.calcbox{margin-top:8px;background:#141c25;border:1px solid #2b3947;border-radius:10px;padding:8px 10px}
+details.calcbox summary{cursor:pointer;font-weight:700;color:#2dd4bf;font-size:14px}
+.calcgrid{display:grid;grid-template-columns:1fr 90px;gap:7px 10px;margin-top:9px;font-size:13px;color:#c9d6e2;align-items:center}
+.calcgrid input{background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:8px;padding:6px;width:90px}
+.calcres{margin-top:9px;font-weight:800;color:#4ade80}
+.cardbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.cardbtns button{background:#232f3c;color:#c9d6e2;border:1px solid #2b3947;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.cardbtns button:hover{border-color:#2dd4bf;color:#e8eef4}
+.mybox{margin-top:16px;border-top:1px solid #2b3947;padding-top:14px}
+.mybox h3{margin:0 0 8px;font-size:16px}
+.chip{display:inline-flex;gap:7px;align-items:center;background:#232f3c;border:1px solid #2b3947;border-radius:999px;padding:5px 6px 5px 11px;margin:0 6px 7px 0;font-size:13px}
+.chip button{background:#3a1616;color:#f87171;border:0;border-radius:999px;width:20px;height:20px;cursor:pointer;line-height:1}
+.alertrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;color:#c9d6e2;font-size:14px}
+.alertrow input{width:18px;height:18px;accent-color:#2dd4bf}
+.ledger{font-size:13px;color:#c9d6e2;margin-top:8px}.ledger b{color:#4ade80}
+/* full category column 2026-12-24 */
+aside{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ghead .cnt{color:#9fb0c0;font-weight:600;font-size:13px}
+@media(max-width:760px){aside{max-height:none;overflow:visible}#catsWrap.open{max-height:70vh;overflow-y:auto}}
+.feedback{max-width:1180px;margin:18px auto 28px;padding:18px;background:#1a222c;border:2px solid #f59e0b;border-radius:16px;color:#e8eef4;box-sizing:border-box}
+.feedback h2{margin:0 0 8px;font-size:22px}.feedback p{margin:6px 0;color:#c7d3df;line-height:1.45}.feedback ul{margin:8px 0 0;padding-left:20px;color:#c7d3df;line-height:1.5}
+@media(max-width:760px){.feedback{margin:14px 10px 24px;padding:16px}}
+</style></head><body>
+<header><h1>Охотник за находками</h1>
+<div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
+<span class="badge">Демонстрационные данные · прототип, реальные лоты не подключены</span></header>
+<div class="searchwrap"><label for="q">🔎 Поиск по названию товара</label><div class="searchbar"><input id="q" type="search" placeholder="Например: Google Nest, Makita Bohrhammer, iPhone 13" aria-label="Поиск по названию товара"><button id="qbtn" type="button">Найти</button></div></div>
+<div class="layout">
+<aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button">☰ Категории для мониторинга ▾</button>
+<div id="catsWrap"><h2>Категории для мониторинга</h2><p class="note" style="margin-top:0">Отметь галочками, что мониторить. Поиск сверху ищет на всех вкладках.</p><label class="small" for="catSearch">Поиск по категориям</label><input id="catSearch" type="search" placeholder="Например: шины, LEGO, часы" aria-label="Поиск по категориям" style="width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin:6px 0 10px"><div id="cats"></div>
+<div class="filters">
+<div class="switch"><label for="ship">Только с доставкой</label><input id="ship" type="checkbox" checked></div>
+<label class="small">Состояние товара<select id="cond"><option value="all">Любое состояние</option><option value="fresh">Только новые и почти новые</option><option value="new">Только новые</option><option value="nodefect">Без дефектов и не на запчасти</option></select></label>
+<label class="small">Минимальная выгода: <b id="minv">25%</b><input id="min" type="range" min="0" max="80" step="5" value="25"></label>
+<label class="small">Сортировка<select id="sort"><option value="gain">Сначала самая выгодная</option><option value="eur">Сначала больше евро</option><option value="new">Сначала новые</option><option value="price">Сначала дешевле купить</option></select></label>
+</div><p class="note">В платной версии находка приходит сразу. В бесплатной — с задержкой, поэтому лучшие лоты могут уже купить.</p>
+<div class="mybox"><h3>⭐ Мои поиски и алерты</h3>
+<p class="note" style="margin-top:0">Сохрани поиск по названию, и приложение будет мониторить его и присылать алерт первым. Это главная причина платить.</p>
+<button class="btn" type="button" id="saveSearch">Сохранить текущий поиск</button>
+<div id="savedSearches" style="margin-top:10px"></div>
+<div class="alertrow"><span>⚡ Алерт сразу (Pro)</span><input type="checkbox" id="alertFast" checked></div>
+<div class="alertrow"><span>✈️ Telegram</span><input type="checkbox" checked></div>
+<div class="alertrow"><span>📱 Push на телефон</span><input type="checkbox" checked></div>
+<div class="alertrow"><span>✉️ Почта, сводка раз в день</span><input type="checkbox"></div>
+<p class="note">Тихие часы 23:00–07:00: алерты копятся и приходят утром, чтобы не будить ночью.</p>
+<h3 style="margin-top:14px">🧾 Мой учёт сделок</h3>
+<div class="ledger" id="ledger">Пока пусто. Нажми «В учёт» на карточке находки, которую купил.</div>
+<div class="ledger" id="blacklistInfo"></div>
+</div></div></aside>
+<div class="content">
+<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button">⏰ Аукционы скоро заканчиваются</button><button class="tab" id="tabOther" type="button">🏛️ Другие аукционы Германии</button></div>
+<div class="view" id="dealsView">
+<main><h2 id="count">Находки за последний час</h2><div id="list"></div>
+<p class="note">Рыночная цена в настоящей версии считается по завершённым продажам похожих товаров, а не по ценам объявлений. Перед покупкой всегда проверяй состояние, комплект, продавца и доставку: слишком низкая цена бывает признаком мошенничества или дефекта.</p></main>
+</div>
+<div class="view" id="aucView" style="display:none">
+<main>
+<h2>Аукционы скоро заканчиваются</h2>
+<div class="warn"><b>Важно простыми словами.</b> Ставка на eBay — обязательство: выиграл аукцион, обязан заплатить. Приложение предлагает максимальную цену, при которой перепродажа ещё выгодна, но решение и максимум всегда твои. Автоматические ставки в последние секунды могут нарушать правила площадки и её API, поэтому перед настоящим запуском нужно проверить актуальные правила eBay и использовать только разрешённый способ. В прототипе ставки не ставятся, данные демонстрационные.</div>
+<div id="aucList"></div>
+<p class="note">Как считается подсказка «выгодно до»: рыночная цена продажи минус комиссия перепродажи, минус доставка к тебе и от тебя, минус минимальная прибыль. Выше этой цены перепродажа уже не окупает расходы и риск.</p>
+</main>
+</div>
+
+<div class="view" id="otherView" style="display:none">
+<main>
+<h2>Другие аукционы Германии с доставкой</h2>
+<div class="warn"><b>Честно про доступ.</b> У большинства площадок нет открытого API для чтения лотов, а автоматический сбор без разрешения запрещён их правилами. Поэтому статус у каждой площадки показан прямо: где можно подключаться легально, где только вручную, а где нужно письменное разрешение. Лоты ниже демонстрационные.</div>
+<div class="platgrid" id="platGrid"></div>
+<div class="switch" style="margin-bottom:12px"><label for="shipOther">Только с доставкой</label><input id="shipOther" type="checkbox" checked></div>
+<h2>Демонстрационные лоты с других площадок</h2>
+<div id="otherList"></div>
+<p class="note">Доставка у аукционных домов часто организуется через внешнего перевозчика и может стоить дорого: проверяй стоимость доставки до ставки, она съедает выгоду быстрее комиссии.</p>
+</main>
+</div>
+</div></div>
+<section class="feedback" aria-label="Что переделать">
+<h2>💬 Что переделать?</h2>
+<p><b>Андрей, тестируй приложение на телефоне и пиши Tinka в чат, чего не хватает или что неудобно.</b> Данные с этой страницы никуда не отправляются.</p>
+<ul>
+<li>Удобно ли выбирать категории и искать по названию?</li>
+<li>Понятны ли цена, рыночная цена и чистая прибыль?</li>
+<li>Чего не хватает во вкладках аукционов и алертов?</li>
+<li>Что убрать, добавить или переделать первым?</li>
+</ul>
+</section>
+
+<script>
+const groups=[
+{name:'Авто',icon:'🚗',subs:['Автомобили','Мотоциклы и скутеры','Запчасти и шины','Шины и диски','Автомагнитолы и навигаторы','Автоаксессуары','Автоинструменты и диагностика','Тюнинг и стайлинг','Прицепы','Кемперы и дома на колёсах','Велосипеды и самокаты','Электросамокаты и электровелосипеды','Автокресла детские','Автокосметика и уход']},
+{name:'Недвижимость',icon:'🏠',note:'Для перепродажи с доставкой подходит слабо: объекты нельзя отправить посылкой. Оставлено для полноты выбора, находки здесь в основном мебель.',subs:['Квартиры и дома на продажу','Аренда жилья','Коммерческая недвижимость','Земельные участки','Гаражи и парковки','Дачи и сады','Мебель для дома','Мебель антикварная','Освещение и люстры']},
+{name:'Работа',icon:'💼',note:'Вакансии и услуги для перепродажи с доставкой подходят слабо. Товарная часть здесь — инструменты и оборудование.',subs:['Вакансии','Подработка и мини-джоб','Инструменты для работы','Офисная техника','Офисная мебель','Рабочая одежда и обувь','Оборудование для бизнеса','Торговое оборудование','Складское оборудование','Медицинское оборудование']},
+{name:'Электроника',icon:'📱',subs:['Телефоны и смартфоны','Телефоны Apple','Планшеты','Ноутбуки','Компьютеры и ПК','Мониторы','Телевизоры','Аудио и колонки','Наушники','Фототехника','Видеокамеры','Игровые приставки','Игры и аксессуары','Умный дом','Бытовая техника','Электроинструменты','Комплектующие ПК','Сетевое оборудование','Носимая электроника','Дроны и квадрокоптеры','Проекторы и домашний кинотеатр','Принтеры и сканеры','Аксессуары для телефонов','Кабели и зарядные устройства','Прочая электроника']},
+{name:'Дом и сад',icon:'🛠️',subs:['Мебель','Инструменты','Садовая техника','Кухонная техника','Посуда и кухонные принадлежности','Освещение','Текстиль и постельное','Декор и картины','Ванная и сантехника','Отопление и климат','Строительные материалы','Двери и окна','Грили и уличная мебель','Бассейны и сауны','Садовые растения и семена','Хранение и организация','Ковры','Шторы и жалюзи']},
+{name:'Мода и красота',icon:'⌚',subs:['Часы','Сумки и рюкзаки','Обувь','Одежда брендов','Женская одежда','Мужская одежда','Украшения и бижутерия','Солнцезащитные очки','Парфюмерия и косметика','Аксессуары и ремни','Спортивная одежда','Винтажная одежда','Свадебная мода']},
+{name:'Хобби и досуг',icon:'🧱',subs:['LEGO и конструкторы','Спорт и фитнес','Велосипеды','Коллекционирование','Монеты и банкноты','Марки','Модели и радиоуправление','Настольные игры','Книги','Комиксы и манга','Искусство и антиквариат','Рыбалка','Туризм и кемпинг','Музыкальные инструменты','Рукоделие и шитьё','Фото и видео хобби','Охота и стрельба аксессуары','Зимний спорт']},
+{name:'Музыка и фильмы',icon:'🎸',subs:['Винил и пластинки','CD и аудиокассеты','DVD и Blu-ray','Музыкальные инструменты','Винтажная аудиотехника','Ноты и учебники музыки','Билеты на концерты','Плакаты и мерч']},
+{name:'Животные',icon:'🐾',subs:['Товары для животных','Товары для собак','Товары для кошек','Аквариумы и рыбы','Птицы и клетки','Грызуны и кролики','Товары для лошадей','Корма','Переноски и клетки','Аксессуары для животных']},
+{name:'Семья и дети',icon:'🧸',subs:['Детские коляски','Детские игрушки','Детская одежда','Детская обувь','Детская мебель','Автокресла','Школьные товары','Товары для беременных','Детские велосипеды','Конструкторы и пазлы','Детские книги']},
+{name:'Услуги',icon:'🔧',note:'Услуги для перепродажи с доставкой подходят слабо: услугу нельзя перепродать посылкой. Оставлено для полноты выбора.',subs:['Ремонт техники','Ремонт авто','Переезды и перевозки','Уборка','Красота и здоровье','Обучение и репетиторы','Фото и видео услуги','Строительство и ремонт','Сад и ландшафт','Компьютерная помощь']},
+{name:'Отдам бесплатно',icon:'🎁',note:'Бесплатное чаще самовывозом; с доставкой встречается редко, проверяй условия продавца.',subs:['Бесплатно с доставкой','Бесплатно самовывоз','Мебель бесплатно','Техника бесплатно','Одежда бесплатно','Книги бесплатно','Растения бесплатно']}
+];
+const deals=[
+{cat:'Инструменты',icon:'🛠️',title:'Makita DDF484 аккумуляторный шуруповёрт, 2 батареи',price:79,market:145,ship:true,platform:'Kleinanzeigen',mins:12,risk:'Проверить батареи',cond:'used',condLabel:'Б/у · хорошее',rating:98.7,sales:412},
+{cat:'Телефоны Apple',icon:'📱',title:'iPhone 13, 128 ГБ, батарея 89%',price:285,market:390,ship:true,platform:'eBay.de',mins:24,risk:'Проверить IMEI и Face ID',cond:'used',condLabel:'Б/у · хорошее',rating:99.4,sales:1204},
+{cat:'LEGO и конструкторы',icon:'🧱',title:'LEGO Technic 42115 Lamborghini, полный комплект',price:180,market:275,ship:true,platform:'Kleinanzeigen',mins:31,risk:'Проверить комплектность',cond:'like',condLabel:'Почти новый',rating:100,sales:87},
+{cat:'Фототехника',icon:'📷',title:'Canon EOS R50 с объективом 18–45 мм',price:430,market:590,ship:true,platform:'eBay.de',mins:42,risk:'Проверить пробег затвора',cond:'like',condLabel:'Почти новый',rating:99.1,sales:356},
+{cat:'Велосипеды и самокаты',icon:'🚲',title:'Cube Aim Pro 29, размер M',price:240,market:380,ship:false,platform:'Kleinanzeigen',mins:18,risk:'Только самовывоз',cond:'used',condLabel:'Б/у · хорошее',rating:97.8,sales:64},
+{cat:'Игровые приставки',icon:'🎮',title:'Nintendo Switch OLED с двумя играми',price:165,market:245,ship:true,platform:'eBay.de',mins:9,risk:'Проверить джойконы',cond:'like',condLabel:'Почти новый',rating:99.8,sales:731},
+{cat:'Часы',icon:'⌚',title:'Seiko 5 Sports SRPD, автоматические',price:110,market:185,ship:true,platform:'Kleinanzeigen',mins:51,risk:'Проверить подлинность',cond:'used',condLabel:'Б/у · хорошее',rating:98.2,sales:193},
+{cat:'Наушники',icon:'🎧',title:'Sony WH-1000XM5, почти новые',price:145,market:215,ship:true,platform:'eBay.de',mins:36,risk:'Проверить амбушюры и Bluetooth',cond:'like',condLabel:'Почти новый',rating:99.6,sales:508},
+{cat:'Инструменты',icon:'🛠️',title:'Bosch Professional GSB 18V-55, кейс',price:65,market:115,ship:true,platform:'Kleinanzeigen',mins:57,risk:'Без батареи в комплекте',cond:'used',condLabel:'Б/у · хорошее',rating:96.9,sales:45},
+{cat:'Ноутбуки',icon:'💻',title:'MacBook Air M1, 16 ГБ, 256 ГБ',price:390,market:540,ship:true,platform:'eBay.de',mins:64,risk:'Проверить циклы батареи',cond:'used',condLabel:'Б/у · хорошее',rating:99.2,sales:864},
+{cat:'Садовая техника',icon:'🌿',title:'Газонокосилка аккумуляторная Bosch Rotak 36R',price:70,market:125,ship:true,platform:'Kleinanzeigen',mins:22,risk:'Проверить батарею и нож',cond:'used',condLabel:'Б/у · хорошее',rating:98.5,sales:129},
+{cat:'Кухонная техника',icon:'☕',title:'Кофемашина DeLonghi Magnifica S',price:150,market:240,ship:true,platform:'eBay.de',mins:47,risk:'Проверить накипь и помпу',cond:'refurb',condLabel:'Отремонтирован производителем',rating:99.9,sales:2310},
+{cat:'Спорт и фитнес',icon:'🏋️',title:'Гантели регулируемые Bowflex 2×24 кг',price:190,market:300,ship:true,platform:'Kleinanzeigen',mins:33,risk:'Тяжёлая доставка',cond:'like',condLabel:'Почти новый',rating:100,sales:38},
+{cat:'Музыкальные инструменты',icon:'🎸',title:'Электрогитара Fender Player Stratocaster',price:340,market:520,ship:true,platform:'eBay.de',mins:58,risk:'Проверить гриф и электронику',cond:'used',condLabel:'Б/у · хорошее',rating:99.0,sales:276},
+{cat:'Детские коляски',icon:'👶',title:'Коляска Bugaboo Fox 3 с люлькой',price:280,market:450,ship:true,platform:'Kleinanzeigen',mins:15,risk:'Проверить ткань и колёса',cond:'used',condLabel:'Б/у · хорошее',rating:98.9,sales:92},
+{cat:'Запчасти и шины',icon:'🛞',title:'Шины зимние Continental 205/55 R16, комплект',price:120,market:210,ship:true,platform:'eBay.de',mins:40,risk:'Проверить год и глубину протектора',cond:'new',condLabel:'Новый',rating:99.5,sales:1540},
+{cat:'Телевизоры',icon:'📺',title:'Телевизор LG OLED 55 дюймов C2',price:420,market:650,ship:false,platform:'Kleinanzeigen',mins:27,risk:'Только самовывоз, проверить выгорание',cond:'defect',condLabel:'Б/у · есть дефекты',rating:97.1,sales:57},
+{cat:'Мебель для дома',icon:'🪑',title:'Кресло дизайнерское Eames Style, кожа',price:160,market:290,ship:true,platform:'Kleinanzeigen',mins:52,risk:'Проверить кожу и механизм',cond:'used',condLabel:'Б/у · хорошее',rating:98.4,sales:73},
+{cat:'Умный дом',icon:'🔊',title:'Google Nest Mini, умная колонка, 2 штуки',price:24,market:55,ship:true,platform:'Kleinanzeigen',mins:7,risk:'Проверить сброс аккаунта Google',cond:'like',condLabel:'Почти новый',rating:99.7,sales:640},
+{cat:'Планшеты',icon:'📱',title:'iPad 10.2, 9 поколение, 64 ГБ Wi-Fi',price:150,market:230,ship:true,platform:'eBay.de',mins:19,risk:'Проверить iCloud и батарею',cond:'used',condLabel:'Б/у · хорошее',rating:99.3,sales:918},
+{cat:'Мониторы',icon:'🖥️',title:'Монитор Dell 27 дюймов QHD, IPS, USB-C',price:110,market:185,ship:true,platform:'Kleinanzeigen',mins:26,risk:'Проверить битые пиксели',cond:'used',condLabel:'Б/у · хорошее',rating:98.8,sales:210},
+{cat:'Компьютеры и ПК',icon:'🖥️',title:'Мини-ПК Lenovo ThinkCentre, i5, 16 ГБ, SSD 512',price:140,market:230,ship:true,platform:'eBay.de',mins:38,risk:'Проверить SSD и блок питания',cond:'refurb',condLabel:'Отремонтирован производителем',rating:99.9,sales:3200},
+{cat:'Аудио и колонки',icon:'🔈',title:'Колонка JBL Flip 6, водонепроницаемая',price:55,market:95,ship:true,platform:'Kleinanzeigen',mins:11,risk:'Проверить батарею и Bluetooth',cond:'like',condLabel:'Почти новый',rating:99.5,sales:433},
+{cat:'Игры и аксессуары',icon:'🎮',title:'PlayStation 5 DualSense контроллер, белый',price:32,market:58,ship:true,platform:'eBay.de',mins:14,risk:'Проверить дрифт стиков',cond:'used',condLabel:'Б/у · хорошее',rating:98.9,sales:512},
+{cat:'Бытовая техника',icon:'🧺',title:'Робот-пылесос Roborock S7 с док-станцией',price:150,market:250,ship:true,platform:'Kleinanzeigen',mins:44,risk:'Проверить батарею и щётки',cond:'used',condLabel:'Б/у · хорошее',rating:98.6,sales:167},
+{cat:'Комплектующие ПК',icon:'💾',title:'Видеокарта RTX 3060 12 ГБ, не майнинг',price:150,market:240,ship:true,platform:'eBay.de',mins:29,risk:'Проверить температуры и вентиляторы',cond:'used',condLabel:'Б/у · хорошее',rating:99.1,sales:289},
+{cat:'Носимая электроника',icon:'⌚',title:'Apple Watch Series 8, 45 мм, GPS',price:150,market:235,ship:true,platform:'eBay.de',mins:21,risk:'Проверить iCloud и батарею',cond:'like',condLabel:'Почти новый',rating:99.4,sales:705},
+{cat:'Электроинструменты',icon:'🔩',title:'Перфоратор Bosch GBH 2-26, кейс и свёрла',price:75,market:130,ship:true,platform:'Kleinanzeigen',mins:49,risk:'Проверить патрон SDS и кабель',cond:'used',condLabel:'Б/у · хорошее',rating:98.3,sales:118}
+,
+{cat:'Винил и пластинки',icon:'🎵',title:'Винил Pink Floyd The Dark Side of the Moon, немецкий пресс',price:28,market:65,ship:true,platform:'eBay.de',mins:16,risk:'Проверить состояние пластинки и конверта',cond:'used',condLabel:'Б/у · хорошее',rating:99.8,sales:1120},
+{cat:'Товары для животных',icon:'🐶',title:'Автокормушка для кошек с Wi-Fi и камерой',price:35,market:75,ship:true,platform:'Kleinanzeigen',mins:23,risk:'Проверить приложение и сброс аккаунта',cond:'like',condLabel:'Почти новый',rating:98.7,sales:84},
+{cat:'Сумки и рюкзаки',icon:'👜',title:'Сумка кожаная Fossil, коричневая, с пыльником',price:45,market:95,ship:true,platform:'eBay.de',mins:34,risk:'Проверить подлинность и углы сумки',cond:'used',condLabel:'Б/у · хорошее',rating:99.2,sales:267},
+{cat:'Обувь',icon:'👟',title:'Кроссовки Adidas Ultraboost, размер 43, новые с биркой',price:55,market:110,ship:true,platform:'eBay.de',mins:8,risk:'Проверить размер и подлинность',cond:'new',condLabel:'Новый',rating:99.6,sales:1430},
+{cat:'Детские игрушки',icon:'🧸',title:'Деревянная железная дорога Brio, большой набор',price:40,market:85,ship:true,platform:'Kleinanzeigen',mins:41,risk:'Проверить комплектность деталей',cond:'used',condLabel:'Б/у · хорошее',rating:100,sales:59},
+{cat:'Монеты и банкноты',icon:'🪙',title:'Серебряная монета 1 унция Maple Leaf 2023',price:24,market:38,ship:true,platform:'eBay.de',mins:13,risk:'Проверить вес и подлинность, цена зависит от серебра',cond:'new',condLabel:'Новый',rating:99.9,sales:5210},
+{cat:'Шины и диски',icon:'🛞',title:'Диски литые VW 17 дюймов, комплект 4 штуки',price:180,market:320,ship:true,platform:'Kleinanzeigen',mins:53,risk:'Проверить биение и трещины',cond:'used',condLabel:'Б/у · хорошее',rating:98.1,sales:77},
+{cat:'Мебель',icon:'🛋️',title:'Диван трёхместный IKEA Vimle, серый, чехлы съёмные',price:220,market:420,ship:false,platform:'Kleinanzeigen',mins:62,risk:'Только самовывоз, проверить пятна и запах',cond:'used',condLabel:'Б/у · хорошее',rating:97.6,sales:31},
+{cat:'Книги',icon:'📚',title:'Собрание сочинений, 12 томов, твёрдый переплёт',price:30,market:70,ship:true,platform:'eBay.de',mins:48,risk:'Тяжёлая посылка, проверить состояние корешков',cond:'used',condLabel:'Б/у · хорошее',rating:99.4,sales:386},
+{cat:'Бесплатно с доставкой',icon:'🎁',title:'Коробка детских книг, отдам за оплату доставки',price:7,market:45,ship:true,platform:'Kleinanzeigen',mins:5,risk:'Цена только за доставку, уточнить состав коробки',cond:'used',condLabel:'Б/у · хорошее',rating:98.9,sales:112}
+
+];
+const catsEl=document.getElementById('cats');
+catsEl.innerHTML=groups.map((g,i)=>`
+<div class="group"><button class="ghead" type="button" data-g="${i}"><span>${g.icon} ${g.name} <span class="cnt">(${g.subs.length})</span></span><span class="arrow">${i<4?'▾':'▸'}</span></button>
+<div class="subs" id="subs${i}" style="display:${i<4?'block':'none'}">${g.note?`<p class="note" style="margin:2px 6px 8px">${g.note}</p>`:''}
+${g.subs.map(s=>`<label class="cat"><input type="checkbox" value="${s}" checked> ${s}</label>`).join('')}
+</div></div>`).join('');
+catsEl.querySelectorAll('.ghead').forEach(b=>b.addEventListener('click',()=>{
+ const el=document.getElementById('subs'+b.dataset.g);
+ const open=el.style.display!=='none';
+ el.style.display=open?'none':'block';
+ b.querySelector('.arrow').textContent=open?'▸':'▾';
+}));
+document.getElementById('catsToggle').addEventListener('click',()=>{
+ document.getElementById('catsWrap').classList.toggle('open');
+});
+document.getElementById('catSearch').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();
+ catsEl.querySelectorAll('.group').forEach((grp,i)=>{
+  let any=false;
+  grp.querySelectorAll('.cat').forEach(lab=>{
+   const hit=!q||lab.textContent.toLowerCase().includes(q);
+   lab.style.display=hit?'flex':'none'; if(hit)any=true;
+  });
+  grp.style.display=any?'block':'none';
+  if(q&&any){document.getElementById('subs'+i).style.display='block';grp.querySelector('.arrow').textContent='▾';}
+ });
+});
+const eur=n=>n.toLocaleString('de-DE')+' €';
+const condClass=c=>c==='new'?'cond-new':c==='like'?'cond-like':(c==='defect'||c==='parts')?'cond-defect':'cond-used';
+const condNote=c=>({new:'Новый товар: рыночная цена самая высокая, риск минимальный.',like:'Почти новый: цена близко к новому, проверяй комплект.',used:'Б/у: рыночная цена уже ниже нового, проверяй износ.',refurb:'Отремонтирован производителем: проверяй гарантию, с гарантией цена выше.',defect:'Есть дефекты: цена низкая не просто так, ремонт съест выгоду.',parts:'На запчасти: для перепродажи целиком обычно мимо.'}[c]||'');
+const lotUrl=d=>d.platform&&d.platform.includes('Kleinanzeigen')
+ ?'https://www.kleinanzeigen.de/s-'+encodeURIComponent(d.title.split(',')[0])+'/k0'
+ :'https://www.ebay.de/sch/i.html?_nkw='+encodeURIComponent(d.title.split(',')[0]);
+
+// --- Buyer features: confidence, net profit, saved searches, blacklist, ledger (demo, localStorage) ---
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let savedSearches=store.get('dh_searches',['Google Nest','Makita Bohrhammer']);
+let blacklist=new Set(store.get('dh_blacklist',[]));
+let hiddenLots=new Set(store.get('dh_hidden',[]));
+let ledger=store.get('dh_ledger',[]);
+function comps(d){const n=8+(d.title.length*7)%31;const conf=n>=25?'высокая':n>=15?'средняя':'низкая';return{n,conf};}
+function spark(d){const pts=[];let v=d.market*0.92;for(let i=0;i<12;i++){v*=1+(((d.title.charCodeAt(i%d.title.length)+i*13)%9)-4)/100;pts.push(v);}const mn=Math.min(...pts),mx=Math.max(...pts);const xy=pts.map((y,i)=>`${i*7},${22-(y-mn)/(mx-mn||1)*20}`).join(' ');return `<svg class="spark" width="80" height="24" viewBox="0 0 80 24" aria-label="История рыночной цены за 90 дней"><polyline points="${xy}" fill="none" stroke="#2dd4bf" stroke-width="2"/></svg>`;}
+function netCalc(d,shipIn=6,feePct=5,pack=2,taxPct=0){const fee=d.market*feePct/100;const tax=Math.max(0,(d.market-d.price-shipIn-fee-pack))*taxPct/100;const net=d.market-d.price-shipIn-fee-pack-tax;return{net,fee,tax,roi:Math.round(net/d.price*100)};}
+function sellerKey(d){return d.platform+' · '+d.rating+'% · '+d.sales;}
+function renderMy(){
+ const el=document.getElementById('savedSearches');
+ el.innerHTML=savedSearches.length?savedSearches.map((q,i)=>`<span class="chip">🔎 ${q}<button type="button" title="Удалить поиск" onclick="delSearch(${i})">×</button></span>`).join(''):'<span class="note">Сохранённых поисков нет.</span>';
+ const spent=ledger.reduce((a,x)=>a+x.price,0),expected=ledger.reduce((a,x)=>a+x.net,0);
+ document.getElementById('ledger').innerHTML=ledger.length?`В учёте сделок: <b>${ledger.length}</b> · вложено ${eur(spent)} · ожидаемая чистая прибыль <b>+${eur(Math.round(expected))}</b><br>`+ledger.slice(-3).map(x=>`• ${x.title.slice(0,42)}… куплено за ${eur(x.price)}`).join('<br>'):'Пока пусто. Нажми «В учёт» на карточке находки, которую купил.';
+ document.getElementById('blacklistInfo').innerHTML=blacklist.size?`🚫 Продавцов в чёрном списке: ${blacklist.size} · скрыто лотов: ${hiddenLots.size}`:'';
+}
+function delSearch(i){savedSearches.splice(i,1);store.set('dh_searches',savedSearches);renderMy();}
+document.getElementById('saveSearch').addEventListener('click',()=>{const q=document.getElementById('q').value.trim();if(!q){alert('Сначала введи название товара в поиск сверху, например Google Nest.');return;}if(!savedSearches.includes(q))savedSearches.push(q);store.set('dh_searches',savedSearches);renderMy();});
+function addLedger(idx){const d=deals[idx];ledger.push({title:d.title,price:d.price,net:Math.round(netCalc(d).net)});store.set('dh_ledger',ledger);renderMy();}
+function blockSeller(idx){blacklist.add(sellerKey(deals[idx]));store.set('dh_blacklist',[...blacklist]);render();renderMy();}
+function hideLot(idx){hiddenLots.add(deals[idx].title);store.set('dh_hidden',[...hiddenLots]);render();renderMy();}
+function recalcNet(el,idx){const box=el.closest('details');const v=n=>+box.querySelector('[data-f="'+n+'"]').value||0;const r=netCalc(deals[idx],v('ship'),v('fee'),v('pack'),v('tax'));box.querySelector('.calcres').textContent=`Чистая прибыль: +${eur(Math.round(r.net))} · возврат на вложенное ${r.roi}%`;}
+
+function render(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const chosen=new Set([...catsEl.querySelectorAll('input:checked')].map(x=>x.value));
+ const ship=document.getElementById('ship').checked;
+ const min=+document.getElementById('min').value;
+ const condF=document.getElementById('cond').value;
+ const condOk=d=>condF==='all'?true:condF==='fresh'?(d.cond==='new'||d.cond==='like'):condF==='new'?d.cond==='new':(d.cond!=='defect'&&d.cond!=='parts');
+ document.getElementById('minv').textContent=min+'%';
+ let rows=deals.map(d=>({...d,gain:d.market-d.price,pct:Math.round((d.market/d.price-1)*100)}))
+  .filter(d=>!blacklist.has(sellerKey(d))&&!hiddenLots.has(d.title)&&chosen.has(d.cat)&&condOk(d)&&(!ship||d.ship)&&d.pct>=min&&(!q||d.title.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)));
+ const s=document.getElementById('sort').value;
+ rows.sort((a,b)=>s==='eur'?b.gain-a.gain:s==='new'?a.mins-b.mins:s==='price'?a.price-b.price:b.pct-a.pct);
+ document.getElementById('count').textContent=q?`Находки по запросу «${document.getElementById('q').value.trim()}»: ${rows.length}`:`Находки: ${rows.length}`;
+ document.getElementById('list').innerHTML=rows.length?rows.map(d=>{const idx=deals.indexOf(deals.find(x=>x.title===d.title));const c=comps(d);const nc=netCalc(d);return `
+ <article class="deal"><div class="thumb">${d.icon}</div>
+ <div><div class="title"><a href="${lotUrl(d)}" target="_blank" rel="noopener" title="Открыть оригинальное объявление">${d.title}</a></div>
+<span class="cond ${condClass(d.cond)}">${d.condLabel}</span>
+<div class="meta">${d.cat} · ${d.platform} · ${d.mins} мин назад · ${d.ship?'доставка есть':'только самовывоз'}</div>
+<div class="seller">Продавец: ${String(d.rating).replace('.',',')}% положительных · ${d.sales.toLocaleString('de-DE')} продаж (демо)</div>
+<div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div>
+ <div class="conf">📊 Рынок ${eur(d.market)} по <b>${c.n} завершённым продажам</b> · уверенность <b>${c.conf}</b>${spark(d)}<br><span class="note">линия — рыночная цена за 90 дней (демо)</span></div>
+<div class="net">💶 Чистыми после расходов около +${eur(Math.round(nc.net))} <small>· возврат ${nc.roi}% на вложенное</small></div>
+<details class="calcbox"><summary>Калькулятор чистой прибыли</summary>
+<div class="calcgrid">
+<span>Доставка к тебе и от тебя, €</span><input data-f="ship" type="number" value="6" min="0" oninput="recalcNet(this,${idx})">
+<span>Комиссия перепродажи, %</span><input data-f="fee" type="number" value="5" min="0" oninput="recalcNet(this,${idx})">
+<span>Упаковка, €</span><input data-f="pack" type="number" value="2" min="0" oninput="recalcNet(this,${idx})">
+<span>Резерв на налог, % прибыли</span><input data-f="tax" type="number" value="0" min="0" oninput="recalcNet(this,${idx})">
+</div><div class="calcres">Чистая прибыль: +${eur(Math.round(nc.net))} · возврат на вложенное ${nc.roi}%</div>
+<p class="note">Регулярная перепродажа в Германии — Gewerbe и налоги. Резерв на налог поставь свой.</p></details>
+<div class="cardbtns"><button type="button" onclick="addLedger(${idx})">🧾 Купил · в учёт</button><button type="button" onclick="hideLot(${idx})">Скрыть лот</button><button type="button" onclick="blockSeller(${idx})">🚫 Продавец в чёрный список</button></div></div>
+ <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(d.gain)} · +${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Открыть объявление</a></div></article>`}).join('')
+ :(q?`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.<br><button class="btn" type="button" onclick="this.textContent='Поиск сохранён ✓'">Сохранить поиск и уведомлять о находках</button></div>`
+ :'<div class="empty">По этим фильтрам находок нет. Снизь минимальную выгоду или включи самовывоз.</div>');
+}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',render));
+document.getElementById('qbtn').addEventListener('click',()=>{render();renderAuctions();renderOther();});
+document.getElementById('q').addEventListener('input',()=>{renderAuctions();renderOther();});
+render();renderMy();
+
+const auctions=[
+{icon:'🛠️',title:'Makita DHP484 ударный шуруповёрт, без батареи',ends:754,current:31,market:95,ship:5.99,feePct:5,risk:'Проверить патрон и люфт',cond:'used',condLabel:'Б/у · хорошее',rating:98.6,sales:318},
+{icon:'🎮',title:'Nintendo Switch OLED, только консоль и док',ends:1280,current:74,market:190,ship:6.99,feePct:5,risk:'Без джойконов в комплекте',cond:'defect',condLabel:'Б/у · есть дефекты',rating:99.3,sales:902},
+{icon:'📷',title:'Объектив Canon EF 50mm f/1.8 STM',ends:2145,current:38,market:105,ship:4.99,feePct:5,risk:'Проверить пыль и фокус',cond:'like',condLabel:'Почти новый',rating:100,sales:141},
+{icon:'⌚',title:'Seiko 5 SNK809 автоматические часы',ends:3320,current:42,market:120,ship:5.49,feePct:8,risk:'Проверить подлинность и ход',cond:'used',condLabel:'Б/у · хорошее',rating:97.9,sales:66},
+{icon:'🧱',title:'LEGO Technic 42083 Bugatti, собранный',ends:5210,current:96,market:240,ship:8.99,feePct:5,risk:'Проверить комплектность деталей',cond:'parts',condLabel:'На запчасти / собранный',rating:98.8,sales:204}
+];
+function suggestedMax(a){
+ const fee=a.market*a.feePct/100;
+ const minProfit=Math.max(30,Math.round(a.market*0.15));
+ return {max:Math.max(1,Math.floor(a.market-fee-a.ship*2-minProfit)),fee,minProfit};
+}
+function fmtTime(sec){
+ sec=Math.max(0,sec);
+ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+ return h?`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`:`${m}:${String(ss).padStart(2,'0')}`;
+}
+const aucState=auctions.map(()=>({on:false,max:null}));
+function renderAuctions(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const aucRows=auctions.map((a,i)=>({a,i})).filter(({a})=>!q||a.title.toLowerCase().includes(q));
+ document.getElementById('aucList').innerHTML=aucRows.length?aucRows.map(({a,i})=>{
+  const s=suggestedMax(a);
+  const gain=a.market-a.current, pct=Math.round((a.market/a.current-1)*100);
+  const st=aucState[i];
+  return `<article class="auc">
+  <div class="top"><div class="thumb">${a.icon}</div>
+  <div><div class="title"><a href="${lotUrl(a)}" target="_blank" rel="noopener" title="Открыть оригинальное объявление">${a.title}</a></div>
+  <span class="cond ${condClass(a.cond)}">${a.condLabel}</span>
+  <div class="meta">eBay.de · аукцион · доставка ${a.ship.toLocaleString('de-DE')} €</div>
+  <div class="seller">Продавец: ${String(a.rating).replace('.',',')}% положительных · ${a.sales.toLocaleString('de-DE')} продаж (демо)</div>
+  <div class="condnote">${condNote(a.cond)}</div>
+  <div class="risk">⚠ ${a.risk}</div>
+  <div class="meta">Текущая ставка <b style="color:#e8eef4">${eur(a.current)}</b> · рынок около ${eur(a.market)} · <span class="gain">+${eur(gain)} · +${pct}%</span> при текущей цене</div></div>
+  <div class="count"><span id="cd${i}">${fmtTime(a.ends)}</span><small>до конца аукциона</small></div></div>
+  <div class="bidrow">
+   <div><label>Моя максимальная цена, евро
+   <input id="max${i}" type="number" min="1" step="1" value="${st.max??s.max}"></label>
+   <div class="hint">Приложение советует: выгодно до ${eur(s.max)}</div>
+   <div class="calc">Расчёт: рынок ${eur(a.market)} − комиссия ${s.fee.toFixed(2).replace('.',',')} € − доставка туда и обратно ${(a.ship*2).toFixed(2).replace('.',',')} € − минимальная прибыль ${eur(s.minProfit)}.</div></div>
+   <button class="btn" type="button" onclick="toggleAuc(${i})">${st.on?'Остановить мониторинг':'Мониторить и поставить ставку в конце'}</button>
+  </div>
+  <div class="status ${st.on?'on':''}" id="st${i}">${st.on?`✓ Мониторинг включён. Ставка будет предложена в последние секунды, не выше ${eur(st.max)}. Выиграл — обязан заплатить.`:'Мониторинг выключен. Нажми кнопку, и приложение будет следить за лотом до конца.'}</div>
+  </article>`;
+ }).join(''):`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» аукционов не нашлось.</div>`;
+}
+function toggleAuc(i){
+ const st=aucState[i];
+ if(st.on){st.on=false;st.max=null;}
+ else{
+  const v=+document.getElementById('max'+i).value;
+  if(!v||v<1){alert('Укажи максимальную цену больше нуля.');return;}
+  st.on=true;st.max=v;
+ }
+ renderAuctions();
+}
+setInterval(()=>{
+ auctions.forEach((a,i)=>{a.ends=Math.max(0,a.ends-1);const el=document.getElementById('cd'+i);if(el)el.textContent=fmtTime(a.ends);});
+},1000);
+
+const platforms=[
+{name:'hood.de',icon:'🏬',what:'Общий маркетплейс Германии: фиксированные цены и аукционы, техника, инструменты, коллекции',ship:'Доставка есть, зависит от продавца',access:'partner',accessLabel:'API только продавцам Platin',status:'Мониторинг чтения лотов официально не открыт: интерфейс hood.de для магазинов, выгрузка и заказы. Подключение чтения — только после письменного разрешения.',chance:'Средний: аудитория меньше eBay, продавцы чаще ошибаются с ценой'},
+{name:'Zoll-Auktion',icon:'🏛️',what:'Таможенные аукционы государства: конфискат, ноутбуки, часы, автомобили, техника',ship:'Доставка по Германии часто есть, около 8 € за посылку, часть лотов только самовывоз',access:'manual',accessLabel:'API нет, только вручную',status:'Государственная площадка без публичного API. Мониторинг — ручная проверка или официальный запрос в Zoll.',chance:'Высокий: стартовые цены низкие, но состояние часто без гарантии и без жёсткого диска у ноутбуков'},
+{name:'Catawiki',icon:'🖼️',what:'Коллекционные аукционы Европы: часы, монеты, искусство, вино, классические авто',ship:'Доставка есть, продавец отправляет, плюс комиссия покупателя',access:'no',accessLabel:'API нет, сбор запрещён правилами',status:'Публичного API нет, условия запрещают ботов и автоматический сбор. Только ручной просмотр или письменное разрешение.',chance:'Средний: лоты проверяют эксперты, недооценка реже, комиссия покупателя съедает часть выгоды'},
+{name:'auction.de (Nagel)',icon:'🔨',what:'Аукционный дом Штутгарта: искусство, антиквариат, украшения, азиатское искусство',ship:'Доставка через внешнего перевозчика по запросу, дорого',access:'manual',accessLabel:'API нет, только вручную',status:'Классический аукционный дом, каталоги по датам торгов. Мониторинг вручную по каталогам.',chance:'Низкий для перепродажи: нужна экспертиза, Aufgeld и дорогая доставка'},
+{name:'Lot-tissimo',icon:'🗂️',what:'Агрегатор аукционных домов Европы: каталоги и live-ставки многих домов в одном месте',ship:'Зависит от аукционного дома, часто внешний перевозчик',access:'partner',accessLabel:'Партнёрский доступ для домов',status:'Платформа для аукционных домов, открытого API чтения для третьих лиц нет. Подключение — партнёрское соглашение.',chance:'Средний: много домов в одном месте, но комиссии домов и доставка высокие'},
+{name:'Invaluable',icon:'🌍',what:'Международный агрегатор аукционных домов: искусство, антиквариат, часы, украшения',ship:'Зависит от дома, международная доставка дорогая',access:'partner',accessLabel:'Партнёрский доступ',status:'Интеграции для аукционных домов, открытого чтения лотов третьим лицам нет.',chance:'Низкий: международная аудитория поднимает цены, доставка дорогая'},
+{name:'Restposten.de',icon:'📦',what:'B2B остатки и ликвидация: паллеты, возвраты, складские излишки для торговцев',ship:'Доставка паллет и грузов, дорого, нужен Gewerbe',access:'partner',accessLabel:'Feed/API для продавцов-торговцев',status:'Площадка только для коммерческих покупателей с Gewerbe. Интеграции для продавцов, чтение лотов — по договору.',chance:'Средний для торговцев: объёмы большие, качество лотерея, нужен склад'},
+{name:'eGun.de',icon:'🎯',what:'Нишевые аукционы: охота, спорт, коллекционное оружие и аксессуары',ship:'Доставка есть, для оружия особые правила и разрешения',access:'manual',accessLabel:'API нет, только вручную',status:'Узкая ниша с правовыми ограничениями. Для общего приложения не приоритет.',chance:'Низкий: узкая аудитория, правовые риски, нужна экспертиза'},
+{name:'ricardo.ch',icon:'🇨🇭',what:'Крупнейший маркетплейс Швейцарии: аукционы и фиксированные цены, цены в франках',ship:'Доставка в основном по Швейцарии, в Германию редко, таможня',access:'no',accessLabel:'API закрыт с 01.09.2026',status:'Ricardo отключил публичный API продавцов 1 сентября 2026 года, замены нет. Плюс таможня и франк.',chance:'Низкий для Германии: таможня и доставка съедают выгоду'}
+];
+const otherLots=[
+{platform:'Zoll-Auktion',icon:'💻',title:'Ноутбук Lenovo ThinkPad L590 с док-станцией, без диска',price:85,market:190,ship:true,shipCost:8,ends:'2 дн. 4 ч.',cond:'used',condLabel:'Б/у · хорошее',risk:'Без жёсткого диска и системы, проверить батарею'},
+{platform:'hood.de',icon:'🛠️',title:'Milwaukee M18 ударный гайковёрт, кейс',price:95,market:175,ship:true,shipCost:6.99,ends:'5 ч. 12 мин.',cond:'like',condLabel:'Почти новый',risk:'Проверить, есть ли батарея в комплекте'},
+{platform:'Catawiki',icon:'⌚',title:'Часы Seiko Presage автоматические, коробка и документы',price:210,market:340,ship:true,shipCost:14,ends:'1 дн. 7 ч.',cond:'like',condLabel:'Почти новый',risk:'Комиссия покупателя Catawiki сверху'},
+{platform:'Lot-tissimo',icon:'🪑',title:'Кресло дизайнерское 1970-х, кожа, аукционный дом',price:180,market:320,ship:false,shipCost:0,ends:'3 дн.',cond:'used',condLabel:'Б/у · хорошее',risk:'Только самовывоз или дорогой перевозчик, Aufgeld дома'},
+{platform:'Restposten.de',icon:'📦',title:'Паллета возвратов электроники, 120 единиц, манифест есть',price:650,market:1200,ship:true,shipCost:89,ends:'4 дн.',cond:'defect',condLabel:'Б/у · есть дефекты',risk:'Качество лотерея, нужен Gewerbe и склад'},
+{platform:'auction.de (Nagel)',icon:'🏺',title:'Ваза фарфоровая Meissen, начало XX века',price:140,market:260,ship:true,shipCost:45,ends:'6 дн.',cond:'used',condLabel:'Б/у · хорошее',risk:'Нужна экспертиза, доставка перевозчиком дорогая'}
+];
+function renderOther(){
+ document.getElementById('platGrid').innerHTML=platforms.map(p=>`
+ <article class="plat"><h3>${p.icon} ${p.name}</h3>
+ <div class="meta">${p.what}</div>
+ <div class="meta">🚚 ${p.ship}</div>
+ <span class="access acc-${p.access}">${p.accessLabel}</span>
+ <div class="condnote">${p.status}</div>
+ <div class="meta">Шанс недооценки: ${p.chance}</div></article>`).join('');
+ const shipOnly=document.getElementById('shipOther').checked;
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const rows=otherLots.filter(d=>(!shipOnly||d.ship)&&(!q||d.title.toLowerCase().includes(q)||d.platform.toLowerCase().includes(q)));
+ document.getElementById('otherList').innerHTML=rows.length?rows.map(d=>{
+  const gain=d.market-d.price, pct=Math.round((d.market/d.price-1)*100);
+  return `<article class="deal"><div class="thumb">${d.icon}</div>
+  <div><div class="title"><a href="#" onclick="return false" title="Демонстрационная ссылка на оригинальное объявление">${d.title}</a></div>
+  <span class="cond ${condClass(d.cond)}">${d.condLabel}</span>
+  <div class="meta">${d.platform} · до конца аукциона ${d.ends} · ${d.ship?'доставка '+d.shipCost.toLocaleString('de-DE')+' €':'только самовывоз'}</div>
+  <div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div></div>
+  <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(gain)} · +${pct}%</div><a class="btn" href="#" onclick="return false">Открыть объявление</a></div></article>`;
+ }).join(''):(q?`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» лотов не нашлось.</div>`:'<div class="empty">С доставкой лотов нет. Отключи фильтр, чтобы увидеть самовывоз.</div>');
+}
+document.getElementById('shipOther').addEventListener('input',renderOther);
+renderOther();
+
+const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc'),tabOther=document.getElementById('tabOther');
+function showTab(which){
+ document.getElementById('dealsView').style.display=which==='deals'?'block':'none';
+ document.getElementById('aucView').style.display=which==='auc'?'block':'none';
+ document.getElementById('otherView').style.display=which==='other'?'block':'none';
+ tabDeals.classList.toggle('active',which==='deals');
+ tabAuc.classList.toggle('active',which==='auc');
+ tabOther.classList.toggle('active',which==='other');
+}
+tabDeals.addEventListener('click',()=>showTab('deals'));
+tabAuc.addEventListener('click',()=>showTab('auc'));
+tabOther.addEventListener('click',()=>showTab('other'));
+renderAuctions();
+</script></body></html>
