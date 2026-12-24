@@ -218,6 +218,12 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 .resetbtn{width:100%;background:#3a1616;color:#fca5a5;border-color:#8a2a2a;padding:10px}
 .filters input[type=range]{accent-color:#2dd4bf}
 @media(max-width:380px){.fgrid,.quickrow{grid-template-columns:1fr}}
+
+/* compact tabs 2026-12-24: width follows the label, never the row */
+.tabs{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.tab{flex:0 1 auto;width:auto;min-width:0;max-width:100%;padding:9px 14px;font-size:15px;line-height:1.25;white-space:normal}
+@media(max-width:760px){.tabs{gap:7px}.tab{flex:0 1 auto;padding:8px 11px;font-size:14px}}
+@media(max-width:380px){.tab{flex:0 1 auto;flex-basis:auto;padding:8px 10px;font-size:13px}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
@@ -294,7 +300,7 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 <div class="ledger" id="blacklistInfo"></div>
 </div></div></aside>
 <div class="content">
-<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button">⏰ Аукционы скоро заканчиваются</button></div>
+<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button" title="Аукционы скоро заканчиваются">⏰ Аукционы</button></div>
 <div class="view" id="dealsView">
 <main><h2 id="count">Находки за последний час</h2><div id="list"></div>
 <p class="note">Настоящие лоты eBay.de по инструментам, Apple и приставкам собраны вручную 24.12.2026, цены быстро устаревают и лот могли уже купить. Рыночная цена здесь оценка по похожим активным объявлениям, а не по завершённым продажам, поэтому уверенность средняя или низкая. Остальные категории демонстрационные. Перед покупкой всегда проверяй состояние, комплект, продавца и доставку: слишком низкая цена бывает признаком мошенничества или дефекта.</p></main>
