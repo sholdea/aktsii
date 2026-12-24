@@ -471,6 +471,7 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 <h3>3. Улучшение объявления</h3>
 <p class="note">Название с ключевыми словами для поиска на eBay.de и Kleinanzeigen:</p>
 <div class="gentitle" id="sellGenTitle"></div>
+<div class="warn" id="sellLangNote" style="display:none" aria-live="polite"></div>
 <div class="checklist" aria-label="Чек-лист фото и описания">
 <label><input type="checkbox"> Фото спереди при дневном свете, без вспышки</label>
 <label><input type="checkbox"> Фото сзади и всех сторон, видны царапины и дефекты</label>
@@ -482,6 +483,14 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 <div class="sellform">
 <label>Шаблон описания на немецком<textarea id="sellTemplate" readonly></textarea></label>
 <button class="btn" type="button" id="copyTemplate">Скопировать описание</button>
+<div class="hint"><b>Учитель подсказывает: что значит немецкий текст</b><br>
+• Zum Verkauf steht … — Продаётся …<br>
+• Zustand: Gebraucht, in gutem Zustand — Состояние: б/у, в хорошем состоянии<br>
+• Funktion geprüft, siehe Fotos — Работа проверена, смотри фото<br>
+• Lieferumfang wie auf den Fotos abgebildet — Комплект как на фото<br>
+• Versand möglich, Abholung nach Absprache — Доставка возможна, самовывоз по договорённости<br>
+• Privatverkauf, keine Garantie und keine Rücknahme — Частная продажа, без гарантии и возврата<br>
+• Bei Fragen einfach schreiben — Если есть вопросы, просто напишите</div>
 <div class="status" id="copyStatus" aria-live="polite"></div>
 </div>
 </section>
@@ -1044,7 +1053,39 @@ const sellAnalogs=[
  {keys:['ipad'],market:350,n:13,conf:'низкая'}
 ];
 const condMult={new:1.25,like:1.1,used:1,refurb:1.05,defect:.6,parts:.35};
-const condDe={new:'NEU',like:'Wie neu',used:'Gebraucht, guter Zustand',refurb:'Generalüberholt vom Hersteller',defect:'Gebraucht, mit Mängeln',parts:'Für Bastler / Ersatzteile'};
+const condDe={new:'Neu',like:'Wie neu',used:'Gebraucht, in gutem Zustand',refurb:'Vom Hersteller generalüberholt',defect:'Gebraucht, mit Mängeln',parts:'Für Bastler / als Ersatzteilspender'};
+/* словарь корректора: русское название товара -> немецкое, инструменты, электроника, приставки */
+const deDict=[
+ ['аккумуляторный шуруповёрт','Akku-Bohrschrauber'],['аккумуляторный шуруповерт','Akku-Bohrschrauber'],
+ ['шуруповёрт','Bohrschrauber'],['шуруповерт','Bohrschrauber'],['дрель','Bohrmaschine'],
+ ['перфоратор','Bohrhammer'],['болгарка','Winkelschleifer'],['угловая шлифмашина','Winkelschleifer'],
+ ['циркулярная пила','Handkreissäge'],['лобзик','Stichsäge'],['шлифмашина','Schleifmaschine'],
+ ['фрезер','Oberfräse'],['компрессор','Kompressor'],['генератор','Stromgenerator'],
+ ['сварочный аппарат','Schweißgerät'],['газонокосилка','Rasenmäher'],['триммер','Rasentrimmer'],
+ ['аккумулятор','Akku'],['зарядное устройство','Ladegerät'],['зарядка','Ladegerät'],
+ ['кейс','Koffer'],['набор инструментов','Werkzeugset'],['инструменты','Werkzeug'],
+ ['смартфон','Smartphone'],['телефон','Handy'],['планшет','Tablet'],['ноутбук','Laptop'],
+ ['компьютер','Computer'],['монитор','Monitor'],['телевизор','Fernseher'],
+ ['наушники','Kopfhörer'],['колонка','Lautsprecher'],['умная колонка','Smart Speaker'],
+ ['фотоаппарат','Kamera'],['объектив','Objektiv'],['часы','Uhr'],['умные часы','Smartwatch'],
+ ['игровая приставка','Spielkonsole'],['приставка','Spielkonsole'],['контроллер','Controller'],
+ ['джойстик','Controller'],['игра','Spiel'],['игры','Spiele'],
+ ['велосипед','Fahrrad'],['электровелосипед','E-Bike'],['самокат','Roller'],
+ ['пылесос','Staubsauger'],['робот-пылесос','Saugroboter'],['кофемашина','Kaffeevollautomat'],
+ ['холодильник','Kühlschrank'],['стиральная машина','Waschmaschine'],
+ ['новый','neu'],['новая','neu'],['новое','neu'],['б/у','gebraucht'],['комплект','Set']
+];
+function germanTitle(title){
+ let out=title,found=[];
+ for(const [ru,de] of deDict){
+  const re=new RegExp(ru.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  if(re.test(out)){found.push([ru,de]);out=out.replace(re,de);}
+ }
+ const hasCyrillic=/[а-яё]/i.test(title);
+ const unknown=hasCyrillic&&/[а-яё]/i.test(out);
+ out=out.replace(/[а-яёА-ЯЁ]+/g,'').replace(/\s+/g,' ').replace(/^[\s·,.-]+|[\s·,.-]+$/g,'').trim();
+ return {text:out||'Artikel',hasCyrillic,unknown,suggestions:found};
+}
 function sellCalc(){
  const title=document.getElementById('sellTitle').value.trim();
  const cond=document.getElementById('sellCond').value;
@@ -1080,10 +1121,20 @@ function sellCalc(){
  document.getElementById('sellPlatforms').innerHTML='<div class="platrow head"><span>Площадка</span><span>Цена</span><span>Чистыми*</span><span class="speed">Скорость</span></div>'+
   rows.map((r,i)=>'<div class="platrow"><span>'+r[0]+(nets[i]===best?' <span class="best">· выгоднее</span>':'')+'</span><span>'+r[1]+' €</span><span>'+fmt(nets[i])+'</span><span class="speed">'+r[3]+'</span></div>').join('')+
   '<p class="note">* Чистыми здесь: цена минус комиссия площадки и доставка, без цены покупки. Где настоящих данных нет, честно: скорость и итог аукциона предсказать нельзя.</p>';
- const cleanTitle=(title||'Товар').replace(/\s+/g,' ');
- document.getElementById('sellGenTitle').textContent=(condDe[cond]+' · '+cleanTitle+' · Versand möglich').slice(0,140);
+ const gt=germanTitle((title||'').replace(/\s+/g,' ').trim());
+ const note=document.getElementById('sellLangNote');
+ if(gt.hasCyrillic){
+  note.style.display='block';
+  note.innerHTML='<b>Название на русском.</b> Для немецкого объявления переведите его: немецкие покупатели ищут по немецким словам.'+
+   (gt.suggestions.length?'<br>Подсказка словаря: '+gt.suggestions.map(x=>x[0]+' → <b>'+x[1]+'</b>').join('; ')+'.':'')+
+   (gt.unknown?'<br>Неизвестные русские слова убраны из немецкого текста, чтобы языки не смешивались. Проверьте название перед публикацией.':'');
+ }else note.style.display='none';
+ document.getElementById('sellGenTitle').textContent=(condDe[cond]+' · '+gt.text+' · Versand möglich').slice(0,140);
+ const funcLine=(cond==='defect'||cond==='parts')
+  ?'Bitte Beschreibung und Fotos genau ansehen. Verkauf wie abgebildet.'
+  :'Funktion geprüft, siehe Fotos. Lieferumfang wie auf den Fotos abgebildet.';
  document.getElementById('sellTemplate').value=
-  'Hallo,\n\nich verkaufe: '+cleanTitle+'.\nZustand: '+condDe[cond]+'.\nFunktion geprüft, siehe Fotos. Lieferumfang wie auf den Fotos abgebildet.\nVersand möglich, Abholung nach Absprache.\n\nPrivatverkauf, keine Garantie und keine Rücknahme, soweit gesetzlich zulässig.\nBei Fragen einfach schreiben.';
+  'Hallo,\n\nZum Verkauf steht: '+gt.text+'.\nZustand: '+condDe[cond]+'.\n'+funcLine+'\nVersand möglich, Abholung nach Absprache.\n\nPrivatverkauf, keine Garantie und keine Rücknahme, soweit gesetzlich zulässig.\nBei Fragen einfach schreiben.';
  staleCalc();
 }
 function staleCalc(){
