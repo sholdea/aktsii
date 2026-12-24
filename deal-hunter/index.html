@@ -315,13 +315,44 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
  .cats-fade{position:sticky;bottom:0;margin-top:-52px}
  .cats-more{position:sticky;bottom:7px;left:auto;transform:none;display:block;margin:-34px auto 7px}
 }
+
+/* sell tab 2026-12-24: sell profitably */
+.sellgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sellcard{border:1px solid #2b3947;border-radius:14px;padding:14px;background:#141c25;min-width:0}
+.sellcard.wide{grid-column:1/-1}
+.sellcard h3{margin:0 0 6px;font-size:17px}
+.sellcard .note{margin-top:4px}
+.sellform{display:grid;gap:10px;margin-top:10px}
+.sellform label{color:#9fb0c0;font-size:13px;display:block;min-width:0}
+.sellform input,.sellform select,.sellform textarea{width:100%;min-width:0;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin-top:4px;font:inherit;font-size:15px}
+.sellform textarea{min-height:150px;resize:vertical;line-height:1.45}
+.sellrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sellres{margin-top:12px;border-top:1px solid #2b3947;padding-top:11px;display:grid;gap:7px}
+.sellres .big{font-size:24px;font-weight:900;color:#4ade80;overflow-wrap:anywhere}
+.sellres .line{display:flex;justify-content:space-between;gap:12px;color:#c9d6e2;overflow-wrap:anywhere}
+.sellres .line b{color:#e8eef4;white-space:nowrap}
+.platrow{display:grid;grid-template-columns:minmax(0,1.2fr) .8fr .8fr minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #2b3947;color:#c9d6e2;font-size:14px;align-items:center}
+.platrow>*{min-width:0;overflow-wrap:anywhere}
+.platrow.head{color:#9fb0c0;font-size:12px;font-weight:800;text-transform:uppercase}
+.platrow .best{color:#4ade80;font-weight:900}
+.checklist{display:grid;gap:7px;margin-top:10px}
+.checklist label{display:flex;gap:9px;align-items:flex-start;color:#c9d6e2;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.checklist input{width:17px;height:17px;accent-color:#2dd4bf;flex:none;margin-top:2px}
+.gentitle{background:#0f1419;border:1px solid #1f7a6e;border-radius:10px;padding:11px;color:#b7f4ec;font-weight:800;overflow-wrap:anywhere;margin-top:10px}
+.advice{margin-top:11px;background:#123b38;border:1px solid #1f7a6e;color:#d7fff8;border-radius:11px;padding:11px;overflow-wrap:anywhere}
+.ledgerrow{display:grid;grid-template-columns:minmax(0,1.4fr) .7fr .7fr .7fr auto;gap:8px;padding:8px 0;border-bottom:1px solid #2b3947;color:#c9d6e2;font-size:14px;align-items:center}
+.ledgerrow>*{min-width:0;overflow-wrap:anywhere}
+.ledgerrow button{background:#3a1616;color:#fca5a5;border:1px solid #8a2a2a;border-radius:8px;padding:5px 9px;cursor:pointer;font:inherit}
+.selltotal{font-size:19px;font-weight:900;color:#4ade80;margin-top:11px;overflow-wrap:anywhere}
+@media(max-width:900px){.sellgrid{grid-template-columns:1fr}.sellcard.wide{grid-column:auto}}
+@media(max-width:560px){.sellrow{grid-template-columns:1fr}.platrow{grid-template-columns:minmax(0,1fr) .75fr .75fr}.platrow .speed{display:none}.ledgerrow{grid-template-columns:minmax(0,1fr) .65fr .65fr auto}.ledgerrow .exp{display:none}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
 <span class="badge">Настоящие объявления eBay.de, собраны вручную 24.12.2026, цены быстро устаревают · остальные категории демонстрационные</span></header>
 <div class="topbar"><div class="topbar-inner">
 <div class="searchwrap"><label for="q">🔎 Поиск по названию товара</label><div class="searchbar"><input id="q" type="search" placeholder="Например: Google Nest, Makita Bohrhammer, iPhone 13" aria-label="Поиск по названию товара"><button id="qbtn" type="button">Найти</button></div></div>
-<div class="topbar-row"><div class="tabs" role="tablist"><button class="tab active" id="tabDeals" type="button" role="tab" aria-selected="true">Находки</button><button class="tab" id="tabAuc" type="button" role="tab" aria-selected="false" title="Аукционы скоро заканчиваются">⏰ Аукционы</button></div><button class="fav-toggle" id="favToggle" type="button" aria-pressed="false" title="Показать только отмеченные сердечком">♡ Только избранное</button><div class="top-count" id="topCount" aria-live="polite"></div></div>
+<div class="topbar-row"><div class="tabs" role="tablist"><button class="tab active" id="tabDeals" type="button" role="tab" aria-selected="true">Находки</button><button class="tab" id="tabAuc" type="button" role="tab" aria-selected="false" title="Аукционы скоро заканчиваются">⏰ Аукционы</button><button class="tab" id="tabSell" type="button" role="tab" aria-selected="false" title="Проверить цену и продать выгодно">💶 Продать выгодно</button></div><button class="fav-toggle" id="favToggle" type="button" aria-pressed="false" title="Показать только отмеченные сердечком">♡ Только избранное</button><div class="top-count" id="topCount" aria-live="polite"></div></div>
 </div></div>
 <div class="layout">
 <aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button" aria-expanded="false" aria-controls="catsWrap">☰ Категории для мониторинга ▾</button>
@@ -409,6 +440,83 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 </main>
 </div>
 
+
+<div class="view" id="sellView" style="display:none">
+<main>
+<h2>Продать выгодно</h2>
+<div class="warn"><b>Демонстрационные аналоги.</b> Рыночная цена ниже посчитана по выдуманным примерам-аналогам для теста удобства. Настоящие цены появятся после подключения eBay API. Перед продажей сверься с похожими объявлениями и состоянием товара.</div>
+<div class="sellgrid">
+<section class="sellcard" aria-label="Проверка цены перед продажей">
+<h3>1. Проверка цены</h3>
+<p class="note">Введи товар, состояние и цену покупки. Приложение подскажет цену быстрой продажи и цену, если готов подождать.</p>
+<div class="sellform">
+<label>Товар<input id="sellTitle" type="text" placeholder="Например: Makita DDF484, iPhone 15, Google Nest Mini" value="Makita DDF484 аккумуляторный шуруповёрт"></label>
+<div class="sellrow">
+<label>Состояние<select id="sellCond"><option value="new">Новый</option><option value="like">Почти новый</option><option value="used" selected>Б/у · хорошее</option><option value="refurb">Восстановлен производителем</option><option value="defect">Б/у · есть дефекты</option><option value="parts">На запчасти</option></select></label>
+<label>Цена покупки, €<input id="sellBuy" type="number" min="0" step="1" inputmode="decimal" value="79"></label>
+</div>
+<div class="sellrow">
+<label>Доставка покупателю, €<input id="sellShip" type="number" min="0" step="0.5" inputmode="decimal" value="7"></label>
+<label>Комиссия площадки, %<input id="sellFee" type="number" min="0" max="40" step="0.5" inputmode="decimal" value="0"></label>
+</div>
+</div>
+<div class="sellres" id="sellResult" aria-live="polite"></div>
+</section>
+<section class="sellcard" aria-label="Где продать выгоднее">
+<h3>2. Где продать выгоднее</h3>
+<p class="note">Сравнение по той же рыночной цене. Комиссии демонстрационные: у частного продавца на eBay.de и Kleinanzeigen часто 0 €, у коммерческого продавца и на аукционе расходы выше. Скорость — оценка, не обещание.</p>
+<div id="sellPlatforms"></div>
+</section>
+<section class="sellcard" aria-label="Улучшение объявления">
+<h3>3. Улучшение объявления</h3>
+<p class="note">Название с ключевыми словами для поиска на eBay.de и Kleinanzeigen:</p>
+<div class="gentitle" id="sellGenTitle"></div>
+<div class="checklist" aria-label="Чек-лист фото и описания">
+<label><input type="checkbox"> Фото спереди при дневном свете, без вспышки</label>
+<label><input type="checkbox"> Фото сзади и всех сторон, видны царапины и дефекты</label>
+<label><input type="checkbox"> Крупно: модель, серийный номер или шильдик, если безопасно показывать</label>
+<label><input type="checkbox"> Весь комплект одним кадром: батареи, зарядное, кейс, документы</label>
+<label><input type="checkbox"> Товар включён и работает, если это техника</label>
+<label><input type="checkbox"> В описании честно: состояние, дефекты, комплект, причина продажи</label>
+</div>
+<div class="sellform">
+<label>Шаблон описания на немецком<textarea id="sellTemplate" readonly></textarea></label>
+<button class="btn" type="button" id="copyTemplate">Скопировать описание</button>
+<div class="status" id="copyStatus" aria-live="polite"></div>
+</div>
+</section>
+<section class="sellcard" aria-label="Переоценка зависшего товара">
+<h3>4. Товар завис?</h3>
+<p class="note">Если объявление висит долго и просмотров мало, цена или первое фото обычно виноваты.</p>
+<div class="sellform">
+<div class="sellrow">
+<label>Дней висит объявление<input id="staleDays" type="number" min="0" step="1" inputmode="numeric" value="14"></label>
+<label>Просмотров всего<input id="staleViews" type="number" min="0" step="1" inputmode="numeric" value="18"></label>
+</div>
+<label>Текущая цена, €<input id="stalePrice" type="number" min="0" step="1" inputmode="decimal" value="145"></label>
+</div>
+<div class="advice" id="staleAdvice" aria-live="polite"></div>
+</section>
+<section class="sellcard wide" aria-label="Учёт прибыли целиком">
+<h3>5. Учёт прибыли целиком</h3>
+<p class="note">Купил, продал, расходы — чистыми. Записи сохраняются только в этом браузере.</p>
+<div class="sellform">
+<div class="sellrow">
+<label>Товар<input id="ledName" type="text" placeholder="Например: Makita DDF484"></label>
+<label>Расходы, €<input id="ledExp" type="number" min="0" step="0.5" inputmode="decimal" value="7"></label>
+</div>
+<div class="sellrow">
+<label>Купил за, €<input id="ledBuy" type="number" min="0" step="1" inputmode="decimal" placeholder="79"></label>
+<label>Продал за, €<input id="ledSell" type="number" min="0" step="1" inputmode="decimal" placeholder="128"></label>
+</div>
+<button class="btn" type="button" id="ledAdd">Добавить в учёт</button>
+</div>
+<div id="sellLedger"></div>
+<div class="selltotal" id="sellTotal"></div>
+</section>
+</div>
+</main>
+</div>
 </div></div>
 <section class="feedback" aria-label="Что переделать">
 <h2>💬 Что переделать?</h2>
@@ -757,7 +865,7 @@ let currentTab='deals';
 function updateTopCount(){
  const el=document.getElementById('topCount'); if(!el)return;
  const c=currentTab==='auc'?(window.__aucCount||{shown:0,total:0}):(window.__dealCount||{shown:0,total:0});
- el.innerHTML=(currentTab==='auc'?'Аукционы':'Находки')+': <b>'+c.shown+'</b> из '+c.total;
+ el.innerHTML=currentTab==='sell'?'Продажа: <b>расчёт цены</b>':(currentTab==='auc'?'Аукционы':'Находки')+': <b>'+c.shown+'</b> из '+c.total;
 }
 function escChip(t){return String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderActiveChips(st){
@@ -918,24 +1026,135 @@ setInterval(()=>{
  auctions.forEach((a,i)=>{a.ends=Math.max(0,a.ends-1);const el=document.getElementById('cd'+i);if(el)el.textContent=fmtTime(a.ends);});
 },1000);
 
-const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc');
+
+/* sell tab logic 2026-12-24 */
+const sellAnalogs=[
+ {keys:['makita','ddf484','шурупов'],market:145,n:18,conf:'средняя'},
+ {keys:['iphone 15'],market:420,n:24,conf:'средняя'},
+ {keys:['iphone'],market:320,n:20,conf:'низкая'},
+ {keys:['google nest','nest mini','колонк'],market:28,n:16,conf:'средняя'},
+ {keys:['lego'],market:275,n:11,conf:'низкая'},
+ {keys:['playstation 5','ps5'],market:620,n:22,conf:'средняя'},
+ {keys:['nintendo switch','switch'],market:260,n:19,conf:'средняя'},
+ {keys:['sony wh','наушник'],market:215,n:15,conf:'средняя'},
+ {keys:['bosch'],market:115,n:14,conf:'низкая'},
+ {keys:['canon'],market:590,n:9,conf:'низкая'},
+ {keys:['seiko'],market:185,n:12,conf:'низкая'},
+ {keys:['macbook'],market:540,n:17,conf:'средняя'},
+ {keys:['ipad'],market:350,n:13,conf:'низкая'}
+];
+const condMult={new:1.25,like:1.1,used:1,refurb:1.05,defect:.6,parts:.35};
+const condDe={new:'NEU',like:'Wie neu',used:'Gebraucht, guter Zustand',refurb:'Generalüberholt vom Hersteller',defect:'Gebraucht, mit Mängeln',parts:'Für Bastler / Ersatzteile'};
+function sellCalc(){
+ const title=document.getElementById('sellTitle').value.trim();
+ const cond=document.getElementById('sellCond').value;
+ const buy=+document.getElementById('sellBuy').value||0;
+ const ship=+document.getElementById('sellShip').value||0;
+ const feePct=+document.getElementById('sellFee').value||0;
+ const low=title.toLowerCase();
+ const hit=sellAnalogs.find(a=>a.keys.some(k=>low.includes(k)));
+ let base,n,conf;
+ if(hit){base=hit.market;n=hit.n;conf=hit.conf;}
+ else{base=buy>0?buy*1.6:100;n=0;conf='низкая';}
+ const market=Math.round(base*(condMult[cond]||1));
+ const quick=Math.round(market*.88);
+ const patient=Math.round(market*1.05);
+ const netQuick=quick-quick*feePct/100-ship-buy;
+ const netPatient=patient-patient*feePct/100-ship-buy;
+ const fmt=v=>(v<0?'−':'')+Math.abs(Math.round(v))+' €';
+ document.getElementById('sellResult').innerHTML=
+  '<div class="line"><span>Рыночная цена по аналогам</span><b>'+market+' €</b></div>'+
+  '<div class="line"><span>Аналогов в расчёте</span><b>'+(n?n+' · уверенность '+conf:'нет точных · уверенность низкая')+'</b></div>'+
+  '<div class="big">Быстрая продажа: '+quick+' €</div>'+
+  '<div class="line"><span>Чистыми после комиссии, доставки и покупки</span><b>'+fmt(netQuick)+'</b></div>'+
+  '<div class="line"><span>Цена с ожиданием</span><b>'+patient+' €</b></div>'+
+  '<div class="line"><span>Чистыми при цене с ожиданием</span><b>'+fmt(netPatient)+'</b></div>'+
+  (netQuick<0?'<div class="risk">⚠️ При быстрой продаже уйдёшь в минус. Подними цену, снизь доставку или не продавай пока.</div>':'<div class="hint">Совет: ставь цену с ожиданием и включи предложения цены, если площадка позволяет.</div>');
+ const rows=[
+  ['eBay.de, фиксированная цена',patient,0,'средняя'],
+  ['Kleinanzeigen',quick,0,'быстрая рядом, медленная с доставкой'],
+  ['eBay аукцион, старт 1 €',Math.round(market*.95),11,'непредсказуемая, риск низкой цены']
+ ];
+ const nets=rows.map(r=>r[1]-r[1]*r[2]/100-ship);
+ const best=Math.max(...nets);
+ document.getElementById('sellPlatforms').innerHTML='<div class="platrow head"><span>Площадка</span><span>Цена</span><span>Чистыми*</span><span class="speed">Скорость</span></div>'+
+  rows.map((r,i)=>'<div class="platrow"><span>'+r[0]+(nets[i]===best?' <span class="best">· выгоднее</span>':'')+'</span><span>'+r[1]+' €</span><span>'+fmt(nets[i])+'</span><span class="speed">'+r[3]+'</span></div>').join('')+
+  '<p class="note">* Чистыми здесь: цена минус комиссия площадки и доставка, без цены покупки. Где настоящих данных нет, честно: скорость и итог аукциона предсказать нельзя.</p>';
+ const cleanTitle=(title||'Товар').replace(/\s+/g,' ');
+ document.getElementById('sellGenTitle').textContent=(condDe[cond]+' · '+cleanTitle+' · Versand möglich').slice(0,140);
+ document.getElementById('sellTemplate').value=
+  'Hallo,\n\nich verkaufe: '+cleanTitle+'.\nZustand: '+condDe[cond]+'.\nFunktion geprüft, siehe Fotos. Lieferumfang wie auf den Fotos abgebildet.\nVersand möglich, Abholung nach Absprache.\n\nPrivatverkauf, keine Garantie und keine Rücknahme, soweit gesetzlich zulässig.\nBei Fragen einfach schreiben.';
+ staleCalc();
+}
+function staleCalc(){
+ const days=+document.getElementById('staleDays').value||0;
+ const views=+document.getElementById('staleViews').value||0;
+ const price=+document.getElementById('stalePrice').value||0;
+ const perDay=days>0?views/days:views;
+ let text;
+ if(days<3)text='Рано паниковать: объявлению меньше трёх дней. Подожди выходные, тогда просмотров обычно больше.';
+ else if(perDay<2)text='Просмотров мало, около '+perDay.toFixed(1)+' в день. Сначала поменяй первое фото и название с ключевыми словами, потом снизь цену примерно на 10% до '+Math.round(price*.9)+' €.';
+ else if(days>=14)text='Висит уже '+days+' дней при нормальных просмотрах: смотрят, но не покупают. Снизь цену на 10–15% до '+Math.round(price*.87)+' € или включи предложения цены.';
+ else text='Просмотры есть, срок ещё разумный. Проверь описание комплекта и дефектов, цену пока не трогай.';
+ document.getElementById('staleAdvice').textContent=text;
+}
+['sellTitle','sellCond','sellBuy','sellShip','sellFee'].forEach(id=>document.getElementById(id).addEventListener('input',sellCalc));
+['staleDays','staleViews','stalePrice'].forEach(id=>document.getElementById(id).addEventListener('input',staleCalc));
+document.getElementById('copyTemplate').addEventListener('click',async()=>{
+ const ta=document.getElementById('sellTemplate');
+ try{await navigator.clipboard.writeText(ta.value);document.getElementById('copyStatus').textContent='✓ Описание скопировано.';}
+ catch(e){ta.select();document.getElementById('copyStatus').textContent='Выделил текст, скопируй вручную.';}
+});
+let sellLedger=[];
+try{sellLedger=JSON.parse(localStorage.getItem('dh_sell_ledger')||'[]');}catch(e){sellLedger=[];}
+function renderSellLedger(){
+ const box=document.getElementById('sellLedger');
+ if(!sellLedger.length){box.innerHTML='<div class="empty">Пока пусто. Добавь первую продажу выше.</div>';}
+ else box.innerHTML='<div class="ledgerrow"><b>Товар</b><b>Купил</b><b>Продал</b><b class="exp">Расходы</b><span></span></div>'+sellLedger.map((r,i)=>{
+  const net=r.sell-r.buy-r.exp;
+  return '<div class="ledgerrow"><span>'+r.name.replace(/</g,'&lt;')+'<br><b style="color:'+(net>=0?'#4ade80':'#f87171')+'">чистыми '+(net<0?'−':'')+Math.abs(Math.round(net))+' €</b></span><span>'+Math.round(r.buy)+' €</span><span>'+Math.round(r.sell)+' €</span><span class="exp">'+Math.round(r.exp)+' €</span><button type="button" onclick="delSellLedger('+i+')" aria-label="Удалить запись">✕</button></div>';
+ }).join('');
+ const total=sellLedger.reduce((a,r)=>a+r.sell-r.buy-r.exp,0);
+ document.getElementById('sellTotal').textContent=sellLedger.length?'Итого чистыми по учёту: '+(total<0?'−':'')+Math.abs(Math.round(total))+' €':'';
+}
+function delSellLedger(i){sellLedger.splice(i,1);try{localStorage.setItem('dh_sell_ledger',JSON.stringify(sellLedger));}catch(e){}renderSellLedger();}
+document.getElementById('ledAdd').addEventListener('click',()=>{
+ const name=document.getElementById('ledName').value.trim()||document.getElementById('sellTitle').value.trim()||'Товар';
+ const buy=+document.getElementById('ledBuy').value||0;
+ const sell=+document.getElementById('ledSell').value||0;
+ const exp=+document.getElementById('ledExp').value||0;
+ if(!buy&&!sell){alert('Укажи цену покупки или продажи.');return;}
+ sellLedger.unshift({name,buy,sell,exp});
+ try{localStorage.setItem('dh_sell_ledger',JSON.stringify(sellLedger));}catch(e){}
+ renderSellLedger();
+});
+sellCalc();
+renderSellLedger();
+
+const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc'),tabSell=document.getElementById('tabSell');
 currentTab='deals';
-const tabScroll={deals:0,auc:0};
+const tabScroll={deals:0,auc:0,sell:0};
 function showTab(which){
  if(which===currentTab)return;
  tabScroll[currentTab]=window.scrollY;
  currentTab=which;
  document.getElementById('dealsView').style.display=which==='deals'?'block':'none';
  document.getElementById('aucView').style.display=which==='auc'?'block':'none';
+ document.getElementById('sellView').style.display=which==='sell'?'block':'none';
  tabDeals.classList.toggle('active',which==='deals');
  tabAuc.classList.toggle('active',which==='auc');
+ tabSell.classList.toggle('active',which==='sell');
  tabDeals.setAttribute('aria-selected',which==='deals');
  tabAuc.setAttribute('aria-selected',which==='auc');
+ tabSell.setAttribute('aria-selected',which==='sell');
+ if(which==='sell'){const qv=document.getElementById('q').value.trim();if(qv&&document.getElementById('sellTitle').dataset.touched!=='1'){document.getElementById('sellTitle').value=qv;sellCalc();}}
  updateTopCount();
  requestAnimationFrame(()=>window.scrollTo({top:tabScroll[which]||0,behavior:'auto'}));
 }
 tabDeals.addEventListener('click',()=>showTab('deals'));
 tabAuc.addEventListener('click',()=>showTab('auc'));
+tabSell.addEventListener('click',()=>showTab('sell'));
+document.getElementById('sellTitle').addEventListener('input',e=>e.target.dataset.touched='1');
 renderAuctions();
 renderActiveChips(getFilterState());
 updateTopCount();
