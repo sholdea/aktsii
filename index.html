@@ -320,7 +320,7 @@ function pfWeights(){
  const sum=w.reduce((a,b)=>a+b,0)||1;
  return{items:pos.map((x,i)=>({ticker:x.ticker,sym:symMap[x.ticker]||x.ticker,w:w[i]/sum,target:(x.target||0)/100})).filter(x=>x.w>0),src}}
 function pfChartCard(){
- const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["ytd","С начала года"],["1","1 год"],["3","3 года"],["5","5 лет"],["start","С моего старта"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
+ const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["start","С моего старта"],["all","Всё"]].map(r=>`<button class="${pfRange===r[0]?"on":""}" onclick="pfRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const sd=cur().startDate||"2026-12-23";
  return `<div class="card"><b>Теперешний портфель, рекомендация и S&amp;P 500</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
@@ -746,7 +746,7 @@ function chooseReady(id){const r=READY_PORTFOLIOS.find(x=>x.id===id);if(!r)retur
 function readyPortfoliosCard(){return `<div class="card"><b>Готовые портфели для выбора</b><div class="small">Выбор здесь добавляет портфель только на график этой вкладки, S&amp;P 500 всегда для сравнения. Линия портфеля начинается только с даты, когда появились все его компоненты, даже при периоде 10 лет. В «Мой портфель» готовый портфель добавляется отдельной кнопкой, там же можно создать свой.</div>`+
  READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${esc(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+" ("+esc(x.isin)+")").join("<br>")}</div><button class="${chartSel().includes(r.id)?"on":""}" style="margin-top:8px" onclick="toggleChartSel('${r.id}')">${chartSel().includes(r.id)?"✓ На графике":"Показать на графике"}</button> <button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Добавить в «Мой портфель»</button></div>`).join("")+`</div>`}
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
- const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["ytd","С начала года"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
+ const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["ytd","Этот год"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
  const row=(name,st,col)=>`<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>$${fmt(st.end,0)}</td><td class="${cls(st.ret)}">${st.ret>=0?"+":""}${fmt(st.ret,2)}%${st.years>=0.96?`<div class="small">${st.cagr>=0?"+":""}${fmt(st.cagr,2)}% в год</div>`:""}</td><td>${fmt(st.dd,1)}%</td></tr>`;
  return `<div class="card"><b>Данные раздела: расчёт по истории, дневные цены до ${fmtDate((D.portfoliosDaily&&D.portfoliosDaily.dates[D.portfoliosDaily.dates.length-1])||D.portfoliosDate||"2026-12-15")}, ежедневный робот продлевает график свежими ценами.</b><br><br>
