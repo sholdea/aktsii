@@ -224,16 +224,68 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 .tab{flex:0 1 auto;width:auto;min-width:0;max-width:100%;padding:9px 14px;font-size:15px;line-height:1.25;white-space:normal}
 @media(max-width:760px){.tabs{gap:7px}.tab{flex:0 1 auto;padding:8px 11px;font-size:14px}}
 @media(max-width:380px){.tab{flex:0 1 auto;flex-basis:auto;padding:8px 10px;font-size:13px}}
+
+/* variant 2 2026-12-24: only the left categories column stays fixed; search and tabs scroll away as before */
+.topbar{position:static;background:transparent;border-bottom:0;box-shadow:none}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:4px 16px 2px}
+.topbar .searchwrap{padding:0;max-width:none}
+.topbar .searchwrap label{font-size:15px;margin-bottom:7px}
+.topbar .searchbar input{padding:13px 14px}
+.topbar .searchbar button{padding:0 20px}
+.topbar-row{display:flex;align-items:center;gap:10px;margin-top:12px;min-width:0}
+.topbar-row .tabs{padding:0;margin:0;flex:0 1 auto}
+.top-count{margin-left:auto;color:#9fb0c0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-count b{color:#2dd4bf}
+.content-chips{margin:0 0 12px}
+.fav-toggle{flex:0 1 auto;background:#232f3c;color:#c9d6e2;border:1px solid #2b3947;border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;font-weight:800;white-space:nowrap}
+.fav-toggle:hover{border-color:#f472b6;color:#fff}
+.fav-toggle.active{background:#4a1230;color:#fbcfe8;border-color:#f472b6}
+.cardbtns button.fav-btn.active{background:#4a1230;color:#fbcfe8;border-color:#f472b6}
+.auc .fav-btn{background:#232f3c;color:#c9d6e2;border:1px solid #2b3947;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit;font-size:13px;font-weight:800}
+.auc .fav-btn.active{background:#4a1230;color:#fbcfe8;border-color:#f472b6}
+@media(max-width:560px){.topbar-row{flex-wrap:wrap}.fav-toggle{padding:7px 11px;font-size:13px}}
+.active-chips{display:none;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.active-chips.show{display:flex}
+.filter-chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:#123b38;color:#b7f4ec;border:1px solid #1f7a6e;border-radius:999px;padding:4px 5px 4px 10px;font-size:12px;font-weight:700;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter-chip button{flex:none;width:19px;height:19px;border:0;border-radius:999px;background:#0f1419;color:#fca5a5;cursor:pointer;line-height:1;font-weight:900}
+.layout{padding-top:12px}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:20}
+.filter-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;color:#e8eef4;padding:0;font:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left}
+.filter-toggle span{color:#2dd4bf}
+.filters-body{display:grid;gap:14px}
+.filters.collapsed .filters-body{display:none}
+.back-top{position:fixed;right:16px;bottom:16px;z-index:80;width:46px;height:46px;border:1px solid #1f7a6e;border-radius:999px;background:#2dd4bf;color:#06251f;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:760px){
+ .topbar-inner{padding:2px 12px}
+ .topbar .searchwrap label{font-size:14px;margin-bottom:6px}
+ .topbar .searchbar input{font-size:15px;padding:12px}
+ .topbar .searchbar button{padding:0 14px}
+ .topbar-row{gap:7px;margin-top:10px}
+ .top-count{font-size:12px}
+ .layout{display:block;padding-top:10px}
+ .content{margin-top:12px}
+ aside{position:static;top:auto;max-height:none;overflow:visible;z-index:auto;padding:10px 12px}
+ .cats-toggle{margin-bottom:0}
+ #catsWrap{display:none}
+ #catsWrap.open{display:block;position:static;max-height:70vh;overflow-y:auto;overscroll-behavior:contain;margin-top:10px}
+ .back-top{right:12px;bottom:12px;width:44px;height:44px}
+}
+@media(max-width:420px){.top-count{max-width:42vw}.topbar .searchbar{flex-direction:row}.topbar .searchbar button{padding:0 11px}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
 <span class="badge">Настоящие объявления eBay.de, собраны вручную 24.12.2026, цены быстро устаревают · остальные категории демонстрационные</span></header>
+<div class="topbar"><div class="topbar-inner">
 <div class="searchwrap"><label for="q">🔎 Поиск по названию товара</label><div class="searchbar"><input id="q" type="search" placeholder="Например: Google Nest, Makita Bohrhammer, iPhone 13" aria-label="Поиск по названию товара"><button id="qbtn" type="button">Найти</button></div></div>
+<div class="topbar-row"><div class="tabs" role="tablist"><button class="tab active" id="tabDeals" type="button" role="tab" aria-selected="true">Находки</button><button class="tab" id="tabAuc" type="button" role="tab" aria-selected="false" title="Аукционы скоро заканчиваются">⏰ Аукционы</button></div><button class="fav-toggle" id="favToggle" type="button" aria-pressed="false" title="Показать только отмеченные сердечком">♡ Только избранное</button><div class="top-count" id="topCount" aria-live="polite"></div></div>
+</div></div>
 <div class="layout">
-<aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button">☰ Категории для мониторинга ▾</button>
+<aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button" aria-expanded="false" aria-controls="catsWrap">☰ Категории для мониторинга ▾</button>
 <div id="catsWrap"><h2>Категории для мониторинга</h2><p class="note" style="margin-top:0">Отметь галочками, что мониторить. Поиск сверху ищет на всех вкладках.</p><label class="small" for="catSearch">Поиск по категориям</label><input id="catSearch" type="search" placeholder="Например: шины, LEGO, часы" aria-label="Поиск по категориям" style="width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin:6px 0 10px"><div id="cats"></div>
-<div class="filters" aria-label="Фильтры находок и аукционов">
-<div class="filter-title">🎛️ Фильтры</div>
+<div class="filters" id="filtersBox" aria-label="Фильтры находок и аукционов">
+<button class="filter-toggle" id="filtersToggle" type="button" aria-expanded="true" aria-controls="filtersBody">🎛️ Фильтры <span aria-hidden="true">▾</span></button>
+<div class="filters-body" id="filtersBody">
 <div class="filter-note">Действуют на находки и аукционы. Выбор сохраняется в этом браузере.</div>
 <fieldset class="fgroup"><legend>Цена покупки, €</legend><div class="fgrid">
 <label>От<input class="fctl" id="priceMin" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label>
@@ -285,7 +337,7 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 </div></fieldset>
 <label class="small">Сортировка<select id="sort"><option value="gain">Сначала самая выгодная</option><option value="eur">Сначала больше евро</option><option value="new">Сначала новые</option><option value="price">Сначала дешевле купить</option><option value="net">Сначала больше чистая прибыль</option><option value="ending">Аукционы: сначала скоро заканчиваются</option></select></label>
 <button class="resetbtn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>
-</div><p class="note">В платной версии находка приходит сразу. В бесплатной — с задержкой, поэтому лучшие лоты могут уже купить.</p>
+</div></div><p class="note">В платной версии находка приходит сразу. В бесплатной — с задержкой, поэтому лучшие лоты могут уже купить.</p>
 <div class="mybox"><h3>⭐ Мои поиски и алерты</h3>
 <p class="note" style="margin-top:0">Сохрани поиск по названию, и приложение будет мониторить его и присылать алерт первым. Это главная причина платить.</p>
 <button class="btn" type="button" id="saveSearch">Сохранить текущий поиск</button>
@@ -300,7 +352,7 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 <div class="ledger" id="blacklistInfo"></div>
 </div></div></aside>
 <div class="content">
-<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button" title="Аукционы скоро заканчиваются">⏰ Аукционы</button></div>
+<div class="active-chips content-chips" id="activeChips" aria-label="Активные фильтры"></div>
 <div class="view" id="dealsView">
 <main><h2 id="count">Находки за последний час</h2><div id="list"></div>
 <p class="note">Настоящие лоты eBay.de по инструментам, Apple и приставкам собраны вручную 24.12.2026, цены быстро устаревают и лот могли уже купить. Рыночная цена здесь оценка по похожим активным объявлениям, а не по завершённым продажам, поэтому уверенность средняя или низкая. Остальные категории демонстрационные. Перед покупкой всегда проверяй состояние, комплект, продавца и доставку: слишком низкая цена бывает признаком мошенничества или дефекта.</p></main>
@@ -326,6 +378,7 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 </ul>
 </section>
 
+<button class="back-top" id="backTop" type="button" aria-label="Наверх" title="Наверх">↑</button>
 <script>
 const groups=[
 {name:'Авто',icon:'🚗',subs:['Автомобили','Мотоциклы и скутеры','Запчасти и шины','Шины и диски','Автомагнитолы и навигаторы','Автоаксессуары','Автоинструменты и диагностика','Тюнинг и стайлинг','Прицепы','Кемперы и дома на колёсах','Велосипеды и самокаты','Электросамокаты и электровелосипеды','Автокресла детские','Автокосметика и уход']},
@@ -434,6 +487,25 @@ let savedSearches=store.get('dh_searches',['Google Nest','Makita Bohrhammer']);
 let blacklist=new Set(store.get('dh_blacklist',[]));
 let hiddenLots=new Set(store.get('dh_hidden',[]));
 let ledger=store.get('dh_ledger',[]);
+let favorites=new Set(store.get('dh_favorites',[]));
+let favOnly=store.get('dh_fav_only',false)===true;
+const favKey=(kind,title)=>kind+':'+title;
+const isFav=(kind,title)=>favorites.has(favKey(kind,title));
+function syncFavToggle(){
+ const btn=document.getElementById('favToggle'); if(!btn)return;
+ btn.classList.toggle('active',favOnly);
+ btn.setAttribute('aria-pressed',String(favOnly));
+ btn.textContent=(favOnly?'♥':'♡')+' Только избранное'+(favorites.size?' ('+favorites.size+')':'');
+}
+function setFavOnly(v){favOnly=!!v;store.set('dh_fav_only',favOnly);syncFavToggle();}
+function toggleFavorite(kind,title){
+ const k=favKey(kind,title);
+ if(favorites.has(k))favorites.delete(k);else favorites.add(k);
+ store.set('dh_favorites',[...favorites]);syncFavToggle();
+ render();renderAuctions();
+}
+function toggleFavDeal(idx){toggleFavorite('deal',deals[idx].title);}
+function toggleFavAuc(i){toggleFavorite('auc',auctions[i].title);}
 function comps(d){if(d.real)return{n:d.compsN,conf:d.conf};const n=8+(d.title.length*7)%31;const conf=n>=25?'высокая':n>=15?'средняя':'низкая';return{n,conf};}
 function spark(d){const pts=[];let v=d.market*0.92;for(let i=0;i<12;i++){v*=1+(((d.title.charCodeAt(i%d.title.length)+i*13)%9)-4)/100;pts.push(v);}const mn=Math.min(...pts),mx=Math.max(...pts);const xy=pts.map((y,i)=>`${i*7},${22-(y-mn)/(mx-mn||1)*20}`).join(' ');return `<svg class="spark" width="80" height="24" viewBox="0 0 80 24" aria-label="История рыночной цены за 90 дней"><polyline points="${xy}" fill="none" stroke="#2dd4bf" stroke-width="2"/></svg>`;}
 function netCalc(d,shipIn=6,feePct=5,pack=2,taxPct=0){const fee=d.market*feePct/100;const tax=Math.max(0,(d.market-d.price-shipIn-fee-pack))*taxPct/100;const net=d.market-d.price-shipIn-fee-pack-tax;return{net,fee,tax,roi:Math.round(net/d.price*100)};}
@@ -478,6 +550,7 @@ function getFilterState(save=false){
   photoOnly:document.getElementById('photoOnly').checked,
   listedWithin:document.getElementById('listedWithin').value,
   brand:document.getElementById('brand').value.trim(),
+  favOnly,
   q:document.getElementById('q').value,
   sort:document.getElementById('sort').value,
   cats:[...catsEl.querySelectorAll('input:checked')].map(x=>x.value)
@@ -501,6 +574,7 @@ function applyFilterState(){
  if(typeof st.returnsOnly==='boolean')document.getElementById('returnsOnly').checked=st.returnsOnly;
  if(typeof st.photoOnly==='boolean')document.getElementById('photoOnly').checked=st.photoOnly;
  if(Array.isArray(st.cats))catsEl.querySelectorAll('input').forEach(x=>x.checked=st.cats.includes(x.value));
+ if(typeof st.favOnly==='boolean')setFavOnly(st.favOnly);
  document.getElementById('endingHours').disabled=document.getElementById('format').value!=='ending';
 }
 function hashStr(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;}
@@ -509,16 +583,17 @@ function dealMetrics(d){
  const shipCost=typeof d.shipCost==='number'?d.shipCost:(d.ship&&!d.real?6:null);
  const h=hashStr(d.title);
  return{price:d.price,pct:Math.round((d.market/d.price-1)*100),net:netCalc(d).net,cond:d.cond,ship:!!d.ship,shipCost,rating:d.rating||0,format:'fixed',endsSec:null,platform:platformKey(d.platform),text:[d.title,d.cat,d.risk,d.condLabel,d.platform].join(' ').toLowerCase(),
- distanceKm:d.real?null:3+h%78,selfPickup:!d.ship||(!d.real&&h%4===0),returns:d.real?null:(platformKey(d.platform)==='ebay'||d.cond==='refurb'||(d.sales||0)>=500),sellerType:d.real?null:((d.sales||0)>=500?'shop':'private'),hasPhoto:d.real?true:h%9!==0,listedMins:d.real?1440:d.mins};
+ fav:isFav('deal',d.title),distanceKm:d.real?null:3+h%78,selfPickup:!d.ship||(!d.real&&h%4===0),returns:d.real?null:(platformKey(d.platform)==='ebay'||d.cond==='refurb'||(d.sales||0)>=500),sellerType:d.real?null:((d.sales||0)>=500?'shop':'private'),hasPhoto:d.real?true:h%9!==0,listedMins:d.real?1440:d.mins};
 }
 function auctionMetrics(a){
  const h=hashStr(a.title);
  return{price:a.current,pct:Math.round((a.market/a.current-1)*100),net:netCalc({price:a.current,market:a.market},a.ship*2,a.feePct,2,0).net,cond:a.cond,ship:true,shipCost:a.ship,rating:a.rating||0,format:'auction',endsSec:a.ends,platform:'ebay',text:[a.title,a.risk,a.condLabel,'eBay аукцион'].join(' ').toLowerCase(),
- distanceKm:3+h%78,selfPickup:h%4===0,returns:(a.sales||0)>=500,sellerType:(a.sales||0)>=500?'shop':'private',hasPhoto:h%9!==0,listedMins:30+h%1400};
+ fav:isFav('auc',a.title),distanceKm:3+h%78,selfPickup:h%4===0,returns:(a.sales||0)>=500,sellerType:(a.sales||0)>=500?'shop':'private',hasPhoto:h%9!==0,listedMins:30+h%1400};
 }
 function passesFilters(m,st=getFilterState()){
  if(st.priceMin!==null&&st.priceMax!==null){const lo=Math.min(st.priceMin,st.priceMax),hi=Math.max(st.priceMin,st.priceMax);if(m.price<lo||m.price>hi)return false;}
  else{if(st.priceMin!==null&&m.price<st.priceMin)return false;if(st.priceMax!==null&&m.price>st.priceMax)return false;}
+ if(st.favOnly&&!m.fav)return false;
  if(!st.conds.includes(m.cond))return false;
  if(st.minNet!==null&&m.net<st.minNet)return false;
  if(m.pct<st.minPct)return false;
@@ -559,6 +634,7 @@ function resetFilters(){
  document.getElementById('endingHours').value='3';
  document.getElementById('sort').value='gain';
  document.querySelectorAll('.fcond,.fplatform').forEach(x=>x.checked=true);
+ setFavOnly(false);
  catsEl.querySelectorAll('input').forEach(x=>x.checked=true);
  getFilterState(true);render();renderAuctions();
 }
@@ -572,6 +648,7 @@ function render(){
   .filter(d=>!blacklist.has(sellerKey(d))&&!hiddenLots.has(d.title)&&chosen.has(d.cat)&&passesFilters(dealMetrics(d),fst)&&(!q||d.title.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)));
  const s=document.getElementById('sort').value;
  rows.sort((a,b)=>s==='eur'?b.gain-a.gain:s==='net'?netCalc(b).net-netCalc(a).net:s==='ending'?netCalc(b).net-netCalc(a).net:s==='new'?(a.real?1440:a.mins)-(b.real?1440:b.mins):s==='price'?a.price-b.price:b.pct-a.pct);
+ window.__dealCount={shown:rows.length,total:deals.length};updateTopCount();renderActiveChips(fst);
  document.getElementById('count').textContent=q?`Находки по запросу «${document.getElementById('q').value.trim()}» · показано ${rows.length} из ${deals.length}`:`Находки · показано ${rows.length} из ${deals.length}`;
  document.getElementById('list').innerHTML=rows.length?rows.map(d=>{const idx=deals.indexOf(deals.find(x=>x.title===d.title));const c=comps(d);const nc=netCalc(d);return `
  <article class="deal"><div class="thumb">${d.icon}</div>
@@ -590,13 +667,112 @@ function render(){
 <span>Резерв на налог, %</span><input data-f="tax" type="number" value="0" min="0" oninput="recalcNet(this,${idx})">
 </div><div class="calcres">Чистыми после расходов: +${eur(Math.round(nc.net))} · возврат ${nc.roi}% на вложенное</div>
 <p class="note">Регулярная покупка ради перепродажи — это Gewerbe и налоги, учитывай их в чистой прибыли.</p></details>
-<div class="cardbtns"><button type="button" onclick="addLedger(${idx})">🧾 Купил · в учёт</button><button type="button" onclick="hideLot(${idx})">Скрыть лот</button><button type="button" onclick="blockSeller(${idx})">🚫 Чёрный список</button></div></div>
+<div class="cardbtns"><button type="button" class="fav-btn ${isFav('deal',d.title)?'active':''}" aria-pressed="${isFav('deal',d.title)}" title="Отметить сердечком, сохранится в этом браузере" onclick="toggleFavDeal(${idx})">${isFav('deal',d.title)?'♥ В избранном':'♡ В избранное'}</button><button type="button" onclick="addLedger(${idx})">🧾 Купил · в учёт</button><button type="button" onclick="hideLot(${idx})">Скрыть лот</button><button type="button" onclick="blockSeller(${idx})">🚫 Чёрный список</button></div></div>
  <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(d.gain)} · +${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Открыть объявление</a></div></article>`}).join('')
- :`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.`:'По этим фильтрам находок нет.'}<br>Попробуй расширить цену, снизить минимальную прибыль или сбросить фильтры.<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>${q?' <button class="btn" type="button" onclick="this.textContent=\'Поиск сохранён ✓\'">Сохранить поиск и уведомлять о находках</button>':''}</div>`;
+ :`<div class="empty">${fst.favOnly&&!favorites.size?'В избранном пока пусто. Нажми сердечко ♡ на карточке товара, и он появится здесь.':q?`По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.`:'По этим фильтрам находок нет.'}<br>Попробуй расширить цену, снизить минимальную прибыль или сбросить фильтры.<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>${q?' <button class="btn" type="button" onclick="this.textContent=\'Поиск сохранён ✓\'">Сохранить поиск и уведомлять о находках</button>':''}</div>`;
 }
 function onFilterChange(){getFilterState(true);render();renderAuctions();}
 document.querySelectorAll('.fctl,.cat input,#q,#sort').forEach(x=>x.addEventListener('input',onFilterChange));
 document.getElementById('qbtn').addEventListener('click',onFilterChange);
+let currentTab='deals';
+
+// --- Variant 2 comfort: counter, chips above cards, collapsible filters, back-to-top; only categories column is sticky ---
+function updateTopCount(){
+ const el=document.getElementById('topCount'); if(!el)return;
+ const c=currentTab==='auc'?(window.__aucCount||{shown:0,total:0}):(window.__dealCount||{shown:0,total:0});
+ el.innerHTML=(currentTab==='auc'?'Аукционы':'Находки')+': <b>'+c.shown+'</b> из '+c.total;
+}
+function escChip(t){return String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderActiveChips(st){
+ const box=document.getElementById('activeChips'); if(!box||!st)return;
+ const chips=[];
+ const condNames={new:'новый',like:'почти новый',used:'б/у хорошее',defect:'с дефектами',refurb:'восстановлен производителем',parts:'на запчасти'};
+ const platNames={ebay:'eBay',kleinanzeigen:'Kleinanzeigen',other:'другие площадки'};
+ if(st.favOnly)chips.push(['favOnly','♥ Только избранное']);
+ if(st.q&&st.q.trim())chips.push(['q','Поиск: '+st.q.trim()]);
+ if(st.priceMin!==null||st.priceMax!==null)chips.push(['price','Цена '+(st.priceMin!==null?'от '+st.priceMin+' € ':'')+(st.priceMax!==null?'до '+st.priceMax+' €':'')]);
+ if(st.conds.length<6)chips.push(['conds','Состояние: '+(st.conds.map(c=>condNames[c]).join(', ')||'ничего не выбрано')]);
+ if(st.minNet!==null)chips.push(['minNet','Чистая прибыль от '+st.minNet+' €']);
+ if(st.minPct>0)chips.push(['minPct','Выгода от '+st.minPct+'%']);
+ if(!st.shipOnly)chips.push(['shipOnly','Самовывоз тоже показан']);
+ if(st.freeShip)chips.push(['freeShip','Только бесплатная доставка']);
+ if(st.shipMax!==null)chips.push(['shipMax','Доставка до '+st.shipMax+' €']);
+ if(st.nearbyPickup)chips.push(['nearbyPickup','Самовывоз рядом, до '+(st.radiusKm??25)+' км']);
+ if(st.ratingMin!==null)chips.push(['ratingMin','Рейтинг продавца от '+st.ratingMin+'%']);
+ if(st.format!=='all')chips.push(['format',st.format==='fixed'?'Только фиксированная цена':st.format==='auction'?'Только аукционы':'Аукционы до '+st.endingHours+' ч']);
+ if(st.returnsOnly)chips.push(['returnsOnly','Только с возвратом']);
+ if(st.sellerType!=='all')chips.push(['sellerType',st.sellerType==='private'?'Только частные продавцы':'Только магазины']);
+ if(st.photoOnly)chips.push(['photoOnly','Только с фото']);
+ if(st.listedWithin!=='all')chips.push(['listedWithin',st.listedWithin==='60'?'Размещено за последний час':'Размещено за последний день']);
+ if(st.brand)chips.push(['brand','Бренд: '+st.brand]);
+ if(st.platforms.length<3)chips.push(['platforms','Площадки: '+(st.platforms.map(p=>platNames[p]).join(', ')||'ничего не выбрано')]);
+ if(st.exclude)chips.push(['exclude','Без слов: '+st.exclude]);
+ const totalCats=catsEl.querySelectorAll('input').length;
+ if(st.cats.length<totalCats)chips.push(['cats','Категорий выбрано: '+st.cats.length+' из '+totalCats]);
+ box.innerHTML=chips.map(([k,label])=>'<span class="filter-chip">'+escChip(label)+'<button type="button" title="Сбросить этот фильтр" aria-label="Сбросить фильтр: '+escChip(label)+'" onclick="clearChip(\''+k+'\')">×</button></span>').join('');
+ box.classList.toggle('show',chips.length>0);
+}
+function clearChip(key){
+ const set=(id,v)=>document.getElementById(id).value=v;
+ const check=(id,v)=>document.getElementById(id).checked=v;
+ if(key==='favOnly')setFavOnly(false);
+ else if(key==='q')set('q','');
+ else if(key==='price'){set('priceMin','');set('priceMax','');}
+ else if(key==='conds')document.querySelectorAll('.fcond').forEach(x=>x.checked=true);
+ else if(key==='minNet')set('minNet','');
+ else if(key==='minPct')set('min',0);
+ else if(key==='shipOnly')check('ship',true);
+ else if(key==='freeShip')check('freeShip',false);
+ else if(key==='shipMax')set('shipMax','');
+ else if(key==='nearbyPickup')check('nearbyPickup',false);
+ else if(key==='ratingMin')set('ratingMin','');
+ else if(key==='format')set('format','all');
+ else if(key==='returnsOnly')check('returnsOnly',false);
+ else if(key==='sellerType')set('sellerType','all');
+ else if(key==='photoOnly')check('photoOnly',false);
+ else if(key==='listedWithin')set('listedWithin','all');
+ else if(key==='brand')set('brand','');
+ else if(key==='platforms')document.querySelectorAll('.fplatform').forEach(x=>x.checked=true);
+ else if(key==='exclude')set('excludeWords','');
+ else if(key==='cats')catsEl.querySelectorAll('input').forEach(x=>x.checked=true);
+ onFilterChange();
+}
+const backTop=document.getElementById('backTop');
+function onScrollComfort(){
+ backTop.classList.toggle('show',window.scrollY>650);
+}
+window.addEventListener('scroll',onScrollComfort,{passive:true});
+onScrollComfort();
+backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+const filtersBox=document.getElementById('filtersBox'),filtersToggle=document.getElementById('filtersToggle');
+function setFiltersCollapsed(collapsed){
+ filtersBox.classList.toggle('collapsed',collapsed);
+ filtersToggle.setAttribute('aria-expanded',String(!collapsed));
+ filtersToggle.querySelector('span').textContent=collapsed?'▸':'▾';
+ store.set('dh_filters_collapsed',collapsed);
+}
+setFiltersCollapsed(store.get('dh_filters_collapsed',false)===true);
+filtersToggle.addEventListener('click',()=>setFiltersCollapsed(!filtersBox.classList.contains('collapsed')));
+// keep mobile category button state in sync with the overlay panel
+document.getElementById('favToggle').addEventListener('click',()=>{setFavOnly(!favOnly);getFilterState(true);render();renderAuctions();});
+syncFavToggle();
+// mobile: tap outside the open categories panel closes it; Escape closes too
+document.addEventListener('click',e=>{
+ const wrap=document.getElementById('catsWrap');
+ if(window.innerWidth>760||!wrap.classList.contains('open'))return;
+ const aside=document.querySelector('aside');
+ if(aside&&!aside.contains(e.target))wrap.classList.remove('open');
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')document.getElementById('catsWrap').classList.remove('open');
+});
+const catsToggleBtn=document.getElementById('catsToggle');
+new MutationObserver(()=>{
+ const open=document.getElementById('catsWrap').classList.contains('open');
+ catsToggleBtn.setAttribute('aria-expanded',String(open));
+ catsToggleBtn.textContent=open?'☰ Категории для мониторинга ▴':'☰ Категории для мониторинга ▾';
+}).observe(document.getElementById('catsWrap'),{attributes:true,attributeFilter:['class']});
+
 applyFilterState();
 render();renderMy();
 
@@ -624,6 +800,7 @@ function renderAuctions(){
  const aucRows=auctions.map((a,i)=>({a,i})).filter(({a})=>(!q||a.title.toLowerCase().includes(q))&&passesFilters(auctionMetrics(a),fst));
  const aucSort=document.getElementById('sort').value;
  aucRows.sort((x,y)=>{const mx=auctionMetrics(x.a),my=auctionMetrics(y.a);return aucSort==='ending'?x.a.ends-y.a.ends:aucSort==='net'?my.net-mx.net:aucSort==='eur'?(y.a.market-y.a.current)-(x.a.market-x.a.current):aucSort==='price'?x.a.current-y.a.current:aucSort==='new'?mx.listedMins-my.listedMins:my.pct-mx.pct;});
+ window.__aucCount={shown:aucRows.length,total:auctions.length};updateTopCount();renderActiveChips(fst);
  document.getElementById('aucCount').textContent=`Аукционы скоро заканчиваются · показано ${aucRows.length} из ${auctions.length}`;
  document.getElementById('aucList').innerHTML=aucRows.length?aucRows.map(({a,i})=>{
   const s=suggestedMax(a);
@@ -644,7 +821,7 @@ function renderAuctions(){
    <input id="max${i}" type="number" min="1" step="1" value="${st.max??s.max}"></label>
    <div class="hint">Приложение советует: выгодно до ${eur(s.max)}</div>
    <div class="calc">Рынок ${eur(a.market)} − комиссия ${s.fee.toFixed(2).replace('.',',')} € − доставка ${(a.ship*2).toFixed(2).replace('.',',')} € − прибыль ${eur(s.minProfit)}.</div></div>
-   <button class="btn" type="button" onclick="toggleAuc(${i})">${st.on?'Остановить мониторинг':'Мониторить и поставить ставку в конце'}</button>
+   <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" onclick="toggleAuc(${i})">${st.on?'Остановить мониторинг':'Мониторить и поставить ставку в конце'}</button><button class="fav-btn ${isFav('auc',a.title)?'active':''}" type="button" aria-pressed="${isFav('auc',a.title)}" title="Отметить сердечком, сохранится в этом браузере" onclick="toggleFavAuc(${i})">${isFav('auc',a.title)?'♥ В избранном':'♡ В избранное'}</button></div>
   </div>
   <div class="status ${st.on?'on':''}" id="st${i}">${st.on?`✓ Мониторинг включён. Ставка будет предложена в последние секунды, не выше ${eur(st.max)}. Выиграл — обязан заплатить.`:'Мониторинг выключен. Нажми кнопку, и приложение будет следить за лотом до конца.'}</div>
   </article>`;
@@ -665,13 +842,24 @@ setInterval(()=>{
 },1000);
 
 const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc');
+currentTab='deals';
+const tabScroll={deals:0,auc:0};
 function showTab(which){
+ if(which===currentTab)return;
+ tabScroll[currentTab]=window.scrollY;
+ currentTab=which;
  document.getElementById('dealsView').style.display=which==='deals'?'block':'none';
  document.getElementById('aucView').style.display=which==='auc'?'block':'none';
  tabDeals.classList.toggle('active',which==='deals');
  tabAuc.classList.toggle('active',which==='auc');
+ tabDeals.setAttribute('aria-selected',which==='deals');
+ tabAuc.setAttribute('aria-selected',which==='auc');
+ updateTopCount();
+ requestAnimationFrame(()=>window.scrollTo({top:tabScroll[which]||0,behavior:'auto'}));
 }
 tabDeals.addEventListener('click',()=>showTab('deals'));
 tabAuc.addEventListener('click',()=>showTab('auc'));
 renderAuctions();
+renderActiveChips(getFilterState());
+updateTopCount();
 </script></body></html>
