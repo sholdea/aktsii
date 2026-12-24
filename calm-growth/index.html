@@ -20,7 +20,7 @@
 <div class="card"><span class="livebadge">● Живой бумажный тест — сейчас и в будущем</span>
 <h2>Что приложение творит сейчас</h2>
 <p class="muted">Это не история. Тест начался 24.12.2026 со стартовых 10 000 бумажных евро. Каждая ежемесячная проверка добавляет новую точку, и линия будет расти дальше сама. Серая линия — те же 10 000 € в S&amp;P 500 с того же дня, для честного сравнения.</p>
-<div class="periods" data-target="live"><button type="button" data-p="1m">Месяц</button><button type="button" data-p="3m">3 месяца</button><button type="button" data-p="6m">6 месяцев</button><button type="button" data-p="1y">Год</button><button type="button" data-p="ytd">Этот год</button><button type="button" data-p="all" class="on">Всё</button></div>
+<div class="periods" data-target="live"><button type="button" data-p="start" class="on">С моего старта</button><button type="button" data-p="1m">Месяц</button><button type="button" data-p="3m">3 месяца</button><button type="button" data-p="6m">6 месяцев</button><button type="button" data-p="1y">Год</button><button type="button" data-p="ytd">Этот год</button><button type="button" data-p="all">Всё</button></div>
 <div id="liveChart"></div>
 <p class="muted" id="liveNote"></p>
 <p class="muted">Сейчас на графике одна точка старта: тест только начался, рынок после старта ещё не дал новых месячных проверок. Следующая точка — около 01.01.2027. Дальше точка добавляется 1 числа каждого месяца.</p></div>
@@ -45,8 +45,8 @@
 <p><b>Честный вывод:</b> правило режет просадку, но на этой истории не обогнало рынок и ядро. Это плата за спокойствие, а не чудо.</p></div>
 <div class="card"><span class="histbadge">История — прошлые годы, не живой тест</span>
 <h2>График капитала в прошлом</h2>
-<p class="muted">Проверка правил на прошлых данных 2018–2026. Кнопки периода показывают последние месяц, 3 или 6 месяцев, год, этот год или всё. Линии пересчитаны от 10 000 € в начале выбранного периода, чтобы честно видеть рост именно за этот отрезок.</p>
-<div class="periods" data-target="hist"><button type="button" data-p="1m">Месяц</button><button type="button" data-p="3m">3 месяца</button><button type="button" data-p="6m">6 месяцев</button><button type="button" data-p="1y">Год</button><button type="button" data-p="ytd">Этот год</button><button type="button" data-p="all" class="on">Всё</button></div>
+<p class="muted">Проверка правил на прошлых данных 2018–2026. Кнопка «С моего старта» показывает историю с 24.12.2026 — дня старта живого теста; остальные кнопки показывают последние месяц, 3 или 6 месяцев, год, этот год или всё. Линии пересчитаны от 10 000 € в начале выбранного периода, чтобы честно видеть рост именно за этот отрезок.</p>
+<div class="periods" data-target="hist"><button type="button" data-p="start">С моего старта</button><button type="button" data-p="1m">Месяц</button><button type="button" data-p="3m">3 месяца</button><button type="button" data-p="6m">6 месяцев</button><button type="button" data-p="1y">Год</button><button type="button" data-p="ytd">Этот год</button><button type="button" data-p="all" class="on">Всё</button></div>
 <div id="histChart"></div>
 <p class="muted" id="histNote"></p>
 <h2>Просадка от пика: все три линии</h2><svg viewBox="0 0 900 175" role="img" aria-label="Сравнение просадок Спокойного роста, ядра и S and P 500">
@@ -102,7 +102,8 @@ const fdate=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
 function cut(rows,p){
  if(p==='all'||!rows.length)return rows;
  const last=new Date(rows[rows.length-1][0]+'T00:00:00');let from;
- if(p==='ytd')from=new Date(last.getFullYear(),0,1);
+ if(p==='start')from=new Date('2026-12-24T00:00:00');
+ else if(p==='ytd')from=new Date(last.getFullYear(),0,1);
  else{from=new Date(last);const m={'1m':1,'3m':3,'6m':6,'1y':12}[p];from.setMonth(from.getMonth()-m);}
  const out=rows.filter(r=>new Date(r[0]+'T00:00:00')>=from);
  return out.length?out:rows.slice(-1);
@@ -159,6 +160,6 @@ document.querySelectorAll('.periods').forEach(box=>{
   if(box.dataset.target==='live')renderLive(b.dataset.p);else renderHist(b.dataset.p);
  });
 });
-renderLive('all');renderHist('all');
+renderLive('start');renderHist('all');
 </script>
 </body></html>
