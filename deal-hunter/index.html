@@ -294,7 +294,7 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 <div class="ledger" id="blacklistInfo"></div>
 </div></div></aside>
 <div class="content">
-<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button">⏰ Аукционы скоро заканчиваются</button><button class="tab" id="tabOther" type="button">🏛️ Другие аукционы Германии</button></div>
+<div class="tabs"><button class="tab active" id="tabDeals" type="button">Находки</button><button class="tab" id="tabAuc" type="button">⏰ Аукционы скоро заканчиваются</button></div>
 <div class="view" id="dealsView">
 <main><h2 id="count">Находки за последний час</h2><div id="list"></div>
 <p class="note">Настоящие лоты eBay.de по инструментам, Apple и приставкам собраны вручную 24.12.2026, цены быстро устаревают и лот могли уже купить. Рыночная цена здесь оценка по похожим активным объявлениям, а не по завершённым продажам, поэтому уверенность средняя или низкая. Остальные категории демонстрационные. Перед покупкой всегда проверяй состояние, комплект, продавца и доставку: слишком низкая цена бывает признаком мошенничества или дефекта.</p></main>
@@ -308,16 +308,6 @@ fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13p
 </main>
 </div>
 
-<div class="view" id="otherView" style="display:none">
-<main>
-<h2>Другие аукционы Германии с доставкой</h2>
-<div class="warn"><b>Честно про доступ.</b> У большинства площадок нет открытого API для чтения лотов, а автоматический сбор без разрешения запрещён их правилами. Поэтому статус у каждой площадки показан прямо: где можно подключаться легально, где только вручную, а где нужно письменное разрешение. Лоты ниже демонстрационные.</div>
-<div class="platgrid" id="platGrid"></div>
-<h2 id="otherCount">Демонстрационные лоты с других площадок</h2>
-<div id="otherList"></div>
-<p class="note">Доставка у аукционных домов часто организуется через внешнего перевозчика и может стоить дорого: проверяй стоимость доставки до ставки, она съедает выгоду быстрее комиссии.</p>
-</main>
-</div>
 </div></div>
 <section class="feedback" aria-label="Что переделать">
 <h2>💬 Что переделать?</h2>
@@ -520,13 +510,6 @@ function auctionMetrics(a){
  return{price:a.current,pct:Math.round((a.market/a.current-1)*100),net:netCalc({price:a.current,market:a.market},a.ship*2,a.feePct,2,0).net,cond:a.cond,ship:true,shipCost:a.ship,rating:a.rating||0,format:'auction',endsSec:a.ends,platform:'ebay',text:[a.title,a.risk,a.condLabel,'eBay аукцион'].join(' ').toLowerCase(),
  distanceKm:3+h%78,selfPickup:h%4===0,returns:(a.sales||0)>=500,sellerType:(a.sales||0)>=500?'shop':'private',hasPhoto:h%9!==0,listedMins:30+h%1400};
 }
-function otherMetrics(d){
- const days=/(\d+)\s*дн/.exec(d.ends),hours=/(\d+)\s*ч/.exec(d.ends),mins=/(\d+)\s*мин/.exec(d.ends);
- const endsSec=(days?+days[1]*86400:0)+(hours?+hours[1]*3600:0)+(mins?+mins[1]*60:0);
- const h=hashStr(d.title);
- return{price:d.price,pct:Math.round((d.market/d.price-1)*100),net:netCalc({price:d.price,market:d.market},(d.shipCost||0)+6,5,2,0).net,cond:d.cond,ship:!!d.ship,shipCost:typeof d.shipCost==='number'?d.shipCost:null,rating:d.rating||0,format:'auction',endsSec,platform:'other',text:[d.title,d.risk,d.condLabel,d.platform].join(' ').toLowerCase(),
- distanceKm:3+h%78,selfPickup:!d.ship||h%4===0,returns:false,sellerType:'shop',hasPhoto:h%9!==0,listedMins:60+h%1300};
-}
 function passesFilters(m,st=getFilterState()){
  if(st.priceMin!==null&&st.priceMax!==null){const lo=Math.min(st.priceMin,st.priceMax),hi=Math.max(st.priceMin,st.priceMax);if(m.price<lo||m.price>hi)return false;}
  else{if(st.priceMin!==null&&m.price<st.priceMin)return false;if(st.priceMax!==null&&m.price>st.priceMax)return false;}
@@ -553,7 +536,7 @@ function passesFilters(m,st=getFilterState()){
 }
 function quickCond(cond){
  document.querySelectorAll('.fcond').forEach(x=>x.checked=x.value===cond);
- getFilterState(true);render();renderAuctions();renderOther();
+ getFilterState(true);render();renderAuctions();
 }
 function resetFilters(){
  ['priceMin','priceMax','minNet','shipMax','ratingMin','excludeWords','brand','q'].forEach(id=>document.getElementById(id).value='');
@@ -571,7 +554,7 @@ function resetFilters(){
  document.getElementById('sort').value='gain';
  document.querySelectorAll('.fcond,.fplatform').forEach(x=>x.checked=true);
  catsEl.querySelectorAll('input').forEach(x=>x.checked=true);
- getFilterState(true);render();renderAuctions();renderOther();
+ getFilterState(true);render();renderAuctions();
 }
 
 function render(){
@@ -605,7 +588,7 @@ function render(){
  <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(d.gain)} · +${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Открыть объявление</a></div></article>`}).join('')
  :`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.`:'По этим фильтрам находок нет.'}<br>Попробуй расширить цену, снизить минимальную прибыль или сбросить фильтры.<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>${q?' <button class="btn" type="button" onclick="this.textContent=\'Поиск сохранён ✓\'">Сохранить поиск и уведомлять о находках</button>':''}</div>`;
 }
-function onFilterChange(){getFilterState(true);render();renderAuctions();renderOther();}
+function onFilterChange(){getFilterState(true);render();renderAuctions();}
 document.querySelectorAll('.fctl,.cat input,#q,#sort').forEach(x=>x.addEventListener('input',onFilterChange));
 document.getElementById('qbtn').addEventListener('click',onFilterChange);
 applyFilterState();
@@ -675,62 +658,14 @@ setInterval(()=>{
  auctions.forEach((a,i)=>{a.ends=Math.max(0,a.ends-1);const el=document.getElementById('cd'+i);if(el)el.textContent=fmtTime(a.ends);});
 },1000);
 
-const platforms=[
-{name:'hood.de',icon:'🏬',what:'Общий маркетплейс Германии: фиксированные цены и аукционы, техника, инструменты, коллекции',ship:'Доставка есть, зависит от продавца',access:'partner',accessLabel:'API только продавцам Platin',status:'Мониторинг чтения лотов официально не открыт: интерфейс hood.de для магазинов, выгрузка и заказы. Подключение чтения — только после письменного разрешения.',chance:'Средний: аудитория меньше eBay, продавцы чаще ошибаются с ценой'},
-{name:'Zoll-Auktion',icon:'🏛️',what:'Таможенные аукционы государства: конфискат, ноутбуки, часы, автомобили, техника',ship:'Доставка по Германии часто есть, около 8 € за посылку, часть лотов только самовывоз',access:'manual',accessLabel:'API нет, только вручную',status:'Государственная площадка без публичного API. Мониторинг — ручная проверка или официальный запрос в Zoll.',chance:'Высокий: стартовые цены низкие, но состояние часто без гарантии и без жёсткого диска у ноутбуков'},
-{name:'Catawiki',icon:'🖼️',what:'Коллекционные аукционы Европы: часы, монеты, искусство, вино, классические авто',ship:'Доставка есть, продавец отправляет, плюс комиссия покупателя',access:'no',accessLabel:'API нет, сбор запрещён правилами',status:'Публичного API нет, условия запрещают ботов и автоматический сбор. Только ручной просмотр или письменное разрешение.',chance:'Средний: лоты проверяют эксперты, недооценка реже, комиссия покупателя съедает часть выгоды'},
-{name:'auction.de (Nagel)',icon:'🔨',what:'Аукционный дом Штутгарта: искусство, антиквариат, украшения, азиатское искусство',ship:'Доставка через внешнего перевозчика по запросу, дорого',access:'manual',accessLabel:'API нет, только вручную',status:'Классический аукционный дом, каталоги по датам торгов. Мониторинг вручную по каталогам.',chance:'Низкий для перепродажи: нужна экспертиза, Aufgeld и дорогая доставка'},
-{name:'Lot-tissimo',icon:'🗂️',what:'Агрегатор аукционных домов Европы: каталоги и live-ставки многих домов в одном месте',ship:'Зависит от аукционного дома, часто внешний перевозчик',access:'partner',accessLabel:'Партнёрский доступ для домов',status:'Платформа для аукционных домов, открытого API чтения для третьих лиц нет. Подключение — партнёрское соглашение.',chance:'Средний: много домов в одном месте, но комиссии домов и доставка высокие'},
-{name:'Invaluable',icon:'🌍',what:'Международный агрегатор аукционных домов: искусство, антиквариат, часы, украшения',ship:'Зависит от дома, международная доставка дорогая',access:'partner',accessLabel:'Партнёрский доступ',status:'Интеграции для аукционных домов, открытого чтения лотов третьим лицам нет.',chance:'Низкий: международная аудитория поднимает цены, доставка дорогая'},
-{name:'Restposten.de',icon:'📦',what:'B2B остатки и ликвидация: паллеты, возвраты, складские излишки для торговцев',ship:'Доставка паллет и грузов, дорого, нужен Gewerbe',access:'partner',accessLabel:'Feed/API для продавцов-торговцев',status:'Площадка только для коммерческих покупателей с Gewerbe. Интеграции для продавцов, чтение лотов — по договору.',chance:'Средний для торговцев: объёмы большие, качество лотерея, нужен склад'},
-{name:'eGun.de',icon:'🎯',what:'Нишевые аукционы: охота, спорт, коллекционное оружие и аксессуары',ship:'Доставка есть, для оружия особые правила и разрешения',access:'manual',accessLabel:'API нет, только вручную',status:'Узкая ниша с правовыми ограничениями. Для общего приложения не приоритет.',chance:'Низкий: узкая аудитория, правовые риски, нужна экспертиза'},
-{name:'ricardo.ch',icon:'🇨🇭',what:'Крупнейший маркетплейс Швейцарии: аукционы и фиксированные цены, цены в франках',ship:'Доставка в основном по Швейцарии, в Германию редко, таможня',access:'no',accessLabel:'API закрыт с 01.09.2026',status:'Ricardo отключил публичный API продавцов 1 сентября 2026 года, замены нет. Плюс таможня и франк.',chance:'Низкий для Германии: таможня и доставка съедают выгоду'}
-];
-const otherLots=[
-{platform:'Zoll-Auktion',icon:'💻',title:'Ноутбук Lenovo ThinkPad L590 с док-станцией, без диска',price:85,market:190,ship:true,shipCost:8,ends:'2 дн. 4 ч.',cond:'used',condLabel:'Б/у · хорошее',risk:'Без жёсткого диска и системы, проверить батарею'},
-{platform:'hood.de',icon:'🛠️',title:'Milwaukee M18 ударный гайковёрт, кейс',price:95,market:175,ship:true,shipCost:6.99,ends:'5 ч. 12 мин.',cond:'like',condLabel:'Почти новый',risk:'Проверить, есть ли батарея в комплекте'},
-{platform:'Catawiki',icon:'⌚',title:'Часы Seiko Presage автоматические, коробка и документы',price:210,market:340,ship:true,shipCost:14,ends:'1 дн. 7 ч.',cond:'like',condLabel:'Почти новый',risk:'Комиссия покупателя Catawiki сверху'},
-{platform:'Lot-tissimo',icon:'🪑',title:'Кресло дизайнерское 1970-х, кожа, аукционный дом',price:180,market:320,ship:false,shipCost:0,ends:'3 дн.',cond:'used',condLabel:'Б/у · хорошее',risk:'Только самовывоз или дорогой перевозчик, Aufgeld дома'},
-{platform:'Restposten.de',icon:'📦',title:'Паллета возвратов электроники, 120 единиц, манифест есть',price:650,market:1200,ship:true,shipCost:89,ends:'4 дн.',cond:'defect',condLabel:'Б/у · есть дефекты',risk:'Качество лотерея, нужен Gewerbe и склад'},
-{platform:'auction.de (Nagel)',icon:'🏺',title:'Ваза фарфоровая Meissen, начало XX века',price:140,market:260,ship:true,shipCost:45,ends:'6 дн.',cond:'used',condLabel:'Б/у · хорошее',risk:'Нужна экспертиза, доставка перевозчиком дорогая'}
-];
-function renderOther(){
- document.getElementById('platGrid').innerHTML=platforms.map(p=>`
- <article class="plat"><h3>${p.icon} ${p.name}</h3>
- <div class="meta">${p.what}</div>
- <div class="meta">🚚 ${p.ship}</div>
- <span class="access acc-${p.access}">${p.accessLabel}</span>
- <div class="condnote">${p.status}</div>
- <div class="meta">Шанс недооценки: ${p.chance}</div></article>`).join('');
- const q=document.getElementById('q').value.trim().toLowerCase();
- const fst=getFilterState();
- const rows=otherLots.filter(d=>passesFilters(otherMetrics(d),fst)&&(!q||d.title.toLowerCase().includes(q)||d.platform.toLowerCase().includes(q)));
- document.getElementById('otherCount').textContent=`Демонстрационные лоты с других площадок · показано ${rows.length} из ${otherLots.length}`;
- const otherSort=document.getElementById('sort').value;
- rows.sort((a,b)=>{const ma=otherMetrics(a),mb=otherMetrics(b);return otherSort==='ending'?ma.endsSec-mb.endsSec:otherSort==='net'?mb.net-ma.net:otherSort==='eur'?(b.market-b.price)-(a.market-a.price):otherSort==='price'?a.price-b.price:otherSort==='new'?ma.listedMins-mb.listedMins:mb.pct-ma.pct;});
- document.getElementById('otherList').innerHTML=rows.length?rows.map(d=>{
-  const gain=d.market-d.price, pct=Math.round((d.market/d.price-1)*100);
-  return `<article class="deal"><div class="thumb">${d.icon}</div>
-  <div class="deal-main"><div class="title"><a href="#" onclick="return false" title="Демонстрационная ссылка на оригинальное объявление">${d.title}</a></div>
-  <span class="cond ${condClass(d.cond)}">${d.condLabel}</span>
-  <div class="meta">${d.platform} · до конца аукциона ${d.ends} · ${d.ship?'доставка '+d.shipCost.toLocaleString('de-DE')+' €':'только самовывоз'}</div>
-  <div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div></div>
-  <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(gain)} · +${pct}%</div><a class="btn" href="#" onclick="return false">Открыть объявление</a></div></article>`;
- }).join(''):`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» лотов не нашлось.`:'По этим фильтрам лотов с других площадок нет.'}<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button></div>`;
-}
-renderOther();
-
-const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc'),tabOther=document.getElementById('tabOther');
+const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc');
 function showTab(which){
  document.getElementById('dealsView').style.display=which==='deals'?'block':'none';
  document.getElementById('aucView').style.display=which==='auc'?'block':'none';
- document.getElementById('otherView').style.display=which==='other'?'block':'none';
  tabDeals.classList.toggle('active',which==='deals');
  tabAuc.classList.toggle('active',which==='auc');
- tabOther.classList.toggle('active',which==='other');
 }
 tabDeals.addEventListener('click',()=>showTab('deals'));
 tabAuc.addEventListener('click',()=>showTab('auc'));
-tabOther.addEventListener('click',()=>showTab('other'));
 renderAuctions();
 </script></body></html>
