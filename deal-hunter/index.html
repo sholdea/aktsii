@@ -272,6 +272,12 @@ aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;ove
  .back-top{right:12px;bottom:12px;width:44px;height:44px}
 }
 @media(max-width:420px){.top-count{max-width:42vw}.topbar .searchbar{flex-direction:row}.topbar .searchbar button{padding:0 11px}}
+
+/* ceiling sticky categories 2026-12-24: sidebar sticks to viewport top while cards scroll */
+html,body{overflow-x:clip}
+.layout{align-items:start}
+aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:20}
+@media(max-width:760px){aside{position:static;top:auto;max-height:none;overflow:visible}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
