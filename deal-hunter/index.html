@@ -278,6 +278,26 @@ html,body{overflow-x:clip}
 .layout{align-items:start}
 aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:20}
 @media(max-width:760px){aside{position:static;top:auto;max-height:none;overflow:visible}}
+
+/* categories scroll hint 2026-12-24: collapsed groups fit, list scrolls inside the column */
+.cats-tools{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#collapseAll{flex:none;background:#232f3c;color:#c9d6e2;border:1px solid #2b3947;border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;font-size:12px;font-weight:800}
+#collapseAll:hover{border-color:#2dd4bf;color:#e8eef4}
+.cats-hint{color:#9fb0c0;font-size:12px;line-height:1.3;min-width:0}
+.cats-scroll-wrap{position:relative}
+.cats-scroll{max-height:calc(100dvh - 235px);min-height:170px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2dd4bf #141c25;padding-right:5px}
+.cats-scroll::-webkit-scrollbar{width:6px}
+.cats-scroll::-webkit-scrollbar-track{background:#141c25;border-radius:999px}
+.cats-scroll::-webkit-scrollbar-thumb{background:#2dd4bf;border-radius:999px}
+.cats-fade{position:absolute;left:0;right:8px;bottom:0;height:52px;background:linear-gradient(to bottom,rgba(26,34,44,0),#1a222c 78%);pointer-events:none;opacity:0;transition:opacity .18s}
+.cats-more{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;z-index:2;background:#123b38;color:#b7f4ec;border:1px solid #1f7a6e;border-radius:999px;padding:5px 13px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .18s}
+.cats-more:hover{border-color:#2dd4bf;color:#fff}
+.cats-scroll-wrap.has-more .cats-fade{opacity:1}
+.cats-scroll-wrap.has-more .cats-more{opacity:1;pointer-events:auto}
+@media(max-width:760px){
+ .cats-head{position:sticky;top:0;background:#1a222c;z-index:5;padding-top:2px}
+ .cats-scroll{max-height:44vh}
+}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
@@ -288,7 +308,7 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 </div></div>
 <div class="layout">
 <aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button" aria-expanded="false" aria-controls="catsWrap">☰ Категории для мониторинга ▾</button>
-<div id="catsWrap"><h2>Категории для мониторинга</h2><p class="note" style="margin-top:0">Отметь галочками, что мониторить. Поиск сверху ищет на всех вкладках.</p><label class="small" for="catSearch">Поиск по категориям</label><input id="catSearch" type="search" placeholder="Например: шины, LEGO, часы" aria-label="Поиск по категориям" style="width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin:6px 0 10px"><div id="cats"></div>
+<div id="catsWrap"><div class="cats-head"><h2>Категории для мониторинга</h2><p class="note" style="margin-top:0">Отметь галочками, что мониторить. Поиск сверху ищет на всех вкладках.</p><label class="small" for="catSearch">Поиск по категориям</label><input id="catSearch" type="search" placeholder="Например: шины, LEGO, часы" aria-label="Поиск по категориям" style="width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin:6px 0 8px"><div class="cats-tools"><button id="collapseAll" type="button">Свернуть все</button><span class="cats-hint">Нажми название группы, чтобы раскрыть её</span></div></div><div class="cats-scroll-wrap" id="catsScrollWrap"><div id="cats" class="cats-scroll" tabindex="0" aria-label="Список групп категорий, прокручивается внутри столбца"></div><div class="cats-fade" aria-hidden="true"></div><button class="cats-more" id="catsMore" type="button" aria-label="Прокрутить список категорий вниз">⌄ ещё категории ниже</button></div>
 <div class="filters" id="filtersBox" aria-label="Фильтры находок и аукционов">
 <button class="filter-toggle" id="filtersToggle" type="button" aria-expanded="true" aria-controls="filtersBody">🎛️ Фильтры <span aria-hidden="true">▾</span></button>
 <div class="filters-body" id="filtersBody">
@@ -455,18 +475,40 @@ const deals=[...realDeals,
 ];
 const catsEl=document.getElementById('cats');
 catsEl.innerHTML=groups.map((g,i)=>`
-<div class="group"><button class="ghead" type="button" data-g="${i}"><span>${g.icon} ${g.name} <span class="cnt">(${g.subs.length})</span></span><span class="arrow">${i<4?'▾':'▸'}</span></button>
-<div class="subs" id="subs${i}" style="display:${i<4?'block':'none'}">${g.note?`<p class="note" style="margin:2px 6px 8px">${g.note}</p>`:''}
+<div class="group"><button class="ghead" type="button" data-g="${i}" aria-expanded="${i===0?'true':'false'}"><span>${g.icon} ${g.name} <span class="cnt">(${g.subs.length})</span></span><span class="arrow">${i===0?'▾':'▸'}</span></button>
+<div class="subs" id="subs${i}" style="display:${i===0?'block':'none'}">${g.note?`<p class="note" style="margin:2px 6px 8px">${g.note}</p>`:''}
 ${g.subs.map(s=>`<label class="cat"><input type="checkbox" value="${s}" checked> ${s}</label>`).join('')}
 </div></div>`).join('');
+const catsWrapEl=document.getElementById('catsScrollWrap');
+function updateCatsMore(){
+ const more=catsEl.scrollHeight-catsEl.scrollTop-catsEl.clientHeight>8;
+ catsWrapEl.classList.toggle('has-more',more);
+}
+function setGroupOpen(b,open){
+ const el=document.getElementById('subs'+b.dataset.g);
+ el.style.display=open?'block':'none';
+ b.querySelector('.arrow').textContent=open?'▾':'▸';
+ b.setAttribute('aria-expanded',String(open));
+}
 catsEl.querySelectorAll('.ghead').forEach(b=>b.addEventListener('click',()=>{
  const el=document.getElementById('subs'+b.dataset.g);
- const open=el.style.display!=='none';
- el.style.display=open?'none':'block';
- b.querySelector('.arrow').textContent=open?'▸':'▾';
+ setGroupOpen(b,el.style.display==='none');
+ requestAnimationFrame(updateCatsMore);
 }));
+document.getElementById('collapseAll').addEventListener('click',()=>{
+ catsEl.querySelectorAll('.ghead').forEach(b=>setGroupOpen(b,false));
+ catsEl.scrollTo({top:0,behavior:'smooth'});
+ requestAnimationFrame(updateCatsMore);
+});
+document.getElementById('catsMore').addEventListener('click',()=>{
+ catsEl.scrollBy({top:Math.max(160,catsEl.clientHeight*0.8),behavior:'smooth'});
+});
+catsEl.addEventListener('scroll',updateCatsMore,{passive:true});
+window.addEventListener('resize',updateCatsMore);
+requestAnimationFrame(updateCatsMore);
 document.getElementById('catsToggle').addEventListener('click',()=>{
  document.getElementById('catsWrap').classList.toggle('open');
+ requestAnimationFrame(updateCatsMore);
 });
 document.getElementById('catSearch').addEventListener('input',e=>{
  const q=e.target.value.trim().toLowerCase();
@@ -477,8 +519,9 @@ document.getElementById('catSearch').addEventListener('input',e=>{
    lab.style.display=hit?'flex':'none'; if(hit)any=true;
   });
   grp.style.display=any?'block':'none';
-  if(q&&any){document.getElementById('subs'+i).style.display='block';grp.querySelector('.arrow').textContent='▾';}
+  if(q&&any){setGroupOpen(grp.querySelector('.ghead'),true);}
  });
+ requestAnimationFrame(updateCatsMore);
 });
 const eur=n=>n.toLocaleString('de-DE')+' €';
 const condClass=c=>c==='new'?'cond-new':c==='like'?'cond-like':(c==='defect'||c==='parts')?'cond-defect':'cond-used';
