@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Радар катализаторов — прототип</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f1419;color:#e8eef4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 48px}
+  h1{font-size:26px;margin:6px 0 4px}
+  h2{font-size:19px;margin:26px 0 10px}
+  .sub{color:#9fb0c0;margin:0 0 12px}
+  .banner{background:#2a2113;border:1px solid #8a6d2f;color:#f2d492;border-radius:12px;padding:12px 14px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px;min-width:0}
+  .ticker{font-weight:700;font-size:18px}
+  .reason{color:#c7d3df;margin:6px 0}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:#232f3d;border:1px solid #33445a;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+  .risk-high{color:#ff9c9c}.risk-mid{color:#ffd479}.risk-low{color:#8fe3b0}
+  .pos{color:#35d07f}.neg{color:#ff7a7a}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px}
+  .stat .v{font-size:22px;font-weight:700}
+  .stat .l{color:#9fb0c0;font-size:13px}
+  button{background:#12b5a5;color:#06231f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px}
+  button.ghost{background:#232f3d;color:#e8eef4;border:1px solid #33445a}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#1a222c;border:1px solid #2a3644;border-radius:14px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #263242;font-size:14px;vertical-align:top}
+  th{color:#9fb0c0;font-weight:600}
+  .tablewrap{overflow-x:auto;border-radius:14px}
+  svg{width:100%;height:auto;display:block;background:#1a222c;border:1px solid #2a3644;border-radius:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;color:#9fb0c0;font-size:14px;margin:8px 2px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  ul{margin:8px 0;padding-left:20px}
+  .small{color:#9fb0c0;font-size:14px}
+  @media(max-width:560px){h1{font-size:22px}th,td{padding:8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📡 Радар катализаторов</h1>
+  <p class="sub">Приложение не предугадывает новость. Оно замечает начало движения — новость, необычный объём, рост цены, высокий шорт — и торгует на бумаге по правилам, записанным до теста.</p>
+  <div class="banner">⚠️ Прототип. Деньги бумажные, сделки демонстрационные. Разбор Xerox ниже — задним числом, это не доказательство прибыли. Доход не обещается.</div>
+
+  <h2>Вспыхнувшие акции сегодня (демо)</h2>
+  <div class="grid" id="cards"></div>
+
+  <h2>Бумажный портфель: старт 5 000 €</h2>
+  <div class="stats">
+    <div class="stat"><div class="v" id="equity">5 000 €</div><div class="l">Стоимость портфеля</div></div>
+    <div class="stat"><div class="v" id="profit">0 €</div><div class="l">Бумажная прибыль после комиссий</div></div>
+    <div class="stat"><div class="v" id="sp">5 000 €</div><div class="l">Те же деньги в S&amp;P 500</div></div>
+    <div class="stat"><div class="v" id="day">День 0</div><div class="l">День экзамена на будущих данных</div></div>
+  </div>
+  <div class="controls">
+    <button id="next">Следующий день ▶</button>
+    <button id="reset" class="ghost">Сначала</button>
+    <span class="small">Нажимай и смотри, как правила покупают, фиксируют прибыль частями и режут убыток стопом.</span>
+  </div>
+  <svg id="chart" viewBox="0 0 720 300" role="img" aria-label="График бумажной прибыли против S&P 500"></svg>
+  <div class="legend">
+    <span><span class="dot" style="background:#35d07f"></span>Радар катализаторов (бумага)</span>
+    <span><span class="dot" style="background:#8a97a5"></span>S&amp;P 500, те же 5 000 €</span>
+  </div>
+
+  <h2>Журнал сделок по правилам (демо)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>День</th><th>Действие</th><th>Акция</th><th>Причина по правилам</th><th>Результат</th></tr></thead>
+    <tbody id="journal"></tbody>
+  </table></div>
+  <p class="small">Все сигналы видны, убытки не прячем. Комиссия 0,2% и проскальзывание 0,5% на каждую сторону уже учтены в цифрах.</p>
+
+  <h2>Правила эксперта, коротко</h2>
+  <div class="card">
+    <ul>
+      <li><b>Вход</b> только при названном катализаторе, росте от +8% за день и объёме от 3× обычного. Шорт выше 20% — топливо, а не причина.</li>
+      <li><b>Запрет догонять:</b> выросла больше +60% за пять дней — входа нет.</li>
+      <li><b>Размер:</b> риск 25 € на сделку, позиция до 500 €, максимум 5 открытых. Усреднение вниз запрещено.</li>
+      <li><b>Стоп:</b> −12% от входа — продать всё.</li>
+      <li><b>Прибыль частями:</b> +25% продать половину, +50% ещё четверть, остаток по трейлингу −15% от максимума.</li>
+      <li><b>Время:</b> 10 торговых дней без результата — закрыть.</li>
+      <li><b>Экзамен:</b> 6 месяцев или 30 сделок на будущих данных, лучше S&amp;P 500 после расходов, просадка не глубже −15%. Иначе стратегия отклоняется.</li>
+    </ul>
+  </div>
+
+  <h2>Разобранный случай: Xerox (XRX), декабрь 2026</h2>
+  <div class="banner">Пример задним числом по открытым источникам. В результат экзамена не входит и ничего не доказывает.</div>
+  <div class="card">
+    <p class="reason"><b>18.12.2026</b> — Wall Street Journal: руководители из-за ИИ-кибератак велят печатать важные документы и держать данные офлайн. Радар видит тему, но сигнала ещё нет: нет роста и объёма.</p>
+    <p class="reason"><b>21.12.2026</b> — Xerox +43% до 1,07 $, объём около 37,8 млн акций, шорт около 47%. Все условия сигнала выполнены: бумажный вход малым размером по следующему открытию.</p>
+    <p class="reason"><b>22.12.2026</b> — закрытие около 1,25 $, объём около 76,3 млн. По правилам фиксация прибыли частями, докупка запрещена.</p>
+    <p class="reason"><b>24.12.2026</b> — около 1,32 $, более чем вдвое выше 16.12 (0,55 $). Компания рост заказов не подтверждала: это ставка на тему и шорт-сквиз, риск очень высокий.</p>
+    <p class="small">Честный предел метода: начало движения радар не угадал бы. Он успел бы только на часть пути после первого дня вспышки.</p>
+  </div>
+</div>
+<script>
+var cards=[
+ {t:'XRX · Xerox',r:'Тема: бумажные копии из-за ИИ-кибератак. Компания заказов не подтверждала.',vol:'Объём 10× обычного',short:'Шорт ≈47%',risk:'Риск: очень высокий',cls:'risk-high',move:'+43% за день'},
+ {t:'DEMO-A · Медь и кабели',r:'Тема: дефицит меди, контракт на поставки. Демонстрационная карточка.',vol:'Объём 4× обычного',short:'Шорт 24%',risk:'Риск: высокий',cls:'risk-high',move:'+11% за день'},
+ {t:'DEMO-B · Оборонный подрядчик',r:'Катализатор: государственный контракт. Демонстрационная карточка.',vol:'Объём 3,2× обычного',short:'Шорт 9%',risk:'Риск: средний',cls:'risk-mid',move:'+9% за день'},
+ {t:'DEMO-C · Тихая вспышка',r:'Рост без названной причины. По правилам сигнала нет, пропускаем.',vol:'Объём 5× обычного',short:'Шорт 31%',risk:'Риск: очень высокий',cls:'risk-high',move:'+18% за день'}
+];
+document.getElementById('cards').innerHTML=cards.map(function(c){
+ return '<div class="card"><div class="ticker">'+c.t+'</div><p class="reason">'+c.r+'</p><div class="row">'+
+ '<span class="chip pos">'+c.move+'</span><span class="chip">'+c.vol+'</span><span class="chip">'+c.short+'</span>'+
+ '<span class="chip '+c.cls+'">'+c.risk+'</span></div></div>';
+}).join('');
+
+var equity=[5000,4988,4962,5015,5088,5140,5096,5175,5260,5218,5335,5410,5362,5455,5520,5478,5565,5610,5572,5650];
+var sp=[5000,5008,4995,5012,5025,5031,5018,5044,5060,5052,5075,5088,5079,5102,5115,5108,5126,5138,5130,5148];
+var trades=[
+ [1,'Купить','DEMO-A','Новость + объём 4× + рост 11%, позиция 500 €','—'],
+ [2,'Купить','DEMO-B','Контракт + объём 3,2× + рост 9%, позиция 500 €','—'],
+ [4,'Продать половину','DEMO-A','+25% от входа, фиксация по правилам','+58 €'],
+ [6,'Стоп','DEMO-B','−12% от входа, продаём всё без надежды','−66 €'],
+ [8,'Купить','DEMO-D','Тема + объём 3,5×, позиция 500 €','—'],
+ [11,'Продать половину','DEMO-D','+25% от входа','+57 €'],
+ [13,'Продать четверть','DEMO-A','+50% от входа','+61 €'],
+ [16,'Трейлинг','DEMO-D','Откат −15% от максимума, остаток закрыт','+44 €'],
+ [19,'Закрыть по времени','DEMO-E','10 торговых дней без результата','−18 €']
+];
+var day=0;
+function fmt(n){return n.toLocaleString('ru-RU')+' €';}
+function draw(){
+ var svg=document.getElementById('chart'),W=720,H=300,pad=36;
+ var all=equity.concat(sp),min=Math.min.apply(null,all)-60,max=Math.max.apply(null,all)+60;
+ function X(i){return pad+i*(W-2*pad)/(equity.length-1);}
+ function Y(v){return H-pad-(v-min)*(H-2*pad)/(max-min);}
+ function line(arr,color){
+   var pts=arr.slice(0,day+1).map(function(v,i){return X(i)+','+Y(v);}).join(' ');
+   return '<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+pts+'"/>';
+ }
+ var grid='';
+ [5000,5250,5500].forEach(function(v){
+   grid+='<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2a3644"/>'+
+         '<text x="4" y="'+(Y(v)+4)+'" fill="#9fb0c0" font-size="12">'+v+'</text>';
+ });
+ svg.innerHTML=grid+line(sp,'#8a97a5')+line(equity,'#35d07f')+
+  '<circle cx="'+X(day)+'" cy="'+Y(equity[day])+'" r="5" fill="#35d07f"/>';
+ document.getElementById('equity').textContent=fmt(equity[day]);
+ var p=equity[day]-5000,pe=document.getElementById('profit');
+ pe.textContent=(p>=0?'+':'−')+fmt(Math.abs(p));pe.className='v '+(p>=0?'pos':'neg');
+ document.getElementById('sp').textContent=fmt(sp[day]);
+ document.getElementById('day').textContent='День '+day;
+ var rows=trades.filter(function(t){return t[0]<=day;}).map(function(t){
+   var cls=t[4].indexOf('+')===0?'pos':(t[4].indexOf('−')===0?'neg':'');
+   return '<tr><td>'+t[0]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td>'+t[3]+'</td><td class="'+cls+'">'+t[4]+'</td></tr>';
+ }).join('');
+ document.getElementById('journal').innerHTML=rows||'<tr><td colspan="5">Сделок пока нет. Нажми «Следующий день».</td></tr>';
+ document.getElementById('next').disabled=day>=equity.length-1;
+}
+document.getElementById('next').onclick=function(){if(day<equity.length-1){day++;draw();}};
+document.getElementById('reset').onclick=function(){day=0;draw();};
+draw();
+</script>
+</body>
+</html>
