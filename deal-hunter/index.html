@@ -298,6 +298,23 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
  .cats-head{position:sticky;top:0;background:#1a222c;z-index:5;padding-top:2px}
  .cats-scroll{max-height:44vh}
 }
+
+/* separate sidebar scrolling 2026-12-24: once the column reaches the ceiling, wheel/touch inside it scrolls only the column */
+@media(min-width:761px){
+ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#2dd4bf #141c25}
+ aside::-webkit-scrollbar{width:6px}
+ aside::-webkit-scrollbar-track{background:#141c25;border-radius:999px}
+ aside::-webkit-scrollbar-thumb{background:#2dd4bf;border-radius:999px}
+ .cats-head{position:sticky;top:-13px;z-index:6;background:#1a222c;margin:-13px -13px 0;padding:13px 13px 2px}
+ .cats-scroll{max-height:none;min-height:0;overflow:visible;padding-right:0}
+ .cats-fade{position:sticky;bottom:0;margin-top:-52px}
+ .cats-more{position:sticky;bottom:7px;left:auto;transform:none;display:block;margin:-34px auto 7px}
+}
+@media(max-width:760px){
+ .cats-scroll{max-height:none;overflow:visible}
+ .cats-fade{position:sticky;bottom:0;margin-top:-52px}
+ .cats-more{position:sticky;bottom:7px;left:auto;transform:none;display:block;margin:-34px auto 7px}
+}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
@@ -480,8 +497,16 @@ catsEl.innerHTML=groups.map((g,i)=>`
 ${g.subs.map(s=>`<label class="cat"><input type="checkbox" value="${s}" checked> ${s}</label>`).join('')}
 </div></div>`).join('');
 const catsWrapEl=document.getElementById('catsScrollWrap');
+const sidebarEl=document.querySelector('aside');
+const catsPanelEl=document.getElementById('catsWrap');
+function catsScroller(){
+ return window.innerWidth>760?sidebarEl:catsPanelEl;
+}
 function updateCatsMore(){
- const more=catsEl.scrollHeight-catsEl.scrollTop-catsEl.clientHeight>8;
+ const scroller=catsScroller();
+ const listBottom=catsEl.getBoundingClientRect().bottom;
+ const viewBottom=scroller.getBoundingClientRect().bottom;
+ const more=listBottom-viewBottom>8;
  catsWrapEl.classList.toggle('has-more',more);
 }
 function setGroupOpen(b,open){
@@ -497,13 +522,16 @@ catsEl.querySelectorAll('.ghead').forEach(b=>b.addEventListener('click',()=>{
 }));
 document.getElementById('collapseAll').addEventListener('click',()=>{
  catsEl.querySelectorAll('.ghead').forEach(b=>setGroupOpen(b,false));
- catsEl.scrollTo({top:0,behavior:'smooth'});
+ catsScroller().scrollTo({top:0,behavior:'smooth'});
  requestAnimationFrame(updateCatsMore);
 });
 document.getElementById('catsMore').addEventListener('click',()=>{
- catsEl.scrollBy({top:Math.max(160,catsEl.clientHeight*0.8),behavior:'smooth'});
+ const scroller=catsScroller();
+ scroller.scrollBy({top:Math.max(160,scroller.clientHeight*0.8),behavior:'smooth'});
 });
-catsEl.addEventListener('scroll',updateCatsMore,{passive:true});
+sidebarEl.addEventListener('scroll',updateCatsMore,{passive:true});
+catsPanelEl.addEventListener('scroll',updateCatsMore,{passive:true});
+window.addEventListener('scroll',updateCatsMore,{passive:true});
 window.addEventListener('resize',updateCatsMore);
 requestAnimationFrame(updateCatsMore);
 document.getElementById('catsToggle').addEventListener('click',()=>{
