@@ -452,7 +452,7 @@ PAPER_START = "2026-12-15"
 PAPER_SPY_START = 693.97
 PAPER_TOTAL = 10000.0
 
-def paper_update(prev_paper, start=None, spy_start=None):
+def paper_update(prev_paper, start=None, spy_start=None, prev_history=None):
     """Revalue the paper portfolio at fresh prices vs SPY from start."""
     tickers = [p[0] for p in prev_paper] + ["SPY"]
     px = prices(tickers)
@@ -471,16 +471,30 @@ def paper_update(prev_paper, start=None, spy_start=None):
                      "now": now, "value": round(value, 2),
                      "returnPct": round((now / buy - 1) * 100, 2)})
     spy_now = px.get("SPY", {}).get("price")
+    # First run of a check (no spy_start yet): today is the start, so the
+    # S&P 500 line starts at the same $10,000, not at the December price.
+    eff_spy_start = spy_start or (spy_now if start else PAPER_SPY_START)
+    today = date.today().isoformat()
+    point = {"date": today,
+             "total": round(total, 2) if not missing else None,
+             "spy": (round(PAPER_TOTAL * spy_now / eff_spy_start, 2)
+                     if spy_now and eff_spy_start else None)}
+    history = [h for h in (prev_history or []) if h.get("date") != today]
+    if not history:
+        history = [{"date": start or PAPER_START, "total": PAPER_TOTAL,
+                    "spy": PAPER_TOTAL}]
+    if history[-1].get("date") != today:
+        history.append(point)
     return {
-        "start": start or PAPER_START, "updated": date.today().isoformat(),
+        "start": start or PAPER_START, "updated": today,
         "startTotal": PAPER_TOTAL,
         "total": round(total, 2) if not missing else None,
         "returnPct": (round((total / PAPER_TOTAL - 1) * 100, 2)
                       if not missing else None),
-        "spyStart": spy_start or PAPER_SPY_START, "spyNow": spy_now,
-        "spyReturnPct": (round((spy_now / (spy_start or PAPER_SPY_START) - 1) * 100, 2)
-                         if spy_now else None),
-        "missing": missing, "positions": rows, "history": (prev_history + [{"date": date.today().isoformat(), "total": round(total,2) if not missing else None, "spy": round(PAPER_TOTAL*spy_now/PAPER_SPY_START,2) if spy_now else None}])[-400:] if "prev_history" in dir() else [{"date": PAPER_START, "total": PAPER_TOTAL, "spy": PAPER_TOTAL}, {"date": date.today().isoformat(), "total": round(total,2) if not missing else None, "spy": round(PAPER_TOTAL*spy_now/PAPER_SPY_START,2) if spy_now else None}],
+        "spyStart": eff_spy_start, "spyNow": spy_now,
+        "spyReturnPct": (round((spy_now / eff_spy_start - 1) * 100, 2)
+                         if spy_now and eff_spy_start else None),
+        "missing": missing, "positions": rows, "history": history[-400:],
     }
 
 def validate(data, prev):
@@ -638,11 +652,24 @@ def portfolios_daily(days=400):
     for sym in symbols:
         series[sym] = _daily_closes(sym, start)
         time.sleep(0.2)
-    dates = sorted(set.intersection(*[set(v) for v in series.values()]))[-days:]
+    # Union of dates with forward fill: Yahoo sometimes lags one symbol by
+    # a day, and a strict intersection would cut the whole chart short.
+    all_dates = sorted(set().union(*[set(v) for v in series.values()]))
+    filled = {}
+    for sym, pts in series.items():
+        last, row = None, {}
+        for d in all_dates:
+            if pts.get(d):
+                last = pts[d]
+            if last:
+                row[d] = last
+        filled[sym] = row
+    dates = [d for d in all_dates
+             if all(d in filled[sym] for sym in symbols)][-days:]
     if len(dates) < 30:
         raise ValueError("too few daily portfolio points")
     def build(weights):
-        return [round(10000 * sum(w * series[sym][d] / series[sym][dates[0]]
+        return [round(10000 * sum(w * filled[sym][d] / filled[sym][dates[0]]
                                    for sym, w in weights.items()))
                 for d in dates]
     out = {"dates": dates,
@@ -710,15 +737,19 @@ def main():
         growth = prev.get("growth", [])
     paper_current = prev.get("paperCurrent")
     try:
-        paper_current = paper_update(prev.get("paper", []))
+        paper_current = paper_update(
+            prev.get("paper", []),
+            prev_history=(paper_current or {}).get("history"))
     except Exception as e:
         print("paper update error (kept previous):", e)
     paper_growth = prev.get("paperGrowth") or [["TASK","TaskUs Inc.",9.94],["SEI","Solaris Energy Infrastructure Inc.",72.065],["RIGL","Rigel Pharmaceuticals Inc.",37.635],["CLMB","Climb Global Solutions Inc.",45.892],["PTCT","PTC Therapeutics Inc.",61.57],["QNST","QuinStreet Inc.",21.33],["EVER","EverQuote Inc.",28.645],["EE","Excelerate Energy Inc.",42.88],["CRMD","CorMedix Inc.",5.929],["PSIX","Power Solutions International Inc.",35.87],["DUOL","Duolingo Inc.",179.32],["ACTG","Acacia Research Corporation (Acacia Tech)",4.1],["IRWD","Ironwood Pharmaceuticals Inc.",6.505],["GRDN","Guardian Pharmacy Services Inc.",52.82],["NUTX","Nutex Health Inc.",165.0]]
     paper_growth_current = prev.get("paperGrowthCurrent")
     try:
-        paper_growth_current = paper_update(paper_growth, start="2026-12-23", spy_start=paper_growth_current.get("spyStart") if paper_growth_current else None)
-        if paper_growth_current and not paper_growth_current.get("spyStart"):
-            paper_growth_current["spyStart"] = paper_growth_current.get("spyNow")
+        paper_growth_current = paper_update(
+            paper_growth, start="2026-12-23",
+            spy_start=(paper_growth_current.get("spyStart")
+                       if paper_growth_current else None),
+            prev_history=(paper_growth_current or {}).get("history"))
     except Exception as e:
         print("paper growth update error (kept previous):", e)
     data = {
