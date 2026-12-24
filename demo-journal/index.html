@@ -44,6 +44,13 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 .bar{height:18px;border-radius:9px;background:#243140;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--accent)}
 .bar-label{font-size:14px;color:var(--muted);margin:0}
+.screening{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.screening ul{margin:8px 0;padding-left:20px}
+.screening p{margin:0 0 8px}.screening p:last-child{margin:0}
+.own-chart{margin:16px 0 4px}
+.own-chart h4{margin:0 0 2px;font-size:16px}
+.own-chart .note{color:var(--muted);margin:0 0 8px;font-size:14px}
+.own-chart svg{width:100%;height:auto;display:block}
 @media(max-width:560px){h1{font-size:25px}table{font-size:14px}th:nth-child(4),td:nth-child(4){display:none}}
 </style>
 </head>
@@ -60,21 +67,20 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <p><b>Это не совет покупать и не обещание дохода.</b> Это проверка на будущих данных: работает стратегия или нет, покажет время.</p>
 </section>
 
-<h2>Графики</h2>
-<section class="chart">
-<h3>Рост условных 100 евро</h3>
-<p class="note">У стратегий разный стартовый капитал: 1 000 и 5 000 евро. Поэтому график показывает рост условных 100 евро в начале: линия выше 100 — стратегия в плюсе, ниже 100 — в минусе. Так все стратегии сравниваются честно на одном графике.</p>
-<div id="chart-capital"></div>
-<div class="legend" id="legend-capital"></div>
+<h2>Отсеивание: сейчас этап наблюдения</h2>
+<section class="screening">
+<p>Сейчас мы ещё не знаем, какие стратегии хорошие, а какие плохие. У каждой стратегии ниже свой график капитала и своя просадка, чтобы видеть её отдельно, а не все линии в одной куче.</p>
+<p><b>Решение об отсеивании — не раньше чем через 3 месяца демо или после 20 закрытых сделок стратегии, что наступит позже.</b> Короткий срок и мало сделок ничего не доказывают: одна удачная или неудачная сделка может быть случайностью.</p>
+<p>Критерии зафиксированы сейчас, до результатов. Стратегию отсеиваем, если:</p>
+<ul>
+<li>просадка капитала глубже −20%;</li>
+<li>после комиссий остался убыток при достаточном числе сделок;</li>
+<li>стратегия хуже наличных и хуже простого сравнения для её рынка.</li>
+</ul>
+<p>Кто пройдёт проверку, останется в мониторинге. Кандидат на малые живые деньги — только после отдельного решения, автоматически ничего не запускается.</p>
 </section>
 
-<section class="chart">
-<h3>Просадка от пика</h3>
-<p class="note">Насколько глубоко капитал падал от своей самой высокой точки, в процентах. Линия на нуле — капитал на максимуме. Чем глубже вниз, тем больнее было держать стратегию.</p>
-<div id="chart-drawdown"></div>
-<div class="legend" id="legend-drawdown"></div>
-</section>
-
+<h2>Цены для криптостратегий</h2>
 <section class="chart">
 <h3>Цена биткоина и средняя за 200 дней</h3>
 <p class="note">Синяя линия — цена биткоина, оранжевый пунктир — средняя цена за 200 дней. Криптостратегии покупают только при своих сигналах. Сделок пока нет, стратегии в наличных, поэтому отметок покупок и продаж на графике ещё нет.</p>
@@ -97,7 +103,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <li><b>Капитал сейчас</b> — сколько от этих бумажных денег осталось бы сегодня со всеми покупками, продажами и комиссиями.</li>
 <li><b>Прибыль или убыток</b> — разница в евро и процентах. Минус показывается так же честно, как плюс.</li>
 <li><b>Наличные</b> — стратегия сейчас вне рынка и ждёт сигнала. Это нормальное состояние, а не поломка.</li>
-<li><b>График условных 100 евро</b> — линия выше 100 значит плюс, ниже 100 значит минус, независимо от стартовой суммы стратегии.</li>
+<li><b>Свой график у каждой стратегии</b> — капитал в евро от старта, серый пунктир — стартовые деньги. Линия выше пунктира — плюс, ниже — минус. Под ним просадка: насколько капитал падал от своей самой высокой точки.</li>
 <li><b>Полоса в рынке</b> — какая часть капитала сейчас вложена, а какая лежит в наличных.</li>
 <li><b>Сделок пока нет</b> — стратегия ещё ни разу не входила в рынок с запуска.</li>
 </ul>
@@ -2070,8 +2076,8 @@ const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFra
 const fmtDate = iso => { const [y,m,d] = iso.split('-'); return d + '.' + m + '.' + y; };
 document.getElementById('updated').textContent = fmtDate(data.updated);
 const COLORS = ['#4fd1c5','#f6ad55','#63b3ed','#b794f4','#68d391'];
-function lineChart(el, seriesList, yFmt) {
-  const W = 800, H = 320, P = {l:56,r:14,t:14,b:34};
+function lineChart(el, seriesList, yFmt, height) {
+  const W = 800, H = height || 320, P = {l:56,r:14,t:14,b:34};
   let vals = [], dates = [];
   for (const s of seriesList) for (const p of s.points) { vals.push(p.v); dates.push(p.date); }
   if (!vals.length) { el.innerHTML = '<p class="empty">Данных пока нет.</p>'; return; }
@@ -2101,16 +2107,6 @@ function lineChart(el, seriesList, yFmt) {
 function legend(el, items) {
   el.innerHTML = items.map(i=>'<span><i class="dot" style="background:'+i.color+'"></i>'+i.label+'</span>').join('');
 }
-const capSeries = data.strategies.map((s,i)=>({color:COLORS[i%COLORS.length],
-  points:(s.series||[]).map(p=>({date:p.date, v:p.capital/s.startCapital*100}))}));
-lineChart(document.getElementById('chart-capital'), capSeries, v=>v.toFixed(1).replace('.',','));
-legend(document.getElementById('legend-capital'), data.strategies.map((s,i)=>({color:COLORS[i%COLORS.length],
-  label:s.name+': '+fmt(s.currentCapital)+' €'})));
-const ddSeries = data.strategies.map((s,i)=>{ let peak=-Infinity;
-  return {color:COLORS[i%COLORS.length], points:(s.series||[]).map(p=>{ peak=Math.max(peak,p.capital);
-    return {date:p.date, v:(p.capital/peak-1)*100}; })}; });
-lineChart(document.getElementById('chart-drawdown'), ddSeries, v=>v.toFixed(1).replace('.',',')+'%');
-legend(document.getElementById('legend-drawdown'), data.strategies.map((s,i)=>({color:COLORS[i%COLORS.length], label:s.name})));
 function priceChart(elId, key) {
   const pts = (data.prices && data.prices[key] && data.prices[key].points) || [];
   lineChart(document.getElementById(elId), [
@@ -2121,7 +2117,7 @@ function priceChart(elId, key) {
 priceChart('chart-btc','btc');
 priceChart('chart-eth','eth');
 const root = document.getElementById('strategies');
-for (const s of data.strategies) {
+data.strategies.forEach((s, idx) => {
   const diff = s.currentCapital - s.startCapital;
   const pct = s.startCapital ? (diff / s.startCapital * 100) : 0;
   const cls = diff > 0 ? 'plus' : (diff < 0 ? 'minus' : '');
@@ -2152,9 +2148,25 @@ for (const s of data.strategies) {
     '<p class="bar-label">В рынке ' + (s.investedPct||0) + '%, в наличных ' + (100-(s.investedPct||0)) + '%</p>' +
     '<p class="state"><b>Сейчас:</b> ' + s.state + '</p>' +
     (s.benchmark ? '<p class="state">' + s.benchmark + '</p>' : '') +
+    '<div class="own-chart"><h4>Капитал этой стратегии, евро</h4>' +
+    '<p class="note">Цветная линия — капитал от старта. Серый пунктир — стартовые ' + fmt(s.startCapital) + ' €: линия выше пунктира — плюс, ниже — минус.</p>' +
+    '<div id="chart-cap-' + idx + '"></div></div>' +
+    '<div class="own-chart"><h4>Просадка этой стратегии</h4>' +
+    '<p class="note">Насколько капитал падал от своей самой высокой точки, в процентах. Линия на нуле — капитал на максимуме.</p>' +
+    '<div id="chart-dd-' + idx + '"></div></div>' +
     tradesHtml;
   root.appendChild(card);
-}
+  const color = COLORS[idx % COLORS.length];
+  const pts = (s.series && s.series.length) ? s.series : [{date:s.start, capital:s.startCapital}];
+  lineChart(document.getElementById('chart-cap-' + idx), [
+    {color:'#8fa3b5', dash:true, width:1.8, points:pts.map(p=>({date:p.date, v:s.startCapital}))},
+    {color:color, points:pts.map(p=>({date:p.date, v:p.capital}))}
+  ], v=>fmt(Math.round(v)) + ' €', 240);
+  let peak = -Infinity;
+  lineChart(document.getElementById('chart-dd-' + idx), [
+    {color:'#f87171', points:pts.map(p=>{ peak=Math.max(peak,p.capital); return {date:p.date, v:(p.capital/peak-1)*100}; })}
+  ], v=>v.toFixed(1).replace('.',',') + '%', 180);
+});
 </script>
 </body>
 </html>
