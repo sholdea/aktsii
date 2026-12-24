@@ -199,6 +199,25 @@ aside h2{font-size:16px}
  .deal-extra .cardbtns{margin-left:0;flex-wrap:wrap}
  .deal-extra details.calcbox{max-width:100%}
 }
+
+/* filter panel 2026-12-24 */
+.filters{gap:14px}
+.filter-title{font-size:16px;font-weight:900;color:#e8eef4}
+.filter-note{color:#9fb0c0;font-size:12px;line-height:1.35;margin-top:-8px}
+fieldset.fgroup{border:1px solid #2b3947;border-radius:12px;padding:10px;margin:0;min-width:0}
+fieldset.fgroup legend{padding:0 5px;color:#2dd4bf;font-weight:800;font-size:13px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fgrid label,.fstack label{color:#9fb0c0;font-size:12px;display:block;min-width:0}
+.fgrid input,.fstack input[type=text],.fstack input[type=number],.fstack select{width:100%;min-width:0;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:9px;padding:8px;margin-top:4px;font:inherit;font-size:14px}
+.fstack{display:grid;gap:9px}
+.checkline{display:flex;align-items:center;gap:8px;color:#c9d6e2;font-size:13px;padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+.checkline input{width:16px;height:16px;accent-color:#2dd4bf;flex:none}
+.quickrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.quickrow button,.resetbtn{background:#232f3c;color:#e8eef4;border:1px solid #2b3947;border-radius:9px;padding:8px 6px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.quickrow button:hover,.resetbtn:hover{border-color:#2dd4bf}
+.resetbtn{width:100%;background:#3a1616;color:#fca5a5;border-color:#8a2a2a;padding:10px}
+.filters input[type=range]{accent-color:#2dd4bf}
+@media(max-width:380px){.fgrid,.quickrow{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
@@ -207,11 +226,59 @@ aside h2{font-size:16px}
 <div class="layout">
 <aside aria-label="Категории для мониторинга"><button class="cats-toggle" id="catsToggle" type="button">☰ Категории для мониторинга ▾</button>
 <div id="catsWrap"><h2>Категории для мониторинга</h2><p class="note" style="margin-top:0">Отметь галочками, что мониторить. Поиск сверху ищет на всех вкладках.</p><label class="small" for="catSearch">Поиск по категориям</label><input id="catSearch" type="search" placeholder="Например: шины, LEGO, часы" aria-label="Поиск по категориям" style="width:100%;background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:10px;padding:10px;margin:6px 0 10px"><div id="cats"></div>
-<div class="filters">
-<div class="switch"><label for="ship">Только с доставкой</label><input id="ship" type="checkbox" checked></div>
-<label class="small">Состояние товара<select id="cond"><option value="all">Любое состояние</option><option value="fresh">Только новые и почти новые</option><option value="new">Только новые</option><option value="nodefect">Без дефектов и не на запчасти</option></select></label>
-<label class="small">Минимальная выгода: <b id="minv">0%</b><input id="min" type="range" min="0" max="80" step="5" value="0"></label>
-<label class="small">Сортировка<select id="sort"><option value="gain">Сначала самая выгодная</option><option value="eur">Сначала больше евро</option><option value="new">Сначала новые</option><option value="price">Сначала дешевле купить</option></select></label>
+<div class="filters" aria-label="Фильтры находок и аукционов">
+<div class="filter-title">🎛️ Фильтры</div>
+<div class="filter-note">Действуют на находки и аукционы. Выбор сохраняется в этом браузере.</div>
+<fieldset class="fgroup"><legend>Цена покупки, €</legend><div class="fgrid">
+<label>От<input class="fctl" id="priceMin" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label>
+<label>До<input class="fctl" id="priceMax" type="number" min="0" step="1" inputmode="decimal" placeholder="Например, 100"></label>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Состояние товара</legend>
+<div class="quickrow"><button type="button" onclick="quickCond('new')">Только новые</button><button type="button" onclick="quickCond('refurb')">Только восстановленные</button></div>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="new" checked> Новый</label>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="like" checked> Почти новый</label>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="used" checked> Б/у · хорошее</label>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="defect" checked> Б/у · есть дефекты</label>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="refurb" checked> Восстановлен производителем</label>
+<label class="checkline"><input class="fctl fcond" type="checkbox" value="parts" checked> На запчасти</label>
+</fieldset>
+<fieldset class="fgroup"><legend>Выгода</legend><div class="fstack">
+<label>Минимальная чистая прибыль, €<input class="fctl" id="minNet" type="number" step="1" inputmode="decimal" placeholder="Например, 30"></label>
+<label>Минимальная выгода: <b id="minv">0%</b><input class="fctl" id="min" type="range" min="0" max="80" step="5" value="0"></label>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Доставка</legend><div class="fstack">
+<label class="checkline"><input class="fctl" id="ship" type="checkbox" checked> Только с доставкой</label>
+<label class="checkline"><input class="fctl" id="freeShip" type="checkbox"> Только бесплатная доставка</label>
+<label>Доставка не дороже, €<input class="fctl" id="shipMax" type="number" min="0" step="1" inputmode="decimal" placeholder="Например, 7"></label><div class="filter-note">Если цена доставки в объявлении не видна, при фильтре бесплатной или ограниченной доставки лот скрывается.</div>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Радиус и самовывоз рядом</legend><div class="fstack">
+<label class="checkline"><input class="fctl" id="nearbyPickup" type="checkbox"> Только самовывоз рядом</label>
+<label>Радиус от дома, км<input class="fctl" id="radiusKm" type="number" min="1" step="1" inputmode="decimal" value="25"></label>
+<div class="filter-note">Если расстояние в объявлении не указано, при этом фильтре лот скрывается.</div>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Продавец и формат</legend><div class="fstack">
+<label>Рейтинг продавца не ниже, %<input class="fctl" id="ratingMin" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Например, 98"></label><div class="filter-note">Лоты без видимого рейтинга при этом фильтре скрываются.</div>
+<label>Формат объявления<select class="fctl" id="format"><option value="all">Все объявления</option><option value="fixed">Только фиксированная цена</option><option value="auction">Только аукционы</option><option value="ending">Аукционы, которые скоро заканчиваются</option></select></label>
+<label>Заканчиваются в ближайшие<select class="fctl" id="endingHours"><option value="1">1 час</option><option value="3" selected>3 часа</option><option value="6">6 часов</option><option value="12">12 часов</option><option value="24">24 часа</option></select></label>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Продавец и объявление</legend><div class="fstack">
+<label class="checkline"><input class="fctl" id="returnsOnly" type="checkbox"> Только с возвратом</label>
+<label>Продавец<select class="fctl" id="sellerType"><option value="all">Частные и магазины</option><option value="private">Только частные продавцы</option><option value="shop">Только магазины</option></select></label>
+<label class="checkline"><input class="fctl" id="photoOnly" type="checkbox"> Только с фото</label>
+<label>Время размещения<select class="fctl" id="listedWithin"><option value="all">Любое время</option><option value="60">За последний час</option><option value="1440">За последний день</option></select></label>
+<label>Бренд<input class="fctl" id="brand" type="text" placeholder="Например: Makita, Apple, Sony"></label>
+<div class="filter-note">Если возврат, тип продавца или время размещения в объявлении не видны, при этих фильтрах лот скрывается.</div>
+</div></fieldset>
+<fieldset class="fgroup"><legend>Площадка</legend>
+<label class="checkline"><input class="fctl fplatform" type="checkbox" value="ebay" checked> eBay</label>
+<label class="checkline"><input class="fctl fplatform" type="checkbox" value="kleinanzeigen" checked> Kleinanzeigen</label>
+<label class="checkline"><input class="fctl fplatform" type="checkbox" value="other" checked> Другие площадки</label>
+</fieldset>
+<fieldset class="fgroup"><legend>Отсечь мусор</legend><div class="fstack">
+<label>Исключить слова через запятую<input class="fctl" id="excludeWords" type="text" placeholder="коробка, дефект, запчасти"></label>
+</div></fieldset>
+<label class="small">Сортировка<select id="sort"><option value="gain">Сначала самая выгодная</option><option value="eur">Сначала больше евро</option><option value="new">Сначала новые</option><option value="price">Сначала дешевле купить</option><option value="net">Сначала больше чистая прибыль</option><option value="ending">Аукционы: сначала скоро заканчиваются</option></select></label>
+<button class="resetbtn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>
 </div><p class="note">В платной версии находка приходит сразу. В бесплатной — с задержкой, поэтому лучшие лоты могут уже купить.</p>
 <div class="mybox"><h3>⭐ Мои поиски и алерты</h3>
 <p class="note" style="margin-top:0">Сохрани поиск по названию, и приложение будет мониторить его и присылать алерт первым. Это главная причина платить.</p>
@@ -234,7 +301,7 @@ aside h2{font-size:16px}
 </div>
 <div class="view" id="aucView" style="display:none">
 <main>
-<h2>Аукционы скоро заканчиваются</h2>
+<h2 id="aucCount">Аукционы скоро заканчиваются</h2>
 <div class="warn"><b>Важно простыми словами.</b> Ставка на eBay — обязательство: выиграл аукцион, обязан заплатить. Приложение предлагает максимальную цену, при которой перепродажа ещё выгодна, но решение и максимум всегда твои. Автоматические ставки в последние секунды могут нарушать правила площадки и её API, поэтому перед настоящим запуском нужно проверить актуальные правила eBay и использовать только разрешённый способ. В прототипе ставки не ставятся, данные демонстрационные.</div>
 <div id="aucList"></div>
 <p class="note">Как считается подсказка «выгодно до»: рыночная цена продажи минус комиссия перепродажи, минус доставка к тебе и от тебя, минус минимальная прибыль. Выше этой цены перепродажа уже не окупает расходы и риск.</p>
@@ -246,8 +313,7 @@ aside h2{font-size:16px}
 <h2>Другие аукционы Германии с доставкой</h2>
 <div class="warn"><b>Честно про доступ.</b> У большинства площадок нет открытого API для чтения лотов, а автоматический сбор без разрешения запрещён их правилами. Поэтому статус у каждой площадки показан прямо: где можно подключаться легально, где только вручную, а где нужно письменное разрешение. Лоты ниже демонстрационные.</div>
 <div class="platgrid" id="platGrid"></div>
-<div class="switch" style="margin-bottom:12px"><label for="shipOther">Только с доставкой</label><input id="shipOther" type="checkbox" checked></div>
-<h2>Демонстрационные лоты с других площадок</h2>
+<h2 id="otherCount">Демонстрационные лоты с других площадок</h2>
 <div id="otherList"></div>
 <p class="note">Доставка у аукционных домов часто организуется через внешнего перевозчика и может стоить дорого: проверяй стоимость доставки до ставки, она съедает выгоду быстрее комиссии.</p>
 </main>
@@ -303,7 +369,7 @@ const deals=[...realDeals,
 {cat:'Наушники',icon:'🎧',title:'Sony WH-1000XM5, почти новые',price:145,market:215,ship:true,platform:'eBay.de',mins:36,risk:'Проверить амбушюры и Bluetooth',cond:'like',condLabel:'Почти новый',rating:99.6,sales:508},
 {cat:'Инструменты',icon:'🛠️',title:'Bosch Professional GSB 18V-55, кейс',price:65,market:115,ship:true,platform:'Kleinanzeigen',mins:57,risk:'Без батареи в комплекте',cond:'used',condLabel:'Б/у · хорошее',rating:96.9,sales:45},
 {cat:'Садовая техника',icon:'🌿',title:'Газонокосилка аккумуляторная Bosch Rotak 36R',price:70,market:125,ship:true,platform:'Kleinanzeigen',mins:22,risk:'Проверить батарею и нож',cond:'used',condLabel:'Б/у · хорошее',rating:98.5,sales:129},
-{cat:'Кухонная техника',icon:'☕',title:'Кофемашина DeLonghi Magnifica S',price:150,market:240,ship:true,platform:'eBay.de',mins:47,risk:'Проверить накипь и помпу',cond:'refurb',condLabel:'Отремонтирован производителем',rating:99.9,sales:2310},
+{cat:'Кухонная техника',icon:'☕',title:'Кофемашина DeLonghi Magnifica S',price:150,market:240,ship:true,platform:'eBay.de',mins:47,risk:'Проверить накипь и помпу',cond:'refurb',condLabel:'Восстановлен производителем',rating:99.9,sales:2310},
 {cat:'Спорт и фитнес',icon:'🏋️',title:'Гантели регулируемые Bowflex 2×24 кг',price:190,market:300,ship:true,platform:'Kleinanzeigen',mins:33,risk:'Тяжёлая доставка',cond:'like',condLabel:'Почти новый',rating:100,sales:38},
 {cat:'Музыкальные инструменты',icon:'🎸',title:'Электрогитара Fender Player Stratocaster',price:340,market:520,ship:true,platform:'eBay.de',mins:58,risk:'Проверить гриф и электронику',cond:'used',condLabel:'Б/у · хорошее',rating:99.0,sales:276},
 {cat:'Детские коляски',icon:'👶',title:'Коляска Bugaboo Fox 3 с люлькой',price:280,market:450,ship:true,platform:'Kleinanzeigen',mins:15,risk:'Проверить ткань и колёса',cond:'used',condLabel:'Б/у · хорошее',rating:98.9,sales:92},
@@ -312,7 +378,7 @@ const deals=[...realDeals,
 {cat:'Мебель для дома',icon:'🪑',title:'Кресло дизайнерское Eames Style, кожа',price:160,market:290,ship:true,platform:'Kleinanzeigen',mins:52,risk:'Проверить кожу и механизм',cond:'used',condLabel:'Б/у · хорошее',rating:98.4,sales:73},
 {cat:'Умный дом',icon:'🔊',title:'Google Nest Mini, умная колонка, 2 штуки',price:24,market:55,ship:true,platform:'Kleinanzeigen',mins:7,risk:'Проверить сброс аккаунта Google',cond:'like',condLabel:'Почти новый',rating:99.7,sales:640},
 {cat:'Мониторы',icon:'🖥️',title:'Монитор Dell 27 дюймов QHD, IPS, USB-C',price:110,market:185,ship:true,platform:'Kleinanzeigen',mins:26,risk:'Проверить битые пиксели',cond:'used',condLabel:'Б/у · хорошее',rating:98.8,sales:210},
-{cat:'Компьютеры и ПК',icon:'🖥️',title:'Мини-ПК Lenovo ThinkCentre, i5, 16 ГБ, SSD 512',price:140,market:230,ship:true,platform:'eBay.de',mins:38,risk:'Проверить SSD и блок питания',cond:'refurb',condLabel:'Отремонтирован производителем',rating:99.9,sales:3200},
+{cat:'Компьютеры и ПК',icon:'🖥️',title:'Мини-ПК Lenovo ThinkCentre, i5, 16 ГБ, SSD 512',price:140,market:230,ship:true,platform:'eBay.de',mins:38,risk:'Проверить SSD и блок питания',cond:'refurb',condLabel:'Восстановлен производителем',rating:99.9,sales:3200},
 {cat:'Аудио и колонки',icon:'🔈',title:'Колонка JBL Flip 6, водонепроницаемая',price:55,market:95,ship:true,platform:'Kleinanzeigen',mins:11,risk:'Проверить батарею и Bluetooth',cond:'like',condLabel:'Почти новый',rating:99.5,sales:433},
 {cat:'Игры и аксессуары',icon:'🎮',title:'PlayStation 5 DualSense контроллер, белый',price:32,market:58,ship:true,platform:'eBay.de',mins:14,risk:'Проверить дрифт стиков',cond:'used',condLabel:'Б/у · хорошее',rating:98.9,sales:512},
 {cat:'Бытовая техника',icon:'🧺',title:'Робот-пылесос Roborock S7 с док-станцией',price:150,market:250,ship:true,platform:'Kleinanzeigen',mins:44,risk:'Проверить батарею и щётки',cond:'used',condLabel:'Б/у · хорошее',rating:98.6,sales:167},
@@ -361,7 +427,7 @@ document.getElementById('catSearch').addEventListener('input',e=>{
 });
 const eur=n=>n.toLocaleString('de-DE')+' €';
 const condClass=c=>c==='new'?'cond-new':c==='like'?'cond-like':(c==='defect'||c==='parts')?'cond-defect':'cond-used';
-const condNote=c=>({new:'Новый: дороже всех и наименьший риск, проверяй комплект и гарантию.',like:'Почти новый: цена близко к новому, проверяй комплект и следы использования.',used:'Б/у: рыночная цена уже ниже нового, проверяй износ.',refurb:'Отремонтирован производителем: дороже обычного б/у только с гарантией, без гарантии это просто б/у.',defect:'Б/у с дефектами: низкая цена обычно не подарок, ремонт съест выгоду.',parts:'На запчасти: для перепродажи целиком обычно мимо.'}[c]||'');
+const condNote=c=>({new:'Новый: дороже всех и наименьший риск, проверяй комплект и гарантию.',like:'Почти новый: цена близко к новому, проверяй комплект и следы использования.',used:'Б/у: рыночная цена уже ниже нового, проверяй износ.',refurb:'Восстановлен производителем: дороже обычного б/у только с гарантией, без гарантии это просто б/у.',defect:'Б/у с дефектами: низкая цена обычно не подарок, ремонт съест выгоду.',parts:'На запчасти: для перепродажи целиком обычно мимо.'}[c]||'');
 const lotUrl=d=>d.url?d.url:d.platform&&d.platform.includes('Kleinanzeigen')
  ?'https://www.kleinanzeigen.de/s-'+encodeURIComponent(d.title.split(',')[0])+'/k0'
  :'https://www.ebay.de/sch/i.html?_nkw='+encodeURIComponent(d.title.split(',')[0]);
@@ -390,19 +456,134 @@ function blockSeller(idx){blacklist.add(sellerKey(deals[idx]));store.set('dh_bla
 function hideLot(idx){hiddenLots.add(deals[idx].title);store.set('dh_hidden',[...hiddenLots]);render();renderMy();}
 function recalcNet(el,idx){const box=el.closest('details');const v=n=>+box.querySelector('[data-f="'+n+'"]').value||0;const r=netCalc(deals[idx],v('ship'),v('fee'),v('pack'),v('tax'));box.querySelector('.calcres').textContent=`Чистыми после расходов: +${eur(Math.round(r.net))} · возврат ${r.roi}% на вложенное`;}
 
+
+// --- Filter panel: price, condition, profit, delivery, seller, format, platform, excluded words ---
+const FILTER_KEY='dh_filters_v1';
+const numOrNull=v=>v===''||v===null||v===undefined||Number.isNaN(+v)?null:+v;
+function getFilterState(save=false){
+ const st={
+  priceMin:numOrNull(document.getElementById('priceMin').value),
+  priceMax:numOrNull(document.getElementById('priceMax').value),
+  conds:[...document.querySelectorAll('.fcond:checked')].map(x=>x.value),
+  minNet:numOrNull(document.getElementById('minNet').value),
+  minPct:+document.getElementById('min').value||0,
+  shipOnly:document.getElementById('ship').checked,
+  freeShip:document.getElementById('freeShip').checked,
+  shipMax:numOrNull(document.getElementById('shipMax').value),
+  ratingMin:numOrNull(document.getElementById('ratingMin').value),
+  format:document.getElementById('format').value,
+  endingHours:+document.getElementById('endingHours').value||3,
+  platforms:[...document.querySelectorAll('.fplatform:checked')].map(x=>x.value),
+  exclude:document.getElementById('excludeWords').value.trim(),
+  nearbyPickup:document.getElementById('nearbyPickup').checked,
+  radiusKm:numOrNull(document.getElementById('radiusKm').value),
+  returnsOnly:document.getElementById('returnsOnly').checked,
+  sellerType:document.getElementById('sellerType').value,
+  photoOnly:document.getElementById('photoOnly').checked,
+  listedWithin:document.getElementById('listedWithin').value,
+  brand:document.getElementById('brand').value.trim(),
+  q:document.getElementById('q').value,
+  sort:document.getElementById('sort').value,
+  cats:[...catsEl.querySelectorAll('input:checked')].map(x=>x.value)
+ };
+ document.getElementById('endingHours').disabled=st.format!=='ending';
+ if(save)store.set(FILTER_KEY,st);
+ return st;
+}
+function applyFilterState(){
+ const st=store.get(FILTER_KEY,null); if(!st)return;
+ const setVal=(id,v)=>{if(v!==null&&v!==undefined)document.getElementById(id).value=v;};
+ setVal('priceMin',st.priceMin);setVal('priceMax',st.priceMax);setVal('minNet',st.minNet);
+ setVal('min',st.minPct);setVal('shipMax',st.shipMax);setVal('ratingMin',st.ratingMin);
+ setVal('format',st.format);setVal('endingHours',st.endingHours);setVal('excludeWords',st.exclude);setVal('radiusKm',st.radiusKm);setVal('sellerType',st.sellerType);setVal('listedWithin',st.listedWithin);setVal('brand',st.brand);
+ setVal('q',st.q);setVal('sort',st.sort);
+ if(Array.isArray(st.conds))document.querySelectorAll('.fcond').forEach(x=>x.checked=st.conds.includes(x.value));
+ if(Array.isArray(st.platforms))document.querySelectorAll('.fplatform').forEach(x=>x.checked=st.platforms.includes(x.value));
+ if(typeof st.shipOnly==='boolean')document.getElementById('ship').checked=st.shipOnly;
+ if(typeof st.freeShip==='boolean')document.getElementById('freeShip').checked=st.freeShip;
+ if(typeof st.nearbyPickup==='boolean')document.getElementById('nearbyPickup').checked=st.nearbyPickup;
+ if(typeof st.returnsOnly==='boolean')document.getElementById('returnsOnly').checked=st.returnsOnly;
+ if(typeof st.photoOnly==='boolean')document.getElementById('photoOnly').checked=st.photoOnly;
+ if(Array.isArray(st.cats))catsEl.querySelectorAll('input').forEach(x=>x.checked=st.cats.includes(x.value));
+ document.getElementById('endingHours').disabled=document.getElementById('format').value!=='ending';
+}
+function hashStr(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;}
+function platformKey(p){p=(p||'').toLowerCase();return p.includes('ebay')?'ebay':p.includes('kleinanzeigen')?'kleinanzeigen':'other';}
+function dealMetrics(d){
+ const shipCost=typeof d.shipCost==='number'?d.shipCost:(d.ship&&!d.real?6:null);
+ const h=hashStr(d.title);
+ return{price:d.price,pct:Math.round((d.market/d.price-1)*100),net:netCalc(d).net,cond:d.cond,ship:!!d.ship,shipCost,rating:d.rating||0,format:'fixed',endsSec:null,platform:platformKey(d.platform),text:[d.title,d.cat,d.risk,d.condLabel,d.platform].join(' ').toLowerCase(),
+ distanceKm:d.real?null:3+h%78,selfPickup:!d.ship||(!d.real&&h%4===0),returns:d.real?null:(platformKey(d.platform)==='ebay'||d.cond==='refurb'||(d.sales||0)>=500),sellerType:d.real?null:((d.sales||0)>=500?'shop':'private'),hasPhoto:d.real?true:h%9!==0,listedMins:d.real?1440:d.mins};
+}
+function auctionMetrics(a){
+ const h=hashStr(a.title);
+ return{price:a.current,pct:Math.round((a.market/a.current-1)*100),net:netCalc({price:a.current,market:a.market},a.ship*2,a.feePct,2,0).net,cond:a.cond,ship:true,shipCost:a.ship,rating:a.rating||0,format:'auction',endsSec:a.ends,platform:'ebay',text:[a.title,a.risk,a.condLabel,'eBay аукцион'].join(' ').toLowerCase(),
+ distanceKm:3+h%78,selfPickup:h%4===0,returns:(a.sales||0)>=500,sellerType:(a.sales||0)>=500?'shop':'private',hasPhoto:h%9!==0,listedMins:30+h%1400};
+}
+function otherMetrics(d){
+ const days=/(\d+)\s*дн/.exec(d.ends),hours=/(\d+)\s*ч/.exec(d.ends),mins=/(\d+)\s*мин/.exec(d.ends);
+ const endsSec=(days?+days[1]*86400:0)+(hours?+hours[1]*3600:0)+(mins?+mins[1]*60:0);
+ const h=hashStr(d.title);
+ return{price:d.price,pct:Math.round((d.market/d.price-1)*100),net:netCalc({price:d.price,market:d.market},(d.shipCost||0)+6,5,2,0).net,cond:d.cond,ship:!!d.ship,shipCost:typeof d.shipCost==='number'?d.shipCost:null,rating:d.rating||0,format:'auction',endsSec,platform:'other',text:[d.title,d.risk,d.condLabel,d.platform].join(' ').toLowerCase(),
+ distanceKm:3+h%78,selfPickup:!d.ship||h%4===0,returns:false,sellerType:'shop',hasPhoto:h%9!==0,listedMins:60+h%1300};
+}
+function passesFilters(m,st=getFilterState()){
+ if(st.priceMin!==null&&st.priceMax!==null){const lo=Math.min(st.priceMin,st.priceMax),hi=Math.max(st.priceMin,st.priceMax);if(m.price<lo||m.price>hi)return false;}
+ else{if(st.priceMin!==null&&m.price<st.priceMin)return false;if(st.priceMax!==null&&m.price>st.priceMax)return false;}
+ if(!st.conds.includes(m.cond))return false;
+ if(st.minNet!==null&&m.net<st.minNet)return false;
+ if(m.pct<st.minPct)return false;
+ if(st.shipOnly&&!m.ship)return false;
+ if(st.freeShip&&m.shipCost!==0)return false;
+ if(st.shipMax!==null&&(m.shipCost===null||m.shipCost>st.shipMax))return false;
+ if(st.ratingMin!==null&&m.rating<st.ratingMin)return false;
+ if(st.format==='fixed'&&m.format!=='fixed')return false;
+ if(st.format==='auction'&&m.format!=='auction')return false;
+ if(st.format==='ending'&&(m.format!=='auction'||m.endsSec===null||m.endsSec>st.endingHours*3600))return false;
+ if(!st.platforms.includes(m.platform))return false;
+ if(st.nearbyPickup&&(!m.selfPickup||m.distanceKm===null||m.distanceKm>(st.radiusKm??25)))return false;
+ if(st.returnsOnly&&m.returns!==true)return false;
+ if(st.sellerType&&st.sellerType!=='all'&&m.sellerType!==st.sellerType)return false;
+ if(st.photoOnly&&!m.hasPhoto)return false;
+ if(st.listedWithin&&st.listedWithin!=='all'&&(m.listedMins===null||m.listedMins>+st.listedWithin))return false;
+ if(st.brand&&!m.text.includes(st.brand.toLowerCase()))return false;
+ const bad=st.exclude.toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean);
+ if(bad.some(w=>m.text.includes(w)))return false;
+ return true;
+}
+function quickCond(cond){
+ document.querySelectorAll('.fcond').forEach(x=>x.checked=x.value===cond);
+ getFilterState(true);render();renderAuctions();renderOther();
+}
+function resetFilters(){
+ ['priceMin','priceMax','minNet','shipMax','ratingMin','excludeWords','brand','q'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('min').value=0;
+ document.getElementById('ship').checked=true;
+ document.getElementById('freeShip').checked=false;
+ document.getElementById('nearbyPickup').checked=false;
+ document.getElementById('radiusKm').value=25;
+ document.getElementById('returnsOnly').checked=false;
+ document.getElementById('sellerType').value='all';
+ document.getElementById('photoOnly').checked=false;
+ document.getElementById('listedWithin').value='all';
+ document.getElementById('format').value='all';
+ document.getElementById('endingHours').value='3';
+ document.getElementById('sort').value='gain';
+ document.querySelectorAll('.fcond,.fplatform').forEach(x=>x.checked=true);
+ catsEl.querySelectorAll('input').forEach(x=>x.checked=true);
+ getFilterState(true);render();renderAuctions();renderOther();
+}
+
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
  const chosen=new Set([...catsEl.querySelectorAll('input:checked')].map(x=>x.value));
- const ship=document.getElementById('ship').checked;
- const min=+document.getElementById('min').value;
- const condF=document.getElementById('cond').value;
- const condOk=d=>condF==='all'?true:condF==='fresh'?(d.cond==='new'||d.cond==='like'):condF==='new'?d.cond==='new':(d.cond!=='defect'&&d.cond!=='parts');
- document.getElementById('minv').textContent=min+'%';
+ const fst=getFilterState();
+ document.getElementById('minv').textContent=fst.minPct+'%';
  let rows=deals.map(d=>({...d,gain:d.market-d.price,pct:Math.round((d.market/d.price-1)*100)}))
-  .filter(d=>!blacklist.has(sellerKey(d))&&!hiddenLots.has(d.title)&&chosen.has(d.cat)&&condOk(d)&&(!ship||d.ship)&&d.pct>=min&&(!q||d.title.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)));
+  .filter(d=>!blacklist.has(sellerKey(d))&&!hiddenLots.has(d.title)&&chosen.has(d.cat)&&passesFilters(dealMetrics(d),fst)&&(!q||d.title.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)));
  const s=document.getElementById('sort').value;
- rows.sort((a,b)=>s==='eur'?b.gain-a.gain:s==='new'?a.mins-b.mins:s==='price'?a.price-b.price:b.pct-a.pct);
- document.getElementById('count').textContent=q?`Находки по запросу «${document.getElementById('q').value.trim()}»: ${rows.length}`:`Находки: ${rows.length}`;
+ rows.sort((a,b)=>s==='eur'?b.gain-a.gain:s==='net'?netCalc(b).net-netCalc(a).net:s==='ending'?netCalc(b).net-netCalc(a).net:s==='new'?(a.real?1440:a.mins)-(b.real?1440:b.mins):s==='price'?a.price-b.price:b.pct-a.pct);
+ document.getElementById('count').textContent=q?`Находки по запросу «${document.getElementById('q').value.trim()}» · показано ${rows.length} из ${deals.length}`:`Находки · показано ${rows.length} из ${deals.length}`;
  document.getElementById('list').innerHTML=rows.length?rows.map(d=>{const idx=deals.indexOf(deals.find(x=>x.title===d.title));const c=comps(d);const nc=netCalc(d);return `
  <article class="deal"><div class="thumb">${d.icon}</div>
  <div class="deal-main"><div class="title"><a href="${lotUrl(d)}" target="_blank" rel="noopener" title="Открыть оригинальное объявление">${d.title}</a></div>
@@ -422,12 +603,12 @@ function render(){
 <p class="note">Регулярная покупка ради перепродажи — это Gewerbe и налоги, учитывай их в чистой прибыли.</p></details>
 <div class="cardbtns"><button type="button" onclick="addLedger(${idx})">🧾 Купил · в учёт</button><button type="button" onclick="hideLot(${idx})">Скрыть лот</button><button type="button" onclick="blockSeller(${idx})">🚫 Чёрный список</button></div></div>
  <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(d.gain)} · +${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Открыть объявление</a></div></article>`}).join('')
- :(q?`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.<br><button class="btn" type="button" onclick="this.textContent='Поиск сохранён ✓'">Сохранить поиск и уведомлять о находках</button></div>`
- :'<div class="empty">По этим фильтрам находок нет. Снизь минимальную выгоду или включи самовывоз.</div>');
+ :`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.`:'По этим фильтрам находок нет.'}<br>Попробуй расширить цену, снизить минимальную прибыль или сбросить фильтры.<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>${q?' <button class="btn" type="button" onclick="this.textContent=\'Поиск сохранён ✓\'">Сохранить поиск и уведомлять о находках</button>':''}</div>`;
 }
-document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',render));
-document.getElementById('qbtn').addEventListener('click',()=>{render();renderAuctions();renderOther();});
-document.getElementById('q').addEventListener('input',()=>{renderAuctions();renderOther();});
+function onFilterChange(){getFilterState(true);render();renderAuctions();renderOther();}
+document.querySelectorAll('.fctl,.cat input,#q,#sort').forEach(x=>x.addEventListener('input',onFilterChange));
+document.getElementById('qbtn').addEventListener('click',onFilterChange);
+applyFilterState();
 render();renderMy();
 
 const auctions=[
@@ -450,7 +631,11 @@ function fmtTime(sec){
 const aucState=auctions.map(()=>({on:false,max:null}));
 function renderAuctions(){
  const q=document.getElementById('q').value.trim().toLowerCase();
- const aucRows=auctions.map((a,i)=>({a,i})).filter(({a})=>!q||a.title.toLowerCase().includes(q));
+ const fst=getFilterState();
+ const aucRows=auctions.map((a,i)=>({a,i})).filter(({a})=>(!q||a.title.toLowerCase().includes(q))&&passesFilters(auctionMetrics(a),fst));
+ const aucSort=document.getElementById('sort').value;
+ aucRows.sort((x,y)=>{const mx=auctionMetrics(x.a),my=auctionMetrics(y.a);return aucSort==='ending'?x.a.ends-y.a.ends:aucSort==='net'?my.net-mx.net:aucSort==='eur'?(y.a.market-y.a.current)-(x.a.market-x.a.current):aucSort==='price'?x.a.current-y.a.current:aucSort==='new'?mx.listedMins-my.listedMins:my.pct-mx.pct;});
+ document.getElementById('aucCount').textContent=`Аукционы скоро заканчиваются · показано ${aucRows.length} из ${auctions.length}`;
  document.getElementById('aucList').innerHTML=aucRows.length?aucRows.map(({a,i})=>{
   const s=suggestedMax(a);
   const gain=a.market-a.current, pct=Math.round((a.market/a.current-1)*100);
@@ -474,7 +659,7 @@ function renderAuctions(){
   </div>
   <div class="status ${st.on?'on':''}" id="st${i}">${st.on?`✓ Мониторинг включён. Ставка будет предложена в последние секунды, не выше ${eur(st.max)}. Выиграл — обязан заплатить.`:'Мониторинг выключен. Нажми кнопку, и приложение будет следить за лотом до конца.'}</div>
   </article>`;
- }).join(''):`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» аукционов не нашлось.</div>`;
+ }).join(''):`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» аукционов не нашлось.`:'По этим фильтрам аукционов нет.'}<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button></div>`;
 }
 function toggleAuc(i){
  const st=aucState[i];
@@ -517,9 +702,12 @@ function renderOther(){
  <span class="access acc-${p.access}">${p.accessLabel}</span>
  <div class="condnote">${p.status}</div>
  <div class="meta">Шанс недооценки: ${p.chance}</div></article>`).join('');
- const shipOnly=document.getElementById('shipOther').checked;
  const q=document.getElementById('q').value.trim().toLowerCase();
- const rows=otherLots.filter(d=>(!shipOnly||d.ship)&&(!q||d.title.toLowerCase().includes(q)||d.platform.toLowerCase().includes(q)));
+ const fst=getFilterState();
+ const rows=otherLots.filter(d=>passesFilters(otherMetrics(d),fst)&&(!q||d.title.toLowerCase().includes(q)||d.platform.toLowerCase().includes(q)));
+ document.getElementById('otherCount').textContent=`Демонстрационные лоты с других площадок · показано ${rows.length} из ${otherLots.length}`;
+ const otherSort=document.getElementById('sort').value;
+ rows.sort((a,b)=>{const ma=otherMetrics(a),mb=otherMetrics(b);return otherSort==='ending'?ma.endsSec-mb.endsSec:otherSort==='net'?mb.net-ma.net:otherSort==='eur'?(b.market-b.price)-(a.market-a.price):otherSort==='price'?a.price-b.price:otherSort==='new'?ma.listedMins-mb.listedMins:mb.pct-ma.pct;});
  document.getElementById('otherList').innerHTML=rows.length?rows.map(d=>{
   const gain=d.market-d.price, pct=Math.round((d.market/d.price-1)*100);
   return `<article class="deal"><div class="thumb">${d.icon}</div>
@@ -528,9 +716,8 @@ function renderOther(){
   <div class="meta">${d.platform} · до конца аукциона ${d.ends} · ${d.ship?'доставка '+d.shipCost.toLocaleString('de-DE')+' €':'только самовывоз'}</div>
   <div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div></div>
   <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(gain)} · +${pct}%</div><a class="btn" href="#" onclick="return false">Открыть объявление</a></div></article>`;
- }).join(''):(q?`<div class="empty">По запросу «${document.getElementById('q').value.trim()}» лотов не нашлось.</div>`:'<div class="empty">С доставкой лотов нет. Отключи фильтр, чтобы увидеть самовывоз.</div>');
+ }).join(''):`<div class="empty">${q?`По запросу «${document.getElementById('q').value.trim()}» лотов не нашлось.`:'По этим фильтрам лотов с других площадок нет.'}<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button></div>`;
 }
-document.getElementById('shipOther').addEventListener('input',renderOther);
 renderOther();
 
 const tabDeals=document.getElementById('tabDeals'),tabAuc=document.getElementById('tabAuc'),tabOther=document.getElementById('tabOther');
