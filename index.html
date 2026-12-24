@@ -22,9 +22,12 @@ th{cursor:pointer;color:var(--muted)}
 .card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}
 .warn{color:#d97706}canvas{width:100%;height:260px;background:var(--canvas);border-radius:12px}
 .small{font-size:12px;color:var(--muted)}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 10px;margin:10px 0;align-items:start}
 .form label{font-size:13px;color:var(--muted);display:block}
 .form input,.form select{width:100%;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px}
+.form .hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+input::placeholder{opacity:.45}
+.btnsmall{font-size:13px;min-height:34px;padding:6px 10px}
 .big{font-size:18px;font-weight:700}.del{background:#3a1d2a;border-color:#7f3350;color:#fecdd3}
 body.light .del{background:#fde8ee;color:#9f1239}
 .warnrow{color:#d97706}
@@ -111,7 +114,7 @@ function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя
  PF.portfolios=PF.portfolios.filter(x=>x.id!==c.id);PF.active=PF.portfolios[0].id;editIdx=-1;savePF();render()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
-const ETF_SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE"};
+const ETF_SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE",AGGH:"AGGH.AS"};
 function etfPrice(p){const sym=ETF_SYM[String(p.ticker||"").toUpperCase().replace(/\.DE$/,"")];
  const hist=(typeof PH!=="undefined"&&PH)||(D&&D.portfolioHistory);
  if(!sym||!hist||!hist.series||!hist.series[sym])return null;
@@ -607,18 +610,19 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  let h=buyNowCard()+tradeForm()+`<div class="card"><b>Мои портфели</b><br><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${pfBtns}<button onclick="newPF()">+ Новый портфель</button></div>
  ${pfForm?`<div class="form"><div><label>${pfForm==="new"?"Название нового портфеля, например Эксперимент или Пенсия":"Новое название портфеля"}<input id="pf-name" value="${pfForm==="rename"?esc(cur().name):""}" placeholder="Название"></label></div></div>
  <button class="on" onclick="savePFName()">Сохранить название</button> <button onclick="pfForm=null;render()">Отмена</button><br><br>`:""}
- <button onclick="renamePF()">Переименовать «${esc(cur().name)}»</button> <button class="del" onclick="deletePF()">Удалить «${esc(cur().name)}»</button><br><br><b>Портфель «${esc(cur().name)}»</b><br>Позиции хранятся только в браузере этого устройства (iPad или телефона) и никуда не отправляются. Если очистить данные Safari, список пропадёт — сделай резервную копию кнопкой ниже.<br><br>
+ <button class="btnsmall" onclick="renamePF()">Переименовать</button> <button class="del btnsmall" onclick="deletePF()">Удалить портфель</button>
+ <div class="small" style="margin:10px 0">Позиции хранятся только в браузере этого устройства и никуда не отправляются. Сделай резервную копию кнопкой ниже, чтобы список не пропал при очистке Safari.</div>
  <b>${e?"Изменить позицию "+esc(e.ticker):"Добавить позицию"}</b>
  <div class="form">
- <div><label>Тикер<input id="pf-ticker" placeholder="AAPL или SAP.DE" value="${e?esc(e.ticker):""}" autocapitalize="characters"></label></div>
- <div><label>Сумма сейчас, €<input id="pf-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="1000" value="${e&&e.amount?e.amount:""}"></label></div>
- <div><label>Количество штук (для VWCE/PPFB/XDWT сумма обновится по рынку)<input id="pf-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10" value="${e&&e.qty?e.qty:""}"></label></div>
- <div><label>Цена одной штуки, € (если нет суммы и рыночной цены)<input id="pf-price" type="number" inputmode="decimal" min="0" step="any" placeholder="150" value="${e&&e.priceEur?e.priceEur:""}"></label></div>
- <div><label>Целевая доля, % (необязательно)<input id="pf-target" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="равные доли" value="${e&&e.target?e.target:""}"></label></div>
+ <div><label>Тикер<input id="pf-ticker" placeholder="например AAPL" value="${e?esc(e.ticker):""}" autocapitalize="characters"></label><div class="hint">Немецкие акции с .DE, например SAP.DE</div></div>
+ <div><label>Сумма сейчас, €<input id="pf-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="например 1000" value="${e&&e.amount?e.amount:""}"></label><div class="hint">Сколько позиция стоит сейчас</div></div>
+ <div><label>Количество штук<input id="pf-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="например 10" value="${e&&e.qty?e.qty:""}"></label><div class="hint">Необязательно. С количеством сумма сама обновляется по цене из скана</div></div>
+ <div><label>Цена одной штуки, €<input id="pf-price" type="number" inputmode="decimal" min="0" step="any" placeholder="например 150" value="${e&&e.priceEur?e.priceEur:""}"></label><div class="hint">Необязательно, если нет суммы и цены в скане</div></div>
+ <div><label>Целевая доля, %<input id="pf-target" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="например 40" value="${e&&e.target?e.target:""}"></label><div class="hint">Необязательно. Пусто — равные доли</div></div>
  </div>
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
- <div class="small" style="margin-top:8px">Немецкие акции пиши с .DE, например SAP.DE. Если тикер есть в дневном скане, покажу его цену в долларах и изменение за день. Для VWCE, PPFB и XDWT введи количество штук — сумма будет пересчитываться по последней цене Xetra из ежедневного скана. Без количества сумма в евро — та, что ты ввёл вручную.</div></div>`;
+ <div class="small" style="margin-top:8px">Достаточно тикера и суммы. Сумма сама обновляется по цене из скана для: ${Object.keys(ETF_SYM).join(", ")}. Для остальных позиций сумма та, что введена вручную, её можно менять кнопкой «Изменить».</div></div>`;
  if(!pos.length){h+=recCard()+backupCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  <div class="small">Цены — по последнему скану робота от ${fmtDate((PH&&PH.updated)||D.scanDate)}, не живые. У брокера итог может отличаться: там цена сейчас и могут входить наличные на счёте.</div>
