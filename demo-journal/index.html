@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Честный журнал демо-стратегий</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#1c2733;--muted:#5b6b7a;--line:#dbe3ea;--accent:#14666b;--plus:#177245;--minus:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:20px 14px 48px}
+header{padding:28px 4px 8px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--muted);margin:0}
+.honest{background:#e8f2f2;border:1px solid #bfdcdc;border-radius:14px;padding:16px 18px;margin:20px 0}
+.honest p{margin:0 0 8px}.honest p:last-child{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.card h3{margin:0 0 4px;font-size:20px}
+.kind{color:var(--accent);font-size:14px;margin:0 0 10px}
+.rules{margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.cell{background:var(--bg);border-radius:10px;padding:10px 12px}
+.cell small{display:block;color:var(--muted);font-size:13px}
+.cell b{font-size:18px}
+.plus{color:var(--plus)}.minus{color:var(--minus)}
+.state{margin:10px 0 0;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.empty{color:var(--muted);margin:10px 0 0}
+.how,.disclaimer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.how ul{margin:8px 0;padding-left:20px}
+footer{color:var(--muted);font-size:14px;margin-top:28px}
+@media(max-width:560px){h1{font-size:25px}table{font-size:14px}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Честный журнал демо-стратегий</h1>
+<p class="lead">Каждая бумажная сделка видна. Убытки не прячем.</p>
+</header>
+
+<section class="honest">
+<p><b>Что это такое.</b> Несколько торговых стратегий проверяются на бумажных деньгах, то есть по-настоящему ничего не покупается. Каждая покупка и продажа записывается сюда с датой и ценой, включая убыточные.</p>
+<p>Продавцы сигналов обычно показывают только удачные сделки. Здесь наоборот: журнал полный, правила зафиксированы до старта и задним числом не меняются.</p>
+<p><b>Это не совет покупать и не обещание дохода.</b> Это проверка на будущих данных: работает стратегия или нет, покажет время.</p>
+</section>
+
+<h2>Стратегии</h2>
+<div id="strategies"></div>
+
+<h2>Как читать эту страницу</h2>
+<section class="how">
+<ul>
+<li><b>Стартовый капитал</b> — бумажные деньги в начале проверки. Например, 1 000 евро.</li>
+<li><b>Капитал сейчас</b> — сколько от этих бумажных денег осталось бы сегодня со всеми покупками, продажами и комиссиями.</li>
+<li><b>Прибыль или убыток</b> — разница в евро и процентах. Минус показывается так же честно, как плюс.</li>
+<li><b>Наличные</b> — стратегия сейчас вне рынка и ждёт сигнала. Это нормальное состояние, а не поломка.</li>
+<li><b>Сделок пока нет</b> — стратегия ещё ни разу не входила в рынок с запуска.</li>
+</ul>
+</section>
+
+<section class="disclaimer">
+<b>Важно.</b> Прошлые результаты не гарантируют будущие. Бумажная проверка не учитывает все расходы реальной торговли и налоги. Реальные деньги имеют смысл только после долгой проверки на демо и собственного решения, малым размером, который не жалко потерять.
+</section>
+
+<footer>Данные обновлены: <span id="updated"></span>. Прототип, страница пока не опубликована.</footer>
+</main>
+
+<script id="demo-data" type="application/json">
+{
+  "strategies": [
+    {
+      "currentCapital": 1000,
+      "id": "momentum-basket",
+      "kind": "Криптовалюты, правило по цене",
+      "name": "Корзина моментума",
+      "rules": "По 12,5% капитала в биткоин и эфир, когда цена монеты выше, чем 30 дней назад. Если цена ниже, эта часть лежит в наличных. Проверка раз в день, три четверти капитала всегда в наличных.",
+      "start": "2026-12-24",
+      "startCapital": 1000,
+      "state": "Наличные 100%. Биткоин и эфир дешевле, чем 30 дней назад, поэтому стратегия ждёт вне рынка.",
+      "trades": []
+    },
+    {
+      "currentCapital": 1000,
+      "id": "trend-volatility",
+      "kind": "Биткоин, правило по тренду",
+      "name": "Тренд и волатильность до 100%",
+      "rules": "Доля в биткоине зависит от спокойствия рынка: в спокойное время до 100% капитала, в неспокойное меньше. Работает только когда цена выше средней цены за 200 дней, иначе все деньги в наличных.",
+      "start": "2026-12-24",
+      "startCapital": 1000,
+      "state": "Наличные 100%. Цена биткоина ниже средней за 200 дней, тренда вверх нет.",
+      "trades": []
+    },
+    {
+      "currentCapital": 1000,
+      "id": "momentum-25",
+      "kind": "Биткоин, правило по цене",
+      "name": "Моментум 25%",
+      "rules": "Четверть капитала в биткоине, когда цена выше, чем 30 дней назад. Если цена ниже, все деньги в наличных. Проверка раз в день.",
+      "start": "2026-12-24",
+      "startCapital": 1000,
+      "state": "Наличные 100%. Биткоин дешевле, чем 30 дней назад.",
+      "trades": []
+    },
+    {
+      "currentCapital": 1000,
+      "id": "ritm",
+      "kind": "Валюты, металлы, нефть и индексы, правило по уровням месяца",
+      "name": "Месячные ворота · Ритм",
+      "rules": "Стратегия следит за семью рынками: евро/доллар, золото, серебро, нефть, индексы Nasdaq и DAX, эфир. Сделка открывается, когда цена пробивает важный уровень прошлого месяца и тренд это подтверждает. Риск одной сделки 5 евро из 1 000, цель вдвое больше риска, сделка закрывается не позже чем через 30 дней.",
+      "start": "2026-12-23",
+      "startCapital": 1000,
+      "state": "Открытых позиций нет, сигналов с запуска не было.",
+      "trades": []
+    },
+    {
+      "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
+      "currentCapital": 4975,
+      "id": "paper-trader",
+      "kind": "Акции по анализу, не по формуле",
+      "name": "Бумажный трейдер: акции и биткоин",
+      "rules": "Портфель из пяти позиций максимум, одна позиция не больше 30% при покупке, минимум 10% наличными. Каждая покупка записывается с причинами: график, бизнес компании и новости. Продажа только если причина покупки исчезла, позиция упала на 15% или выросла выше 40% портфеля.",
+      "start": "2026-12-24",
+      "startCapital": 5000,
+      "state": "Вложено 4 475 евро в пять позиций, наличные 500 евро, комиссии 5 евро.",
+      "trades": [
+        {
+          "amount": 1250,
+          "date": "2026-12-24",
+          "instrument": "Accenture (ACN)",
+          "price": "223,89 $",
+          "side": "Покупка"
+        },
+        {
+          "amount": 1000,
+          "date": "2026-12-24",
+          "instrument": "Comcast (CMCSA)",
+          "price": "27,10 $",
+          "side": "Покупка"
+        },
+        {
+          "amount": 1000,
+          "date": "2026-12-24",
+          "instrument": "Progressive (PGR)",
+          "price": "227,47 $",
+          "side": "Покупка"
+        },
+        {
+          "amount": 725,
+          "date": "2026-12-24",
+          "instrument": "Leidos (LDOS)",
+          "price": "139,44 $",
+          "side": "Покупка"
+        },
+        {
+          "amount": 500,
+          "date": "2026-12-24",
+          "instrument": "Bitcoin (BTC)",
+          "price": "48 418 $",
+          "side": "Покупка"
+        }
+      ]
+    }
+  ],
+  "updated": "2026-12-24"
+}
+</script>
+<script>
+const data = JSON.parse(document.getElementById('demo-data').textContent);
+const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+const fmtDate = iso => { const [y,m,d] = iso.split('-'); return d + '.' + m + '.' + y; };
+document.getElementById('updated').textContent = fmtDate(data.updated);
+const root = document.getElementById('strategies');
+for (const s of data.strategies) {
+  const diff = s.currentCapital - s.startCapital;
+  const pct = s.startCapital ? (diff / s.startCapital * 100) : 0;
+  const cls = diff > 0 ? 'plus' : (diff < 0 ? 'minus' : '');
+  const sign = diff > 0 ? '+' : '';
+  let tradesHtml;
+  if (!s.trades.length) {
+    tradesHtml = '<p class="empty">Сделок пока нет, стратегия в наличных.</p>';
+  } else {
+    const rows = s.trades.map(t =>
+      '<tr><td>' + fmtDate(t.date) + '</td><td>' + t.side + '</td><td>' + t.instrument +
+      '</td><td class="num">' + t.price + '</td><td class="num">' + fmt(t.amount) + ' €</td></tr>').join('');
+    tradesHtml = '<table><thead><tr><th>Дата</th><th>Сделка</th><th>Инструмент</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  const card = document.createElement('section');
+  card.className = 'card';
+  card.innerHTML =
+    '<h3>' + s.name + '</h3>' +
+    '<p class="kind">' + s.kind + '</p>' +
+    '<p class="rules">' + s.rules + '</p>' +
+    '<div class="grid">' +
+      '<div class="cell"><small>Старт проверки</small><b>' + fmtDate(s.start) + '</b></div>' +
+      '<div class="cell"><small>Стартовый капитал</small><b>' + fmt(s.startCapital) + ' €</b></div>' +
+      '<div class="cell"><small>Капитал сейчас</small><b>' + fmt(s.currentCapital) + ' €</b></div>' +
+      '<div class="cell"><small>Прибыль или убыток</small><b class="' + cls + '">' + sign + fmt(diff) + ' € (' + sign + pct.toFixed(2).replace('.', ',') + '%)</b></div>' +
+      '<div class="cell"><small>Сделок всего</small><b>' + s.trades.length + '</b></div>' +
+    '</div>' +
+    '<p class="state"><b>Сейчас:</b> ' + s.state + '</p>' +
+    (s.benchmark ? '<p class="state">' + s.benchmark + '</p>' : '') +
+    tradesHtml;
+  root.appendChild(card);
+}
+</script>
+</body>
+</html>
