@@ -435,9 +435,9 @@ function drawPFChart(){
  const years=Math.max((new Date(s.dates[s.dates.length-1])-new Date(s.dates[0]))/31557600000,0.01);
  const ret=a=>a[a.length-1]-100,cagr=a=>(Math.pow(a[a.length-1]/100,1/years)-1)*100;
  const wtxt=s.items.map(x=>x.ticker+" "+fmt(x.w*100,0)+"%").join(" / ");
- if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период, ${fmt(cagr(s.port),1)}% в год</span>
- <span><span class="sw" style="background:#f59e0b"></span>По целевым долям (${esc(s.items.map(x=>x.ticker+" "+fmt((x.target||x.w)*100,0)+"%").join(" / "))}): <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период, ${fmt(cagr(s.rec),1)}% в год</span>
- <span><span class="sw" style="background:#8a97ad"></span>S&amp;P 500 (SXR8): <b class="${cls(ret(s.spy))}">${ret(s.spy)>=0?"+":""}${fmt(ret(s.spy),1)}%</b> за период, ${fmt(cagr(s.spy),1)}% в год</span>`;
+ if(leg)leg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(ret(s.port))}">${ret(s.port)>=0?"+":""}${fmt(ret(s.port),1)}%</b> за период${years>=1?", "+fmt(cagr(s.port),1)+"% в год":""}</span>
+ <span><span class="sw" style="background:#f59e0b"></span>По целевым долям (${esc(s.items.map(x=>x.ticker+" "+fmt((x.target||x.w)*100,0)+"%").join(" / "))}): <b class="${cls(ret(s.rec))}">${ret(s.rec)>=0?"+":""}${fmt(ret(s.rec),1)}%</b> за период${years>=1?", "+fmt(cagr(s.rec),1)+"% в год":""}</span>
+ <span><span class="sw" style="background:#8a97ad"></span>S&amp;P 500 (SXR8): <b class="${cls(ret(s.spy))}">${ret(s.spy)>=0?"+":""}${fmt(ret(s.spy),1)}%</b> за период${years>=1?", "+fmt(cagr(s.spy),1)+"% в год":""}</span>`;
  if(note)note.textContent=`Период ${s.dates[0]} — ${s.dates[s.dates.length-1]}, в начале периода вложено условных 100 евро, дальше видно, во сколько они выросли. Портфель: ${wtxt} (${s.src}), ребалансировка ${periodLabel()}. Цены Xetra в евро, обновлено ${PH.updated||""} ежедневным роботом. Прошлое не гарантирует будущее; налоги и комиссии не учтены.`;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=300;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
@@ -731,7 +731,7 @@ function portSlice(){const daily=["1d","1m","3m","6m","1"].includes(portRange)&&
  return{dates:ch.dates.slice(start),etf:norm(ch.etf),comp:norm(ch.comp),spy:norm(ch.spy)}}
 function portStats(a,dates){const years=Math.max((new Date(dates[dates.length-1])-new Date(dates[0]))/31557600000,0.01);
  let peak=a[0],dd=0;for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}
- return{end:a[a.length-1],cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
+ return{end:a[a.length-1],ret:(a[a.length-1]/10000-1)*100,years,cagr:(Math.pow(a[a.length-1]/10000,1/years)-1)*100,dd:dd*100}}
 
 function chartSel(){try{return JSON.parse(localStorage.getItem("aktsii_chart_sel"))||["base","companies"]}catch(e){return["base","companies"]}}
 function toggleChartSel(id){let s=chartSel();s=s.includes(id)?s.filter(x=>x!==id):[...s,id];localStorage.setItem("aktsii_chart_sel",JSON.stringify(s));render()}
@@ -745,11 +745,12 @@ function readyPortfoliosCard(){return `<div class="card"><b>Готовые по�
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
- const row=(name,st,col)=>`<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>$${fmt(st.end,0)}</td><td class="${cls(st.cagr)}">${st.cagr>=0?"+":""}${fmt(st.cagr,2)}%</td><td>${fmt(st.dd,1)}%</td></tr>`;
+ const shortPeriod=(new Date(s.dates[s.dates.length-1])-new Date(s.dates[0]))<31557600000;
+ const row=(name,st,col)=>{const v=shortPeriod?st.ret:st.cagr;return `<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>$${fmt(st.end,0)}</td><td class="${cls(v)}">${v>=0?"+":""}${fmt(v,2)}%</td><td>${fmt(st.dd,1)}%</td></tr>`};
  return `<div class="card"><b>Данные раздела: расчёт по истории до ${fmtDate(D.portfoliosDate||"2026-12-15")}, ежедневный робот продлевает график свежими ценами.</b><br><br>
  Период графика:<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
  <div class="small">${fmtDate(s.dates[0])} — ${fmtDate(s.dates[s.dates.length-1])}, старт $10 000 в начале выбранного периода.</div>
- <div class="tablewrap"><table><tr><th>Портфель</th><th>$10 000 →</th><th>В год</th><th>Просадка</th></tr>
+ <div class="tablewrap"><table><tr><th>Портфель</th><th>$10 000 →</th><th>${shortPeriod?"За период":"В год"}</th><th>Просадка</th></tr>
  ${chartSel().includes("base")?row("Базовый ETF",e,"#2f6fed"):""}${chartSel().includes("companies")?row("Компании",c,"#4ade80"):""}${chartSel().filter(id=>["careful","balanced","growth"].includes(id)).map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=readySeries(r);if(!rs)return "";const pts=rs.values.map((v,i)=>({d:rs.dates[i],v})).filter(x=>x.v!==null&&x.d>=s.dates[0]);if(pts.length<2)return "";const vals=pts.map(x=>x.v/pts[0].v*10000);return row(r.name,portStats(vals,pts.map(x=>x.d)),{careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6"}[id])}).join("")}${row("S&amp;P 500",p,"#8a97ad")}</table></div>
  <div class="small" style="margin-top:8px">Проверенные улучшения базового: тренд-фильтр вредит, контроль волатильности спокойнее, но доходность ниже. Прошлый результат не гарантирует будущий.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -772,7 +773,11 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
- const sel0=chartSel();const all=[...s.spy];if(sel0.includes("base"))all.push(...s.etf);if(sel0.includes("companies"))all.push(...s.comp);let mn=Math.min(...all),mx=Math.max(...all);
+ const sel0=chartSel();const all=[...s.spy];if(sel0.includes("base"))all.push(...s.etf);if(sel0.includes("companies"))all.push(...s.comp);
+ for(const id of sel0){if(!["careful","balanced","growth"].includes(id))continue;const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=r&&readySeries(r);if(!rs)continue;
+  const pts=[];rs.values.forEach((v,i)=>{if(v!==null&&rs.dates[i]>=s.dates[0]&&rs.dates[i]<=s.dates[s.dates.length-1])pts.push(v)});
+  if(pts.length>=2)pts.forEach(v=>all.push(v/pts[0]*10000))}
+ let mn=Math.min(...all),mx=Math.max(...all);
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
