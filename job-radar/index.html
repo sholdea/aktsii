@@ -2,48 +2,48 @@
 <meta name=robots content='noindex,nofollow'>
 <meta name=viewport content='width=device-width,initial-scale=1'><title>Радар вакансий</title>
 <style>
-body{background:#0b1220;color:#e8eefc;font-family:system-ui;margin:0;padding:18px;max-width:900px;margin:auto}
-input,select,button,textarea{background:#16213a;color:#fff;border:1px solid #334;padding:11px;border-radius:10px;margin:4px}
+body{background:#0b1220;color:#e8eefc;font-family:system-ui;margin:0;padding:18px;max-width:920px;margin:auto}
+input,select,button,textarea{background:#16213a;color:#fff;border:1px solid #334;padding:10px;border-radius:10px;margin:4px;max-width:100%}
 button{background:#2563eb;cursor:pointer}.lang button{background:#16213a}.lang button.on{background:#2563eb}
 article{background:#121c31;border:1px solid #26365c;border-radius:14px;padding:14px;margin:10px 0}
 a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#4ade80}
 .chip{display:inline-block;background:#1e2c4d;border-radius:99px;padding:3px 10px;margin:2px;font-size:13px}
-.warn{color:#fbbf24}label{display:inline-block;margin:4px}h2{margin-top:28px}
+.warn{color:#fbbf24}.fresh{color:#4ade80}.stale{color:#f87171}label{display:inline-block;margin:4px}h2{margin-top:28px}
+.grid{display:flex;flex-wrap:wrap;gap:4px}.perk.on{background:#2563eb}
 </style>
 <div class=lang>
-<button data-l=ru class=on onclick="setLang('ru')">Русский</button>
-<button data-l=en onclick="setLang('en')">English</button>
-<button data-l=de onclick="setLang('de')">Deutsch</button>
+<button data-l=ru onclick="setLang('ru')">Русский</button><button data-l=en onclick="setLang('en')">English</button><button data-l=de onclick="setLang('de')">Deutsch</button>
 </div>
 <h1 id=t_title></h1>
-<div class=lang>
-<button data-tab=jobs class=on onclick="showTab('jobs')" id=t_tabjobs></button>
-<button data-tab=emp onclick="showTab('emp')" id=t_tabemp></button>
-</div>
+<div class=lang><button data-tab=jobs class=on onclick="showTab('jobs')" id=t_tabjobs></button><button data-tab=emp onclick="showTab('emp')" id=t_tabemp></button></div>
 <div id=panel-jobs><p id=t_sub></p>
 <h2 id=t_profile></h2>
-<label><span id=t_kw></span> <input id=kw size=42 value='PLC, SPS, Automatisierung, Robotik, Programmierung, Waschanlage'></label>
+<label><span id=t_preset></span> <select id=preset onchange="applyPreset()"><option value=friend id=t_presetfriend></option><option value=andrey id=t_presetandrey></option><option value=blank id=t_presetblank></option></select></label><br>
+<label><span id=t_profession></span> <input id=profession size=30 value='SPS-Programmierer'></label>
+<label><span id=t_kw></span> <input id=kw size=42 value='PLC, SPS, Automatisierung, Robotik, Programmierung, Waschanlage'></label><br>
+<label><span id=t_country></span> <select id=country><option value=DE>Deutschland</option><option value=AT>Österreich</option><option value=CH>Schweiz</option><option value=NL>Nederland</option><option value=PL>Polska</option><option value=RO>România</option><option value=GB>United Kingdom</option><option value=US>USA</option><option value=OTHER>Other / Andere</option></select></label>
 <label><span id=t_city></span> <input id=wo value='Regensburg'></label>
-<label><span id=t_radius></span> <select id=r><option selected>20</option><option>25</option><option>50</option><option>75</option><option>100</option></select> km</label><br>
+<label><span id=t_radius></span> <select id=r><option>10</option><option selected>20</option><option>25</option><option>50</option><option>75</option><option>100</option><option value=999>∞</option></select> km</label><br>
+<label><span id=t_date></span> <select id=fdate><option value=1></option><option value=7></option><option value=14></option><option value=30></option><option value=0 selected></option></select></label>
 <label><span id=t_salmin></span> <input id=salmin type=number value=50000 step=1000> €</label>
 <label><span id=t_salwant></span> <input id=salwant type=number value=60000 step=1000> €</label>
-<label><span id=t_minutes></span> <input id=minutes type=number value=45> min</label><br>
+<label><input type=checkbox id=onlysalary> <span id=t_onlysalary></span></label><br>
+<label><span id=t_employment></span> <select id=femployment><option value=any></option><option value=full></option><option value=part></option><option value=permanent></option><option value=fixed></option></select></label>
+<label><span id=t_workmode></span> <select id=fworkmode><option value=any></option><option value=remote></option><option value=hybrid></option><option value=onsite></option></select></label>
+<label><span id=t_experience></span> <select id=fexperience><option value=any></option><option value=entry></option><option value=mid></option><option value=senior></option></select></label>
+<label><span id=t_joblang></span> <select id=fjoblang><option value=any></option><option value=en></option><option value=de></option></select></label><br>
+<label><span id=t_minutes></span> <input id=minutes type=number value=45> min</label>
 <label><input type=checkbox id=nozeit checked> <span id=t_nozeit></span></label>
 <label><input type=checkbox id=onlygood> <span id=t_onlygood></span></label>
-<button id=t_save onclick="save()"></button>
+<label><input type=checkbox id=hideold> <span id=t_hideold></span></label><br>
+<label><span id=t_sort></span> <select id=sort><option value=score></option><option value=date></option><option value=distance></option><option value=salary></option></select></label>
+<button id=t_save onclick="save()"></button><button id=t_reset onclick="resetFilters()"></button>
 <p id=t_perks></p><div id=perkchips></div>
-<h2 id=t_top></h2><p id=t_topsub></p><div id=jobs></div>
+<h2 id=t_top></h2><p id=t_topsub></p><p id=resultcount></p><div id=jobs></div>
 <h2 id=t_sources></h2><p id=t_sourcestext></p><div id=manual></div>
 </div>
-<div id=panel-emp style="display:none">
-<h2 id=t_emp></h2><p id=t_emptext></p><p id=t_emplimits class=warn></p>
-<h3 id=t_empnew></h3><div id=empjobs></div>
-<h3 id=t_emplist></h3><div id=employers></div>
-</div>
-<h2 id=t_assistant></h2>
-<p id=t_checklist></p><ul id=checklist></ul>
-<p id=t_interview></p><ul id=interview></ul>
-<h3 id=t_journal></h3><div id=journal></div>
+<div id=panel-emp style="display:none"><h2 id=t_emp></h2><p id=t_emptext></p><p id=t_emplimits class=warn></p><h3 id=t_empnew></h3><div id=empjobs></div><h3 id=t_emplist></h3><div id=employers></div></div>
+<h2 id=t_assistant></h2><p id=t_checklist></p><ul id=checklist></ul><p id=t_interview></p><ul id=interview></ul><h3 id=t_journal></h3><div id=journal></div>
 <script>
 const JOBS=[
  {
@@ -555,80 +555,121 @@ const JOBS=[
   }
  }
 ];
-const PERKS=["Home Office","Гибкий график","Отпуск 30+ дней","Weiterbildung","Firmenwagen","JobRad","Betriebliche Altersvorsorge","Бонусы","Постоянный контракт"];
-const T={
-ru:{title:"🎯 Радар вакансий — работа мечты",sub:"Ежедневный скан только новых вакансий, без дублей между сайтами. Оценка соответствия: навыки, зарплата и плюшки работодателя.",
-profile:"Профиль мечты",kw:"Ключевые слова",city:"Город",radius:"Радиус",salmin:"Зарплата минимум в год",salwant:"Желаемая зарплата в год",minutes:"Дорога максимум, минут",nozeit:"Без Zeitarbeit и посредников",onlygood:"Только оценка 60 и выше",save:"Сохранить и включить ежедневный скан",
-perks:"Желаемые плюшки работодателя:",top:"Лучшие вакансии по оценке",topsub:"Профиль приятеля: Регенсбург 20 км, дипломная — моечные станции, английский сильный, немецкий B1, без Zeitarbeit. Уникальных 159, в радиусе 125, чистых подходящих 13.",
-sources:"Источники — честно",sourcestext:"Автоматически сканируем только легально доступные: Bundesagentur für Arbeit и EURES. StepStone, Indeed, LinkedIn, XING и Monster автоматическое сканирование запрещают условиями, поэтому там только ручной поиск по ссылкам ниже. Одна вакансия показывается один раз, дубли между сайтами убираются по компании, названию и городу.",
-assistant:"Помощник отклика",checklist:"Чек-лист документов:",interview:"Подготовка к собеседованию:",journal:"Журнал откликов",
-docs:["Резюме Lebenslauf, одна-две страницы","Диплом магистра и перевод","Сертификаты Siemens, Beckhoff, KUKA","Сопроводительное письмо под вакансию","Рекомендации и Arbeitszeugnis, если есть"],
-qs:["Расскажите о вашем проекте автоматизации","Какие системы вы программировали: Siemens, Beckhoff, роботы?","Как вы ищете ошибку в программе?","Почему именно наша компания?","Ваша желаемая зарплата и дата выхода"],
-score:"Оценка",km:"км",road:"дорога около",min:"мин",salary:"Зарплата",notstated:"не указана",open:"Открыть вакансию",letter:"Сопроводительное письмо",applied:"Я откликнулся",manual:"Ручной поиск:",saved:"Профиль сохранён. Ежедневный скан включён, новые вакансии придут алертом.",status:"Статус",tabjobs:"Вакансии порталов",tabemp:"🏭 Сайты работодателей",emp:"Сайты работодателей — вакансии, которых нет на порталах",emptext:"Компании автоматизации и машиностроения в радиусе 20 км от Регенсбурга. Сканер ежедневно проверяет их страницы вакансий — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere и другие названия по странам и языкам — по ключевым словам PLC, SPS, Automatisierung, Robotik, Programmierung. Только новые, дубли с порталами убираются по компании, названию и городу.",emplimits:"Честные ограничения: часть сайтов грузит вакансии скриптами или блокирует автоматические проверки (BMW — тайм-аут, Infineon — запрет robots.txt). Там вакансии видны только по ссылке вручную. Сканер уважает robots.txt.",empnew:"Найдено сканером на сайтах работодателей",emplist:"Компании под наблюдением",empopen:"Страница вакансий компании",empnone:"Новых совпадений сканер пока не нашёл — проверка идёт ежедневно.",remind:"Напоминание: если ответа нет 10 дней, вежливо напомнить."},
-en:{title:"🎯 Job Radar — your dream job",sub:"Daily scan of new vacancies only, no duplicates across sites. Match score: skills, salary and employer perks.",
-profile:"Dream profile",kw:"Keywords",city:"City",radius:"Radius",salmin:"Minimum salary per year",salwant:"Desired salary per year",minutes:"Maximum commute, minutes",nozeit:"No temporary agency work or intermediaries",onlygood:"Only score 60 and above",save:"Save and enable daily scan",
-perks:"Desired employer perks:",top:"Best vacancies by score",topsub:"Friend profile: Regensburg 20 km, thesis on car-wash automation, strong English, German B1, no agency work. 159 unique, 125 within radius, 13 clean matches.",
-sources:"Sources — honestly",sourcestext:"We scan automatically only legally accessible sources: Bundesagentur für Arbeit and EURES. StepStone, Indeed, LinkedIn, XING and Monster prohibit automated scanning in their terms, so use the manual search links below for them. Each vacancy is shown once; duplicates across sites are removed by company, title and city.",
-assistant:"Application assistant",checklist:"Document checklist:",interview:"Interview preparation:",journal:"Application journal",
-docs:["CV (Lebenslauf), one to two pages","Master's diploma and translation","Certificates: Siemens, Beckhoff, KUKA","Cover letter tailored to the vacancy","References and Arbeitszeugnis if available"],
-qs:["Tell us about your automation project","Which systems have you programmed: Siemens, Beckhoff, robots?","How do you debug a program?","Why our company?","Your desired salary and earliest start date"],
-score:"Score",km:"km",road:"commute about",min:"min",salary:"Salary",notstated:"not stated",open:"Open vacancy",letter:"Cover letter",applied:"I applied",manual:"Manual search:",saved:"Profile saved. Daily scan enabled, new vacancies will arrive as alerts.",status:"Status",tabjobs:"Portal vacancies",tabemp:"🏭 Employer sites",emp:"Employer sites — vacancies not on portals",emptext:"Automation and engineering companies within 20 km of Regensburg. The scanner checks their vacancy pages daily — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere and other names by country and language — for the keywords PLC, SPS, Automatisierung, Robotik, Programmierung. New ones only; duplicates with portals are removed by company, title and city.",emplimits:"Honest limits: some sites load vacancies with scripts or block automated checks (BMW — timeout, Infineon — robots.txt ban). There, vacancies are visible only via the manual link. The scanner respects robots.txt.",empnew:"Found by the scanner on employer sites",emplist:"Companies under watch",empopen:"Company vacancy page",empnone:"The scanner has found no new matches yet — checks run daily.",remind:"Reminder: if no reply in 10 days, follow up politely."},
-de:{title:"🎯 Job-Radar — Ihr Traumjob",sub:"Täglicher Scan nur neuer Stellen, ohne Duplikate zwischen den Portalen. Bewertung: Fähigkeiten, Gehalt und Arbeitgebervorteile.",
-profile:"Traumprofil",kw:"Stichwörter",city:"Stadt",radius:"Radius",salmin:"Mindestgehalt pro Jahr",salwant:"Wunschgehalt pro Jahr",minutes:"Maximale Fahrzeit, Minuten",nozeit:"Keine Zeitarbeit und keine Vermittler",onlygood:"Nur Bewertung 60 und höher",save:"Speichern und täglichen Scan aktivieren",
-perks:"Gewünschte Arbeitgebervorteile:",top:"Beste Stellen nach Bewertung",topsub:"Profil: Regensburg 20 km, Masterarbeit zur Automatisierung von Autowaschanlagen, starkes Englisch, Deutsch B1, keine Zeitarbeit. 159 eindeutig, 125 im Radius, 13 passende Treffer.",
-sources:"Quellen — ehrlich",sourcestext:"Automatisch scannen wir nur legal zugängliche Quellen: Bundesagentur für Arbeit und EURES. StepStone, Indeed, LinkedIn, XING und Monster verbieten automatisiertes Scannen in ihren Bedingungen, dafür gibt es unten Links zur manuellen Suche. Jede Stelle wird einmal gezeigt; Duplikate zwischen Portalen werden nach Firma, Titel und Stadt entfernt.",
-assistant:"Bewerbungsassistent",checklist:"Checkliste der Unterlagen:",interview:"Vorbereitung auf das Gespräch:",journal:"Bewerbungsjournal",
-docs:["Lebenslauf, ein bis zwei Seiten","Masterdiplom und Übersetzung","Zertifikate: Siemens, Beckhoff, KUKA","Anschreiben passend zur Stelle","Arbeitszeugnisse, falls vorhanden"],
-qs:["Erzählen Sie von Ihrem Automatisierungsprojekt","Welche Systeme haben Sie programmiert: Siemens, Beckhoff, Roboter?","Wie finden Sie einen Fehler im Programm?","Warum unser Unternehmen?","Ihr Wunschgehalt und frühester Eintrittstermin"],
-score:"Bewertung",km:"km",road:"Fahrzeit ca.",min:"Min.",salary:"Gehalt",notstated:"nicht angegeben",open:"Stelle öffnen",letter:"Anschreiben",applied:"Ich habe mich beworben",manual:"Manuelle Suche:",saved:"Profil gespeichert. Täglicher Scan aktiviert, neue Stellen kommen als Alarm.",status:"Status",tabjobs:"Stellen der Portale",tabemp:"🏭 Arbeitgeberseiten",emp:"Arbeitgeberseiten — Stellen, die nicht auf Portalen stehen",emptext:"Automatisierungs- und Maschinenbauunternehmen im Umkreis von 20 km um Regensburg. Der Scanner prüft täglich ihre Stellenseiten — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere und weitere Namen nach Land und Sprache — nach den Stichwörtern PLC, SPS, Automatisierung, Robotik, Programmierung. Nur neue Stellen; Duplikate mit Portalen werden nach Firma, Titel und Stadt entfernt.",emplimits:"Ehrliche Grenzen: Manche Seiten laden Stellen per Skript oder blockieren automatische Prüfungen (BMW — Timeout, Infineon — robots.txt-Verbot). Dort sind Stellen nur über den Link manuell sichtbar. Der Scanner respektiert robots.txt.",empnew:"Vom Scanner auf Arbeitgeberseiten gefunden",emplist:"Beobachtete Unternehmen",empopen:"Stellenseite des Unternehmens",empnone:"Der Scanner hat noch keine neuen Treffer gefunden — die Prüfung läuft täglich.",remind:"Erinnerung: Wenn nach 10 Tagen keine Antwort kommt, höflich nachfassen."}};
-
 const EMPLOYERS=[{"field_de": "Automatisierung und Sondermaschinen, Siemens/Beckhoff", "field_en": "Automation and special machines, Siemens/Beckhoff", "field_ru": "Автоматизация и Sondermaschinen, Siemens/Beckhoff", "karriere": "http://www.tobiasguttenberger.de", "km": 1, "name": "Ingenieurbüro Guttenberger", "ort": "Regensburg"}, {"field_de": "Ingenieurbüro, SPS Siemens TIA Portal", "field_en": "Engineering office, PLC Siemens TIA Portal", "field_ru": "Инженерное бюро, SPS Siemens TIA Portal", "karriere": "https://www.grode-engineering.de", "km": 8, "name": "GRODE Engineering", "ort": "Neutraubling"}, {"field_de": "Abfüll- und Verpackungsmaschinen, Linienautomatisierung", "field_en": "Filling and packaging machines, line automation", "field_ru": "Машины розлива и упаковки, автоматизация линий", "karriere": "https://www.krones.com/de/karriere/ausgewaehlte-berufsfelder/kronesdigital/jobportal-deutschland/", "km": 8, "name": "KRONES AG", "ort": "Neutraubling"}, {"field_de": "Hochautomatisierte Produktionslinien, SPS Siemens/Beckhoff", "field_en": "Highly automated production lines, PLC Siemens/Beckhoff", "field_ru": "Высокоавтоматизированные производственные линии, SPS Siemens/Beckhoff", "karriere": "https://www.teslaautomation.de", "km": 8, "name": "Tesla Automation", "ort": "Neutraubling"}, {"field_de": "Autonome mobile Roboter", "field_en": "Autonomous mobile robots", "field_ru": "Автономные мобильные роботы", "karriere": "https://www.innok-robotics.de/karriere", "km": 11, "name": "Innok Robotics", "ort": "Regenstauf"}, {"field_de": "Elektrotechnik, Produktionsautomatisierung", "field_en": "Electrical engineering, production automation", "field_ru": "Электротехника, автоматизация производства", "karriere": "https://www.reinhausen.com/karriere", "km": 3, "name": "Maschinenfabrik Reinhausen", "ort": "Regensburg"}, {"field_de": "Automobilwerk, Produktionsautomatisierung", "field_en": "Car plant, production automation", "field_ru": "Автомобильный завод, автоматизация производства", "karriere": "https://www.bmwgroup.jobs/karriere", "km": 5, "name": "BMW Group Werk Regensburg", "ort": "Regensburg"}, {"field_de": "Halbleiter, Automatisierung und Engineering", "field_en": "Semiconductors, automation and engineering", "field_ru": "Полупроводники, автоматизация и инженерия", "karriere": "https://jobs.infineon.com/careers", "km": 4, "name": "Infineon Technologies", "ort": "Regensburg"}, {"field_de": "Automotive-Elektronik, Produktion und Engineering", "field_en": "Automotive electronics, production and engineering", "field_ru": "Автомобильная электроника, производство и инженерия", "karriere": "https://www.aumovio.com/en/career/job-openings.html", "km": 4, "name": "AUMOVIO (бывший Continental Automotive)", "ort": "Regensburg"}, {"field_de": "Smart Infrastructure, Gebäudeautomation und Elektrotechnik", "field_en": "Smart Infrastructure, building automation and electrical engineering", "field_ru": "Smart Infrastructure, автоматизация зданий и электротехника", "karriere": "https://www.siemens.de/karriere", "km": 4, "name": "Siemens AG Regensburg", "ort": "Regensburg"}];
 const EMP_JOBS=[{"title": "SPS Programmierer S7 / TIA (m/w/d)", "url": "https://www.grode-engineering.de/Stellenangebote/Stellenmarkt/sps-programmierer", "firma": "GRODE Engineering", "ort": "Neutraubling", "km": 8, "found": "2026-12-25", "source": "employer-site"}, {"title": "Technical Partner Manager (m/w/d) - Mobile Robotik", "url": "https://www.innok-robotics.de/karriere/job/technical-partner-manager-mwd-mobile-robotik?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Servicekoordinator*in mobile Robotik (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/servicekoordinatorin-mobile-robotik-mwd?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Servicetechniker*in mobile Robotik (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/servicetechnikerin-mobile-robotik-mwd?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Service- und Inbetriebnahmetechniker*in (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/service-und_inbetriebnahmetechniker?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}];
+const PERKS=["Home Office","Гибкий график","Отпуск 30+ дней","Weiterbildung","Firmenwagen","JobRad","Betriebliche Altersvorsorge","Бонусы","Постоянный контракт"];
+let wantedPerks=new Set(JSON.parse(localStorage.getItem('jobradar-perks')||'[]'));
+const T={
+ru:{title:"🎯 Радар вакансий — работа мечты",sub:"Универсальное приложение для любой профессии и страны. Ежедневный скан только новых вакансий, без дублей, с проверкой свежести: старые вакансии помечены, их можно скрыть одним фильтром.",
+profile:"Профиль и фильтры",preset:"Готовый профиль",presetfriend:"Приятель: PLC, Регенсбург 20 км",presetandrey:"Андрей: свой поиск, Штраубинг",presetblank:"Пустой: любая профессия и страна",profession:"Профессия",kw:"Ключевые слова",country:"Страна",city:"Город",radius:"Радиус",date:"Дата публикации",d1:"За последний день",d7:"За последнюю неделю",d14:"За последние 2 недели",d30:"За последний месяц",dany:"Любая дата",salmin:"Зарплата минимум в год",salwant:"Желаемая зарплата в год",onlysalary:"Только с указанной зарплатой",employment:"Тип занятости",eany:"Любой",efull:"Полная занятость",epart:"Частичная занятость",epermanent:"Постоянный контракт",efixed:"Срочный контракт",workmode:"Формат работы",wany:"Любой",wremote:"Удалённо / Home Office",whybrid:"Гибрид",wonsite:"В офисе / на месте",experience:"Опыт",xany:"Любой",xentry:"Начальный / Junior",xmid:"Средний",xsenior:"Senior / опытный",joblang:"Язык вакансии",lany:"Любой",len:"Английский нужен",lde:"Немецкий не выше B1",minutes:"Дорога максимум, минут",nozeit:"Без посредников и Zeitarbeit",onlygood:"Только оценка 60 и выше",hideold:"Скрыть старые вакансии старше 60 дней",sort:"Сортировка",sscore:"По соответствию",sdate:"Сначала новые",sdistance:"Сначала ближайшие",ssalary:"Сначала с высокой зарплатой",save:"Сохранить и включить ежедневный скан",reset:"Сбросить фильтры",
+perks:"Желаемые плюшки работодателя, нажмите нужные:",top:"Вакансии по вашим фильтрам",topsub:"Профиль приятеля остался одним из готовых профилей. Меняйте профессию, страну, город и фильтры под себя. Дубли убраны, одна вакансия один раз.",
+sources:"Источники — честно",sourcestext:"Автоматически сканируем только легально доступные источники: Bundesagentur für Arbeit и EURES. StepStone, Indeed, LinkedIn, XING и Monster автоматическое сканирование запрещают условиями, поэтому там только ручной поиск по ссылкам ниже с вашей профессией и городом.",
+assistant:"Помощник отклика",checklist:"Чек-лист документов:",interview:"Подготовка к собеседованию:",journal:"Журнал откликов",
+docs:["Резюме Lebenslauf, одна-две страницы","Диплом и перевод","Сертификаты по профессии","Сопроводительное письмо под вакансию","Рекомендации, если есть"],
+qs:["Расскажите о вашем опыте и проектах","Какие инструменты и технологии вы знаете?","Почему именно наша компания?","Ваша желаемая зарплата и дата выхода"],
+score:"Оценка",km:"км",road:"дорога около",min:"мин",salary:"Зарплата",notstated:"не указана — спросить до отклика",open:"Открыть вакансию",letter:"Сопроводительное письмо",applied:"Я откликнулся",hide:"Скрыть",savejob:"Сохранить",manual:"Ручной поиск:",saved:"Профиль сохранён. Ежедневный скан включён, новые вакансии придут алертом.",status:"Статус",tabjobs:"Вакансии порталов",tabemp:"🏭 Сайты работодателей",emp:"Сайты работодателей — вакансии, которых нет на порталах",emptext:"Компании под наблюдением из готового профиля приятеля. Сканер ежедневно проверяет страницы вакансий по названиям на многих языках: Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere. Только новые, дубли с порталами убираются.",emplimits:"Честные ограничения: часть сайтов грузит вакансии скриптами или блокирует автоматические проверки. Там вакансии видны только по ссылке вручную. Сканер уважает robots.txt.",empnew:"Найдено сканером на сайтах работодателей",emplist:"Компании под наблюдением",empopen:"Страница вакансий компании",empnone:"Новых совпадений сканер пока не нашёл.",remind:"Напоминание: если ответа нет 10 дней, вежливо напомнить.",found:"Найдено вакансий",none:"По этим фильтрам вакансий нет. Расширьте дату, радиус или уберите часть фильтров.",fresh:"Свежая",age:"дней назад",stale:"Старая — проверить, открыта ли ещё"},
+en:{title:"🎯 Job Radar — your dream job",sub:"Universal app for any profession and country. Daily scan of new vacancies only, no duplicates, with freshness check: old postings are marked and can be hidden with one filter.",
+profile:"Profile and filters",preset:"Ready profile",presetfriend:"Friend: PLC, Regensburg 20 km",presetandrey:"Andrey: own search, Straubing",presetblank:"Blank: any profession and country",profession:"Profession",kw:"Keywords",country:"Country",city:"City",radius:"Radius",date:"Posted date",d1:"Last day",d7:"Last week",d14:"Last 2 weeks",d30:"Last month",dany:"Any date",salmin:"Minimum salary per year",salwant:"Desired salary per year",onlysalary:"Only with stated salary",employment:"Employment type",eany:"Any",efull:"Full-time",epart:"Part-time",epermanent:"Permanent contract",efixed:"Fixed-term contract",workmode:"Work mode",wany:"Any",wremote:"Remote / home office",whybrid:"Hybrid",wonsite:"On-site",experience:"Experience",xany:"Any",xentry:"Entry / junior",xmid:"Mid-level",xsenior:"Senior",joblang:"Vacancy language",lany:"Any",len:"English needed",lde:"German up to B1",minutes:"Maximum commute, minutes",nozeit:"No intermediaries or agency work",onlygood:"Only score 60 and above",hideold:"Hide postings older than 60 days",sort:"Sort by",sscore:"Best match",sdate:"Newest first",sdistance:"Nearest first",ssalary:"Highest salary first",save:"Save and enable daily scan",reset:"Reset filters",
+perks:"Desired employer perks, tap the ones you want:",top:"Vacancies matching your filters",topsub:"The friend profile is now one ready profile among others. Change profession, country, city and filters to fit you. Duplicates removed, each vacancy once.",
+sources:"Sources — honestly",sourcestext:"We scan automatically only legally accessible sources: Bundesagentur für Arbeit and EURES. StepStone, Indeed, LinkedIn, XING and Monster prohibit automated scanning, so use the manual links below with your profession and city.",
+assistant:"Application assistant",checklist:"Document checklist:",interview:"Interview preparation:",journal:"Application journal",
+docs:["CV, one to two pages","Diploma and translation","Professional certificates","Cover letter tailored to the vacancy","References if available"],
+qs:["Tell us about your experience and projects","Which tools and technologies do you know?","Why our company?","Your desired salary and earliest start date"],
+score:"Score",km:"km",road:"commute about",min:"min",salary:"Salary",notstated:"not stated — ask before applying",open:"Open vacancy",letter:"Cover letter",applied:"I applied",hide:"Hide",savejob:"Save",manual:"Manual search:",saved:"Profile saved. Daily scan enabled, new vacancies will arrive as alerts.",status:"Status",tabjobs:"Portal vacancies",tabemp:"🏭 Employer sites",emp:"Employer sites — vacancies not on portals",emptext:"Watched companies from the friend ready profile. The scanner checks vacancy pages daily by names in many languages: Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere. New ones only, duplicates removed.",emplimits:"Honest limits: some sites load vacancies with scripts or block automated checks. There, vacancies are visible only via the manual link. The scanner respects robots.txt.",empnew:"Found by the scanner on employer sites",emplist:"Companies under watch",empopen:"Company vacancy page",empnone:"The scanner has found no new matches yet.",remind:"Reminder: if no reply in 10 days, follow up politely.",found:"Vacancies found",none:"No vacancies match these filters. Widen the date or radius, or remove some filters.",fresh:"Fresh",age:"days ago",stale:"Old — check it is still open"},
+de:{title:"🎯 Job-Radar — Ihr Traumjob",sub:"Universelle App für jeden Beruf und jedes Land. Täglicher Scan nur neuer Stellen, ohne Duplikate, mit Frischeprüfung: alte Stellen sind markiert und lassen sich mit einem Filter ausblenden.",
+profile:"Profil und Filter",preset:"Fertiges Profil",presetfriend:"Freund: SPS, Regensburg 20 km",presetandrey:"Andrey: eigene Suche, Straubing",presetblank:"Leer: jeder Beruf und jedes Land",profession:"Beruf",kw:"Stichwörter",country:"Land",city:"Stadt",radius:"Radius",date:"Veröffentlichungsdatum",d1:"Letzter Tag",d7:"Letzte Woche",d14:"Letzte 2 Wochen",d30:"Letzter Monat",dany:"Beliebiges Datum",salmin:"Mindestgehalt pro Jahr",salwant:"Wunschgehalt pro Jahr",onlysalary:"Nur mit angegebenem Gehalt",employment:"Beschäftigungsart",eany:"Beliebig",efull:"Vollzeit",epart:"Teilzeit",epermanent:"Unbefristeter Vertrag",efixed:"Befristeter Vertrag",workmode:"Arbeitsform",wany:"Beliebig",wremote:"Remote / Home Office",whybrid:"Hybrid",wonsite:"Vor Ort",experience:"Erfahrung",xany:"Beliebig",xentry:"Einstieg / Junior",xmid:"Mittlere Ebene",xsenior:"Senior",joblang:"Sprache der Stelle",lany:"Beliebig",len:"Englisch erforderlich",lde:"Deutsch bis B1",minutes:"Maximale Fahrzeit, Minuten",nozeit:"Keine Vermittler und keine Zeitarbeit",onlygood:"Nur Bewertung 60 und höher",hideold:"Stellen älter als 60 Tage ausblenden",sort:"Sortierung",sscore:"Beste Übereinstimmung",sdate:"Neueste zuerst",sdistance:"Nächste zuerst",ssalary:"Höchstes Gehalt zuerst",save:"Speichern und täglichen Scan aktivieren",reset:"Filter zurücksetzen",
+perks:"Gewünschte Arbeitgebervorteile, tippen Sie die gewünschten an:",top:"Stellen nach Ihren Filtern",topsub:"Das Freund-Profil ist jetzt eines von mehreren fertigen Profilen. Ändern Sie Beruf, Land, Stadt und Filter nach Ihren Wünschen. Duplikate entfernt, jede Stelle einmal.",
+sources:"Quellen — ehrlich",sourcestext:"Automatisch scannen wir nur legal zugängliche Quellen: Bundesagentur für Arbeit und EURES. StepStone, Indeed, LinkedIn, XING und Monster verbieten automatisiertes Scannen, dafür gibt es unten Links zur manuellen Suche mit Ihrem Beruf und Ihrer Stadt.",
+assistant:"Bewerbungsassistent",checklist:"Checkliste der Unterlagen:",interview:"Vorbereitung auf das Gespräch:",journal:"Bewerbungsjournal",
+docs:["Lebenslauf, ein bis zwei Seiten","Diplom und Übersetzung","Berufliche Zertifikate","Anschreiben passend zur Stelle","Arbeitszeugnisse, falls vorhanden"],
+qs:["Erzählen Sie von Ihrer Erfahrung und Ihren Projekten","Welche Werkzeuge und Technologien kennen Sie?","Warum unser Unternehmen?","Ihr Wunschgehalt und frühester Eintrittstermin"],
+score:"Bewertung",km:"km",road:"Fahrzeit ca.",min:"Min.",salary:"Gehalt",notstated:"nicht angegeben — vor der Bewerbung erfragen",open:"Stelle öffnen",letter:"Anschreiben",applied:"Ich habe mich beworben",hide:"Ausblenden",savejob:"Speichern",manual:"Manuelle Suche:",saved:"Profil gespeichert. Täglicher Scan aktiviert, neue Stellen kommen als Alarm.",status:"Status",tabjobs:"Stellen der Portale",tabemp:"🏭 Arbeitgeberseiten",emp:"Arbeitgeberseiten — Stellen, die nicht auf Portalen stehen",emptext:"Beobachtete Unternehmen aus dem fertigen Freund-Profil. Der Scanner prüft Stellenseiten täglich nach Namen in vielen Sprachen: Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere. Nur neue Stellen, Duplikate entfernt.",emplimits:"Ehrliche Grenzen: Manche Seiten laden Stellen per Skript oder blockieren automatische Prüfungen. Dort sind Stellen nur über den Link manuell sichtbar. Der Scanner respektiert robots.txt.",empnew:"Vom Scanner auf Arbeitgeberseiten gefunden",emplist:"Beobachtete Unternehmen",empopen:"Stellenseite des Unternehmens",empnone:"Der Scanner hat noch keine neuen Treffer gefunden.",remind:"Erinnerung: Wenn nach 10 Tagen keine Antwort kommt, höflich nachfassen.",found:"Gefundene Stellen",none:"Keine Stellen entsprechen diesen Filtern. Erweitern Sie Datum oder Radius oder entfernen Sie einige Filter.",fresh:"Frisch",age:"Tage alt",stale:"Alt — prüfen, ob noch offen"}};
 let lang='ru';
+const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(n){return n?Math.round(n).toLocaleString('de-DE')+' €':''}
+function ageDays(j){return Math.max(0,Math.floor((Date.now()-new Date(j.published))/864e5))}
+function workmode(j){const p=(j.ml.perks||[]).join(' ');return p.includes('Home Office')?'hybrid':'onsite'}
+function experience(j){const s=j.title.toLowerCase();if(/senior|lead|leiter/.test(s))return'senior';if(/junior|trainee|ausbildung|praktik/.test(s))return'entry';return'mid'}
+function joblang(j){const w=(j.ml.why||[]).join(' ');if(w.includes('Английский нужен'))return'en';return'de'}
+function filtered(){
+ const days=+$('fdate').value, radius=+$('r').value, salmin=+$('salmin').value||0;
+ const hidden=new Set(JSON.parse(localStorage.getItem('jobradar-hidden')||'[]'));
+ let list=JOBS.map((j,i)=>({j,i})).filter(({j})=>{
+  if(hidden.has(j.ref))return false;
+  if(days&&ageDays(j)>days)return false;
+  if($('hideold').checked&&ageDays(j)>60)return false;
+  if(j.entfernung_km>radius)return false;
+  if($('nozeit').checked&&j.ml.zeitarbeit)return false;
+  if($('onlygood').checked&&j.ml.score<60)return false;
+  if($('onlysalary').checked&&!j.ml.salary_annual)return false;
+  if(j.ml.salary_annual&&j.ml.salary_annual[1]<salmin)return false;
+  const e=$('femployment').value;
+  if(e=='full'&&!j.arbeitszeitVollzeit)return false;
+  if(e=='part'&&j.arbeitszeitVollzeit)return false;
+  if(e=='permanent'&&j.vertragsdauer!='UNBEFRISTET')return false;
+  if(e=='fixed'&&j.vertragsdauer=='UNBEFRISTET')return false;
+  const w=$('fworkmode').value; if(w!='any'&&workmode(j)!=w&&!(w=='remote'&&workmode(j)=='hybrid'))return false;
+  const x=$('fexperience').value; if(x!='any'&&experience(j)!=x)return false;
+  const l=$('fjoblang').value; if(l!='any'&&joblang(j)!=l)return false;
+  if(wantedPerks.size&&![...wantedPerks].every(p=>(j.ml.perks||[]).includes(p)))return false;
+  return true;});
+ const s=$('sort').value;
+ list.sort((a,b)=>s=='date'?ageDays(a.j)-ageDays(b.j):s=='distance'?a.j.entfernung_km-b.j.entfernung_km:s=='salary'?((b.j.ml.salary_annual?.[1]||0)-(a.j.ml.salary_annual?.[1]||0)):b.j.ml.score-a.j.ml.score);
+ return list;
+}
 function render(){
  const t=T[lang];document.documentElement.lang=lang;
- for(const k of['title','sub','profile','kw','city','radius','salmin','salwant','minutes','nozeit','onlygood','save','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal','tabjobs','tabemp','emp','emptext','emplimits','empnew','emplist'])
-  document.getElementById('t_'+k).textContent=t[k];
- document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
- document.getElementById('perkchips').innerHTML=PERKS.map(p=>`<span class=chip>${esc(p)}</span>`).join('');
- const only=document.getElementById('onlygood').checked, nz=document.getElementById('nozeit').checked;
- document.getElementById('jobs').innerHTML=JOBS.filter(j=>(!only||j.ml.score>=60)&&(!nz||!j.ml.zeitarbeit)).map((j,i)=>`
+ for(const k of['title','sub','profile','preset','presetfriend','presetandrey','presetblank','profession','kw','country','city','radius','date','salmin','salwant','onlysalary','employment','workmode','experience','joblang','minutes','nozeit','onlygood','hideold','sort','save','reset','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal','tabjobs','tabemp','emp','emptext','emplimits','empnew','emplist']) $('t_'+k).textContent=t[k];
+ const opts={fdate:['d1','d7','d14','d30','dany'],femployment:['eany','efull','epart','epermanent','efixed'],fworkmode:['wany','wremote','whybrid','wonsite'],fexperience:['xany','xentry','xmid','xsenior'],fjoblang:['lany','len','lde'],sort:['sscore','sdate','sdistance','ssalary']};
+ for(const id in opts)[...$(id).options].forEach((o,n)=>o.textContent=t[opts[id][n]]);
+ document.querySelectorAll('.lang button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ $('perkchips').innerHTML=PERKS.map(p=>`<button class="chip perk ${wantedPerks.has(p)?'on':''}" onclick="togglePerk('${p}')">${esc(p)}</button>`).join('');
+ const list=filtered();
+ $('resultcount').textContent=t.found+': '+list.length;
+ $('jobs').innerHTML=list.length?list.map(({j,i})=>{const age=ageDays(j);return `
  <article><span class=score>${j.ml.score}/100</span> <b>${esc(j.title)}</b>
- <p>${esc(j.firma)} · ${esc(j.ort)} · ${j.entfernung_km} ${t.km} · ${t.road} ${j.ml.minutes} ${t.min} · ${esc(j.published)}</p>
+ <p>${esc(j.firma)} · ${esc(j.ort)} · ${j.entfernung_km} ${t.km} · ${t.road} ${j.ml.minutes} ${t.min} · ${esc(j.published)} · <span class="${age>60?'stale':age<=14?'fresh':''}">${age<=14?t.fresh+' · ':''}${age} ${t.age}${age>60?' · ⚠️ '+t.stale:''}</span></p>
  <p>${t.salary}: ${j.ml.salary_annual?fmt(j.ml.salary_annual[0])+' – '+fmt(j.ml.salary_annual[1]):t.notstated}</p>
  <p>${j.ml.perks.map(p=>`<span class=chip>🎁 ${esc(p)}</span>`).join('')}</p>
  <p>${j.ml.skills.map(p=>`<span class=chip>🛠 ${esc(p)}</span>`).join('')}</p>
  <ul>${j.ml.why.map(w=>`<li class="${w.includes('⚠️')?'warn':''}">${esc(w)}</li>`).join('')}</ul>
  <a href='${esc(j.url)}' target=_blank>${t.open}</a>
- <button onclick="letter(${i})">${t.letter}</button>
- <button onclick="applied(${i})">${t.applied}</button>
- <div id=letter${i}></div></article>`).join('');
- const q=encodeURIComponent('SPS Programmierer'), c=encodeURIComponent(document.getElementById('wo').value);
- document.getElementById('manual').innerHTML=`<p>${t.manual}
+ <button onclick="letter(${i})">${t.letter}</button><button onclick="applied(${i})">${t.applied}</button><button onclick="hideJob('${esc(j.ref)}')">${t.hide}</button>
+ <div id=letter${i}></div></article>`}).join(''):`<p>${t.none}</p>`;
+ const q=encodeURIComponent($('profession').value||'Job'), c=encodeURIComponent($('wo').value);
+ $('manual').innerHTML=`<p>${t.manual}
  <a target=_blank href="https://www.stepstone.de/jobs/${q}/in-${c}">StepStone</a> ·
  <a target=_blank href="https://de.indeed.com/jobs?q=${q}&l=${c}">Indeed</a> ·
  <a target=_blank href="https://www.linkedin.com/jobs/search/?keywords=${q}&location=${c}">LinkedIn</a> ·
  <a target=_blank href="https://www.xing.com/jobs/search?keywords=${q}">XING</a> ·
- <a target=_blank href="https://www.monster.de/jobs/suche?q=${q}&where=${c}">Monster</a></p>`;
- document.getElementById('checklist').innerHTML=t.docs.map(d=>`<li><label><input type=checkbox> ${esc(d)}</label></li>`).join('');
- document.getElementById('interview').innerHTML=t.qs.map(d=>`<li>${esc(d)}</li>`).join('');
+ <a target=_blank href="https://www.monster.de/jobs/suche?q=${q}&where=${c}">Monster</a> ·
+ <a target=_blank href="https://ec.europa.eu/eures/portal/jv-se/search?keywords=${q}">EURES</a></p>`;
+ $('checklist').innerHTML=t.docs.map(d=>`<li><label><input type=checkbox> ${esc(d)}</label></li>`).join('');
+ $('interview').innerHTML=t.qs.map(d=>`<li>${esc(d)}</li>`).join('');
  renderJournal();
- document.getElementById('empjobs').innerHTML=EMP_JOBS.length?EMP_JOBS.map(j=>`<article><b>${esc(j.title)}</b><p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km} · ${esc(j.found)}</p><a href='${esc(j.url)}' target=_blank>${t.open}</a></article>`).join(''):`<p>${t.empnone}</p>`;
- document.getElementById('employers').innerHTML=EMPLOYERS.map(e=>`<article><b>${esc(e.name)}</b><p>${esc(e.ort)} · ${e.km} ${t.km} · ${esc(e['field_'+lang]||e.field_ru)}</p><a href='${esc(e.karriere)}' target=_blank>${t.empopen}</a></article>`).join('');
+ $('empjobs').innerHTML=EMP_JOBS.length?EMP_JOBS.map(j=>`<article><b>${esc(j.title)}</b><p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km} · ${esc(j.found)}</p><a href='${esc(j.url)}' target=_blank>${t.open}</a></article>`).join(''):`<p>${t.empnone}</p>`;
+ $('employers').innerHTML=EMPLOYERS.map(e=>`<article><b>${esc(e.name)}</b><p>${esc(e.ort)} · ${e.km} ${t.km} · ${esc(e['field_'+lang]||e.field_ru)}</p><a href='${esc(e.karriere)}' target=_blank>${t.empopen}</a></article>`).join('');
 }
-function showTab(x){document.getElementById('panel-jobs').style.display=x=='jobs'?'':'none';document.getElementById('panel-emp').style.display=x=='emp'?'':'none';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==x));}
+function togglePerk(p){wantedPerks.has(p)?wantedPerks.delete(p):wantedPerks.add(p);localStorage.setItem('jobradar-perks',JSON.stringify([...wantedPerks]));render();}
+function hideJob(ref){const h=JSON.parse(localStorage.getItem('jobradar-hidden')||'[]');h.push(ref);localStorage.setItem('jobradar-hidden',JSON.stringify(h));render();}
+function applyPreset(){const v=$('preset').value;
+ if(v=='friend'){$('profession').value='SPS-Programmierer';$('kw').value='PLC, SPS, Automatisierung, Robotik, Programmierung, Waschanlage';$('country').value='DE';$('wo').value='Regensburg';$('r').value='20';}
+ if(v=='andrey'){$('profession').value='';$('kw').value='';$('country').value='DE';$('wo').value='Straubing';$('r').value='50';}
+ if(v=='blank'){$('profession').value='';$('kw').value='';$('wo').value='';$('r').value='50';}
+ render();}
+function resetFilters(){$('fdate').value='0';$('femployment').value='any';$('fworkmode').value='any';$('fexperience').value='any';$('fjoblang').value='any';$('onlysalary').checked=false;$('onlygood').checked=false;$('hideold').checked=false;wantedPerks.clear();localStorage.removeItem('jobradar-perks');localStorage.removeItem('jobradar-hidden');render();}
+function showTab(x){$('panel-jobs').style.display=x=='jobs'?'':'none';$('panel-emp').style.display=x=='emp'?'':'none';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==x));}
 function letter(i){const j=JOBS[i];
- const txt=`Sehr geehrte Damen und Herren,\n\nmit großem Interesse bewerbe ich mich als ${j.title} bei ${j.firma}. Ich habe einen Masterabschluss in Automatisierungstechnik aus Regensburg. Meine Masterarbeit behandelte die Automatisierung von Autowaschanlagen; diese Erfahrung mit SPS-Programmierung (${j.ml.skills.join(', ')||'Siemens und Beckhoff'}), Anlagensteuerung und Inbetriebnahme passt gut zu Ihren Sondermaschinen. Mein Englisch ist stark, mein Deutsch liegt auf B1-Niveau und ich verbessere es aktiv; Kundenschulungen kann ich auf Englisch durchführen.\n\nGerne überzeuge ich Sie in einem persönlichen Gespräch. Mein frühester Eintrittstermin und meine Gehaltsvorstellung bespreche ich gerne mit Ihnen.\n\nMit freundlichen Grüßen`;
- document.getElementById('letter'+i).innerHTML=`<textarea rows=10 style="width:95%">${esc(txt)}</textarea>`;}
+ const txt=`Sehr geehrte Damen und Herren,\n\nmit großem Interesse bewerbe ich mich als ${j.title} bei ${j.firma}. Meine Erfahrung und meine Fähigkeiten (${j.ml.skills.join(', ')||$('kw').value}) passen gut zu Ihrer Stelle. Gerne überzeuge ich Sie in einem persönlichen Gespräch. Mein frühester Eintrittstermin und meine Gehaltsvorstellung bespreche ich gerne mit Ihnen.\n\nMit freundlichen Grüßen`;
+ $('letter'+i).innerHTML=`<textarea rows=8 style="width:95%">${esc(txt)}</textarea>`;}
 function applied(i){const j=JOBS[i];const a=JSON.parse(localStorage.getItem('jobradar')||'[]');
  a.push({title:j.title,firma:j.firma,date:new Date().toISOString().slice(0,10),status:'applied'});
  localStorage.setItem('jobradar',JSON.stringify(a));renderJournal();}
 function renderJournal(){const t=T[lang];const a=JSON.parse(localStorage.getItem('jobradar')||'[]');
- document.getElementById('journal').innerHTML=a.length?a.map(x=>`<p>📨 ${esc(x.date)} · ${esc(x.title)} · ${esc(x.firma)} · ${t.status}: ${esc(x.status)}</p>`).join('')+`<p>${t.remind}</p>`:'<p>—</p>';}
-function save(){localStorage.setItem('jobradar-profile',JSON.stringify({kw:kw.value,wo:wo.value,r:r.value,salmin:salmin.value,salwant:salwant.value,minutes:minutes.value}));alert(T[lang].saved);render();}
+ $('journal').innerHTML=a.length?a.map(x=>`<p>📨 ${esc(x.date)} · ${esc(x.title)} · ${esc(x.firma)} · ${t.status}: ${esc(x.status)}</p>`).join('')+`<p>${t.remind}</p>`:'<p>—</p>';}
+function save(){localStorage.setItem('jobradar-profile',JSON.stringify({profession:$('profession').value,kw:$('kw').value,country:$('country').value,wo:$('wo').value,r:$('r').value,salmin:$('salmin').value,salwant:$('salwant').value}));alert(T[lang].saved);render();}
 function setLang(l){lang=l;localStorage.setItem('jobradar-lang',l);render();}
-document.getElementById('onlygood').onchange=render;document.getElementById('nozeit').onchange=render;
+for(const id of['fdate','r','femployment','fworkmode','fexperience','fjoblang','sort','onlysalary','onlygood','nozeit','hideold','profession','wo']) $(id).onchange=render;
 lang=localStorage.getItem('jobradar-lang')||'ru';render();
 </script></html>
