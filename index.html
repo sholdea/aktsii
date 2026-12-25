@@ -327,7 +327,7 @@ function pfChartCard(){
  <div class="form" style="margin-bottom:8px"><div><label>Дата начала инвестирования<input type="date" value="${esc(sd)}" onchange="cur().startDate=this.value||'2026-12-23';savePF();render()"></label></div></div>
  <div class="small" style="margin:8px 0">Как читать график: это не твои евро, а рост условных 100 в начале периода. Линия на 215 означает: вложенные 100 превратились в 215, рост +115%. Реальная сумма портфеля видна в позициях выше. График нужен для сравнения доходности с S&amp;P 500.</div><div class="legend" id="pf-legend"><span class="small">Загружаю историю цен…</span></div>
  <canvas id="pfch" height="300"></canvas>
- <div class="small" id="pf-note" style="margin-top:8px"></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Как читать: голубая линия — сколько ты сам внёс денег из кармана, ступенями вверх при каждой покупке. Зелёная — сколько портфель стоит сейчас по ценам. Если зелёная выше голубой, ты в прибыли. Серая — сколько было бы, если бы те же деньги в те же даты вложил в S&amp;P 500.</div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div>
+ <div class="small" id="pf-note" style="margin-top:8px"></div><div style="margin-top:14px"><b>История моего счёта по CSV</b><div class="small">Как читать: голубая линия — сколько ты сам внёс денег из кармана, ступенями вверх при каждой покупке. Зелёная — сколько портфель стоит сейчас по ценам. Если зелёная выше голубой, ты в прибыли. Серая — сколько было бы, если бы те же деньги в те же даты вложил в S&amp;P 500.</div><div class="legend" id="acct-legend" style="margin:8px 0"></div><canvas id="acctch" height="260"></canvas><div class="small" id="acct-note"></div></div>
  <div class="small" style="margin-top:6px">10 лет честно не показываем: VWCE появился в 2019 году, золото PPFB на Xetra — в июле 2021 года, поэтому точное сравнение всех трёх ETF возможно максимум за 5 лет, а «Всё» — с июля 2021 года.</div></div>`}
 function pfSeries(){
  if(!PH||!PH.dates)return null;
@@ -393,7 +393,7 @@ function drawAccountChart(){
  const c=document.getElementById("acctch");if(!c||!PH||!PH.dates)return;
  const purch=(cur().purchases||[]).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
  const note=document.getElementById("acct-note");
- if(!purch.length){const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";const x=c.getContext("2d");x.scale(dpr,dpr);x.fillStyle="#9fb0cc";x.font="16px -apple-system,system-ui,sans-serif";x.textAlign="center";x.fillText("График появится после загрузки CSV истории брокера",W/2,H/2);if(note)note.textContent="";return}
+ if(!purch.length){const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";const x=c.getContext("2d");x.scale(dpr,dpr);x.fillStyle="#9fb0cc";x.font="16px -apple-system,system-ui,sans-serif";x.textAlign="center";x.fillText("График появится после загрузки CSV истории брокера",W/2,H/2);if(note)note.textContent="";const lg=document.getElementById("acct-legend");if(lg)lg.innerHTML="";return}
  const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
  let dates=PH.dates.filter(d=>d>=purch[0].date);
  const daysMap={"1d":1,"1m":30,"3m":90,"6m":180,"1":365,"3":1095,"5":1825};
@@ -423,7 +423,25 @@ function drawAccountChart(){
  const spyPx=dates.map(d=>{let idx=PH.dates.indexOf(d),px=PH.series["SXR8.DE"][idx];while(!px&&idx>0){idx--;px=PH.series["SXR8.DE"][idx]}return px});
  const spyVal=dates.map((d,i)=>{let units=0;purch.filter(x=>x.date<=d).forEach(x=>{const px=PH.series["SXR8.DE"][PH.dates.indexOf(x.date)]||spyPx[i];units+=(x.type==="sell"?-x.amount:x.amount)/px});return units*spyPx[i]});
  line(spyVal,"#8a97ad");
- if(note)note.textContent=`Внесено ${fmt(invested[invested.length-1])} €, стоимость по ценам скана ${fmt(value[value.length-1])} €, разница ${fmt(value[value.length-1]-invested[invested.length-1])} €. Бумаги без цены в скане считаются по сумме покупки, как наличные, поэтому линии начинаются в одной точке.`}
+ const lg=document.getElementById("acct-legend");
+ if(lg&&dates.length>1){
+  const twr=arr=>{let f=1;for(let i=1;i<dates.length;i++){let flow=0;purch.forEach(x=>{if(x.date>dates[i-1]&&x.date<=dates[i])flow+=x.type==="sell"?-x.amount:x.amount});if(arr[i-1]>0)f*=Math.max((arr[i]-flow)/arr[i-1],0)}return(f-1)*100};
+  const years=Math.max((new Date(dates[dates.length-1])-new Date(dates[0]))/31557600000,0.01);
+  const ann=r=>years>=0.96?", "+fmt((Math.pow(1+r/100,1/years)-1)*100,1)+"% в год":"";
+  const qtyEnd={};purch.filter(x=>x.date<=dates[dates.length-1]).forEach(x=>{qtyEnd[x.ticker]=(qtyEnd[x.ticker]||0)+(x.type==="sell"?-x.shares:x.shares)});
+  const lastIdx=PH.dates.indexOf(dates[dates.length-1]);
+  const parts=Object.entries(qtyEnd).filter(([,q])=>q>0.000001).map(([tk,q])=>{
+   const sym=symMap[tk]||tk;let px=null;
+   if(PH.series[sym]){for(let j=lastIdx;j>=0;j--){if(PH.series[sym][j]){px=PH.series[sym][j];break}}}
+   let v=px?q*px:0;
+   if(!px)purch.filter(x=>x.ticker===tk&&x.date<=dates[dates.length-1]).forEach(x=>{v+=x.type==="sell"?-x.amount:x.amount});
+   return{tk,v}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const tot=parts.reduce((a,x)=>a+x.v,0)||1;
+  const wtxt=parts.map(x=>x.tk+" "+fmt(x.v/tot*100,0)+"%").join(" / ");
+  const rp=twr(value),rs=twr(spyVal);
+  lg.innerHTML=`<span><span class="sw" style="background:#4ade80"></span>Теперешний портфель (${esc(wtxt)}): <b class="${cls(rp)}">${rp>=0?"+":""}${fmt(rp,1)}%</b> за период${ann(rp)}</span>
+  <span><span class="sw" style="background:#8a97ad"></span>Если бы те же деньги в те же даты вложил в S&amp;P 500 (SXR8): <b class="${cls(rs)}">${rs>=0?"+":""}${fmt(rs,1)}%</b> за период${ann(rs)}</span>`}
+ if(note)note.textContent=`Период ${dates[0]} — ${dates[dates.length-1]}. Внесено ${fmt(invested[invested.length-1])} €, стоимость по ценам скана ${fmt(value[value.length-1])} €, разница ${fmt(value[value.length-1]-invested[invested.length-1])} €. Проценты выше посчитаны по датам и суммам покупок и продаж из твоего CSV: взносы частями не завышают результат. Доли портфеля — по стоимости позиций в конце периода, у каждого пользователя свои. Бумаги без цены в скане считаются по сумме покупки, как наличные.`}
 function drawPFChart(){
  const c=document.getElementById("pfch");if(!c)return;
  if(!PH&&D&&D.portfolioHistory)PH=D.portfolioHistory;
