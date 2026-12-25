@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Немецкий каждый день · практика с паузами</title>
+<style>
+  :root{--bg:#0f1419;--card:#1a222c;--text:#eef3f7;--muted:#9fb0bf;--accent:#2dd4bf;--accent2:#fb923c;--border:#2b3745}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:30px;margin:8px 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin:14px 0}
+  .greeting{border-color:var(--accent2);font-size:21px}
+  .theme{color:var(--accent);font-weight:700;font-size:22px}
+  button{font:inherit;border:0;border-radius:16px;cursor:pointer}
+  .big{width:100%;padding:24px 16px;font-size:26px;font-weight:800;background:var(--accent);color:#06231f;margin:10px 0}
+  .big:disabled{opacity:.55}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:12px 16px}
+  .ghost.on{border-color:var(--accent);color:var(--accent)}
+  .phrase{padding:12px 14px;border-radius:12px;margin:8px 0;background:rgba(255,255,255,.03)}
+  .phrase.active{outline:2px solid var(--accent);background:rgba(45,212,191,.10)}
+  .de{font-size:22px;font-weight:650}
+  .ru{color:var(--muted);font-size:17px}
+  .pause{color:var(--accent2);font-weight:700;min-height:28px}
+  .stage{min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:22px 16px}
+  .stage .de{font-size:30px;line-height:1.3}
+  .stage .ru{font-size:20px;margin-top:14px}
+  .progressWrap{height:12px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:10px 0}
+  .progressBar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .4s}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .controls .label{color:var(--muted);font-size:16px;margin-bottom:6px}
+  .seg{display:flex;gap:6px}.seg button{flex:1;padding:12px 6px;background:transparent;color:var(--text);border:1px solid var(--border)}
+  .seg button.on{border-color:var(--accent);color:var(--accent)}
+  .tomorrow{border-color:var(--accent2)}
+  label{display:block;margin:10px 0}
+  select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--border);background:transparent;color:var(--text);padding:9px 13px;border-radius:999px}
+  .chip.on{border-color:var(--accent);color:var(--accent)}
+  .small{color:var(--muted);font-size:16px}
+  audio{width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Немецкий каждый день</h1>
+  <p class="sub">Одна практика в день. Слушай фразу, в паузе повторяй вслух. Пауза длиннее фразы — ты успеешь.</p>
+
+  <div class="card greeting" id="greeting" hidden></div>
+
+  <div class="card">
+    <div class="small" id="dateLine"></div>
+    <div class="theme" id="themeTitle"></div>
+    <p class="small" id="durationLine"></p>
+    <div class="controls">
+      <div><div class="label">Паузы для повторения</div><div class="seg" id="pauseSeg">
+        <button data-pause="1" class="on">Обычные</button><button data-pause="1.6">Длиннее</button>
+      </div></div>
+      <div><div class="label">Скорость голоса</div><div class="seg" id="speedSeg">
+        <button data-speed="0.82">Медленно</button><button data-speed="0.92" class="on">Обычно</button>
+      </div></div>
+    </div>
+    <button class="big" id="playBtn">▶ Практика на сегодня</button>
+    <div class="row"><button class="ghost" id="stopBtn">Стоп</button></div>
+    <div id="stageWrap" hidden>
+      <div class="small" id="progressText"></div>
+      <div class="progressWrap"><div class="progressBar" id="progressBar"></div></div>
+      <div class="phrase stage" id="stage"></div>
+      <p class="pause" id="pauseLine"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="theme">Как тебе сегодняшняя практика?</div>
+    <div class="row" id="likeRow">
+      <button class="ghost" data-like="love">Очень понравилась</button>
+      <button class="ghost" data-like="ok">Нормально</button>
+      <button class="ghost" data-like="hard">Сложно</button>
+      <button class="ghost" data-like="easy">Легко</button>
+    </div>
+    <p class="small">Ответ запоминается и меняет следующие дни: сложные темы повторяются мягче, любимые приходят чаще.</p>
+  </div>
+
+  <div class="card">
+    <div class="theme">Приложение узнаёт тебя</div>
+    <label>Твой уровень
+      <select id="level">
+        <option value="start">Только начинаю</option>
+        <option value="some">Уже говорю немного</option>
+        <option value="free">Говорю свободно</option>
+      </select>
+    </label>
+    <p class="small">Любимые темы — нажимай, приложение будет давать их чаще:</p>
+    <div class="chips" id="topicChips"></div>
+    <label><input type="checkbox" id="creativity" checked> Я люблю креативность: неожиданные темы, юмор и фантазию</label>
+    <p class="small" id="known"></p>
+  </div>
+
+  <div class="card tomorrow"><div class="theme" id="tomorrowTitle"></div>
+  <p class="small">Загляни завтра утром — новая тема уже ждёт.</p></div>
+  <div class="card small">
+    Твои ответы и прогресс хранятся только в браузере этого устройства и никуда не отправляются.
+    Чтобы практика сама приходила каждый день сообщением, нужно расписание и твоё одобрение.
+  </div>
+</main>
+
+<script>
+const THEMES = {
+  holiday:{title:"Праздник и поздравления",creative:false,phrases:[
+    ["Frohe Weihnachten! Ich wünsche dir einen ruhigen Tag.","С Рождеством! Желаю тебе спокойного дня."],
+    ["Heute regnet es den ganzen Tag.","Сегодня весь день идёт дождь."],
+    ["Die Straßen können glatt sein. Ich bleibe lieber zu Hause.","Дороги могут быть скользкими. Я лучше останусь дома."],
+    ["Ich mache mir einen heißen Tee und ruhe mich aus.","Я сделаю себе горячий чай и отдохну."],
+    ["Morgen wird das Wetter besser.","Завтра погода станет лучше."],
+    ["Morgen möchte ich in der Natur spazieren gehen.","Завтра я хочу погулять на природе."],
+    ["Ich lerne Deutsch, weil ich frei sprechen möchte.","Я учу немецкий, потому что хочу говорить свободно."],
+    ["Vielen Dank. Das hat mir sehr geholfen.","Большое спасибо. Это мне очень помогло."]]},
+  weather:{title:"Погода в Штраубинге",creative:false,phrases:[
+    ["Wie ist das Wetter heute?","Какая сегодня погода?"],
+    ["Es ist kalt, aber die Sonne scheint.","Холодно, но солнце светит."],
+    ["Ich nehme eine warme Jacke mit.","Я возьму тёплую куртку."],
+    ["Der Wind kommt von Westen.","Ветер дует с запада."],
+    ["Morgen soll es trocken bleiben.","Завтра должно быть сухо."],
+    ["Nach dem Regen riecht die Luft frisch.","После дождя воздух пахнет свежестью."]]},
+  walk:{title:"Прогулка на природе",creative:false,phrases:[
+    ["Ich gehe gern in der Natur spazieren.","Я люблю гулять на природе."],
+    ["Der Weg führt durch den Wald.","Дорога идёт через лес."],
+    ["Ich höre die Vögel singen.","Я слышу, как поют птицы."],
+    ["Die frische Luft tut mir gut.","Свежий воздух мне полезен."],
+    ["Wir gehen langsam und genießen die Ruhe.","Мы идём медленно и наслаждаемся тишиной."],
+    ["Am Fluss ist es besonders schön.","У реки особенно красиво."]]},
+  bike:{title:"Велосипед",creative:false,phrases:[
+    ["Ich fahre gern Fahrrad.","Я люблю ездить на велосипеде."],
+    ["Der Reifen braucht mehr Luft.","Шине нужно больше воздуха."],
+    ["Heute fahre ich eine kleine Runde.","Сегодня я проеду небольшой круг."],
+    ["Bergauf ist es anstrengend, bergab macht es Spaß.","В гору тяжело, с горы весело."],
+    ["Ich trage einen Helm, das ist sicherer.","Я ношу шлем, так безопаснее."],
+    ["Nach der Fahrt trinke ich viel Wasser.","После поездки я пью много воды."]]},
+  home:{title:"Дом и отопление",creative:false,phrases:[
+    ["Im Haus ist es warm und gemütlich.","В доме тепло и уютно."],
+    ["Der Ofen heizt das ganze Zimmer.","Печь греет всю комнату."],
+    ["Ich lege noch ein Stück Holz nach.","Я подкину ещё одно полено."],
+    ["Die Heizung läuft heute den ganzen Tag.","Отопление сегодня работает весь день."],
+    ["Ich lüfte kurz, dann ist die Luft wieder frisch.","Я коротко проветрю, и воздух снова свежий."],
+    ["Zu Hause fühle ich mich am wohlsten.","Дома я чувствую себя лучше всего."]]},
+  shopping:{title:"Покупки",creative:false,phrases:[
+    ["Ich brauche Brot, Milch und Käse.","Мне нужны хлеб, молоко и сыр."],
+    ["Wo finde ich das Gemüse?","Где я найду овощи?"],
+    ["Das ist mir zu teuer.","Это для меня слишком дорого."],
+    ["Haben Sie das auch in einer anderen Größe?","У вас это есть в другом размере?"],
+    ["Ich zahle mit Karte, bitte.","Я заплачу картой, пожалуйста."],
+    ["Vielen Dank, einen schönen Tag noch!","Большое спасибо, хорошего дня!"]]},
+  work:{title:"Работа и день",creative:false,phrases:[
+    ["Heute habe ich viel zu tun.","Сегодня у меня много дел."],
+    ["Ich fange früh an und mache eine Pause am Mittag.","Я начинаю рано и делаю паузу в обед."],
+    ["Kannst du mir bitte kurz helfen?","Можешь мне, пожалуйста, коротко помочь?"],
+    ["Das schaffen wir zusammen.","Мы справимся с этим вместе."],
+    ["Nach der Arbeit bin ich müde, aber zufrieden.","После работы я уставший, но довольный."],
+    ["Morgen ist ein neuer Tag.","Завтра новый день."]]},
+  health:{title:"Здоровье и самочувствие",creative:false,phrases:[
+    ["Mir geht es heute gut.","Мне сегодня хорошо."],
+    ["Ich schlafe genug und esse gesund.","Я достаточно сплю и ем здоровую еду."],
+    ["Bewegung an der frischen Luft ist die beste Medizin.","Движение на свежем воздухе — лучшее лекарство."],
+    ["Ich trinke genug Wasser am Tag.","Я пью достаточно воды в день."],
+    ["Wenn ich krank bin, ruhe ich mich aus.","Когда я болею, я отдыхаю."],
+    ["Gesundheit ist wichtiger als Geld.","Здоровье важнее денег."]]},
+  nature:{title:"Природа и времена года",creative:false,phrases:[
+    ["Im Frühling blühen die Bäume.","Весной цветут деревья."],
+    ["Im Sommer ist es lange hell.","Летом долго светло."],
+    ["Im Herbst fallen die Blätter.","Осенью падают листья."],
+    ["Im Winter liegt Schnee auf den Feldern.","Зимой на полях лежит снег."],
+    ["Jede Jahreszeit hat etwas Schönes.","В каждом времени года есть что-то красивое."],
+    ["Ich beobachte gern die Wolken.","Я люблю наблюдать за облаками."]]},
+  creativeCat:{title:"Креативно: если бы кот умел говорить",creative:true,phrases:[
+    ["Wenn meine Katze sprechen könnte, würde sie viel erzählen.","Если бы мой кот умел говорить, он бы много рассказал."],
+    ["Sie würde sagen: Ich habe Hunger, aber zuerst schlafe ich.","Он бы сказал: я голоден, но сначала я посплю."],
+    ["Die Katze kennt jeden Winkel im Haus.","Кот знает каждый угол в доме."],
+    ["Manchmal schaut sie mich an wie ein kleiner Professor.","Иногда он смотрит на меня как маленький профессор."],
+    ["Ein Tier im Haus macht das Leben wärmer.","Животное в доме делает жизнь теплее."],
+    ["Vielleicht versteht die Katze mehr, als wir denken.","Может быть, кот понимает больше, чем мы думаем."]]},
+  creativeHouse:{title:"Креативно: дом как корабль",creative:true,phrases:[
+    ["Mein Haus ist wie ein Schiff im Winter.","Мой дом как корабль зимой."],
+    ["Draußen ist es kalt, drinnen ist es warm.","Снаружи холодно, внутри тепло."],
+    ["Der Ofen ist mein kleiner Motor.","Печь — мой маленький мотор."],
+    ["Ich bin der Kapitän und mache Tee für die Mannschaft.","Я капитан и делаю чай для команды."],
+    ["Morgen segeln wir in einen sonnigen Tag.","Завтра мы поплывём в солнечный день."],
+    ["Jeder Tag ist eine kleine Reise.","Каждый день — маленькое путешествие."]]},
+  creativeFuture:{title:"Креативно: письмо себе через год",creative:true,phrases:[
+    ["In einem Jahr spreche ich besser Deutsch.","Через год я говорю по-немецки лучше."],
+    ["Ich übe jeden Tag ein bisschen, das reicht.","Я занимаюсь каждый день понемногу, этого достаточно."],
+    ["Kleine Schritte bringen mich weit.","Маленькие шаги ведут меня далеко."],
+    ["Ich habe keine Angst vor Fehlern.","Я не боюсь ошибок."],
+    ["Jeder Fehler ist ein Lehrer.","Каждая ошибка — учитель."],
+    ["Ich bin stolz auf jeden Fortschritt.","Я горжусь каждым прогрессом."]]}
+};
+const HOLIDAYS = {
+  "12-25":"Frohe Weihnachten, Andrey! С Рождеством!",
+  "12-26":"Frohen zweiten Weihnachtstag! Хорошего второго дня Рождества!",
+  "12-31":"Guten Rutsch ins neue Jahr! Хорошего перехода в новый год!",
+  "01-01":"Frohes neues Jahr! С Новым годом!",
+  "01-06":"Heute ist Heilige Drei Könige, ein Feiertag in Bayern. Сегодня Богоявление, праздник в Баварии.",
+  "05-01":"Schönen ersten Mai! Хорошего Первомая!",
+  "08-15":"Heute ist Mariä Himmelfahrt, ein Feiertag in Bayern. Сегодня Успение, праздник в Баварии.",
+  "10-03":"Heute ist der Tag der Deutschen Einheit. Сегодня День германского единства.",
+  "11-01":"Heute ist Allerheiligen, ein stiller Feiertag. Сегодня День всех святых, тихий праздник."
+};
+const $ = id => document.getElementById(id);
+const store = {
+  get(){ try{return JSON.parse(localStorage.getItem("dgp_profile"))||{}}catch(e){return{}} },
+  set(p){ localStorage.setItem("dgp_profile", JSON.stringify(p)); }
+};
+let profile = Object.assign({level:"some",topics:[],creativity:true,likes:{},done:{}}, store.get());
+let pauseFactor = 1, speechRate = 0.92, playing = false;
+
+function todayKey(d=new Date()){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function pickTheme(offset=0){
+  const now = new Date(); now.setDate(now.getDate()+offset);
+  const md = String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  if (HOLIDAYS[md]) return {key:"holiday"};
+  const day = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  const creative = Object.keys(THEMES).filter(k=>THEMES[k].creative);
+  if (profile.creativity && day % 3 === 0)
+    return {key:creative[day % creative.length]};
+  const base = ["weather","walk","bike","home","shopping","work","health","nature"];
+  const pool = base.concat(profile.topics.filter(t=>base.includes(t)));
+  return {key:pool[day % pool.length]};
+}
+const picked = pickTheme();
+const theme = THEMES[picked.key];
+
+$("dateLine").textContent = new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("themeTitle").textContent = theme.title;
+const md = String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0");
+if (HOLIDAYS[md]){ $("greeting").hidden=false; $("greeting").textContent = "🎄 " + HOLIDAYS[md]; }
+
+$("durationLine").textContent = theme.phrases.length + " фраз · примерно 3 минуты · фразы появятся по одной во время практики";
+$("tomorrowTitle").textContent = "Завтра: " + THEMES[pickTheme(1).key].title;
+
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function speak(text){
+  return new Promise(res=>{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE"; u.rate = speechRate;
+    const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith("de"));
+    if (v) u.voice = v;
+    u.onend = res; u.onerror = res;
+    speechSynthesis.speak(u);
+  });
+}
+$("playBtn").onclick = async () => {
+  if (playing) return; playing = true;
+  $("playBtn").disabled = true; $("stageWrap").hidden = false;
+  for (let i=0;i<theme.phrases.length && playing;i++){
+    $("progressText").textContent = "Фраза " + (i+1) + " из " + theme.phrases.length;
+    $("progressBar").style.width = ((i+1)/theme.phrases.length*100) + "%";
+    $("stage").innerHTML = `<div class="de">${theme.phrases[i][0]}</div><div class="ru">${theme.phrases[i][1]}</div>`;
+    $("stage").scrollIntoView({behavior:"smooth",block:"center"});
+    const text = theme.phrases[i][0];
+    const est = Math.max(2600, text.split(/\s+/).length * 520);
+    for (let rep=0; rep<2 && playing; rep++){
+      $("pauseLine").textContent = "Слушай…";
+      const t0 = Date.now(); await speak(text);
+      const spoken = Math.max(Date.now()-t0, est);
+      const pause = Math.round(spoken * 1.15 * pauseFactor);
+      $("pauseLine").textContent = "Твоя очередь: повтори вслух…";
+      await sleep(pause);
+    }
+  }
+  $("pauseLine").textContent = playing ? "Готово. Теперь скажи все фразы сам, без подсказки." : "";
+  profile.done[todayKey()] = picked.key; store.set(profile); renderKnown();
+  playing = false; $("playBtn").disabled = false;
+};
+$("stopBtn").onclick = () => { playing=false; speechSynthesis.cancel(); $("playBtn").disabled=false; };
+document.querySelectorAll("#pauseSeg button").forEach(b=>b.onclick=()=>{
+  pauseFactor=parseFloat(b.dataset.pause);
+  document.querySelectorAll("#pauseSeg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+document.querySelectorAll("#speedSeg button").forEach(b=>b.onclick=()=>{
+  speechRate=parseFloat(b.dataset.speed);
+  document.querySelectorAll("#speedSeg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+document.querySelectorAll("#likeRow button").forEach(b=>{
+  b.onclick = () => {
+    profile.likes[todayKey()] = b.dataset.like; store.set(profile);
+    document.querySelectorAll("#likeRow button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); renderKnown();
+  };
+});
+$("level").value = profile.level;
+$("level").onchange = e => { profile.level=e.target.value; store.set(profile); renderKnown(); };
+$("creativity").checked = !!profile.creativity;
+$("creativity").onchange = e => { profile.creativity=e.target.checked; store.set(profile); renderKnown(); };
+
+const TOPIC_NAMES = {weather:"Погода",walk:"Прогулки",bike:"Велосипед",home:"Дом",shopping:"Покупки",work:"Работа",health:"Здоровье",nature:"Природа"};
+$("topicChips").innerHTML = Object.entries(TOPIC_NAMES).map(([k,v])=>
+  `<button class="chip ${profile.topics.includes(k)?"on":""}" data-t="${k}">${v}</button>`).join("");
+document.querySelectorAll("#topicChips .chip").forEach(c=>{
+  c.onclick = () => {
+    const t = c.dataset.t;
+    profile.topics = profile.topics.includes(t) ? profile.topics.filter(x=>x!==t) : profile.topics.concat(t);
+    c.classList.toggle("on"); store.set(profile); renderKnown();
+  };
+});
+function renderKnown(){
+  const done = Object.keys(profile.done).length;
+  const likes = Object.values(profile.likes).filter(x=>x==="love").length;
+  $("known").textContent =
+    "Что приложение о тебе знает: уровень — " +
+    ({start:"только начинаешь",some:"говоришь немного",free:"говоришь свободно"}[profile.level]) +
+    "; любимые темы — " + (profile.topics.map(t=>TOPIC_NAMES[t]).join(", ") || "пока не выбраны") +
+    "; креативность — " + (profile.creativity ? "любишь, даю больше неожиданных тем" : "выключена") +
+    "; практик пройдено — " + done + "; очень понравилось — " + likes + ".";
+}
+renderKnown();
+</script>
+</body>
+</html>
