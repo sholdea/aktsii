@@ -701,6 +701,22 @@ function toggleFavorite(kind,title){
 function toggleFavDeal(idx){toggleFavorite('deal',deals[idx].title);}
 function toggleFavAuc(i){toggleFavorite('auc',auctions[i].title);}
 function comps(d){if(d.real)return{n:d.compsN,conf:d.conf};const n=8+(d.title.length*7)%31;const conf=n>=25?'высокая':n>=15?'средняя':'низкая';return{n,conf};}
+// ML-классификатор мусора (курсы Microsoft: классификация, наивный Байес по токенам).
+// Сид-примеры и офлайн-модель: ml_price_model.py. Здесь лёгкое зеркало для карточки:
+// риск, что лот — коробка, дефект, запчасти или аксессуар вместо товара.
+const JUNK_SIGNALS=[[/nur\s+(karton|verpackung|box)|leere?\s+(box|verpackung)|originalverpackung\s+leer|только\s+коробка/i,65,'похоже, только коробка'],
+[/defekt|bastler|ersatzteil|на запчасти|не работает/i,35,'дефект или запчасти'],
+[/hülle|schutzhülle|case für|чехол/i,30,'аксессуар, не сам товар'],
+[/ladekabel|netzteil ersatz|кабель|зарядное отдельно/i,20,'только кабель или зарядное'],
+[/ohne\s+(akku|ladegerät|konsole|gerät)|без батареи|без зарядного/i,15,'неполный комплект'],
+[/nur\s+(anleitung|dock|station|linke|rechte)|только инструкция/i,35,'только часть комплекта']];
+function mlJunk(d){let score=d.cond==='defect'?35:d.cond==='parts'?45:0;const reasons=[];
+ if(d.cond==='defect')reasons.push('состояние: есть дефекты');
+ if(d.cond==='parts')reasons.push('состояние: на запчасти');
+ for(const[re,w,why]of JUNK_SIGNALS){if(re.test(d.title+' '+(d.risk||''))){score+=w;if(!reasons.includes(why))reasons.push(why);}}
+ score=Math.min(97,score);
+ const label=score>=60?'высокий':score>=30?'средний':'низкий';
+ return{score,label,reasons};}
 function spark(d){const pts=[];let v=d.market*0.92;for(let i=0;i<12;i++){v*=1+(((d.title.charCodeAt(i%d.title.length)+i*13)%9)-4)/100;pts.push(v);}const mn=Math.min(...pts),mx=Math.max(...pts);const xy=pts.map((y,i)=>`${i*7},${22-(y-mn)/(mx-mn||1)*20}`).join(' ');return `<svg class="spark" width="80" height="24" viewBox="0 0 80 24" aria-label="История рыночной цены за 90 дней"><polyline points="${xy}" fill="none" stroke="#2dd4bf" stroke-width="2"/></svg>`;}
 function netCalc(d,shipIn=6,feePct=5,pack=2,taxPct=0){const fee=d.market*feePct/100;const tax=Math.max(0,(d.market-d.price-shipIn-fee-pack))*taxPct/100;const net=d.market-d.price-shipIn-fee-pack-tax;return{net,fee,tax,roi:Math.round(net/d.price*100)};}
 function sellerKey(d){return d.platform+' · '+d.rating+'% · '+d.sales;}
@@ -851,7 +867,7 @@ function render(){
 <div class="meta">${d.cat} · ${d.platform} · ${d.real?'собрано вручную 24.12.2026':d.mins+' мин назад'} · ${d.ship?(d.real?(d.shipCost===0?'доставка бесплатная':d.shipCost?'доставка '+String(d.shipCost).replace('.',',')+' €':'доставка есть, цену уточнить в объявлении'):'доставка есть'):'только самовывоз'}</div>
 <div class="seller">Продавец: ${String(d.rating).replace('.',',')}% положительных · ${d.sales?d.sales.toLocaleString('de-DE')+' продаж':'продажи не видны в поиске'}${d.real?'':' (демо)'}</div>
 <div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div></div>
- <div class="deal-extra"><div class="conf">📊 Рынок ${eur(d.market)} ${d.real?'оценка по <b>'+c.n+' похожим активным объявлениям</b>, не завершённые продажи':'по <b>'+c.n+' завершённым продажам</b>'} · уверенность <b>${c.conf}</b>${spark(d)} <span class="seller">линия — рыночная цена за 90 дней (демо)</span></div>
+ <div class="deal-extra"><div class="conf">🤖 ML-риск мусора: <b>${mlJunk(d).label} (${mlJunk(d).score}%)</b>${mlJunk(d).reasons.length?' · '+mlJunk(d).reasons.join(', '):' · признаков коробки/дефекта/аксессуара нет'}</div><div class="conf">📊 Рынок ${eur(d.market)} ${d.real?'оценка по <b>'+c.n+' похожим активным объявлениям</b>, не завершённые продажи':'по <b>'+c.n+' завершённым продажам</b>'} · уверенность <b>${c.conf}</b>${spark(d)} <span class="seller">линия — рыночная цена за 90 дней (демо)</span></div>
 <div class="net">💶 Чистыми после расходов около +${eur(Math.round(nc.net))} <small>· возврат ${nc.roi}% на вложенное</small></div>
 <details class="calcbox"><summary>Калькулятор чистой прибыли</summary>
 <div class="calcgrid">
