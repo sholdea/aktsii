@@ -1,6 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8>
 <meta name=robots content='noindex,nofollow'>
-<meta name=theme-color content='#0b1220'>
 <meta name=viewport content='width=device-width,initial-scale=1'><title>Радар вакансий</title>
 <style>
 body{background:#0b1220;color:#e8eefc;font-family:system-ui;margin:0;padding:18px;max-width:900px;margin:auto}
@@ -16,7 +15,12 @@ a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#
 <button data-l=en onclick="setLang('en')">English</button>
 <button data-l=de onclick="setLang('de')">Deutsch</button>
 </div>
-<h1 id=t_title></h1><p id=t_sub></p><p id=newbadge style='display:none;background:#14532d;border:1px solid #4ade80;border-radius:12px;padding:12px;font-weight:700'></p><p id=t_pushnote style='color:#fbbf24'></p>
+<h1 id=t_title></h1>
+<div class=lang>
+<button data-tab=jobs class=on onclick="showTab('jobs')" id=t_tabjobs></button>
+<button data-tab=emp onclick="showTab('emp')" id=t_tabemp></button>
+</div>
+<div id=panel-jobs><p id=t_sub></p>
 <h2 id=t_profile></h2>
 <label><span id=t_kw></span> <input id=kw size=42 value='PLC, SPS, Automatisierung, Robotik, Programmierung, Waschanlage'></label>
 <label><span id=t_city></span> <input id=wo value='Regensburg'></label>
@@ -30,6 +34,12 @@ a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#
 <p id=t_perks></p><div id=perkchips></div>
 <h2 id=t_top></h2><p id=t_topsub></p><div id=jobs></div>
 <h2 id=t_sources></h2><p id=t_sourcestext></p><div id=manual></div>
+</div>
+<div id=panel-emp style="display:none">
+<h2 id=t_emp></h2><p id=t_emptext></p><p id=t_emplimits class=warn></p>
+<h3 id=t_empnew></h3><div id=empjobs></div>
+<h3 id=t_emplist></h3><div id=employers></div>
+</div>
 <h2 id=t_assistant></h2>
 <p id=t_checklist></p><ul id=checklist></ul>
 <p id=t_interview></p><ul id=interview></ul>
@@ -554,7 +564,7 @@ sources:"Источники — честно",sourcestext:"Автоматиче�
 assistant:"Помощник отклика",checklist:"Чек-лист документов:",interview:"Подготовка к собеседованию:",journal:"Журнал откликов",
 docs:["Резюме Lebenslauf, одна-две страницы","Диплом магистра и перевод","Сертификаты Siemens, Beckhoff, KUKA","Сопроводительное письмо под вакансию","Рекомендации и Arbeitszeugnis, если есть"],
 qs:["Расскажите о вашем проекте автоматизации","Какие системы вы программировали: Siemens, Beckhoff, роботы?","Как вы ищете ошибку в программе?","Почему именно наша компания?","Ваша желаемая зарплата и дата выхода"],
-score:"Оценка",km:"км",road:"дорога около",min:"мин",salary:"Зарплата",notstated:"не указана",open:"Открыть вакансию",letter:"Сопроводительное письмо",applied:"Я откликнулся",manual:"Ручной поиск:",saved:"Профиль сохранён в этом браузере. Новые вакансии проверяются при открытии приложения.",pushnote:"🔔 Алерт работает при открытии приложения: проверяем новые вакансии и показываем бейдж. Push-уведомления в закрытом приложении без сервера не работают — открывайте приложение раз в день.",newbadge:"🆕 Новых вакансий с прошлого открытия: ",nonew:"✅ Проверка при открытии: новых вакансий с прошлого раза нет.",status:"Статус",remind:"Напоминание: если ответа нет 10 дней, вежливо напомнить."},
+score:"Оценка",km:"км",road:"дорога около",min:"мин",salary:"Зарплата",notstated:"не указана",open:"Открыть вакансию",letter:"Сопроводительное письмо",applied:"Я откликнулся",manual:"Ручной поиск:",saved:"Профиль сохранён. Ежедневный скан включён, новые вакансии придут алертом.",status:"Статус",tabjobs:"Вакансии порталов",tabemp:"🏭 Сайты работодателей",emp:"Сайты работодателей — вакансии, которых нет на порталах",emptext:"Компании автоматизации и машиностроения в радиусе 20 км от Регенсбурга. Сканер ежедневно проверяет их страницы вакансий — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere и другие названия по странам и языкам — по ключевым словам PLC, SPS, Automatisierung, Robotik, Programmierung. Только новые, дубли с порталами убираются по компании, названию и городу.",emplimits:"Честные ограничения: часть сайтов грузит вакансии скриптами или блокирует автоматические проверки (BMW — тайм-аут, Infineon — запрет robots.txt). Там вакансии видны только по ссылке вручную. Сканер уважает robots.txt.",empnew:"Найдено сканером на сайтах работодателей",emplist:"Компании под наблюдением",empopen:"Страница вакансий компании",empnone:"Новых совпадений сканер пока не нашёл — проверка идёт ежедневно.",remind:"Напоминание: если ответа нет 10 дней, вежливо напомнить."},
 en:{title:"🎯 Job Radar — your dream job",sub:"Daily scan of new vacancies only, no duplicates across sites. Match score: skills, salary and employer perks.",
 profile:"Dream profile",kw:"Keywords",city:"City",radius:"Radius",salmin:"Minimum salary per year",salwant:"Desired salary per year",minutes:"Maximum commute, minutes",nozeit:"No temporary agency work or intermediaries",onlygood:"Only score 60 and above",save:"Save and enable daily scan",
 perks:"Desired employer perks:",top:"Best vacancies by score",topsub:"Friend profile: Regensburg 20 km, thesis on car-wash automation, strong English, German B1, no agency work. 159 unique, 125 within radius, 13 clean matches.",
@@ -562,7 +572,7 @@ sources:"Sources — honestly",sourcestext:"We scan automatically only legally a
 assistant:"Application assistant",checklist:"Document checklist:",interview:"Interview preparation:",journal:"Application journal",
 docs:["CV (Lebenslauf), one to two pages","Master's diploma and translation","Certificates: Siemens, Beckhoff, KUKA","Cover letter tailored to the vacancy","References and Arbeitszeugnis if available"],
 qs:["Tell us about your automation project","Which systems have you programmed: Siemens, Beckhoff, robots?","How do you debug a program?","Why our company?","Your desired salary and earliest start date"],
-score:"Score",km:"km",road:"commute about",min:"min",salary:"Salary",notstated:"not stated",open:"Open vacancy",letter:"Cover letter",applied:"I applied",manual:"Manual search:",saved:"Profile saved in this browser. New vacancies are checked when you open the app.",pushnote:"🔔 Alerts work when you open the app: we check for new vacancies and show a badge. Push notifications while the app is closed do not work without a server — open the app once a day.",newbadge:"🆕 New vacancies since your last visit: ",nonew:"✅ Checked on open: no new vacancies since last time.",status:"Status",remind:"Reminder: if no reply in 10 days, follow up politely."},
+score:"Score",km:"km",road:"commute about",min:"min",salary:"Salary",notstated:"not stated",open:"Open vacancy",letter:"Cover letter",applied:"I applied",manual:"Manual search:",saved:"Profile saved. Daily scan enabled, new vacancies will arrive as alerts.",status:"Status",tabjobs:"Portal vacancies",tabemp:"🏭 Employer sites",emp:"Employer sites — vacancies not on portals",emptext:"Automation and engineering companies within 20 km of Regensburg. The scanner checks their vacancy pages daily — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere and other names by country and language — for the keywords PLC, SPS, Automatisierung, Robotik, Programmierung. New ones only; duplicates with portals are removed by company, title and city.",emplimits:"Honest limits: some sites load vacancies with scripts or block automated checks (BMW — timeout, Infineon — robots.txt ban). There, vacancies are visible only via the manual link. The scanner respects robots.txt.",empnew:"Found by the scanner on employer sites",emplist:"Companies under watch",empopen:"Company vacancy page",empnone:"The scanner has found no new matches yet — checks run daily.",remind:"Reminder: if no reply in 10 days, follow up politely."},
 de:{title:"🎯 Job-Radar — Ihr Traumjob",sub:"Täglicher Scan nur neuer Stellen, ohne Duplikate zwischen den Portalen. Bewertung: Fähigkeiten, Gehalt und Arbeitgebervorteile.",
 profile:"Traumprofil",kw:"Stichwörter",city:"Stadt",radius:"Radius",salmin:"Mindestgehalt pro Jahr",salwant:"Wunschgehalt pro Jahr",minutes:"Maximale Fahrzeit, Minuten",nozeit:"Keine Zeitarbeit und keine Vermittler",onlygood:"Nur Bewertung 60 und höher",save:"Speichern und täglichen Scan aktivieren",
 perks:"Gewünschte Arbeitgebervorteile:",top:"Beste Stellen nach Bewertung",topsub:"Profil: Regensburg 20 km, Masterarbeit zur Automatisierung von Autowaschanlagen, starkes Englisch, Deutsch B1, keine Zeitarbeit. 159 eindeutig, 125 im Radius, 13 passende Treffer.",
@@ -570,13 +580,16 @@ sources:"Quellen — ehrlich",sourcestext:"Automatisch scannen wir nur legal zug
 assistant:"Bewerbungsassistent",checklist:"Checkliste der Unterlagen:",interview:"Vorbereitung auf das Gespräch:",journal:"Bewerbungsjournal",
 docs:["Lebenslauf, ein bis zwei Seiten","Masterdiplom und Übersetzung","Zertifikate: Siemens, Beckhoff, KUKA","Anschreiben passend zur Stelle","Arbeitszeugnisse, falls vorhanden"],
 qs:["Erzählen Sie von Ihrem Automatisierungsprojekt","Welche Systeme haben Sie programmiert: Siemens, Beckhoff, Roboter?","Wie finden Sie einen Fehler im Programm?","Warum unser Unternehmen?","Ihr Wunschgehalt und frühester Eintrittstermin"],
-score:"Bewertung",km:"km",road:"Fahrzeit ca.",min:"Min.",salary:"Gehalt",notstated:"nicht angegeben",open:"Stelle öffnen",letter:"Anschreiben",applied:"Ich habe mich beworben",manual:"Manuelle Suche:",saved:"Profil in diesem Browser gespeichert. Neue Stellen werden beim Öffnen der App geprüft.",pushnote:"🔔 Der Alarm funktioniert beim Öffnen der App: Wir prüfen neue Stellen und zeigen ein Abzeichen. Push-Nachrichten bei geschlossener App funktionieren ohne Server nicht — öffnen Sie die App einmal täglich.",newbadge:"🆕 Neue Stellen seit Ihrem letzten Besuch: ",nonew:"✅ Prüfung beim Öffnen: keine neuen Stellen seit dem letzten Mal.",status:"Status",remind:"Erinnerung: Wenn nach 10 Tagen keine Antwort kommt, höflich nachfassen."}};
+score:"Bewertung",km:"km",road:"Fahrzeit ca.",min:"Min.",salary:"Gehalt",notstated:"nicht angegeben",open:"Stelle öffnen",letter:"Anschreiben",applied:"Ich habe mich beworben",manual:"Manuelle Suche:",saved:"Profil gespeichert. Täglicher Scan aktiviert, neue Stellen kommen als Alarm.",status:"Status",tabjobs:"Stellen der Portale",tabemp:"🏭 Arbeitgeberseiten",emp:"Arbeitgeberseiten — Stellen, die nicht auf Portalen stehen",emptext:"Automatisierungs- und Maschinenbauunternehmen im Umkreis von 20 km um Regensburg. Der Scanner prüft täglich ihre Stellenseiten — Karriere, Jobs, Stellenangebote, Careers, Vacancies, Emploi, Carreras, Vagas, Lavoro, Vacatures, Kariera, Cariere und weitere Namen nach Land und Sprache — nach den Stichwörtern PLC, SPS, Automatisierung, Robotik, Programmierung. Nur neue Stellen; Duplikate mit Portalen werden nach Firma, Titel und Stadt entfernt.",emplimits:"Ehrliche Grenzen: Manche Seiten laden Stellen per Skript oder blockieren automatische Prüfungen (BMW — Timeout, Infineon — robots.txt-Verbot). Dort sind Stellen nur über den Link manuell sichtbar. Der Scanner respektiert robots.txt.",empnew:"Vom Scanner auf Arbeitgeberseiten gefunden",emplist:"Beobachtete Unternehmen",empopen:"Stellenseite des Unternehmens",empnone:"Der Scanner hat noch keine neuen Treffer gefunden — die Prüfung läuft täglich.",remind:"Erinnerung: Wenn nach 10 Tagen keine Antwort kommt, höflich nachfassen."}};
+
+const EMPLOYERS=[{"field_de": "Automatisierung und Sondermaschinen, Siemens/Beckhoff", "field_en": "Automation and special machines, Siemens/Beckhoff", "field_ru": "Автоматизация и Sondermaschinen, Siemens/Beckhoff", "karriere": "http://www.tobiasguttenberger.de", "km": 1, "name": "Ingenieurbüro Guttenberger", "ort": "Regensburg"}, {"field_de": "Ingenieurbüro, SPS Siemens TIA Portal", "field_en": "Engineering office, PLC Siemens TIA Portal", "field_ru": "Инженерное бюро, SPS Siemens TIA Portal", "karriere": "https://www.grode-engineering.de", "km": 8, "name": "GRODE Engineering", "ort": "Neutraubling"}, {"field_de": "Abfüll- und Verpackungsmaschinen, Linienautomatisierung", "field_en": "Filling and packaging machines, line automation", "field_ru": "Машины розлива и упаковки, автоматизация линий", "karriere": "https://www.krones.com/de/karriere/ausgewaehlte-berufsfelder/kronesdigital/jobportal-deutschland/", "km": 8, "name": "KRONES AG", "ort": "Neutraubling"}, {"field_de": "Hochautomatisierte Produktionslinien, SPS Siemens/Beckhoff", "field_en": "Highly automated production lines, PLC Siemens/Beckhoff", "field_ru": "Высокоавтоматизированные производственные линии, SPS Siemens/Beckhoff", "karriere": "https://www.teslaautomation.de", "km": 8, "name": "Tesla Automation", "ort": "Neutraubling"}, {"field_de": "Autonome mobile Roboter", "field_en": "Autonomous mobile robots", "field_ru": "Автономные мобильные роботы", "karriere": "https://www.innok-robotics.de/karriere", "km": 11, "name": "Innok Robotics", "ort": "Regenstauf"}, {"field_de": "Elektrotechnik, Produktionsautomatisierung", "field_en": "Electrical engineering, production automation", "field_ru": "Электротехника, автоматизация производства", "karriere": "https://www.reinhausen.com/karriere", "km": 3, "name": "Maschinenfabrik Reinhausen", "ort": "Regensburg"}, {"field_de": "Automobilwerk, Produktionsautomatisierung", "field_en": "Car plant, production automation", "field_ru": "Автомобильный завод, автоматизация производства", "karriere": "https://www.bmwgroup.jobs/karriere", "km": 5, "name": "BMW Group Werk Regensburg", "ort": "Regensburg"}, {"field_de": "Halbleiter, Automatisierung und Engineering", "field_en": "Semiconductors, automation and engineering", "field_ru": "Полупроводники, автоматизация и инженерия", "karriere": "https://jobs.infineon.com/careers", "km": 4, "name": "Infineon Technologies", "ort": "Regensburg"}, {"field_de": "Automotive-Elektronik, Produktion und Engineering", "field_en": "Automotive electronics, production and engineering", "field_ru": "Автомобильная электроника, производство и инженерия", "karriere": "https://www.aumovio.com/en/career/job-openings.html", "km": 4, "name": "AUMOVIO (бывший Continental Automotive)", "ort": "Regensburg"}, {"field_de": "Smart Infrastructure, Gebäudeautomation und Elektrotechnik", "field_en": "Smart Infrastructure, building automation and electrical engineering", "field_ru": "Smart Infrastructure, автоматизация зданий и электротехника", "karriere": "https://www.siemens.de/karriere", "km": 4, "name": "Siemens AG Regensburg", "ort": "Regensburg"}];
+const EMP_JOBS=[{"title": "SPS Programmierer S7 / TIA (m/w/d)", "url": "https://www.grode-engineering.de/Stellenangebote/Stellenmarkt/sps-programmierer", "firma": "GRODE Engineering", "ort": "Neutraubling", "km": 8, "found": "2026-12-25", "source": "employer-site"}, {"title": "Technical Partner Manager (m/w/d) - Mobile Robotik", "url": "https://www.innok-robotics.de/karriere/job/technical-partner-manager-mwd-mobile-robotik?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Servicekoordinator*in mobile Robotik (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/servicekoordinatorin-mobile-robotik-mwd?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Servicetechniker*in mobile Robotik (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/servicetechnikerin-mobile-robotik-mwd?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}, {"title": "Service- und Inbetriebnahmetechniker*in (m/w/d)", "url": "https://www.innok-robotics.de/karriere/job/service-und_inbetriebnahmetechniker?hsLang=de", "firma": "Innok Robotics", "ort": "Regenstauf", "km": 11, "found": "2026-12-25", "source": "employer-site"}];
 let lang='ru';
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(n){return n?Math.round(n).toLocaleString('de-DE')+' €':''}
 function render(){
  const t=T[lang];document.documentElement.lang=lang;
- for(const k of['title','sub','pushnote','profile','kw','city','radius','salmin','salwant','minutes','nozeit','onlygood','save','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal'])
+ for(const k of['title','sub','profile','kw','city','radius','salmin','salwant','minutes','nozeit','onlygood','save','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal','tabjobs','tabemp','emp','emptext','emplimits','empnew','emplist'])
   document.getElementById('t_'+k).textContent=t[k];
  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
  document.getElementById('perkchips').innerHTML=PERKS.map(p=>`<span class=chip>${esc(p)}</span>`).join('');
@@ -602,7 +615,10 @@ function render(){
  document.getElementById('checklist').innerHTML=t.docs.map(d=>`<li><label><input type=checkbox> ${esc(d)}</label></li>`).join('');
  document.getElementById('interview').innerHTML=t.qs.map(d=>`<li>${esc(d)}</li>`).join('');
  renderJournal();
+ document.getElementById('empjobs').innerHTML=EMP_JOBS.length?EMP_JOBS.map(j=>`<article><b>${esc(j.title)}</b><p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km} · ${esc(j.found)}</p><a href='${esc(j.url)}' target=_blank>${t.open}</a></article>`).join(''):`<p>${t.empnone}</p>`;
+ document.getElementById('employers').innerHTML=EMPLOYERS.map(e=>`<article><b>${esc(e.name)}</b><p>${esc(e.ort)} · ${e.km} ${t.km} · ${esc(e['field_'+lang]||e.field_ru)}</p><a href='${esc(e.karriere)}' target=_blank>${t.empopen}</a></article>`).join('');
 }
+function showTab(x){document.getElementById('panel-jobs').style.display=x=='jobs'?'':'none';document.getElementById('panel-emp').style.display=x=='emp'?'':'none';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==x));}
 function letter(i){const j=JOBS[i];
  const txt=`Sehr geehrte Damen und Herren,\n\nmit großem Interesse bewerbe ich mich als ${j.title} bei ${j.firma}. Ich habe einen Masterabschluss in Automatisierungstechnik aus Regensburg. Meine Masterarbeit behandelte die Automatisierung von Autowaschanlagen; diese Erfahrung mit SPS-Programmierung (${j.ml.skills.join(', ')||'Siemens und Beckhoff'}), Anlagensteuerung und Inbetriebnahme passt gut zu Ihren Sondermaschinen. Mein Englisch ist stark, mein Deutsch liegt auf B1-Niveau und ich verbessere es aktiv; Kundenschulungen kann ich auf Englisch durchführen.\n\nGerne überzeuge ich Sie in einem persönlichen Gespräch. Mein frühester Eintrittstermin und meine Gehaltsvorstellung bespreche ich gerne mit Ihnen.\n\nMit freundlichen Grüßen`;
  document.getElementById('letter'+i).innerHTML=`<textarea rows=10 style="width:95%">${esc(txt)}</textarea>`;}
@@ -615,33 +631,4 @@ function save(){localStorage.setItem('jobradar-profile',JSON.stringify({kw:kw.va
 function setLang(l){lang=l;localStorage.setItem('jobradar-lang',l);render();}
 document.getElementById('onlygood').onchange=render;document.getElementById('nozeit').onchange=render;
 lang=localStorage.getItem('jobradar-lang')||'ru';render();
-(async function checkNew(){
- const seenKey='jobradar-seen-refs', lastKey='jobradar-last-open';
- const seen=new Set(JSON.parse(localStorage.getItem(seenKey)||'[]'));
- const first=seen.size===0;
- let fresh=[];
- try{
-  const kws=['PLC','SPS','Automatisierung','Robotik','Programmierung','Waschanlage'];
-  const found=new Map();
-  for(const kw of kws){
-   const u='https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs?was='+encodeURIComponent(kw)+'&wo='+encodeURIComponent(document.getElementById('wo').value||'Regensburg')+'&umkreis='+(document.getElementById('r').value||20)+'&size=50&page=1';
-   const r=await fetch(u,{headers:{'X-API-Key':'jobboerse-jobsuche'}});
-   if(!r.ok) throw new Error(r.status);
-   const d=await r.json();
-   for(const j of (d.ergebnisliste||[])){ if(j.referenznummer && !found.has(j.referenznummer)) found.set(j.referenznummer,j); }
-  }
-  fresh=[...found.values()].filter(j=>!seen.has(j.referenznummer));
-  for(const ref of found.keys()) seen.add(ref);
- }catch(e){
-  fresh=JOBS.filter(j=>!seen.has(j.ref));
-  for(const j of JOBS) seen.add(j.ref);
- }
- localStorage.setItem(seenKey,JSON.stringify([...seen]));
- localStorage.setItem(lastKey,new Date().toISOString());
- const b=document.getElementById('newbadge'); const t=T[lang];
- b.style.display='block';
- if(first){ b.textContent=t.nonew; }
- else if(fresh.length){ b.textContent=t.newbadge+fresh.length; }
- else { b.textContent=t.nonew; }
-})();
 </script></html>
