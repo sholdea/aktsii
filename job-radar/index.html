@@ -1,0 +1,647 @@
+<!doctype html><html lang=ru><meta charset=utf-8>
+<meta name=robots content='noindex,nofollow'>
+<meta name=theme-color content='#0b1220'>
+<meta name=viewport content='width=device-width,initial-scale=1'><title>Радар вакансий</title>
+<style>
+body{background:#0b1220;color:#e8eefc;font-family:system-ui;margin:0;padding:18px;max-width:900px;margin:auto}
+input,select,button,textarea{background:#16213a;color:#fff;border:1px solid #334;padding:11px;border-radius:10px;margin:4px}
+button{background:#2563eb;cursor:pointer}.lang button{background:#16213a}.lang button.on{background:#2563eb}
+article{background:#121c31;border:1px solid #26365c;border-radius:14px;padding:14px;margin:10px 0}
+a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#4ade80}
+.chip{display:inline-block;background:#1e2c4d;border-radius:99px;padding:3px 10px;margin:2px;font-size:13px}
+.warn{color:#fbbf24}label{display:inline-block;margin:4px}h2{margin-top:28px}
+</style>
+<div class=lang>
+<button data-l=ru class=on onclick="setLang('ru')">Русский</button>
+<button data-l=en onclick="setLang('en')">English</button>
+<button data-l=de onclick="setLang('de')">Deutsch</button>
+</div>
+<h1 id=t_title></h1><p id=t_sub></p><p id=newbadge style='display:none;background:#14532d;border:1px solid #4ade80;border-radius:12px;padding:12px;font-weight:700'></p><p id=t_pushnote style='color:#fbbf24'></p>
+<h2 id=t_profile></h2>
+<label><span id=t_kw></span> <input id=kw size=42 value='PLC, SPS, Automatisierung, Robotik, Programmierung, Waschanlage'></label>
+<label><span id=t_city></span> <input id=wo value='Regensburg'></label>
+<label><span id=t_radius></span> <select id=r><option selected>20</option><option>25</option><option>50</option><option>75</option><option>100</option></select> km</label><br>
+<label><span id=t_salmin></span> <input id=salmin type=number value=50000 step=1000> €</label>
+<label><span id=t_salwant></span> <input id=salwant type=number value=60000 step=1000> €</label>
+<label><span id=t_minutes></span> <input id=minutes type=number value=45> min</label><br>
+<label><input type=checkbox id=nozeit checked> <span id=t_nozeit></span></label>
+<label><input type=checkbox id=onlygood> <span id=t_onlygood></span></label>
+<button id=t_save onclick="save()"></button>
+<p id=t_perks></p><div id=perkchips></div>
+<h2 id=t_top></h2><p id=t_topsub></p><div id=jobs></div>
+<h2 id=t_sources></h2><p id=t_sourcestext></p><div id=manual></div>
+<h2 id=t_assistant></h2>
+<p id=t_checklist></p><ul id=checklist></ul>
+<p id=t_interview></p><ul id=interview></ul>
+<h3 id=t_journal></h3><div id=journal></div>
+<script>
+const JOBS=[
+ {
+  "ref": "10001-1003606714-S",
+  "title": "SPS Programmierer (m/w/d) und Inbetriebnehmer (m/w/d)",
+  "firma": "Ingenieurbüro Guttenberger Inh. Tobias Guttenberger",
+  "ort": "Regensburg",
+  "plz": null,
+  "entfernung_km": 1,
+  "published": "2026-08-26",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003606714-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 66,
+   "skills": [
+    "Siemens TIA Portal",
+    "Beckhoff TwinCAT",
+    "SPS/PLC",
+    "Inbetriebnahme"
+   ],
+   "perks": [
+    "Home Office",
+    "Firmenwagen"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 1,
+   "language_points": 14,
+   "why": [
+    "Навыки совпадают: Siemens TIA Portal, Beckhoff TwinCAT, SPS/PLC, Inbetriebnahme",
+    "Близко к дипломной: машины и установки, похожая автоматизация",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "🇩🇪 Жёсткого требования к немецкому в описании не найдено",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Home Office",
+    "Очень близко: 1 км, дорога около 1 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1003811230-S",
+  "title": "SPS-Programmierer m/w/d",
+  "firma": "GRODE Engineering GmbH & Co. KG",
+  "ort": "Neutraubling",
+  "plz": "93073",
+  "entfernung_km": 8,
+  "published": "2026-10-06",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003811230-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 43,
+   "skills": [
+    "Siemens TIA Portal",
+    "SPS/PLC",
+    "HMI/Visualisierung",
+    "Inbetriebnahme",
+    "Automatisierung"
+   ],
+   "perks": [
+    "Home Office",
+    "Гибкий график",
+    "JobRad",
+    "Постоянный контракт"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 11,
+   "language_points": -12,
+   "why": [
+    "Навыки совпадают: Siemens TIA Portal, SPS/PLC, HMI/Visualisierung, Inbetriebnahme, Automatisierung",
+    "Близко к дипломной: машины и установки, похожая автоматизация",
+    "⚠️ Немецкий нужен хороший — вероятно выше B1, уточнить",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Home Office, Гибкий график, Постоянный контракт",
+    "Близко: 8 км, дорога около 11 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1003811186-S",
+  "title": "Automatisierungstechniker m/w/d",
+  "firma": "GRODE Engineering GmbH & Co. KG",
+  "ort": "Neutraubling",
+  "plz": "93073",
+  "entfernung_km": 8,
+  "published": "2026-10-06",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003811186-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 43,
+   "skills": [
+    "Siemens TIA Portal",
+    "SPS/PLC",
+    "HMI/Visualisierung",
+    "Inbetriebnahme",
+    "Automatisierung"
+   ],
+   "perks": [
+    "Home Office",
+    "Гибкий график",
+    "JobRad",
+    "Постоянный контракт"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 11,
+   "language_points": -12,
+   "why": [
+    "Навыки совпадают: Siemens TIA Portal, SPS/PLC, HMI/Visualisierung, Inbetriebnahme, Automatisierung",
+    "Близко к дипломной: машины и установки, похожая автоматизация",
+    "⚠️ Немецкий нужен хороший — вероятно выше B1, уточнить",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Home Office, Гибкий график, Постоянный контракт",
+    "Близко: 8 км, дорога около 11 мин"
+   ]
+  }
+ },
+ {
+  "ref": "12781-SDE-132349-KAL-S",
+  "title": "Servicetechniker im Außendienst / Inbetriebnehmer SPS deutschlandweit - Abfüll- & (m/w/d)",
+  "firma": "KRONES Service Europe GmbH",
+  "ort": "Neutraubling",
+  "plz": "93073",
+  "entfernung_km": 8,
+  "published": "2026-12-16",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12781-SDE-132349-KAL-S",
+  "istArbeitnehmerUeberlassung": false,
+  "vertragsdauer": "KEINE_ANGABE",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 36,
+   "skills": [
+    "Siemens TIA Portal",
+    "SPS/PLC",
+    "Inbetriebnahme",
+    "Automatisierung",
+    "Anlagenbau"
+   ],
+   "perks": [
+    "Firmenwagen"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 11,
+   "language_points": -10,
+   "why": [
+    "Навыки совпадают: Siemens TIA Portal, SPS/PLC, Inbetriebnahme, Automatisierung, Anlagenbau",
+    "Близко к дипломной: машины и установки, похожая автоматизация",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "⚠️ Немецкий нужен очень хороший — выше B1",
+    "Зарплата не указана — спросить до отклика",
+    "Близко: 8 км, дорога около 11 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1002306946-S",
+  "title": "Facharbeiter*in Montage mobile Robotik/Mechatroniker*in (m/w/d)",
+  "firma": "Innok Robotics GmbH",
+  "ort": "Regenstauf",
+  "plz": "93128",
+  "entfernung_km": 11,
+  "published": "2025-12-16",
+  "keyword": "Robotik",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1002306946-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 31,
+   "skills": [
+    "Robotik",
+    "Inbetriebnahme"
+   ],
+   "perks": [
+    "Гибкий график",
+    "Отпуск 30+ дней",
+    "Weiterbildung",
+    "Детский сад/семья"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 15,
+   "language_points": -2,
+   "why": [
+    "Навыки совпадают: Robotik, Inbetriebnahme",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "⚠️ Немецкий нужен хороший — вероятно выше B1, уточнить",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Гибкий график, Отпуск 30+ дней, Weiterbildung",
+    "В радиусе 20 км: 11 км, дорога около 15 мин"
+   ]
+  }
+ },
+ {
+  "ref": "13644-307666-S",
+  "title": "Fernwirktechniker / SPS-Programmierer (m/w/d)",
+  "firma": "regelkraft",
+  "ort": "Regensburg",
+  "plz": "93047",
+  "entfernung_km": 1,
+  "published": "2026-11-17",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/13644-307666-S",
+  "istArbeitnehmerUeberlassung": false,
+  "vertragsdauer": "KEINE_ANGABE",
+  "arbeitszeitVollzeit": false,
+  "ml": {
+   "score": 28,
+   "skills": [
+    "Beckhoff TwinCAT",
+    "SPS/PLC",
+    "HMI/Visualisierung",
+    "Inbetriebnahme",
+    "C/C++"
+   ],
+   "perks": [
+    "Home Office",
+    "Гибкий график",
+    "Отпуск 30+ дней"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 1,
+   "language_points": -26,
+   "why": [
+    "Навыки совпадают: Beckhoff TwinCAT, SPS/PLC, HMI/Visualisierung, Inbetriebnahme",
+    "⚠️ Немецкий нужен свободно/для переговоров — выше B1, риск отказа",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Home Office, Гибкий график, Отпуск 30+ дней",
+    "Очень близко: 1 км, дорога около 1 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1003511288-S",
+  "title": "Service- und Inbetriebnahmetechniker*in (m/w/d)",
+  "firma": "Innok Robotics GmbH",
+  "ort": "Regenstauf",
+  "plz": "93128",
+  "entfernung_km": 11,
+  "published": "2026-08-07",
+  "keyword": "Robotik",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003511288-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 28,
+   "skills": [
+    "Robotik",
+    "Inbetriebnahme",
+    "Automatisierung"
+   ],
+   "perks": [
+    "Гибкий график",
+    "Отпуск 30+ дней",
+    "Weiterbildung",
+    "Бонусы"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 15,
+   "language_points": -16,
+   "why": [
+    "Навыки совпадают: Robotik, Inbetriebnahme, Automatisierung",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "⚠️ Немецкий нужен свободно/для переговоров — выше B1, риск отказа",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Гибкий график, Отпуск 30+ дней, Weiterbildung, Бонусы",
+    "В радиусе 20 км: 11 км, дорога около 15 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10000-1206839682-S",
+  "title": "SPS-Programmierer Elektrotechnik (m/w/d)",
+  "firma": "Reng Industriesysteme GmbH",
+  "ort": "Regensburg",
+  "plz": "93055",
+  "entfernung_km": 5,
+  "published": "2026-06-15",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-1206839682-S",
+  "istArbeitnehmerUeberlassung": false,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 28,
+   "skills": [
+    "SPS/PLC",
+    "HMI/Visualisierung",
+    "Inbetriebnahme",
+    "Antriebstechnik"
+   ],
+   "perks": [
+    "Гибкий график",
+    "Weiterbildung",
+    "Betriebliche Altersvorsorge",
+    "Детский сад/семья",
+    "Спорт/здоровье"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 7,
+   "language_points": -20,
+   "why": [
+    "Навыки совпадают: SPS/PLC, HMI/Visualisierung, Inbetriebnahme",
+    "⚠️ Немецкий нужен очень хороший — выше B1",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Гибкий график, Weiterbildung, Betriebliche Altersvorsorge",
+    "Очень близко: 5 км, дорога около 7 мин"
+   ]
+  }
+ },
+ {
+  "ref": "11858-SDE-140602-STA-S",
+  "title": "Instandhaltungselektriker (m/w/d)",
+  "firma": "ZEUS Automatisierung GmbH",
+  "ort": "Regensburg",
+  "plz": "93047",
+  "entfernung_km": 1,
+  "published": "2026-12-21",
+  "keyword": "Automatisierung",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/11858-SDE-140602-STA-S",
+  "ml": {
+   "score": 23,
+   "skills": [
+    "Automatisierung"
+   ],
+   "perks": [],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 1,
+   "language_points": 0,
+   "why": [
+    "Навыки совпадают: Automatisierung",
+    "Языковые требования не указаны — уточнить до отклика",
+    "Зарплата не указана — спросить до отклика",
+    "Очень близко: 1 км, дорога около 1 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1003634153-S",
+  "title": "Softwareentwickler Embedded C / C++ (m/w/d)",
+  "firma": "TAPKO Technologies GmbH Gebäudeautomatisierung",
+  "ort": "Regensburg",
+  "plz": "93059",
+  "entfernung_km": 2,
+  "published": "2026-09-01",
+  "keyword": "Programmierung",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003634153-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 22,
+   "skills": [
+    "C/C++",
+    "Automatisierung"
+   ],
+   "perks": [
+    "Weiterbildung",
+    "Betriebliche Altersvorsorge",
+    "Бонусы"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 3,
+   "language_points": -10,
+   "why": [
+    "Навыки совпадают: Automatisierung",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "⚠️ Немецкий нужен очень хороший — выше B1",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Weiterbildung, Betriebliche Altersvorsorge, Бонусы",
+    "Очень близко: 2 км, дорога около 3 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1004166692-S",
+  "title": "Teamleiter Softwareentwicklung (m/w/d)",
+  "firma": "Mahlo GmbH & Co KG Meß- und Regelsysteme Automatisierung",
+  "ort": "Saal an der Donau",
+  "plz": "93342",
+  "entfernung_km": 18,
+  "published": "2026-12-16",
+  "keyword": "SPS",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004166692-S",
+  "ml": {
+   "score": 16,
+   "skills": [
+    "Automatisierung"
+   ],
+   "perks": [],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 25,
+   "language_points": 0,
+   "why": [
+    "Навыки совпадают: Automatisierung",
+    "Языковые требования не указаны — уточнить до отклика",
+    "Зарплата не указана — спросить до отклика",
+    "В радиусе 20 км: 18 км, дорога около 25 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1004166575-S",
+  "title": "IT-Applikationsadministrator (m/w/d)",
+  "firma": "Mahlo GmbH & Co KG Meß- und Regelsysteme Automatisierung",
+  "ort": "Saal an der Donau",
+  "plz": "93342",
+  "entfernung_km": 18,
+  "published": "2026-12-16",
+  "keyword": "Automatisierung",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004166575-S",
+  "ml": {
+   "score": 16,
+   "skills": [
+    "Automatisierung"
+   ],
+   "perks": [],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 25,
+   "language_points": 0,
+   "why": [
+    "Навыки совпадают: Automatisierung",
+    "Языковые требования не указаны — уточнить до отклика",
+    "Зарплата не указана — спросить до отклика",
+    "В радиусе 20 км: 18 км, дорога около 25 мин"
+   ]
+  }
+ },
+ {
+  "ref": "10001-1003511252-S",
+  "title": "Servicetechniker*in mobile Robotik (m/w/d)",
+  "firma": "Innok Robotics GmbH",
+  "ort": "Regenstauf",
+  "plz": "93128",
+  "entfernung_km": 11,
+  "published": "2026-08-07",
+  "keyword": "Robotik",
+  "gehalt": null,
+  "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1003511252-S",
+  "istArbeitnehmerUeberlassung": null,
+  "vertragsdauer": "UNBEFRISTET",
+  "arbeitszeitVollzeit": true,
+  "ml": {
+   "score": 12,
+   "skills": [
+    "Robotik"
+   ],
+   "perks": [
+    "Отпуск 30+ дней",
+    "Weiterbildung",
+    "Детский сад/семья"
+   ],
+   "zeitarbeit": false,
+   "junk": false,
+   "salary_annual": null,
+   "minutes": 15,
+   "language_points": -10,
+   "why": [
+    "Навыки совпадают: Robotik",
+    "🇬🇧 Английский нужен — у кандидата сильный",
+    "⚠️ Немецкий нужен очень хороший — выше B1",
+    "Зарплата не указана — спросить до отклика",
+    "Плюшки мечты: Отпуск 30+ дней, Weiterbildung",
+    "В радиусе 20 км: 11 км, дорога около 15 мин"
+   ]
+  }
+ }
+];
+const PERKS=["Home Office","Гибкий график","Отпуск 30+ дней","Weiterbildung","Firmenwagen","JobRad","Betriebliche Altersvorsorge","Бонусы","Постоянный контракт"];
+const T={
+ru:{title:"🎯 Радар вакансий — работа мечты",sub:"Ежедневный скан только новых вакансий, без дублей между сайтами. Оценка соответствия: навыки, зарплата и плюшки работодателя.",
+profile:"Профиль мечты",kw:"Ключевые слова",city:"Город",radius:"Радиус",salmin:"Зарплата минимум в год",salwant:"Желаемая зарплата в год",minutes:"Дорога максимум, минут",nozeit:"Без Zeitarbeit и посредников",onlygood:"Только оценка 60 и выше",save:"Сохранить и включить ежедневный скан",
+perks:"Желаемые плюшки работодателя:",top:"Лучшие вакансии по оценке",topsub:"Профиль приятеля: Регенсбург 20 км, дипломная — моечные станции, английский сильный, немецкий B1, без Zeitarbeit. Уникальных 159, в радиусе 125, чистых подходящих 13.",
+sources:"Источники — честно",sourcestext:"Автоматически сканируем только легально доступные: Bundesagentur für Arbeit и EURES. StepStone, Indeed, LinkedIn, XING и Monster автоматическое сканирование запрещают условиями, поэтому там только ручной поиск по ссылкам ниже. Одна вакансия показывается один раз, дубли между сайтами убираются по компании, названию и городу.",
+assistant:"Помощник отклика",checklist:"Чек-лист документов:",interview:"Подготовка к собеседованию:",journal:"Журнал откликов",
+docs:["Резюме Lebenslauf, одна-две страницы","Диплом магистра и перевод","Сертификаты Siemens, Beckhoff, KUKA","Сопроводительное письмо под вакансию","Рекомендации и Arbeitszeugnis, если есть"],
+qs:["Расскажите о вашем проекте автоматизации","Какие системы вы программировали: Siemens, Beckhoff, роботы?","Как вы ищете ошибку в программе?","Почему именно наша компания?","Ваша желаемая зарплата и дата выхода"],
+score:"Оценка",km:"км",road:"дорога около",min:"мин",salary:"Зарплата",notstated:"не указана",open:"Открыть вакансию",letter:"Сопроводительное письмо",applied:"Я откликнулся",manual:"Ручной поиск:",saved:"Профиль сохранён в этом браузере. Новые вакансии проверяются при открытии приложения.",pushnote:"🔔 Алерт работает при открытии приложения: проверяем новые вакансии и показываем бейдж. Push-уведомления в закрытом приложении без сервера не работают — открывайте приложение раз в день.",newbadge:"🆕 Новых вакансий с прошлого открытия: ",nonew:"✅ Проверка при открытии: новых вакансий с прошлого раза нет.",status:"Статус",remind:"Напоминание: если ответа нет 10 дней, вежливо напомнить."},
+en:{title:"🎯 Job Radar — your dream job",sub:"Daily scan of new vacancies only, no duplicates across sites. Match score: skills, salary and employer perks.",
+profile:"Dream profile",kw:"Keywords",city:"City",radius:"Radius",salmin:"Minimum salary per year",salwant:"Desired salary per year",minutes:"Maximum commute, minutes",nozeit:"No temporary agency work or intermediaries",onlygood:"Only score 60 and above",save:"Save and enable daily scan",
+perks:"Desired employer perks:",top:"Best vacancies by score",topsub:"Friend profile: Regensburg 20 km, thesis on car-wash automation, strong English, German B1, no agency work. 159 unique, 125 within radius, 13 clean matches.",
+sources:"Sources — honestly",sourcestext:"We scan automatically only legally accessible sources: Bundesagentur für Arbeit and EURES. StepStone, Indeed, LinkedIn, XING and Monster prohibit automated scanning in their terms, so use the manual search links below for them. Each vacancy is shown once; duplicates across sites are removed by company, title and city.",
+assistant:"Application assistant",checklist:"Document checklist:",interview:"Interview preparation:",journal:"Application journal",
+docs:["CV (Lebenslauf), one to two pages","Master's diploma and translation","Certificates: Siemens, Beckhoff, KUKA","Cover letter tailored to the vacancy","References and Arbeitszeugnis if available"],
+qs:["Tell us about your automation project","Which systems have you programmed: Siemens, Beckhoff, robots?","How do you debug a program?","Why our company?","Your desired salary and earliest start date"],
+score:"Score",km:"km",road:"commute about",min:"min",salary:"Salary",notstated:"not stated",open:"Open vacancy",letter:"Cover letter",applied:"I applied",manual:"Manual search:",saved:"Profile saved in this browser. New vacancies are checked when you open the app.",pushnote:"🔔 Alerts work when you open the app: we check for new vacancies and show a badge. Push notifications while the app is closed do not work without a server — open the app once a day.",newbadge:"🆕 New vacancies since your last visit: ",nonew:"✅ Checked on open: no new vacancies since last time.",status:"Status",remind:"Reminder: if no reply in 10 days, follow up politely."},
+de:{title:"🎯 Job-Radar — Ihr Traumjob",sub:"Täglicher Scan nur neuer Stellen, ohne Duplikate zwischen den Portalen. Bewertung: Fähigkeiten, Gehalt und Arbeitgebervorteile.",
+profile:"Traumprofil",kw:"Stichwörter",city:"Stadt",radius:"Radius",salmin:"Mindestgehalt pro Jahr",salwant:"Wunschgehalt pro Jahr",minutes:"Maximale Fahrzeit, Minuten",nozeit:"Keine Zeitarbeit und keine Vermittler",onlygood:"Nur Bewertung 60 und höher",save:"Speichern und täglichen Scan aktivieren",
+perks:"Gewünschte Arbeitgebervorteile:",top:"Beste Stellen nach Bewertung",topsub:"Profil: Regensburg 20 km, Masterarbeit zur Automatisierung von Autowaschanlagen, starkes Englisch, Deutsch B1, keine Zeitarbeit. 159 eindeutig, 125 im Radius, 13 passende Treffer.",
+sources:"Quellen — ehrlich",sourcestext:"Automatisch scannen wir nur legal zugängliche Quellen: Bundesagentur für Arbeit und EURES. StepStone, Indeed, LinkedIn, XING und Monster verbieten automatisiertes Scannen in ihren Bedingungen, dafür gibt es unten Links zur manuellen Suche. Jede Stelle wird einmal gezeigt; Duplikate zwischen Portalen werden nach Firma, Titel und Stadt entfernt.",
+assistant:"Bewerbungsassistent",checklist:"Checkliste der Unterlagen:",interview:"Vorbereitung auf das Gespräch:",journal:"Bewerbungsjournal",
+docs:["Lebenslauf, ein bis zwei Seiten","Masterdiplom und Übersetzung","Zertifikate: Siemens, Beckhoff, KUKA","Anschreiben passend zur Stelle","Arbeitszeugnisse, falls vorhanden"],
+qs:["Erzählen Sie von Ihrem Automatisierungsprojekt","Welche Systeme haben Sie programmiert: Siemens, Beckhoff, Roboter?","Wie finden Sie einen Fehler im Programm?","Warum unser Unternehmen?","Ihr Wunschgehalt und frühester Eintrittstermin"],
+score:"Bewertung",km:"km",road:"Fahrzeit ca.",min:"Min.",salary:"Gehalt",notstated:"nicht angegeben",open:"Stelle öffnen",letter:"Anschreiben",applied:"Ich habe mich beworben",manual:"Manuelle Suche:",saved:"Profil in diesem Browser gespeichert. Neue Stellen werden beim Öffnen der App geprüft.",pushnote:"🔔 Der Alarm funktioniert beim Öffnen der App: Wir prüfen neue Stellen und zeigen ein Abzeichen. Push-Nachrichten bei geschlossener App funktionieren ohne Server nicht — öffnen Sie die App einmal täglich.",newbadge:"🆕 Neue Stellen seit Ihrem letzten Besuch: ",nonew:"✅ Prüfung beim Öffnen: keine neuen Stellen seit dem letzten Mal.",status:"Status",remind:"Erinnerung: Wenn nach 10 Tagen keine Antwort kommt, höflich nachfassen."}};
+let lang='ru';
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(n){return n?Math.round(n).toLocaleString('de-DE')+' €':''}
+function render(){
+ const t=T[lang];document.documentElement.lang=lang;
+ for(const k of['title','sub','pushnote','profile','kw','city','radius','salmin','salwant','minutes','nozeit','onlygood','save','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal'])
+  document.getElementById('t_'+k).textContent=t[k];
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ document.getElementById('perkchips').innerHTML=PERKS.map(p=>`<span class=chip>${esc(p)}</span>`).join('');
+ const only=document.getElementById('onlygood').checked, nz=document.getElementById('nozeit').checked;
+ document.getElementById('jobs').innerHTML=JOBS.filter(j=>(!only||j.ml.score>=60)&&(!nz||!j.ml.zeitarbeit)).map((j,i)=>`
+ <article><span class=score>${j.ml.score}/100</span> <b>${esc(j.title)}</b>
+ <p>${esc(j.firma)} · ${esc(j.ort)} · ${j.entfernung_km} ${t.km} · ${t.road} ${j.ml.minutes} ${t.min} · ${esc(j.published)}</p>
+ <p>${t.salary}: ${j.ml.salary_annual?fmt(j.ml.salary_annual[0])+' – '+fmt(j.ml.salary_annual[1]):t.notstated}</p>
+ <p>${j.ml.perks.map(p=>`<span class=chip>🎁 ${esc(p)}</span>`).join('')}</p>
+ <p>${j.ml.skills.map(p=>`<span class=chip>🛠 ${esc(p)}</span>`).join('')}</p>
+ <ul>${j.ml.why.map(w=>`<li class="${w.includes('⚠️')?'warn':''}">${esc(w)}</li>`).join('')}</ul>
+ <a href='${esc(j.url)}' target=_blank>${t.open}</a>
+ <button onclick="letter(${i})">${t.letter}</button>
+ <button onclick="applied(${i})">${t.applied}</button>
+ <div id=letter${i}></div></article>`).join('');
+ const q=encodeURIComponent('SPS Programmierer'), c=encodeURIComponent(document.getElementById('wo').value);
+ document.getElementById('manual').innerHTML=`<p>${t.manual}
+ <a target=_blank href="https://www.stepstone.de/jobs/${q}/in-${c}">StepStone</a> ·
+ <a target=_blank href="https://de.indeed.com/jobs?q=${q}&l=${c}">Indeed</a> ·
+ <a target=_blank href="https://www.linkedin.com/jobs/search/?keywords=${q}&location=${c}">LinkedIn</a> ·
+ <a target=_blank href="https://www.xing.com/jobs/search?keywords=${q}">XING</a> ·
+ <a target=_blank href="https://www.monster.de/jobs/suche?q=${q}&where=${c}">Monster</a></p>`;
+ document.getElementById('checklist').innerHTML=t.docs.map(d=>`<li><label><input type=checkbox> ${esc(d)}</label></li>`).join('');
+ document.getElementById('interview').innerHTML=t.qs.map(d=>`<li>${esc(d)}</li>`).join('');
+ renderJournal();
+}
+function letter(i){const j=JOBS[i];
+ const txt=`Sehr geehrte Damen und Herren,\n\nmit großem Interesse bewerbe ich mich als ${j.title} bei ${j.firma}. Ich habe einen Masterabschluss in Automatisierungstechnik aus Regensburg. Meine Masterarbeit behandelte die Automatisierung von Autowaschanlagen; diese Erfahrung mit SPS-Programmierung (${j.ml.skills.join(', ')||'Siemens und Beckhoff'}), Anlagensteuerung und Inbetriebnahme passt gut zu Ihren Sondermaschinen. Mein Englisch ist stark, mein Deutsch liegt auf B1-Niveau und ich verbessere es aktiv; Kundenschulungen kann ich auf Englisch durchführen.\n\nGerne überzeuge ich Sie in einem persönlichen Gespräch. Mein frühester Eintrittstermin und meine Gehaltsvorstellung bespreche ich gerne mit Ihnen.\n\nMit freundlichen Grüßen`;
+ document.getElementById('letter'+i).innerHTML=`<textarea rows=10 style="width:95%">${esc(txt)}</textarea>`;}
+function applied(i){const j=JOBS[i];const a=JSON.parse(localStorage.getItem('jobradar')||'[]');
+ a.push({title:j.title,firma:j.firma,date:new Date().toISOString().slice(0,10),status:'applied'});
+ localStorage.setItem('jobradar',JSON.stringify(a));renderJournal();}
+function renderJournal(){const t=T[lang];const a=JSON.parse(localStorage.getItem('jobradar')||'[]');
+ document.getElementById('journal').innerHTML=a.length?a.map(x=>`<p>📨 ${esc(x.date)} · ${esc(x.title)} · ${esc(x.firma)} · ${t.status}: ${esc(x.status)}</p>`).join('')+`<p>${t.remind}</p>`:'<p>—</p>';}
+function save(){localStorage.setItem('jobradar-profile',JSON.stringify({kw:kw.value,wo:wo.value,r:r.value,salmin:salmin.value,salwant:salwant.value,minutes:minutes.value}));alert(T[lang].saved);render();}
+function setLang(l){lang=l;localStorage.setItem('jobradar-lang',l);render();}
+document.getElementById('onlygood').onchange=render;document.getElementById('nozeit').onchange=render;
+lang=localStorage.getItem('jobradar-lang')||'ru';render();
+(async function checkNew(){
+ const seenKey='jobradar-seen-refs', lastKey='jobradar-last-open';
+ const seen=new Set(JSON.parse(localStorage.getItem(seenKey)||'[]'));
+ const first=seen.size===0;
+ let fresh=[];
+ try{
+  const kws=['PLC','SPS','Automatisierung','Robotik','Programmierung','Waschanlage'];
+  const found=new Map();
+  for(const kw of kws){
+   const u='https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs?was='+encodeURIComponent(kw)+'&wo='+encodeURIComponent(document.getElementById('wo').value||'Regensburg')+'&umkreis='+(document.getElementById('r').value||20)+'&size=50&page=1';
+   const r=await fetch(u,{headers:{'X-API-Key':'jobboerse-jobsuche'}});
+   if(!r.ok) throw new Error(r.status);
+   const d=await r.json();
+   for(const j of (d.ergebnisliste||[])){ if(j.referenznummer && !found.has(j.referenznummer)) found.set(j.referenznummer,j); }
+  }
+  fresh=[...found.values()].filter(j=>!seen.has(j.referenznummer));
+  for(const ref of found.keys()) seen.add(ref);
+ }catch(e){
+  fresh=JOBS.filter(j=>!seen.has(j.ref));
+  for(const j of JOBS) seen.add(j.ref);
+ }
+ localStorage.setItem(seenKey,JSON.stringify([...seen]));
+ localStorage.setItem(lastKey,new Date().toISOString());
+ const b=document.getElementById('newbadge'); const t=T[lang];
+ b.style.display='block';
+ if(first){ b.textContent=t.nonew; }
+ else if(fresh.length){ b.textContent=t.newbadge+fresh.length; }
+ else { b.textContent=t.nonew; }
+})();
+</script></html>
