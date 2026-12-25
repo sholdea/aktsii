@@ -18,14 +18,14 @@ a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#
 <div class=lang><button data-tab=jobs class=on onclick="showTab('jobs')" id=t_tabjobs></button><button data-tab=emp onclick="showTab('emp')" id=t_tabemp></button><button data-tab=help onclick="showTab('help')" id=t_tabhelp></button></div>
 <div id=panel-jobs><p id=t_sub></p>
 <h2 id=t_profile></h2>
-<label><span id=t_profession></span> <input id=profession size=30 placeholder='SPS-Programmierer / nurse / driver'></label>
+<label><span id=t_profession></span> <input id=profession size=30 list=professions autocomplete=off placeholder='Elektriker / nurse / driver'></label><datalist id=professions></datalist>
 <label><span id=t_kw></span> <input id=kw size=42 placeholder='PLC, SPS, Automatisierung'></label><br>
 <label><span id=t_country></span> <select id=country><option value=DE>Deutschland</option><option value=AT>Österreich</option><option value=CH>Schweiz</option><option value=NL>Nederland</option><option value=PL>Polska</option><option value=RO>România</option><option value=GB>United Kingdom</option><option value=US>USA</option><option value=OTHER id=t_othercountry></option></select></label>
-<label><span id=t_city></span> <input id=wo placeholder='Regensburg'></label>
+<label><span id=t_city></span> <input id=wo list=cities autocomplete=off placeholder='Regensburg / 94315'></label><datalist id=cities></datalist><button id=t_nearme onclick="useLocation()"></button><span id=geostatus></span>
 <label><span id=t_radius></span> <select id=r><option>10</option><option>20</option><option>25</option><option selected>50</option><option>75</option><option>100</option><option value=999>∞</option></select> km</label>
 <button id=t_find onclick="findJobs()" style="font-size:17px;padding:12px 22px"></button><br>
+<div id=quickbar style="background:#121c31;border:1px solid #26365c;border-radius:12px;padding:8px;margin:8px 0"><label><span id=t_date></span> <select id=fdate><option value=1></option><option value=7></option><option value=14></option><option value=30></option><option value=0 selected></option></select></label><label><span id=t_sort></span> <select id=sort><option value=score></option><option value=date></option><option value=distance></option><option value=salary></option></select></label></div>
 <details id=settings><summary id=t_settings style="cursor:pointer;font-size:17px;margin:10px 0"></summary>
-<label><span id=t_date></span> <select id=fdate><option value=1></option><option value=7></option><option value=14></option><option value=30></option><option value=0 selected></option></select></label>
 <label><span id=t_salmin></span> <input id=salmin type=number placeholder=50000 step=1000> €</label>
 <label><span id=t_salwant></span> <input id=salwant type=number placeholder=60000 step=1000> €</label>
 <label><input type=checkbox id=onlysalary> <span id=t_onlysalary></span></label><br>
@@ -37,7 +37,6 @@ a{color:#7dd3fc}p,li{color:#aebbd6}.score{font-size:22px;font-weight:700;color:#
 <label><input type=checkbox id=nozeit checked> <span id=t_nozeit></span></label>
 <label><input type=checkbox id=onlygood> <span id=t_onlygood></span></label>
 <label><input type=checkbox id=hideold> <span id=t_hideold></span></label><br>
-<label><span id=t_sort></span> <select id=sort><option value=score></option><option value=date></option><option value=distance></option><option value=salary></option></select></label>
 <button id=t_save onclick="save()"></button><button id=t_reset onclick="resetFilters()"></button>
 <p id=t_perks></p><div id=perkchips></div></details>
 <h2 id=t_top></h2><p id=t_topsub></p><p id=resultcount></p><div id=jobs></div>
@@ -658,7 +657,7 @@ function filtered(){
 }
 function render(){
  const t=T[lang];document.documentElement.lang=lang;document.title=t.title;$('t_othercountry').textContent=t.othercountry;
- for(const k of['title','sub','profile','find','settings','profession','kw','country','city','radius','date','salmin','salwant','onlysalary','employment','workmode','experience','joblang','minutes','nozeit','onlygood','hideold','sort','save','reset','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal','tabjobs','tabemp','tabhelp','helptitle','helpnote','emp','emptext','emplimits','empnew','emplist','addcompany','companyname','companyurl','addbtn']) $('t_'+k).textContent=t[k];
+ for(const k of['title','sub','profile','find','settings','profession','kw','country','city','radius','date','salmin','salwant','onlysalary','employment','workmode','experience','joblang','minutes','nozeit','onlygood','hideold','sort','save','reset','perks','top','topsub','sources','sourcestext','assistant','checklist','interview','journal','nearme','tabjobs','tabemp','tabhelp','helptitle','helpnote','emp','emptext','emplimits','empnew','emplist','addcompany','companyname','companyurl','addbtn']) $('t_'+k).textContent=t[k];
  const opts={fdate:['d1','d7','d14','d30','dany'],femployment:['eany','efull','epart','epermanent','efixed'],fworkmode:['wany','wremote','whybrid','wonsite'],fexperience:['xany','xentry','xmid','xsenior'],fjoblang:['lany','len','lde'],sort:['sscore','sdate','sdistance','ssalary']};
  for(const id in opts)[...$(id).options].forEach((o,n)=>o.textContent=t[opts[id][n]]);
  document.querySelectorAll('.lang button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
@@ -702,7 +701,7 @@ function togglePerk(p){wantedPerks.has(p)?wantedPerks.delete(p):wantedPerks.add(
 function hideJob(ref){const h=JSON.parse(localStorage.getItem('jobradar-hidden')||'[]');h.push(ref);localStorage.setItem('jobradar-hidden',JSON.stringify(h));render();}
 function findJobs(){saveProfile();render();document.getElementById('t_top').scrollIntoView({behavior:'smooth'});}
 function addCompany(){const n=$('newcompany').value.trim(),u=$('newcompanyurl').value.trim();if(!n||!u)return;const a=JSON.parse(localStorage.getItem('jobradar-companies')||'[]');a.push({name:n,karriere:u,ort:$('wo').value,km:null,field_ru:'',field_en:'',field_de:''});localStorage.setItem('jobradar-companies',JSON.stringify(a));render();}
-function saveProfile(){localStorage.setItem('jobradar-profile',JSON.stringify({profession:$('profession').value,kw:$('kw').value,country:$('country').value,wo:$('wo').value,r:$('r').value,salmin:$('salmin').value,salwant:$('salwant').value}));}
+function saveProfile(){const o={};for(const k of['profession','kw','country','wo','r','salmin','salwant','fdate','sort','femployment','fworkmode','fexperience','fjoblang','minutes'])o[k]=$(k).value;for(const k of['onlysalary','nozeit','onlygood','hideold'])o[k]=$(k).checked;localStorage.setItem('jobradar-profile',JSON.stringify(o));}
 function resetFilters(){$('fdate').value='0';$('femployment').value='any';$('fworkmode').value='any';$('fexperience').value='any';$('fjoblang').value='any';$('onlysalary').checked=false;$('onlygood').checked=false;$('hideold').checked=false;wantedPerks.clear();localStorage.removeItem('jobradar-perks');localStorage.removeItem('jobradar-hidden');render();}
 function showTab(x){$('panel-jobs').style.display=x=='jobs'?'':'none';$('panel-emp').style.display=x=='emp'?'':'none';$('panel-help').style.display=x=='help'?'':'none';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==x));}
 function letter(i){const j=JOBS[i];
@@ -715,8 +714,41 @@ function renderJournal(){const t=T[lang];const a=JSON.parse(localStorage.getItem
  $('journal').innerHTML=a.length?a.map(x=>`<p>📨 ${esc(x.date)} · ${esc(x.title)} · ${esc(x.firma)} · ${t.status}: ${esc(x.status=='applied'?t.statusApplied:x.status)}</p>`).join('')+`<p>${t.remind}</p>`:'<p>—</p>';}
 function save(){saveProfile();alert(T[lang].saved);render();}
 function setLang(l){lang=l;localStorage.setItem('jobradar-lang',l);render();}
-for(const id of['fdate','r','femployment','fworkmode','fexperience','fjoblang','sort','onlysalary','onlygood','nozeit','hideold','profession','kw','wo']) $(id).onchange=render;
+for(const id of['fdate','r','femployment','fworkmode','fexperience','fjoblang','sort','onlysalary','onlygood','nozeit','hideold','profession','kw','wo','country','salmin','salwant','minutes']) $(id).onchange=()=>{resolveCity();saveProfile();fillSuggest();render();};
+for(const id of['profession','kw','wo','salmin','salwant']) $(id).oninput=()=>{fillSuggest();saveProfile();};
 lang=localStorage.getItem('jobradar-lang')||'ru';
-try{const pr=JSON.parse(localStorage.getItem('jobradar-profile')||'null');if(pr){for(const k of['profession','kw','country','wo','r','salmin','salwant'])if(pr[k]!=null&&$(k))$(k).value=pr[k];}}catch(e){}
+try{const pr=JSON.parse(localStorage.getItem('jobradar-profile')||'null');if(pr){for(const k of['profession','kw','country','wo','r','salmin','salwant','fdate','sort','femployment','fworkmode','fexperience','fjoblang','minutes'])if(pr[k]!=null&&$(k))$(k).value=pr[k];for(const k of['onlysalary','nozeit','onlygood','hideold'])if(pr[k]!=null&&$(k))$(k).checked=pr[k];}}catch(e){}
+
+const T2={
+ru:{nearme:"📍 Рядом со мной",geoSearching:"Определяю местность…",geoFound:"Ваша местность: ",geoDenied:"Геолокация запрещена — введите город или индекс вручную",geoUnsupported:"Геолокация не поддерживается этим браузером",plzFound:"Индекс найден: "},
+en:{nearme:"📍 Near me",geoSearching:"Locating you…",geoFound:"Your area: ",geoDenied:"Location denied — enter city or postal code manually",geoUnsupported:"Geolocation is not supported by this browser",plzFound:"Postal code found: "},
+de:{nearme:"📍 In meiner Nähe",geoSearching:"Standort wird bestimmt…",geoFound:"Ihre Gegend: ",geoDenied:"Standort abgelehnt — Stadt oder PLZ manuell eingeben",geoUnsupported:"Geolocation wird von diesem Browser nicht unterstützt",plzFound:"PLZ gefunden: "}};
+for(const l in T2)Object.assign(T[l],T2[l]);
+const PROFESSIONS=["Elektriker","Elektroniker","Elektroingenieur","Elektromonteur","Elektrotechniker","Elektromeister","SPS-Programmierer","Automatisierungsingenieur","Mechatroniker","Mechaniker","Maschinenbauingenieur","Konstrukteur","Schweißer","Schlosser","Dreher","Fräser","CNC-Programmierer","Inbetriebnehmer","Servicetechniker","Wartungstechniker","Anlagenmechaniker","Industriemechaniker","Produktionsmitarbeiter","Maschinenbediener","Qualitätsprüfer","Lagerarbeiter","Staplerfahrer","Berufskraftfahrer","Fahrer","Kurierfahrer","Verkäufer","Kassierer","Koch","Kellner","Bäcker","Metzger","Reinigungskraft","Hausmeister","Gärtner","Maurer","Zimmerer","Dachdecker","Maler","Fliesenleger","Sanitärinstallateur","Heizungsbauer","Klempner","Tischler","Schreiner","Krankenpfleger","Altenpfleger","Pflegehelfer","Arzt","Zahnarzt","Apotheker","Physiotherapeut","Erzieher","Lehrer","Sozialarbeiter","Buchhalter","Steuerberater","Bürokaufmann","Sachbearbeiter","Vertriebsmitarbeiter","Kundenberater","Softwareentwickler","Programmierer","Webentwickler","Systemadministrator","IT-Support","Datenanalyst","Ingenieur","Architekt","Bauingenieur","Logistiker","Disponent","Einkäufer","Projektleiter","Teamleiter","Abteilungsleiter","Geschäftsführer","Electrician","Electronics technician","Electrical engineer","Nurse","Caregiver","Driver","Truck driver","Cook","Waiter","Salesperson","Cashier","Warehouse worker","Forklift driver","Welder","Mechanic","Mechatronics technician","Software developer","Programmer","Teacher","Accountant","Cleaner","Construction worker","Plumber","Carpenter","Painter","Baker","Butcher","Gardener","Receptionist","Customer support","Project manager","Engineer","Technician","Operator","Assembler","Quality inspector","Maintenance technician","Automation engineer","PLC programmer","Robotics engineer"];
+const CITIES=[["94315","Straubing",48.88,12.57],["93047","Regensburg",49.02,12.10],["93055","Regensburg",49.02,12.10],["93053","Regensburg",49.02,12.10],["84028","Landshut",48.54,12.15],["94032","Passau",48.57,13.43],["94469","Deggendorf",48.84,12.96],["80331","München",48.14,11.58],["90402","Nürnberg",49.45,11.08],["86150","Augsburg",48.37,10.90],["85049","Ingolstadt",48.77,11.42],["97070","Würzburg",49.79,9.95],["95444","Bayreuth",49.94,11.58],["96047","Bamberg",49.90,10.90],["92637","Weiden",49.68,12.16],["92224","Amberg",49.44,11.86],["93413","Cham",49.22,12.67],["94227","Zwiesel",49.01,13.23],["84347","Pfarrkirchen",48.43,12.94],["84359","Simbach am Inn",48.27,13.03],["84503","Altötting",48.23,12.68],["84489","Burghausen",48.16,12.83],["83278","Traunstein",47.87,12.65],["83022","Rosenheim",47.86,12.13],["87435","Kempten",47.73,10.31],["89073","Ulm",48.40,9.99],["70173","Stuttgart",48.78,9.18],["76133","Karlsruhe",49.01,8.40],["68161","Mannheim",49.49,8.47],["69117","Heidelberg",49.41,8.71],["60311","Frankfurt am Main",50.11,8.68],["65183","Wiesbaden",50.08,8.24],["55116","Mainz",50.00,8.27],["50667","Köln",50.94,6.96],["40213","Düsseldorf",51.23,6.78],["44135","Dortmund",51.51,7.47],["45127","Essen",51.46,7.01],["47051","Duisburg",51.43,6.76],["42103","Wuppertal",51.26,7.15],["48143","Münster",51.96,7.63],["33602","Bielefeld",52.03,8.53],["30159","Hannover",52.37,9.73],["38100","Braunschweig",52.27,10.53],["28195","Bremen",53.08,8.80],["20354","Hamburg",53.55,9.99],["24103","Kiel",54.32,10.14],["23552","Lübeck",53.87,10.69],["18055","Rostock",54.09,12.14],["19053","Schwerin",53.64,11.41],["10115","Berlin",52.52,13.40],["14467","Potsdam",52.40,13.06],["39104","Magdeburg",52.13,11.63],["06108","Halle (Saale)",51.48,11.97],["04109","Leipzig",51.34,12.37],["01067","Dresden",51.05,13.74],["09111","Chemnitz",50.83,12.92],["99084","Erfurt",50.98,11.03],["07743","Jena",50.93,11.59],["1010","Wien",48.21,16.37],["4020","Linz",48.31,14.29],["5020","Salzburg",47.81,13.04],["8010","Graz",47.07,15.44],["6020","Innsbruck",47.27,11.40],["8001","Zürich",47.38,8.54],["3011","Bern",46.95,7.45],["4051","Basel",47.56,7.59],["00-001","Warszawa",52.23,21.01],["30-001","Kraków",50.06,19.94],["50-001","Wrocław",51.11,17.04],["010101","București",44.43,26.10],["400001","Cluj-Napoca",46.77,23.62],["300001","Timișoara",45.75,21.23]];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function fillSuggest(){
+ const q=norm($('profession').value.trim());
+ $('professions').innerHTML=(q?PROFESSIONS.filter(x=>norm(x).startsWith(q)):PROFESSIONS).slice(0,12).map(x=>`<option value="${esc(x)}">`).join('');
+ const c=norm($('wo').value.trim());
+ const hits=CITIES.filter(([plz,name])=>!c||norm(name).startsWith(c)||plz.startsWith(c));
+ $('cities').innerHTML=hits.slice(0,12).map(([plz,name])=>`<option value="${plz} ${esc(name)}" label="${plz} ${esc(name)}">`).join('');
+}
+function resolveCity(){
+ const v=$('wo').value.trim();
+ const m=v.match(/^(\d{4,5})(?:\s+(.+))?$/);
+ if(m){const hit=CITIES.find(([plz])=>plz===m[1]);if(hit){$('wo').value=hit[1];$('geostatus').textContent=T[lang].plzFound+hit[0]+' '+hit[1];}}
+}
+function useLocation(){
+ const t=T[lang];
+ if(!navigator.geolocation){$('geostatus').textContent=t.geoUnsupported;return;}
+ $('geostatus').textContent=t.geoSearching;
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude:la,longitude:lo}=pos.coords;let best=null,bd=1e9;
+  for(const [plz,name,cla,clo] of CITIES){const d=(la-cla)**2+(lo-clo)**2;if(d<bd){bd=d;best=[plz,name];}}
+  if(best){$('wo').value=best[1];$('geostatus').textContent=t.geoFound+best[0]+' '+best[1];saveProfile();render();}
+ },()=>{$('geostatus').textContent=t.geoDenied;},{timeout:10000});
+}
+fillSuggest();
 render();
 </script></html>
