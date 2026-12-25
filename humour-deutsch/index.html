@@ -1,0 +1,39 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Немецкий с юмором</title>
+<style>body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px}h1{font-size:28px}.sub{color:#9fb0c3}.card{background:#161b22;border:1px solid #2b3542;border-radius:16px;padding:18px;margin:14px 0}.de{font-size:22px;font-weight:700;color:#7ee2c8}.ru{color:#c9d6e3;margin:8px 0}.why{background:#1d2633;border-radius:12px;padding:12px;line-height:1.5}button{background:#1f6feb;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;margin:6px 6px 0 0;cursor:pointer}button.alt{background:#2b3542}select{background:#161b22;color:#e6edf3;border:1px solid #2b3542;border-radius:10px;padding:10px;font-size:16px}.ok{color:#7ee2c8}.bad{color:#ff9d9d}</style></head>
+<body><main><h1>😄 Немецкий с юмором</h1><p class="sub">Живая сцена → смешная фраза → разбор по кусочкам → повтори вслух. Как в кино, только ты главный герой.</p>
+<label>Сцена: <select id="scene"></select></label><div id="app"></div>
+<p class="sub">Тексты придуманы специально для этого приложения. Голос — браузер твоего телефона.</p></main>
+<script>
+const L=[
+{t:"В супермаркете: пакет убежал",items:[
+{de:"Entschuldigung, meine Tasche ist weg!",ru:"Извините, моя сумка пропала!",why:"weg = прочь, нет на месте. Сумка не потерялась, она сбежала. Немцы любят коротко: ist weg — и всё, сумки нет."},
+{de:"Haben Sie sie vielleicht gesehen?",ru:"Вы её случайно не видели?",why:"vielleicht = может быть. Вежливый немец даже сумку ищет осторожно: может быть, вы видели?"},
+{de:"Sie steht doch direkt hinter Ihnen!",ru:"Она же стоит прямо за вами!",why:"doch = же! Это маленькое слово возмущения и удивления. direkt hinter Ihnen — прямо за вами. Классика: искал очки, а они на лбу."}]},
+{t:"У врача: болит всё, но по-немецки",items:[
+{de:"Mir tut der Rücken weh.",ru:"У меня болит спина.",why:"weh tun = болеть. Дословно спина делает мне больно. Спина — злодей, ты — жертва, врач — спасатель."},
+{de:"Seit wann haben Sie die Schmerzen?",ru:"С каких пор у вас боли?",why:"Seit wann = с каких пор. Schmerzen — боли, множественное число: одна боль немцу мало."},
+{de:"Seit gestern. Ich habe zu schwer gehoben.",ru:"Со вчера. Я поднял слишком тяжёлое.",why:"zu schwer = слишком тяжело. gehoben от heben — поднимать. Диван сам себя не передвинет, а спина потом мстит."}]},
+{t:"Поезд опаздывает, а ты нет",items:[
+{de:"Der Zug hat zehn Minuten Verspätung.",ru:"Поезд опаздывает на десять минут.",why:"Verspätung = опоздание, от spät — поздно. У поезда есть опоздание, как у человека есть настроение."},
+{de:"Kommt er heute überhaupt noch?",ru:"Он сегодня вообще ещё приедет?",why:"überhaupt = вообще. Это слово, когда надежда уже села на другой поезд."},
+{de:"Ja, aber er fährt heute besonders langsam.",ru:"Да, но сегодня он едет особенно медленно.",why:"besonders = особенно. Немецкая честность: приедет, но не радуйся слишком быстро."}]},
+{t:"В кафе: кофе и недоразумение",items:[
+{de:"Ich hätte gern einen Kaffee, bitte.",ru:"Я хотел бы кофе, пожалуйста.",why:"Ich hätte gern = я хотел бы. Вежливая формула, после которой кофе появляется быстрее."},
+{de:"Mit Milch und Zucker?",ru:"С молоком и сахаром?",why:"mit = с. Короткий вопрос, а решение на всё утро."},
+{de:"Nur mit Milch. Zucker habe ich schon im Blut.",ru:"Только с молоком. Сахар у меня уже в крови.",why:"schon = уже, im Blut = в крови. Шутка понятна и официанту, и врачу."}]},
+{t:"Сосед и дрель в воскресенье",items:[
+{de:"Könnten Sie bitte leiser sein?",ru:"Не могли бы вы быть потише, пожалуйста?",why:"Könnten Sie = не могли бы вы. Вежливость уровня: я зол, но воспитан."},
+{de:"Es ist Sonntag, ich möchte schlafen.",ru:"Воскресенье, я хочу спать.",why:"möchte = хочу, вежливо. В Германии воскресенье и тишина — почти родственники."},
+{de:"Tut mir leid, ich höre sofort auf.",ru:"Извините, я сразу прекращаю.",why:"sofort = сразу, aufhören = прекращать. Хороший сосед. Редкий, береги его."}]},
+{t:"Погода в Штраубинге",items:[
+{de:"Heute ist es kalt, aber die Sonne scheint.",ru:"Сегодня холодно, но солнце светит.",why:"aber = но. Немецкая погода всегда с но: холодно, но солнце; тепло, но дождь."},
+{de:"Nimm eine Jacke mit, es wird windig.",ru:"Возьми куртку, будет ветрено.",why:"mitnehmen = брать с собой, глагол делится: Nimm ... mit. Куртка в одной части предложения, глагол в другой — немецкий конструктор."},
+{de:"Ich gehe trotzdem spazieren.",ru:"Я всё равно пойду гулять.",why:"trotzdem = всё равно, несмотря на это. Слово характера: ветер дует, а ты идёшь."}]}
+];
+const sel=document.getElementById('scene'),app=document.getElementById('app');
+L.forEach((s,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+s.t;sel.appendChild(o)});
+function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.88;let v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function render(){let s=L[sel.value];app.innerHTML='<h2>'+s.t+'</h2>'+s.items.map((x,i)=>`<div class="card"><div class="de">${x.de}</div><div class="ru">${x.ru}</div><div class="why">💡 ${x.why}</div><button onclick="speak(L[${sel.value}].items[${i}].de)">🔊 Слушать</button><button class="alt" onclick="this.textContent='🎤 Повтори вслух 3 раза!'">🎤 Повторить вслух</button></div>`).join('')+`<div class="card"><b>Мини-проверка:</b> как сказать «Извините» по-немецки?<br><button onclick="chk(this,1)">Entschuldigung</button><button onclick="chk(this,0)">Verspätung</button><button onclick="chk(this,0)">Trotzdem</button><div id="res"></div></div>`}
+function chk(b,ok){document.getElementById('res').innerHTML=ok?'<p class="ok">✅ Верно! Ты уже почти в кино.</p>':'<p class="bad">❌ Не то. Подсказка: Entschuldigung.</p>'}
+sel.onchange=render;render();
+</script></body></html>
