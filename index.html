@@ -163,12 +163,13 @@ function delPurchase(i){const c=cur();const b=(c.purchases||[])[i];if(!b)return;
   if(pos.qty>0&&m){pos.qty=Math.max(0,pos.qty+delta/m.price);pos.amount=pos.qty*m.price}
   else pos.amount=Math.max(0,posValue(pos)+delta)}
  c.purchases.splice(i,1);savePF();render()}
+let showAllPurchases=false;
 function purchasesCard(){const list=Array.isArray(cur().purchases)?cur().purchases:[];
  const bought=list.filter(b=>b.type!=="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
  const sold=list.filter(b=>b.type==="sell").reduce((s,b)=>s+(Number(b.amount)||0),0);
- const rows=list.map((b,i)=>({b,i})).reverse().slice(0,50).map(x=>`<tr><td>${esc(x.b.date)}</td><td>${x.b.type==="sell"?'<span class="neg">Продал</span>':'<span class="pos">Купил</span>'}</td><td><b>${esc(x.b.ticker)}</b></td><td>${x.b.type==="sell"?"−":"+"}${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
+ const rows=list.map((b,i)=>({b,i})).reverse().slice(0,showAllPurchases?10000:5).map(x=>`<tr><td>${esc(x.b.date)}</td><td>${x.b.type==="sell"?'<span class="neg">Продал</span>':'<span class="pos">Купил</span>'}</td><td><b>${esc(x.b.ticker)}</b></td><td>${x.b.type==="sell"?"−":"+"}${fmt(x.b.amount)} €</td><td><button class="del" onclick="delPurchase(${x.i})">Убрать</button></td></tr>`).join("");
  return `<div class="card"><b>Журнал покупок и продаж</b><br><span class="small">При каждой сделке нажимай «Купил» или «Продал» у нужного ETF и вводи сумму в евро: сумма позиции увеличится или уменьшится, запись останется здесь. Журнал хранится в браузере этого устройства вместе с портфелем и попадает в резервную копию.</span>
- ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div class="tablewrap";margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>`:`<br><span class="small">Пока пусто.</span>`}</div>`}
+ ${list.length?`<br>Всего записей: ${list.length}. Куплено на ${fmt(bought)} €, продано на ${fmt(sold)} €, разница ${bought-sold>=0?"+":"−"}${fmt(Math.abs(bought-sold))} €<div class="tablewrap";margin-top:10px"><table><tr><th>Дата</th><th>Сделка</th><th>ETF</th><th>Сумма</th><th></th></tr>${rows}</table></div>${list.length>5?`<br><button onclick="showAllPurchases=!showAllPurchases;render()">${showAllPurchases?"Показать только последние 5":"Показать все записи ("+list.length+")"}</button>`:""}`:`<br><span class="small">Пока пусто.</span>`}</div>`}
 function markBackup(){PF.lastBackupAt=new Date().toISOString().slice(0,10);savePF()}
 function sharePFLink(){
  const data=btoa(unescape(encodeURIComponent(JSON.stringify(PF))));
