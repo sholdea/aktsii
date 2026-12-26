@@ -10,6 +10,11 @@ BASE = pathlib.Path(__file__).parent
 API = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs"
 # Andrey 26.12.2026: only these two searches, radius 30 km, not older than 3 months.
 SEARCHES = [("Straubing", "Produktionsmitarbeiter"), ("Regensburg", "SPS-Programmierer")]
+# Related professions, shown in a separate labelled block, never mixed into the main list.
+# Same radius / max age. Manually reported vacancies (e.g. older than 3 months) stay in the
+# app's RELATED_JOBS list, because this scan only keeps the last 3 months.
+RELATED_SEARCHES = [("Regensburg", "Elektrokonstrukteur", "SPS-Programmierer")]
+KNOWN_SCORES = {"10000-1206284167-S": 23}  # Elektrokonstrukteur, Klömö, Regensburg: reported 2026-12-26
 CITIES = [c for c, _ in SEARCHES]
 PROFESSIONS = [p for _, p in SEARCHES]
 RADIUS_KM = 30
@@ -26,7 +31,7 @@ def main():
     jobs = {}
     errors = 0
     cutoff = (datetime.date.today() - datetime.timedelta(days=MAX_AGE_DAYS)).isoformat()
-    for city, prof in SEARCHES:
+    for city, prof, *related_for in SEARCHES + RELATED_SEARCHES:
         if True:
             try:
                 found = search(prof, city)
@@ -57,10 +62,15 @@ def main():
                     item["cities"][city] = km
                 if prof not in item["professions"]:
                     item["professions"].append(prof)
+                if related_for:
+                    item["related"] = True
+                    item["related_for"] = related_for[0]
+                if ref in KNOWN_SCORES:
+                    item["score"] = KNOWN_SCORES[ref]
             time.sleep(0.15)  # be polite to the public API
     out = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "source": "Bundesagentur für Arbeit",
-           "cities": CITIES, "professions": PROFESSIONS, "radius_km": RADIUS_KM, "max_age_days": MAX_AGE_DAYS,
+           "cities": CITIES, "professions": PROFESSIONS, "related_professions": [p for _, p, _ in RELATED_SEARCHES], "related_total": sum(1 for j in jobs.values() if j.get("related")), "radius_km": RADIUS_KM, "max_age_days": MAX_AGE_DAYS,
            "total": len(jobs), "errors": errors,
            "jobs": sorted(jobs.values(), key=lambda x: x.get("published") or "", reverse=True)}
     (BASE / "jobs.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
