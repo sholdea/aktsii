@@ -346,10 +346,45 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 .selltotal{font-size:19px;font-weight:900;color:#4ade80;margin-top:11px;overflow-wrap:anywhere}
 @media(max-width:900px){.sellgrid{grid-template-columns:1fr}.sellcard.wide{grid-column:auto}}
 @media(max-width:560px){.sellrow{grid-template-columns:1fr}.platrow{grid-template-columns:minmax(0,1fr) .75fr .75fr}.platrow .speed{display:none}.ledgerrow{grid-template-columns:minmax(0,1fr) .65fr .65fr auto}.ledgerrow .exp{display:none}}
+
+/* modes 2026-12-26 */
+.modebar{max-width:1400px;margin:0 auto;padding:12px 16px 0}
+.modebtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.modebtn{background:#131c26;color:#c9d6e2;border:1px solid #2b3947;border-radius:12px;padding:12px 8px;font:inherit;font-weight:800;cursor:pointer}
+.modebtn.active{background:#0d3b34;border-color:#2dd4bf;color:#d7fff8}
+.modepanel{background:#111922;border:1px solid #243140;border-radius:14px;padding:12px;margin-top:10px}
+.modepanel label{display:block;color:#c9d6e2;font-size:14px;margin:8px 0}
+.modepanel input[type=range]{width:100%;accent-color:#2dd4bf}
+.modepanel input[type=number],.modepanel input[type=text]{background:#0f1419;color:#e8eef4;border:1px solid #2b3947;border-radius:9px;padding:8px;width:110px;font:inherit}
+.modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px}
+.modeinfo{margin-top:9px;background:#0f1a24;border:1px solid #274156;border-radius:11px;padding:10px;color:#c9d6e2;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.modeinfo b{color:#e8eef4}.modeinfo .big{font-size:18px;font-weight:900;color:#4ade80}
+.modeinfo .bad{color:#f87171;font-weight:800}.modeinfo .warnline{color:#fbbf24}
+.deal.mode-over{opacity:.55;filter:grayscale(.6)}
+.newbadge{display:inline-block;background:#14532d;color:#bbf7d0;border:1px solid #22c55e;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;margin:4px 0}
+#list.mode-self .net,#list.mode-self .calcbox,#list.mode-self .gain{display:none}
+.saved2{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+@media(max-width:640px){.modebtns{grid-template-columns:1fr}.modebtn{padding:10px}}
 </style></head><body>
 <header><h1>Охотник за находками</h1>
 <div class="sub">Товары на eBay.de и Kleinanzeigen, которые продавец выставил заметно дешевле обычной цены продажи. Смысл простой: купить дешевле, продать по рынку. Разница показана после примерных расходов.</div>
 <span class="badge">Настоящие объявления eBay.de, собраны вручную 24.12.2026, цены быстро устаревают · остальные категории демонстрационные</span></header>
+
+<section class="modebar" aria-label="Режимы поиска">
+<div class="modebtns" role="tablist" aria-label="Три режима">
+<button type="button" class="modebtn" data-mode="expensive">💶 Заработок: дорогие</button>
+<button type="button" class="modebtn" data-mode="all">📦 Заработок: всё подряд</button>
+<button type="button" class="modebtn" data-mode="self">🏠 Для себя</button>
+</div>
+<div class="modepanel" id="modePanel"></div>
+<div class="modepanel" aria-label="Сохранённые поиски с режимами">
+<b>⭐ Сохранённые поиски</b>
+<p class="note" style="margin:6px 0">Например: «для себя: шуруповёрт Makita до 60 евро» или «заработок дорогие: инструменты». При обновлении страницы новые лоты по сохранённому поиску помечаются зелёной плашкой «НОВЫЙ». Настоящие алерты в Telegram появятся после подключения eBay API и робота — сейчас проверка при открытии страницы.</p>
+<label>Название поиска <input type="text" id="saved2Label" placeholder="для себя: шуруповёрт Makita до 60 евро" style="width:min(420px,100%)"></label>
+<button class="btn" type="button" id="saved2Add">Сохранить поиск (режим + текст из поиска сверху)</button>
+<div class="saved2" id="saved2List"></div>
+</div>
+</section>
 <div class="topbar"><div class="topbar-inner">
 <div class="searchwrap"><label for="q">🔎 Поиск по названию товара</label><div class="searchbar"><input id="q" type="search" placeholder="Например: Google Nest, Makita Bohrhammer, iPhone 13" aria-label="Поиск по названию товара"><button id="qbtn" type="button">Найти</button></div></div>
 <div class="topbar-row"><div class="tabs" role="tablist"><button class="tab active" id="tabDeals" type="button" role="tab" aria-selected="true">Находки</button><button class="tab" id="tabAuc" type="button" role="tab" aria-selected="false" title="Аукционы скоро заканчиваются">⏰ Аукционы</button><button class="tab" id="tabSell" type="button" role="tab" aria-selected="false" title="Проверить цену и продать выгодно">💶 Продать выгодно</button></div><button class="fav-toggle" id="favToggle" type="button" aria-pressed="false" title="Показать только отмеченные сердечком">♡ Только избранное</button><div class="top-count" id="topCount" aria-live="polite"></div></div>
@@ -512,16 +547,25 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 <div class="sellform">
 <div class="sellrow">
 <label>Товар<input id="ledName" type="text" placeholder="Например: Makita DDF484"></label>
-<label>Расходы, €<input id="ledExp" type="number" min="0" step="0.5" inputmode="decimal" value="7"></label>
+<label>Прочие расходы, €<input id="ledExp" type="number" min="0" step="0.5" inputmode="decimal" value="0"></label>
 </div>
 <div class="sellrow">
 <label>Купил за, €<input id="ledBuy" type="number" min="0" step="1" inputmode="decimal" placeholder="79"></label>
 <label>Продал за, €<input id="ledSell" type="number" min="0" step="1" inputmode="decimal" placeholder="128"></label>
 </div>
+<div class="sellrow">
+<label>Комиссия площадки, €<input id="ledFee" type="number" min="0" step="0.5" inputmode="decimal" value="0"></label>
+<label>Доставка (туда и покупателю), €<input id="ledShip" type="number" min="0" step="0.5" inputmode="decimal" value="7"></label>
+</div>
+<div class="sellrow">
+<label>Сколько дней продавалась<input id="ledDays" type="number" min="0" step="1" inputmode="numeric" placeholder="Например, 9"></label>
+</div>
+<p class="note">Чистая прибыль считается одной цифрой: продал − купил − комиссия − доставка − прочие расходы.</p>
 <button class="btn" type="button" id="ledAdd">Добавить в учёт</button>
 </div>
 <div id="sellLedger"></div>
 <div class="selltotal" id="sellTotal"></div>
+<p class="note">Советник появится после 50-100 сделок с известным результатом. Пока данных мало.</p>
 </section>
 </div>
 </main>
@@ -1178,10 +1222,10 @@ function renderSellLedger(){
  const box=document.getElementById('sellLedger');
  if(!sellLedger.length){box.innerHTML='<div class="empty">Пока пусто. Добавь первую продажу выше.</div>';}
  else box.innerHTML='<div class="ledgerrow"><b>Товар</b><b>Купил</b><b>Продал</b><b class="exp">Расходы</b><span></span></div>'+sellLedger.map((r,i)=>{
-  const net=r.sell-r.buy-r.exp;
-  return '<div class="ledgerrow"><span>'+r.name.replace(/</g,'&lt;')+'<br><b style="color:'+(net>=0?'#4ade80':'#f87171')+'">чистыми '+(net<0?'−':'')+Math.abs(Math.round(net))+' €</b></span><span>'+Math.round(r.buy)+' €</span><span>'+Math.round(r.sell)+' €</span><span class="exp">'+Math.round(r.exp)+' €</span><button type="button" onclick="delSellLedger('+i+')" aria-label="Удалить запись">✕</button></div>';
+  const net=r.sell-r.buy-(r.exp||0)-(r.fee||0)-(r.ship||0);
+  return '<div class="ledgerrow"><span>'+r.name.replace(/</g,'&lt;')+'<br><span class="seller">комиссия '+Math.round(r.fee||0)+' € · доставка '+Math.round(r.ship||0)+' €'+(r.days?' · продавалась '+r.days+' дн.':'')+'</span><br><b style="color:'+(net>=0?'#4ade80':'#f87171')+'">чистыми '+(net<0?'−':'')+Math.abs(Math.round(net))+' €</b></span><span>'+Math.round(r.buy)+' €</span><span>'+Math.round(r.sell)+' €</span><span class="exp">'+Math.round(r.exp)+' €</span><button type="button" onclick="delSellLedger('+i+')" aria-label="Удалить запись">✕</button></div>';
  }).join('');
- const total=sellLedger.reduce((a,r)=>a+r.sell-r.buy-r.exp,0);
+ const total=sellLedger.reduce((a,r)=>a+r.sell-r.buy-(r.exp||0)-(r.fee||0)-(r.ship||0),0);
  document.getElementById('sellTotal').textContent=sellLedger.length?'Итого чистыми по учёту: '+(total<0?'−':'')+Math.abs(Math.round(total))+' €':'';
 }
 function delSellLedger(i){sellLedger.splice(i,1);try{localStorage.setItem('dh_sell_ledger',JSON.stringify(sellLedger));}catch(e){}renderSellLedger();}
@@ -1190,8 +1234,11 @@ document.getElementById('ledAdd').addEventListener('click',()=>{
  const buy=+document.getElementById('ledBuy').value||0;
  const sell=+document.getElementById('ledSell').value||0;
  const exp=+document.getElementById('ledExp').value||0;
+ const fee=+document.getElementById('ledFee').value||0;
+ const ship=+document.getElementById('ledShip').value||0;
+ const days=+document.getElementById('ledDays').value||0;
  if(!buy&&!sell){alert('Укажи цену покупки или продажи.');return;}
- sellLedger.unshift({name,buy,sell,exp});
+ sellLedger.unshift({name,buy,sell,exp,fee,ship,days});
  try{localStorage.setItem('dh_sell_ledger',JSON.stringify(sellLedger));}catch(e){}
  renderSellLedger();
 });
@@ -1225,4 +1272,135 @@ document.getElementById('sellTitle').addEventListener('input',e=>e.target.datase
 renderAuctions();
 renderActiveChips(getFilterState());
 updateTopCount();
+
+// --- Три режима, формула максимальной цены, скорость продаж, сохранённые поиски (26.12.2026) ---
+let dhMode=store.get('dh_mode','expensive');
+const dhModeFilters=Object.assign(
+ {expensive:{minProfit:45,minPrice:80,feePct:5,shipOut:7,pack:2,reservePct:5},
+  all:{desired:20,feePct:5,shipOut:7,pack:2,reservePct:5},
+  self:{maxPrice:''}},
+ store.get('dh_mode_filters',{}));
+const DEFECT_WORDS=[
+ [/nur für bastler/i,'«nur für Bastler» — только для умельцев: вещь неисправна, продаётся на запчасти или под ремонт'],
+ [/defekt/i,'«defekt» — неисправно'],
+ [/ohne ladegerät/i,'«ohne Ladegerät» — без зарядного устройства, докупать отдельно'],
+ [/ohne akku/i,'«ohne Akku» — без батареи, докупать отдельно'],
+ [/ersatzteil/i,'«Ersatzteil» — запчасть, не целая вещь'],
+ [/nur karton|nur verpackung|leere? (box|verpackung)/i,'похоже, продаётся только коробка, не сама вещь'],
+ [/ungeprüft/i,'«ungeprüft» — не проверялось, может не работать'],
+ [/keine rücknahme|keine garantie/i,'без возврата и без гарантии: риск полностью твой']];
+const HEAVY_RE=/гантел|диван|кресло|шкаф|велосипед|шины|диски|коляск|телевизор 55|12 томов|мебель|газонов|2×24 кг/i;
+function dhCalc(d){
+ const f=dhModeFilters[dhMode];
+ const hasSold=typeof d.soldPrice==='number';
+ const base=hasSold?d.soldPrice:(d.real?Math.round(d.market*0.9):d.market);
+ const baseLabel=hasSold?'цена завершённых продаж'
+   :(d.real?'оценка по активным объявлениям минус 10% (завершённых продаж в данных нет — это оценка, не факт)'
+           :'демо: цена завершённых продаж из демонстрационных данных');
+ const shipIn=typeof d.shipCost==='number'?d.shipCost:6;
+ const fee=base*(f.feePct??5)/100, reserve=base*(f.reservePct??5)/100;
+ const shipOut=f.shipOut??7, pack=f.pack??2;
+ const desired=dhMode==='expensive'?f.minProfit:(f.desired??20);
+ const maxPay=base-fee-shipIn-shipOut-pack-reserve-desired;
+ const net=base-fee-shipIn-shipOut-pack-reserve-d.price;
+ const soldPerMonth=typeof d.soldPerMonth==='number'?d.soldPerMonth:(d.real?null:2+hashStr(d.title)%28);
+ return{base,baseLabel,hasSold,shipIn,fee,reserve,shipOut,pack,desired,maxPay,net,soldPerMonth};
+}
+function dhModePanel(){
+ document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===dhMode));
+ const f=dhModeFilters[dhMode], el=document.getElementById('modePanel');
+ const common=`<label>Комиссия площадки при перепродаже, % <input type="number" min="0" step="0.5" data-mf="feePct" value="${f.feePct}"></label>
+ <label>Доставка покупателю, € <input type="number" min="0" step="0.5" data-mf="shipOut" value="${f.shipOut}"></label>
+ <label>Упаковка, € <input type="number" min="0" step="0.5" data-mf="pack" value="${f.pack}"></label>
+ <label>Запас на возврат и дефекты, % <input type="number" min="0" step="1" data-mf="reservePct" value="${f.reservePct}"></label>`;
+ if(dhMode==='expensive')el.innerHTML=`<b>Режим «Заработок: дорогие»</b> — посылки отправляешь два раза в неделю, дешёвый мусор не нужен. Показываю только лоты, где чистая прибыль после всех расходов не ниже порога и цена покупки от порога. Лоты дороже максимума цены скрыты.
+ <div class="modegrid"><label>Минимальная чистая прибыль: <b>${f.minProfit} €</b><input type="range" min="10" max="120" step="5" data-mf="minProfit" value="${f.minProfit}"></label>
+ <label>Цена покупки от, € <input type="number" min="0" step="5" data-mf="minPrice" value="${f.minPrice}"></label>${common}</div>
+ <p class="note" id="modeCount"></p>`;
+ else if(dhMode==='all')el.innerHTML=`<b>Режим «Заработок: всё подряд»</b> — без порога цены покупки. Лоты дороже максимума цены показаны серым с предупреждением.
+ <div class="modegrid"><label>Желаемая прибыль для формулы максимума, € <input type="number" min="0" step="5" data-mf="desired" value="${f.desired}"></label>${common}</div>
+ <p class="note" id="modeCount"></p>`;
+ else el.innerHTML=`<b>Режим «Для себя»</b> — прибыль НЕ считается. Показываю цену с доставкой, обычную цену такой вещи, экономию, состояние, надёжность продавца, возврат и предупреждения о скрытых дефектах.
+ <div class="modegrid"><label>Цена с доставкой не дороже, € (пусто — без порога) <input type="number" min="0" step="5" data-mf="maxPrice" value="${f.maxPrice}"></label></div>
+ <p class="note" id="modeCount"></p>`;
+ el.querySelectorAll('[data-mf]').forEach(inp=>inp.addEventListener('input',()=>{
+  dhModeFilters[dhMode][inp.dataset.mf]=inp.value===''?'':+inp.value;
+  store.set('dh_mode_filters',dhModeFilters);
+  const b=inp.closest('label')&&inp.closest('label').querySelector('b');if(b&&inp.dataset.mf==='minProfit')b.textContent=inp.value+' €';
+  render();
+ }));
+}
+document.querySelectorAll('.modebtn').forEach(b=>b.addEventListener('click',()=>{
+ dhMode=b.dataset.mode;store.set('dh_mode',dhMode);dhModePanel();render();
+}));
+// сохранённые поиски v2 + пометка новых
+let saved2=store.get('dh_searches_v2',[]);
+const seenTitles=new Set(store.get('dh_seen_titles',[]));
+const sessionNew=new Set();
+deals.forEach(d=>{const t=d.title.toLowerCase();
+ if(saved2.some(sv=>sv.q&&t.includes(sv.q.toLowerCase()))&&!seenTitles.has(d.title))sessionNew.add(d.title);});
+deals.forEach(d=>seenTitles.add(d.title));
+store.set('dh_seen_titles',[...seenTitles].slice(-500));
+function renderSaved2(){
+ const el=document.getElementById('saved2List');
+ el.innerHTML=saved2.length?saved2.map((sv,i)=>`<span class="chip">🔎 ${sv.label}<button type="button" title="Открыть поиск" onclick="openSaved2(${i})">▶</button><button type="button" title="Удалить" onclick="delSaved2(${i})">×</button></span>`).join('')
+ :'<span class="note">Сохранённых поисков пока нет.</span>';
+}
+function openSaved2(i){const sv=saved2[i];dhMode=sv.mode||'all';store.set('dh_mode',dhMode);
+ document.getElementById('q').value=sv.q||'';dhModePanel();render();}
+function delSaved2(i){saved2.splice(i,1);store.set('dh_searches_v2',saved2);renderSaved2();}
+document.getElementById('saved2Add').addEventListener('click',()=>{
+ const q=document.getElementById('q').value.trim();
+ const modeName={expensive:'заработок дорогие',all:'заработок всё подряд',self:'для себя'}[dhMode];
+ const label=document.getElementById('saved2Label').value.trim()||(modeName+': '+(q||'все категории'));
+ saved2.push({label,mode:dhMode,q});store.set('dh_searches_v2',saved2);
+ document.getElementById('saved2Label').value='';renderSaved2();
+});
+function applyModes(){
+ const list=document.getElementById('list');if(!list)return;
+ list.classList.toggle('mode-self',dhMode==='self');
+ let shown=0;
+ list.querySelectorAll('.deal').forEach(card=>{
+  const a=card.querySelector('.title a');if(!a)return;
+  const d=deals.find(x=>x.title===a.textContent);if(!d)return;
+  const c=dhCalc(d), f=dhModeFilters[dhMode];
+  const extra=card.querySelector('.deal-extra')||card.querySelector('.deal-main');
+  const defects=DEFECT_WORDS.filter(([re])=>re.test(d.title+' '+(d.risk||''))).map(([,t])=>t);
+  const heavy=HEAVY_RE.test(d.title)||!d.ship||(typeof d.shipCost==='number'&&d.shipCost>15);
+  const isNew=sessionNew.has(d.title)?'<span class="newbadge">🆕 НОВЫЙ по сохранённому поиску</span><br>':'';
+  let html='', hide=false;
+  if(dhMode==='self'){
+   const total=d.price+c.shipIn, save=d.market-total;
+   const m=dealMetrics(d);
+   html=`${isNew}<b>Для себя:</b> цена с доставкой <b>${eur(Math.round(total))}</b> · обычная цена такой вещи около ${eur(d.market)}${d.real?' (оценка по объявлениям)':''} · экономия <b class="${save>=0?'':'bad'}">${save>=0?'около '+eur(Math.round(save)):'нет, дороже обычной'}</b><br>
+   Состояние: ${d.condLabel} · продавец: ${String(d.rating).replace('.',',')}% положительных, ${d.sales?d.sales.toLocaleString('de-DE')+' продаж':'продажи не видны'} · возврат: ${m.returns===true?'есть':m.returns===false?'нет':'не указан в данных, проверь в объявлении'}
+   ${defects.length?'<br><span class="warnline">⚠ Скрытые дефекты: '+defects.join('; ')+'.</span>':''}
+   ${heavy?'<br><span class="warnline">⚠ Тяжёлая или огромная вещь: доставка может съесть экономию, уточни стоимость и размер.</span>':''}`;
+   if(f.maxPrice!==''&&total>+f.maxPrice)hide=true;
+  }else{
+   const over=d.price>c.maxPay;
+   const speed=c.soldPerMonth===null?'скорость продаж: нет данных (нужна история завершённых продаж из API)'
+     :`продаётся примерно ${c.soldPerMonth} шт. в месяц${d.real?'':' (демо)'}${c.soldPerMonth<5?' — <span class="warnline">продаётся медленно, деньги могут зависнуть</span>':''}`;
+   html=`${isNew}<span class="big">Чистая прибыль одной цифрой: ${c.net>=0?'+':'−'}${eur(Math.abs(Math.round(c.net)))}</span> после комиссии, доставки туда и покупателю, упаковки и запаса на возврат/дефекты.<br>
+   За сколько реально продавались: <b>${eur(Math.round(c.base))}</b> (${c.baseLabel}).<br>
+   Формула максимума: ${eur(Math.round(c.base))} − комиссия ${eur(Math.round(c.fee))} − доставка ${eur(Math.round(c.shipIn+c.shipOut))} − упаковка ${eur(c.pack)} − запас ${eur(Math.round(c.reserve))} − желаемая прибыль ${eur(c.desired)} = <b>максимум платить ${eur(Math.max(0,Math.round(c.maxPay)))}</b>.<br>
+   Сейчас просят: <b>${eur(d.price)}</b> — ${over?'<span class="bad">лот уже дороже максимума, запаса нет</span>':'<b>запас есть: '+eur(Math.round(c.maxPay-d.price))+' до максимума</b>'}.<br>
+   Скорость продаж: ${speed}.
+   ${dhMode==='all'&&c.net<20?'<br><span class="warnline">⚠ Прибыль '+Math.round(c.net)+' евро, стоит ли посылка твоего времени?</span>':''}
+   ${heavy?'<br><span class="warnline">⚠ Тяжёлая или огромная вещь: доставка может съесть прибыль, проверь вес и размер до покупки.</span>':''}
+   ${defects.length?'<br><span class="warnline">⚠ В описании: '+defects.join('; ')+'.</span>':''}`;
+   if(dhMode==='expensive'&&(d.price<f.minPrice||c.net<f.minProfit||over))hide=true;
+   if(dhMode==='all'&&over)card.classList.add('mode-over');
+  }
+  const div=document.createElement('div');div.className='modeinfo';div.innerHTML=html;
+  extra.appendChild(div);
+  card.style.display=hide?'none':'';if(!hide)shown++;
+ });
+ const mc=document.getElementById('modeCount');
+ if(mc)mc.textContent='В этом режиме показано лотов: '+shown+'. Данные собраны вручную 24.12.2026 и устарели; свежие лоты даст робот после подключения eBay API. Покупок приложение не делает — покупаешь ты вручную.';
+}
+const _renderDeals=render;
+render=function(){_renderDeals();applyModes();};
+dhModePanel();renderSaved2();render();
+
 </script></body></html>
