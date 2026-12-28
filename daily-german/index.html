@@ -72,7 +72,7 @@
       <div class="phrase stage" id="stage"></div>
       <p class="pause" id="pauseLine"></p>
     </div>
-    <p class="small">Голос естественный, записан заранее для каждой фразы. Если запись недоступна, приложение выберет лучший немецкий голос браузера.</p>
+    <p class="small">Голос естественный, записан заранее для каждой фразы. Если запись какой-то фразы недоступна, фраза будет пропущена — голос браузера телефона не используется.</p>
   </div>
 
   <div class="card">
@@ -234,7 +234,7 @@ function todayKey(d=new Date()){
 function pickTheme(offset=0){
   const now = new Date(); now.setDate(now.getDate()+offset);
   const md = String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  if (HOLIDAYS[md]) return {key:"holiday"};
+  if (md==="12-25"||md==="12-26") return {key:"holiday"};
   const day = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
   const creative = Object.keys(THEMES).filter(k=>THEMES[k].creative);
   if (profile.creativity && day % 3 === 0)
