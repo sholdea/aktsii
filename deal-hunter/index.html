@@ -463,7 +463,7 @@ aside{align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;
 <div class="content">
 <div class="active-chips content-chips" id="activeChips" aria-label="Активные фильтры"></div>
 <div class="view" id="dealsView">
-<main><h2 id="count">Находки за последний час</h2><div id="list"></div>
+<main><h2 id="count">Находки: настоящие собраны вручную 24.12.2026, остальные — демо-примеры</h2><div id="list"></div>
 <p class="note">Настоящие лоты eBay.de по инструментам, Apple и приставкам собраны вручную 24.12.2026, цены быстро устаревают и лот могли уже купить. Рыночная цена здесь оценка по похожим активным объявлениям, а не по завершённым продажам, поэтому уверенность средняя или низкая. Остальные категории демонстрационные. Перед покупкой всегда проверяй состояние, комплект, продавца и доставку: слишком низкая цена бывает признаком мошенничества или дефекта.</p></main>
 </div>
 <div class="view" id="aucView" style="display:none">
@@ -906,9 +906,9 @@ function render(){
  document.getElementById('count').textContent=q?`Находки по запросу «${document.getElementById('q').value.trim()}» · показано ${rows.length} из ${deals.length}`:`Находки · показано ${rows.length} из ${deals.length}`;
  document.getElementById('list').innerHTML=rows.length?rows.map(d=>{const idx=deals.indexOf(deals.find(x=>x.title===d.title));const c=comps(d);const nc=netCalc(d);return `
  <article class="deal"><div class="thumb">${d.icon}</div>
- <div class="deal-main"><div class="title"><a href="${lotUrl(d)}" target="_blank" rel="noopener" title="Открыть оригинальное объявление">${d.title}</a></div>
+ <div class="deal-main"><div class="title"><a href="${lotUrl(d)}" target="_blank" rel="noopener" title="Найти похожее на eBay">${d.title}</a></div>
 <span class="cond ${condClass(d.cond)}">${d.condLabel}</span>
-<div class="meta">${d.cat} · ${d.platform} · ${d.real?'собрано вручную 24.12.2026':d.mins+' мин назад'} · ${d.ship?(d.real?(d.shipCost===0?'доставка бесплатная':d.shipCost?'доставка '+String(d.shipCost).replace('.',',')+' €':'доставка есть, цену уточнить в объявлении'):'доставка есть'):'только самовывоз'}</div>
+<div class="meta">${d.cat} · ${d.platform} · ${d.real?'собрано вручную 24.12.2026':'демо-пример'} · ${d.ship?(d.real?(d.shipCost===0?'доставка бесплатная':d.shipCost?'доставка '+String(d.shipCost).replace('.',',')+' €':'доставка есть, цену уточнить в объявлении'):'доставка есть'):'только самовывоз'}</div>
 <div class="seller">Продавец: ${String(d.rating).replace('.',',')}% положительных · ${d.sales?d.sales.toLocaleString('de-DE')+' продаж':'продажи не видны в поиске'}${d.real?'':' (демо)'}</div>
 <div class="condnote">${condNote(d.cond)}</div><div class="risk">⚠ ${d.risk}</div></div>
  <div class="deal-extra"><div class="conf">🤖 ML-риск мусора: <b>${mlJunk(d).label} (${mlJunk(d).score}%)</b>${mlJunk(d).reasons.length?' · '+mlJunk(d).reasons.join(', '):' · признаков коробки/дефекта/аксессуара нет'}</div><div class="conf">📊 Рынок ${eur(d.market)} ${d.real?'оценка по <b>'+c.n+' похожим активным объявлениям</b>, не завершённые продажи':'по <b>'+c.n+' завершённым продажам</b>'} · уверенность <b>${c.conf}</b>${spark(d)} <span class="seller">линия — рыночная цена за 90 дней (демо)</span></div>
@@ -922,7 +922,7 @@ function render(){
 </div><div class="calcres">Чистыми после расходов: +${eur(Math.round(nc.net))} · возврат ${nc.roi}% на вложенное</div>
 <p class="note">Регулярная покупка ради перепродажи — это Gewerbe и налоги, учитывай их в чистой прибыли.</p></details>
 <div class="cardbtns"><button type="button" class="fav-btn ${isFav('deal',d.title)?'active':''}" aria-pressed="${isFav('deal',d.title)}" title="Отметить сердечком, сохранится в этом браузере" onclick="toggleFavDeal(${idx})">${isFav('deal',d.title)?'♥ В избранном':'♡ В избранное'}</button><button type="button" onclick="addLedger(${idx})">🧾 Купил · в учёт</button><button type="button" onclick="hideLot(${idx})">Скрыть лот</button><button type="button" onclick="blockSeller(${idx})">🚫 Чёрный список</button></div></div>
- <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">+${eur(d.gain)} · +${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Открыть объявление</a></div></article>`}).join('')
+ <div class="prices"><div class="price">${eur(d.price)}</div><div class="market">рынок около ${eur(d.market)}</div><div class="gain">${d.gain>=0?'+':''}${eur(d.gain)} · ${d.pct>=0?'+':''}${d.pct}%</div><a class="btn" href="${lotUrl(d)}" target="_blank" rel="noopener">Найти похожее на eBay</a></div></article>`}).join('')
  :`<div class="empty">${fst.favOnly&&!favorites.size?'В избранном пока пусто. Нажми сердечко ♡ на карточке товара, и он появится здесь.':q?`По запросу «${document.getElementById('q').value.trim()}» ничего не нашлось.`:'По этим фильтрам находок нет.'}<br>Попробуй расширить цену, снизить минимальную прибыль или сбросить фильтры.<br><button class="btn" type="button" onclick="resetFilters()">↺ Сбросить все фильтры</button>${q?' <button class="btn" type="button" onclick="this.textContent=\'Поиск сохранён ✓\'">Сохранить поиск и уведомлять о находках</button>':''}</div>`;
 }
 function onFilterChange(){getFilterState(true);render();renderAuctions();}
@@ -1062,7 +1062,7 @@ function renderAuctions(){
   const st=aucState[i];
   return `<article class="auc">
   <div class="top"><div class="thumb">${a.icon}</div>
-  <div><div class="title"><a href="${lotUrl(a)}" target="_blank" rel="noopener" title="Открыть оригинальное объявление">${a.title}</a></div>
+  <div><div class="title"><a href="${lotUrl(a)}" target="_blank" rel="noopener" title="Найти похожее на eBay">${a.title}</a></div>
   <span class="cond ${condClass(a.cond)}">${a.condLabel}</span>
   <div class="meta">eBay.de · аукцион · доставка ${a.ship.toLocaleString('de-DE')} €</div>
   <div class="seller">Продавец: ${String(a.rating).replace('.',',')}% положительных · ${a.sales.toLocaleString('de-DE')} продаж (демо)</div>
