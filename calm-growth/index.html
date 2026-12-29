@@ -18,7 +18,7 @@
 
 
 <div class="card"><span class="livebadge">● Живой бумажный тест — сейчас и в будущем</span>
-<h2>Что приложение творит сейчас</h2>
+<h2>Что происходит сейчас</h2>
 <p class="muted">Это не история. Тест начался 24.12.2026 со стартовых 10 000 бумажных евро. Стоимость пересчитывает робот по ценам закрытия после торговых дней, а сигналы проверяет в первый торговый день месяца. Серая линия — те же 10 000 € в S&amp;P 500 с того же дня, для честного сравнения.</p>
 <div class="periods" data-target="live"><button type="button" data-p="start" class="on">С моего старта</button><button type="button" data-p="1m">Месяц</button><button type="button" data-p="3m">3 месяца</button><button type="button" data-p="6m">6 месяцев</button><button type="button" data-p="1y">Год</button><button type="button" data-p="ytd">Этот год</button><button type="button" data-p="all">Всё</button></div>
 <div id="liveChart"></div>
@@ -84,7 +84,7 @@
 <tr><td>Облигации AGGH</td><td>10% + парковка</td><td>Держим</td><td>Тихая часть</td></tr>
 <tr><td>Bitcoin</td><td>7,5%</td><td class="red">В наличные</td><td>Цена ниже, чем 30 дней назад</td></tr>
 <tr><td>Ethereum</td><td>7,5%</td><td class="red">В наличные</td><td>Цена ниже, чем 30 дней назад</td></tr></table></div></div>
-<div class="card"><h2>Критерий бумажного теста</h2><p>Через 12 месяцев стратегия пройдёт, если её просадка будет меньше, чем у S&amp;P 500, а отставание от S&amp;P 500 — не больше 3 процентных пунктов. Если нет, стратегию отклоним или пересмотрим. Критерий зафиксирован до старта.</p><p class="muted">Сообщение только при смене сигнала, просадке глубже −10% или сбое. Ежемесячных отчётов нет.</p></div>
+<div class="card"><h2>Критерий бумажного теста</h2><p>Через 12 месяцев стратегия пройдёт, если её просадка будет меньше, чем у S&amp;P 500, а отставание от S&amp;P 500 — не больше 3 процентных пунктов. Если нет, стратегию отклоним или пересмотрим. Критерий зафиксирован до старта.</p><p class="muted">При смене сигнала или просадке глубже −10% робот создаёт сообщение на GitHub; письмо придёт, если там включены уведомления по email. О сбое робота GitHub сообщает сам. Ежемесячных отчётов нет.</p></div>
 <div class="card"><h2>Как это работает простыми словами</h2>
 <p>Раз в месяц приложение смотрит: растёт ли каждая часть в долгую. Растёт — держим. Падает — временно уходим в облигации или наличные. Цель — не самая большая прибыль, а более ровная дорога и меньшая просадка.</p>
 <p class="muted">Расходы в тесте 0,10% от оборота. Налоги Германии не включены: частые продажи могут облагаться налогом, поэтому в реальности сначала новые деньги, продажи только при смене сигнала. Прошлое не доказательство будущего.</p></div>
@@ -218,6 +218,29 @@ function applyLive(d){
   return '<tr><td>'+p.name+'</td><td>'+share(p.weight)+'</td><td class="'+(p.on?'green':'red')+'">'+(p.on?'Держим':p.rule==='mom'?'В наличные':'В облигации')+'</td><td>'+why+'</td></tr>'}).join('');
  const age=Math.floor((Date.now()-new Date(d.asOf+'T00:00:00'))/86400000);
  document.getElementById('liveStatus').textContent='Цены закрытия на '+fdate(d.asOf)+'.'+(age>6?' ⚠ Данные старше 6 дней: проверь запуск робота на GitHub.':'');
+}
+</script>
+<style>button{min-height:44px}</style>
+<script>
+// History was computed in US dollars. fx.json (dollars per euro) converts it.
+fetch('fx.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(toEuro).catch(()=>{});
+function toEuro(fx){
+ const days=Object.keys(fx).sort();let i=0,last=fx[days[0]];
+ const rates=HIST_DATA.map(r=>{while(i<days.length&&days[i]<=r[0])last=fx[days[i++]];return last});
+ const base=rates[0];
+ HIST_DATA.forEach((r,n)=>{for(let k=1;k<4;k++)r[k]=r[k]*base/rates[n]});
+ const on=document.querySelector('[data-target="hist"] button.on');renderHist(on?on.dataset.p:'all');
+ const names=['Спокойный рост','Ядро без моментума','S&P 500'],years=(new Date(HIST_DATA.at(-1)[0])-new Date(HIST_DATA[0][0]))/31557600000;
+ const stat=[1,2,3].map(k=>{let peak=0,dd=0;const w=[],by={};let prev=10000;
+  HIST_DATA.forEach((r,n)=>{peak=Math.max(peak,r[k]);dd=Math.min(dd,r[k]/peak-1);if(n)w.push(r[k]/HIST_DATA[n-1][k]-1);by[r[0].slice(0,4)]=r[k]});
+  const year=Object.keys(by).sort().map(y=>{const x=(by[y]/prev-1)*100;prev=by[y];return [y,x]});
+  const m=w.reduce((a,b)=>a+b,0)/w.length;
+  return {end:HIST_DATA.at(-1)[k],cagr:(Math.pow(HIST_DATA.at(-1)[k]/HIST_DATA[0][k],1/years)-1)*100,dd:dd*100,vol:Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/(w.length-1)*52)*100,year}});
+ const big=document.querySelectorAll('.big')[1].closest('.card');
+ const table=(title,rows)=>'<h2>'+title+'</h2><div class="table-wrap"><table>'+rows+'</table></div>';
+ big.innerHTML='<h2>Историческая проверка в евро, 2018–2026</h2><div class="big">'+fmt(stat[0].end)+'</div>'+table('Сравнение','<tr><th></th><th>В год</th><th>Просадка</th><th>Колебания</th></tr>'+stat.map((s,k)=>'<tr><td>'+names[k]+'</td><td>'+pct(s.cagr)+'</td><td>'+pct(s.dd)+'</td><td>'+s.vol.toFixed(1).replace('.',',')+'%</td></tr>').join(''))+table('По годам','<tr><th>Год</th><th>Спокойный</th><th>Ядро</th><th>S&P 500</th></tr>'+stat[0].year.map((y,n)=>'<tr><td>'+y[0]+'</td>'+stat.map(s=>'<td>'+pct(s.year[n][1])+'</td>').join('')+'</tr>').join(''))+'<p class="muted">Расчёт на американских фондах, переведён в евро по курсу. Сигналы считались по долларовым ценам. Просадка по недельным точкам.</p>';
+ // Old dollar-based summary cards are replaced by the table above.
+ ['.annual','.barrow'].forEach(q=>document.querySelectorAll(q).forEach(e=>{const c=e.closest('.card');if(c&&c!==big)c.style.display='none'}));
 }
 </script>
 </body></html>

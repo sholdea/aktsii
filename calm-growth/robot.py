@@ -5,7 +5,7 @@ Rules: stocks, tech and gold are held while above their 200-day average,
 otherwise the money sits in bonds; BTC and ETH are held while higher than 30
 days ago, otherwise cash. Checked on the first trading day of each month.
 Costs: 0.10% of turnover. Any missing or stale price aborts the run."""
-import json, pathlib, time, urllib.request
+import json, os, pathlib, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 START = "2026-12-24"
@@ -26,8 +26,8 @@ PARTS = {
 START_SIGNALS = {"world": True, "tech": True, "gold": False,
                  "bonds": True, "btc": False, "eth": False}
 
-def fetch(symbol):
-    first = int(datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp())
+def fetch(symbol, since=2025):
+    first = int(datetime(since, 1, 1, tzinfo=timezone.utc).timestamp())
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
            f"?period1={first}&period2={int(time.time())}&interval=1d&events=div%2Csplit")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -67,34 +67,55 @@ def weights(signals):
         out[where] = out.get(where, 0) + weight
     return out
 
-def simulate(data):
+def simulate(data, prev=None):
+    """Continue from the saved state: published points are never recalculated."""
     price = lambda s, d: 1.0 if s == "cash" else upto(data[s], d)[-1]
-    calendar = [d for d in sorted(data["VWCE.DE"]) if d > START]
-    signals = dict(START_SIGNALS)
-    units = {s: CAPITAL * w / price(s, START) for s, w in weights(signals).items()}
-    bench = CAPITAL / price(BENCH, START)
-    points = [{"d": START, "v": CAPITAL, "sp": CAPITAL}]
-    month, checked, peak, worst = START[:7], START, CAPITAL, 0.0
-    for day in calendar:
-        value = sum(n * price(s, day) for s, n in units.items())
+    state = (prev or {}).get("state")
+    if state:
+        points, hold = list(prev["points"]), dict(state["hold"])
+        signals, peak, worst = dict(state["signals"]), state["peak"], state["worst"]
+        month, checked, bench = state["month"], prev["checked"], state["bench"]
+    else:
+        points = [{"d": START, "v": CAPITAL, "sp": CAPITAL}]
+        signals = dict(START_SIGNALS)
+        hold = {s: CAPITAL * w for s, w in weights(signals).items()}
+        month, checked, bench, peak, worst = START[:7], START, CAPITAL, CAPITAL, 0.0
+    last = points[-1]["d"]
+    for day in [d for d in sorted(data["VWCE.DE"]) if d > last]:
+        # Daily price ratios from one download: later adjustments cancel out.
+        hold = {s: v * price(s, day) / price(s, last) for s, v in hold.items()}
+        bench *= price(BENCH, day) / price(BENCH, last)
+        value = sum(hold.values())
         if day[:7] != month:
             month, checked = day[:7], day
             signals = {k: signal(p[3], data[p[0]], day) for k, p in PARTS.items()}
             target = weights(signals)
-            held = {s: n * price(s, day) for s, n in units.items()}
-            turnover = sum(abs(value * target.get(s, 0) - held.get(s, 0))
-                           for s in set(target) | set(held) if s != "cash")
+            turnover = sum(abs(value * target.get(s, 0) - hold.get(s, 0))
+                           for s in set(target) | set(hold) if s != "cash")
             value -= turnover * COST
-            units = {s: value * w / price(s, day) for s, w in target.items()}
+            hold = {s: value * w for s, w in target.items()}
         peak = max(peak, value)
         worst = min(worst, value / peak - 1)
-        points.append({"d": day, "v": round(value, 2),
-                       "sp": round(bench * price(BENCH, day), 2)})
+        points.append({"d": day, "v": round(value, 2), "sp": round(bench, 2)})
+        last = day
     parts = [{"key": k, "name": p[1], "weight": p[2], "on": signals[k], "rule": p[3]}
              for k, p in PARTS.items()]
     return {"updated": datetime.now(timezone.utc).date().isoformat(),
-            "asOf": points[-1]["d"], "checked": checked, "points": points,
-            "drawdown": round(worst * 100, 2), "parts": parts}
+            "asOf": last, "checked": checked, "points": points,
+            "drawdown": round(worst * 100, 2), "parts": parts,
+            "state": {"hold": hold, "signals": signals, "peak": peak,
+                      "worst": worst, "month": month, "bench": bench}}
+
+def alert(prev, out):
+    """Text for a GitHub issue when a signal flips or the fall passes -10%."""
+    if not prev:
+        return ""
+    before = {p["key"]: p["on"] for p in prev["parts"]}
+    lines = [f"{p['name']}: {'снова держим' if p['on'] else 'выходим'}"
+             for p in out["parts"] if before.get(p["key"]) != p["on"]]
+    if out["drawdown"] <= -10 < prev["drawdown"]:
+        lines.append(f"Просадка глубже −10%: {out['drawdown']}%")
+    return "\n".join(lines)
 
 def main():
     data = {}
@@ -105,8 +126,18 @@ def main():
         if age > 7 or not upto(data[symbol], START):
             raise SystemExit(f"{symbol}: prices missing or stale ({age} days)")
         time.sleep(0.5)
-    out = simulate(data)
+    old = pathlib.Path(__file__).with_name("live.json")
+    prev = json.loads(old.read_text(encoding="utf-8")) if old.exists() else None
+    out = simulate(data, prev)
+    message = alert(prev, out)
+    if message and os.environ.get("ALERT_FILE"):
+        pathlib.Path(os.environ["ALERT_FILE"]).write_text(message, encoding="utf-8")
     path = pathlib.Path(__file__).with_name("live.json")
+    fx = fetch("EURUSD=X", 2017)     # dollars per euro, for the history in EUR
+    fx = {d: round(v, 4) for d, v in fx.items() if 0.8 < v < 1.6}
+    if min(fx) > "2018-01-02" or len(fx) < 2000:
+        raise SystemExit("exchange rate history is incomplete")
+    path.with_name("fx.json").write_text(json.dumps(fx), encoding="utf-8")
     path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print("wrote", path, "as of", out["asOf"], out["points"][-1])
 
