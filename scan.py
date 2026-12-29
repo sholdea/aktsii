@@ -67,6 +67,10 @@ def prices(tickers):
                         "price": meta.get("regularMarketPrice"),
                         "changePct": meta.get("regularMarketChangePercent"),
                         "momentum6m": mom6,
+                        "instrumentType": meta.get("instrumentType"),
+                        "exchange": (meta.get("exchangeName")
+                                     or meta.get("fullExchangeName")),
+                        "volume": meta.get("regularMarketVolume"),
                     }
                 if got >= len(batch) * 0.9:
                     break
@@ -77,6 +81,57 @@ def prices(tickers):
             time.sleep(2 * (attempt + 1))
         time.sleep(0.5)
     return out
+
+# --- only ordinary shares in "Потенциал" and future paper picks ---
+# RANGR lesson (28.12.2026): Range Capital Acquisition Corp. Rights at
+# $0.16 entered paper v2 because (a) the wide-scan name filter did not
+# list "Rights", (b) the known growth list was never re-filtered, and
+# (c) there was no price/type/liquidity check. A rights/warrant/unit
+# price multiplied by the issuer's share count makes a fake tiny
+# market cap and a fake "cheap" score. Frozen paper compositions are
+# NOT touched by this filter; it only guards future lists/picks.
+MIN_PRICE = 1.0            # below $1: rights/warrants/distress, not Potential
+MIN_DOLLAR_VOLUME = 50000  # $/day when Yahoo volume is available
+_EXPLICIT_COMMON = re.compile(
+    r"\b(common stock|common shares|ordinary shares|common units)\b", re.I)
+_NON_COMMON = re.compile(
+    r"\b(rights?|warrants?|units?|preferred|preference|debentures?|"
+    r"notes?|bonds?|contingent value rights?|cvr|etf|"
+    r"exchange[- ]traded fund|closed[- ]end fund|blank check)\b", re.I)
+
+def non_common_reason(ticker, name):
+    """Reason this is not an ordinary share, or None. Name/ticker only."""
+    name = name or ""
+    if _EXPLICIT_COMMON.search(name):
+        return None  # e.g. "Preferred Bank - Common Stock" is ordinary
+    m = _NON_COMMON.search(name)
+    if m:
+        return f"в названии бумаги «{m.group(0)}», не обычная акция"
+    # Nasdaq 5th-letter convention: R=rights, W=warrants, U=units,
+    # P=preferred (RANGR, RANGU). Only when the name does not already
+    # say common/ordinary (checked above).
+    t = (ticker or "").upper()
+    if len(t) == 5 and t[-1] in "RWUP" and "-" not in t:
+        return f"тикер {t}: 5-я буква {t[-1]} у Nasdaq - не обычная акция"
+    return None
+
+def ordinary_stock_reason(c, check_liquidity=False):
+    """None if c may enter Potential/future picks, else the reason."""
+    reason = non_common_reason(c.get("ticker"), c.get("name"))
+    if reason:
+        return reason
+    itype = c.get("instrumentType")
+    if itype and str(itype).upper() != "EQUITY":
+        return f"тип бумаги у источника {itype}, не EQUITY"
+    price = c.get("price")
+    if price is not None and price < MIN_PRICE:
+        return f"цена ${price} ниже ${MIN_PRICE:.0f}"
+    if check_liquidity:
+        vol = c.get("volume")
+        if price and vol and price * vol < MIN_DOLLAR_VOLUME:
+            return (f"оборот около ${price * vol:,.0f}/день, ниже "
+                    f"${MIN_DOLLAR_VOLUME:,}")
+    return None
 
 def annual_items(facts, tag, unit="USD"):
     try:
@@ -601,6 +656,8 @@ def fill_in_chunks(pairs):
 def blank_company(comp, p):
     return dict(comp, price=p.get("price"), changePct=p.get("changePct"),
                 momentum6m=p.get("momentum6m"),
+                instrumentType=p.get("instrumentType"),
+                exchange=p.get("exchange"), volume=p.get("volume"),
                 pe=None, pb=None, ps=None, fcfYield=None, divYield=None,
                 roe=None, roic=None, eps=None, epsGrowth=None,
                 revGrowth=None, netDebtEbitda=None, currentRatio=None,
@@ -626,12 +683,21 @@ def growth_scan(prev_growth, ciks):
     if not tickers:
         return [], 0
     px = prices(tickers)
+    kept = []
+    for g in prev_growth:
+        probe = dict(g, **{k: px.get(g["ticker"], {}).get(k)
+                           for k in ("price", "instrumentType")})
+        reason = ordinary_stock_reason(probe)
+        if reason:
+            print("growth dropped non-ordinary:", g["ticker"], "-", reason)
+        else:
+            kept.append(g)
     out = [blank_company({"ticker": g["ticker"],
                           "name": g.get("name", g["ticker"]),
                           "sector": g.get("sector", "")},
                          px.get(g["ticker"], {}))
-           for g in prev_growth]
-    for c, g in zip(out, prev_growth):
+           for g in kept]
+    for c, g in zip(out, kept):
         c["addedDate"] = g.get("addedDate") or g.get("discovered")
     fill_in_chunks([(c, ciks.get(c["ticker"])) for c in out])
     sector_medians(out)
@@ -666,28 +732,56 @@ def growth_scan(prev_growth, ciks):
 
 
 def listed_universe():
-    """All Nasdaq/NYSE listed symbols from Nasdaq Trader files."""
-    out={}
-    for url in ("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
-                "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"):
+    """Ordinary shares from Nasdaq Trader symbol-directory files.
+
+    Columns (Nasdaq Trader definitions): nasdaqlisted =
+    Symbol|Security Name|Market Category|Test Issue|Financial Status|
+    Round Lot Size|ETF|NextShares; otherlisted = ACT Symbol|Security
+    Name|Exchange|CQS Symbol|ETF|Round Lot Size|Test Issue|NASDAQ
+    Symbol. The files list EVERYTHING (rights, warrants, units,
+    preferreds, notes, ETFs), so type columns and the security name
+    are both checked. Exchange codes: N=NYSE, A=NYSE American,
+    Z=Cboe BZX, V=IEX; P=NYSE Arca is mostly ETFs/ETPs, skipped.
+    """
+    out = {}
+    for url, is_nasdaq in (
+            ("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt", True),
+            ("https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt", False)):
         try:
-            text=get(url)
+            text = get(url)
         except Exception as e:
-            print("listed universe error",e); continue
-        lines=text.strip().splitlines()
-        if not lines: continue
-        head=lines[0].split("|")
-        sym_i=0
-        name_i=1 if len(head)>1 else 0
+            print("listed universe error", e); continue
+        lines = text.strip().splitlines()
+        if not lines:
+            continue
+        head = [h.strip() for h in lines[0].split("|")]
+        idx = {h: i for i, h in enumerate(head)}
+        sym_key = "Symbol" if is_nasdaq else "ACT Symbol"
         for line in lines[1:]:
-            if line.startswith("File Creation Time"): continue
-            cells=line.split("|")
-            if len(cells)<=max(sym_i,name_i): continue
-            sym=cells[sym_i].strip().replace(".","-")
-            name=cells[name_i].strip()
-            if not re.fullmatch(r"[A-Z][A-Z\-]{0,5}",sym): continue
-            if any(w in name for w in (" ETF"," Fund"," Trust"," Preferred"," Warrant"," Unit"," Note"," Bond")): continue
-            out[sym]=name
+            if line.startswith("File Creation Time"):
+                continue
+            cells = line.split("|")
+            def cell(key):
+                i = idx.get(key)
+                return cells[i].strip() if i is not None and i < len(cells) else ""
+            sym = cell(sym_key).replace(".", "-")
+            name = cell("Security Name")
+            if not re.fullmatch(r"[A-Z][A-Z\-]{0,5}", sym):
+                continue
+            if cell("ETF") == "Y" or cell("Test Issue") == "Y":
+                continue
+            if is_nasdaq and cell("Financial Status") not in ("N", ""):
+                continue  # deficient/delinquent/bankrupt issuer
+            if not is_nasdaq and cell("Exchange") not in ("N", "A", "Z", "V"):
+                continue
+            if non_common_reason(sym, name):
+                continue
+            # Legacy discovery exclusion, but an explicit common-stock
+            # REIT ("... Trust - Common Stock") is an ordinary share.
+            if not _EXPLICIT_COMMON.search(name) and re.search(
+                    r"(fund|trust)", name, re.I):
+                continue
+            out[sym] = name
     return out
 
 def growth_discovery(prev_growth, ciks, exclude):
@@ -707,8 +801,20 @@ def growth_discovery(prev_growth, ciks, exclude):
     batch=[candidates[(start+i)%len(candidates)] for i in range(min(800,len(candidates)))]
     print("wide discovery batch:",len(batch),"of",len(candidates),"offset",start)
     px=prices(batch)
-    out=[blank_company({"ticker":s,"name":universe.get(s,s),"sector":""},
-                       px.get(s,{})) for s in batch if px.get(s,{}).get("price")]
+    out=[]
+    for s in batch:
+        p=px.get(s,{})
+        if not p.get("price"):
+            continue
+        probe={"ticker":s,"name":universe.get(s,s),"price":p.get("price"),
+               "instrumentType":p.get("instrumentType"),
+               "volume":p.get("volume")}
+        reason=ordinary_stock_reason(probe,check_liquidity=True)
+        if reason:
+            print("discovery skipped non-ordinary:",s,"-",reason)
+            continue
+        out.append(blank_company({"ticker":s,"name":universe.get(s,s),
+                                  "sector":""},p))
     fill_in_chunks([(c,ciks.get(c["ticker"])) for c in out])
     found=[]
     for c in out:
@@ -911,7 +1017,9 @@ def fill_sectors(companies, ciks):
 def select_paper(companies, n=15, sector_cap=3):
     """Top-n by score with a sector cap: diversification by construction."""
     ranked = sorted([c for c in companies
-                     if c.get("score") is not None and c.get("price")],
+                     if c.get("score") is not None and c.get("price")
+                     and ordinary_stock_reason(c, check_liquidity=True)
+                     is None],
                     key=lambda c: -c["score"])
     picked, per_sector = [], {}
     for c in ranked:
@@ -954,6 +1062,12 @@ def validate(data, prev):
     scored = sum(1 for c in value if c.get("score") is not None)
     if value and scored < len(value) * 0.5:
         problems.append(f"балл только у {scored} из {len(value)} компаний")
+    for c in growth:
+        reason = ordinary_stock_reason(c)
+        if reason:
+            problems.append(f"в «Потенциале» не обычная акция "
+                            f"{c.get('ticker')}: {reason}")
+            break
     if growth:
         gpriced = sum(1 for c in growth if c.get("price"))
         if gpriced < len(growth) * 0.9:

@@ -418,6 +418,7 @@ function paperV2Block(pc,title,desc,canvasId){
  if(!pc)return `<div class="card"><b>${title}</b><br><span class="small">Появится после первого скана робота с новым баллом: состав заморозится в день старта и задним числом не переписывается. ${desc}</span></div>`;
  const rows=(pc.positions||[]).map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} ${sym()}</td><td>${r.now?fmt(r.now)+" "+sym():"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("");
  return `<div class="card"><b>${title}</b> на виртуальные $10 000, старт ${fmtDate(pc.start)}, равные доли по $666,67, максимум 3 компании одного сектора.<br>
+ <span class="small">⚠ Версия 2 перезапущена 29.12.2026 после исправления числа акций; первый состав 28.12.2026 содержал права RANGR и признан недействительным.</span><br>
  <span class="big">${pc.total!=null?fmt(pc.total)+" "+sym():"—"}</span> <b class="${cls(pc.returnPct)}">${pc.returnPct!=null?(pc.returnPct>=0?"+":"")+fmt(pc.returnPct,1)+"%":""}</b> по ${fmtDate(pc.updated)}.
  ${pc.spyReturnPct!=null?`S&P 500 за тот же срок: <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b>.`:""}<br>
  <span class="small">${desc} Старые проверки выше не переписаны: их состав заморожен со дня их старта, новый балл проверяется только на будущих данных с сегодняшнего старта. Короткий срок ничего не доказывает, комиссии и налоги не учтены.</span>
