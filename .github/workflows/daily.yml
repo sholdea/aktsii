@@ -14,6 +14,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 scan.py
+                env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
