@@ -51,7 +51,8 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 .own-chart h4{margin:0 0 2px;font-size:16px}
 .own-chart .note{color:var(--muted);margin:0 0 8px;font-size:14px}
 .own-chart svg{width:100%;height:auto;display:block}
-@media(max-width:560px){h1{font-size:25px}table{font-size:14px}th:nth-child(4),td:nth-child(4){display:none}}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.positions-table{min-width:680px}.positions-title{margin:16px 0 4px;font-size:17px}.positions-note{color:var(--muted);font-size:14px;margin:0}
+@media(max-width:560px){h1{font-size:25px}table{font-size:14px}.trades-table th:nth-child(4),.trades-table td:nth-child(4){display:none}}
 </style>
 </head>
 <body>
@@ -2069,7 +2070,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
     },
     {
       "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
-      "currentCapital": 4995,
+      "currentCapital": 5050.52,
       "id": "paper-trader",
       "investedPct": 90,
       "kind": "Акции по анализу, не по формуле",
@@ -2083,11 +2084,15 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
         {
           "capital": 4995,
           "date": "2026-12-24"
+        },
+        {
+          "date": "2026-12-29",
+          "capital": 5050.52
         }
       ],
       "start": "2026-12-24",
       "startCapital": 5000,
-      "state": "Вложено 4 475 евро в пять позиций, наличные 520 евро, комиссии 5 евро. Исправление 29.12.2026: раньше наличные были записаны 500 евро и стоимость 4 975 евро, сумма не сходилась со стартом 5 000 евро на 20 евро.",
+      "state": "Переоценка 29.12.2026 по закрытиям 28.12.2026: позиции 4,530.52 евро, наличные 520 евро, капитал 5,050.52 евро, курс EUR/USD 1.0698 (28.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
       "trades": [
         {
           "amount": 1250,
@@ -2124,7 +2129,67 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
           "price": "48 418 $",
           "side": "Покупка"
         }
-      ]
+      ],
+      "positions": [
+        {
+          "name": "Accenture (ACN)",
+          "symbol": "ACN",
+          "investedEur": 1250,
+          "entryUsd": 223.89,
+          "priceUsd": 227.42,
+          "valueEur": 1270.66,
+          "profitEur": 20.66,
+          "profitPct": 1.65,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Comcast (CMCSA)",
+          "symbol": "CMCSA",
+          "investedEur": 1000,
+          "entryUsd": 27.1,
+          "priceUsd": 27.53,
+          "valueEur": 1016.59,
+          "profitEur": 16.59,
+          "profitPct": 1.66,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Progressive (PGR)",
+          "symbol": "PGR",
+          "investedEur": 1000,
+          "entryUsd": 227.47,
+          "priceUsd": 231.1,
+          "valueEur": 1016.67,
+          "profitEur": 16.67,
+          "profitPct": 1.67,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Leidos (LDOS)",
+          "symbol": "LDOS",
+          "investedEur": 725,
+          "entryUsd": 139.44,
+          "priceUsd": 138.5,
+          "valueEur": 720.63,
+          "profitEur": -4.37,
+          "profitPct": -0.6,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Bitcoin (BTC)",
+          "symbol": "BTC-USD",
+          "investedEur": 500,
+          "entryUsd": 48418,
+          "priceUsd": 48965.0312,
+          "valueEur": 505.97,
+          "profitEur": 5.97,
+          "profitPct": 1.19,
+          "priceDate": "2026-12-28"
+        }
+      ],
+      "positionsPriceDate": "2026-12-28",
+      "cashEur": 520,
+      "eurUsd": 1.0698
     },
     {
       "id": "proryv1755-4",
@@ -2219,7 +2284,26 @@ data.strategies.forEach((s, idx) => {
     const rows = s.trades.map(t =>
       '<tr><td>' + fmtDate(t.date) + '</td><td>' + t.side + '</td><td>' + t.instrument +
       '</td><td class="num">' + t.price + '</td><td class="num">' + fmt(t.amount) + ' €</td></tr>').join('');
-    tradesHtml = '<table><thead><tr><th>Дата</th><th>Сделка</th><th>Инструмент</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    tradesHtml = '<table class="trades-table"><thead><tr><th>Дата</th><th>Сделка</th><th>Инструмент</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  let positionsHtml = '';
+  if (s.positions && s.positions.length) {
+    const fmtUsd = v => fmt(v) + ' $';
+    const rows = s.positions.map(pos => {
+      const pc = pos.profitEur > 0 ? 'plus' : (pos.profitEur < 0 ? 'minus' : '');
+      const ps = pos.profitEur > 0 ? '+' : '';
+      return '<tr><td>' + pos.name + '</td><td class="num">' + fmt(pos.investedEur) + ' €</td>' +
+        '<td class="num">' + fmtUsd(pos.entryUsd) + '</td><td class="num">' + fmtUsd(pos.priceUsd) + '</td>' +
+        '<td class="num">' + fmt(pos.valueEur) + ' €</td>' +
+        '<td class="num ' + pc + '">' + ps + fmt(pos.profitEur) + ' € (' + ps + String(pos.profitPct).replace('.', ',') + '%)</td></tr>';
+    }).join('');
+    positionsHtml = '<h4 class="positions-title">Позиции сейчас</h4>' +
+      '<p class="positions-note">Цены закрытия от ' + fmtDate(s.positionsPriceDate) +
+      ', наличные ' + fmt(s.cashEur) + ' €, курс EUR/USD ' + String(s.eurUsd).replace('.', ',') +
+      '. Прибыль в евро учитывает курс. Робот переоценивает каждый день.</p>' +
+      '<div class="table-wrap"><table class="positions-table"><thead><tr><th>Позиция</th><th class="num">Вложено</th>' +
+      '<th class="num">Цена покупки</th><th class="num">Цена сейчас</th><th class="num">Стоимость</th>' +
+      '<th class="num">Прибыль</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   const card = document.createElement('section');
   card.className = 'card';
@@ -2244,7 +2328,7 @@ data.strategies.forEach((s, idx) => {
     '<div class="own-chart"><h4>Просадка этой стратегии</h4>' +
     '<p class="note">Насколько капитал падал от своей самой высокой точки, в процентах. Линия на нуле — капитал на максимуме.</p>' +
     '<div id="chart-dd-' + idx + '"></div></div>' +
-    tradesHtml;
+    positionsHtml + tradesHtml;
   root.appendChild(card);
   const color = COLORS[idx % COLORS.length];
   const pts = (s.series && s.series.length) ? s.series : [{date:s.start, capital:s.startCapital}];

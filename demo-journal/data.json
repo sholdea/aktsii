@@ -1936,7 +1936,7 @@
     },
     {
       "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
-      "currentCapital": 4995,
+      "currentCapital": 5050.52,
       "id": "paper-trader",
       "investedPct": 90,
       "kind": "Акции по анализу, не по формуле",
@@ -1950,11 +1950,15 @@
         {
           "capital": 4995,
           "date": "2026-12-24"
+        },
+        {
+          "date": "2026-12-29",
+          "capital": 5050.52
         }
       ],
       "start": "2026-12-24",
       "startCapital": 5000,
-      "state": "Вложено 4 475 евро в пять позиций, наличные 520 евро, комиссии 5 евро. Исправление 29.12.2026: раньше наличные были записаны 500 евро и стоимость 4 975 евро, сумма не сходилась со стартом 5 000 евро на 20 евро.",
+      "state": "Переоценка 29.12.2026 по закрытиям 28.12.2026: позиции 4,530.52 евро, наличные 520 евро, капитал 5,050.52 евро, курс EUR/USD 1.0698 (28.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
       "trades": [
         {
           "amount": 1250,
@@ -1991,7 +1995,67 @@
           "price": "48 418 $",
           "side": "Покупка"
         }
-      ]
+      ],
+      "positions": [
+        {
+          "name": "Accenture (ACN)",
+          "symbol": "ACN",
+          "investedEur": 1250,
+          "entryUsd": 223.89,
+          "priceUsd": 227.42,
+          "valueEur": 1270.66,
+          "profitEur": 20.66,
+          "profitPct": 1.65,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Comcast (CMCSA)",
+          "symbol": "CMCSA",
+          "investedEur": 1000,
+          "entryUsd": 27.1,
+          "priceUsd": 27.53,
+          "valueEur": 1016.59,
+          "profitEur": 16.59,
+          "profitPct": 1.66,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Progressive (PGR)",
+          "symbol": "PGR",
+          "investedEur": 1000,
+          "entryUsd": 227.47,
+          "priceUsd": 231.1,
+          "valueEur": 1016.67,
+          "profitEur": 16.67,
+          "profitPct": 1.67,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Leidos (LDOS)",
+          "symbol": "LDOS",
+          "investedEur": 725,
+          "entryUsd": 139.44,
+          "priceUsd": 138.5,
+          "valueEur": 720.63,
+          "profitEur": -4.37,
+          "profitPct": -0.6,
+          "priceDate": "2026-12-28"
+        },
+        {
+          "name": "Bitcoin (BTC)",
+          "symbol": "BTC-USD",
+          "investedEur": 500,
+          "entryUsd": 48418,
+          "priceUsd": 48965.0312,
+          "valueEur": 505.97,
+          "profitEur": 5.97,
+          "profitPct": 1.19,
+          "priceDate": "2026-12-28"
+        }
+      ],
+      "positionsPriceDate": "2026-12-28",
+      "cashEur": 520,
+      "eurUsd": 1.0698
     },
     {
       "id": "proryv1755-4",

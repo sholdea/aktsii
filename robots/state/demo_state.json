@@ -7,31 +7,41 @@
         "entry_usd": 223.89,
         "name": "Accenture (ACN)",
         "symbol": "ACN",
-        "units": 5.9775
+        "units": 5.9775,
+        "invested_eur": 1250,
+        "last_value_eur": 1270.66
       },
       {
         "entry_usd": 27.1,
         "name": "Comcast (CMCSA)",
         "symbol": "CMCSA",
-        "units": 39.5055
+        "units": 39.5055,
+        "invested_eur": 1000,
+        "last_value_eur": 1016.59
       },
       {
         "entry_usd": 227.47,
         "name": "Progressive (PGR)",
         "symbol": "PGR",
-        "units": 4.7065
+        "units": 4.7065,
+        "invested_eur": 1000,
+        "last_value_eur": 1016.67
       },
       {
         "entry_usd": 139.44,
         "name": "Leidos (LDOS)",
         "symbol": "LDOS",
-        "units": 5.5665
+        "units": 5.5665,
+        "invested_eur": 725,
+        "last_value_eur": 720.63
       },
       {
         "entry_usd": 48418,
         "name": "Bitcoin (BTC)",
         "symbol": "BTC-USD",
-        "units": 0.011055
+        "units": 0.011055,
+        "invested_eur": 500,
+        "last_value_eur": 505.97
       }
     ]
   },

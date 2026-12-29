@@ -3,7 +3,7 @@
 
 Replaces the Muse crons crypto-demo3-daily (daily), proryv1755-demo-weekdays
 (Mon-Fri), ritm-demo-weekly (Wed) and the *valuation part* of
-paper-trader-1000-weekly (Mon). Frozen rules are NOT changed here; they are
+paper-trader valuation (daily since 30.12.2026). Frozen rules are NOT changed here; they are
 copied from the journals:
   crypto_demo3_journal.md / proryv1755_demo_journal.md / ritm_demo_journal.md
   / paper_trader_1000_journal.md (incl. the open 29.12.2026 correction:
@@ -241,29 +241,59 @@ def update_formula(data, state, kind, today, fetch):
 
 
 # ------------------------------------------------------- paper trader value
+def last_completed(rows, today):
+    done = [r for r in rows if r["date"] < today]
+    if not done:
+        raise RuntimeError("no completed price bar before today")
+    return done[-1]
+
+
 def update_paper(data, state, today, fetch):
+    """Daily revaluation of the paper trader (decisions stay weekly/human).
+    Value in EUR uses the current EUR/USD close, so profit vs invested_eur
+    includes currency movement. Prices are last completed daily closes."""
     st = state["paper_trader"]
-    eurusd = fetch("EURUSD=X")[-1]["close"]
-    total, notes = st["cash_eur"], []
+    fx_bar = last_completed(fetch("EURUSD=X"), today)
+    eurusd = fx_bar["close"]
+    total, notes, details, price_dates = st["cash_eur"], [], [], []
     for pos in st["positions"]:
-        price_usd = fetch(pos["symbol"])[-1]["close"]
+        bar = last_completed(fetch(pos["symbol"]), today)
+        price_usd, price_dates = bar["close"], price_dates + [bar["date"]]
         value = pos["units"] * price_usd / eurusd
+        invested = pos.get("invested_eur")
+        if invested is None:
+            invested = pos["units"] * pos["entry_usd"] / eurusd
+        profit = value - invested
         total += value
         change = price_usd / pos["entry_usd"] - 1
         if change <= -0.15:
             notes.append(f"{pos['name']}: стоп −15% достигнут ({change*100:.1f}%), "
                          "решение о продаже — по журналу, не робот")
         pos["last_value_eur"] = round(value, 2)
+        details.append({
+            "name": pos["name"], "symbol": pos["symbol"],
+            "investedEur": round(invested, 2),
+            "entryUsd": pos["entry_usd"], "priceUsd": round(price_usd, 4),
+            "valueEur": round(value, 2), "profitEur": round(profit, 2),
+            "profitPct": round(profit / invested * 100, 2) if invested else 0,
+            "priceDate": bar["date"].isoformat()})
     for pos in st["positions"]:
         if pos["last_value_eur"] / total > 0.40:
             notes.append(f"{pos['name']}: больше 40% портфеля, частичная фиксация по правилам")
+    price_date = max(price_dates)
     for s in data["strategies"]:
         if s["id"] == "paper-trader":
             upsert_point(s, today, total)
             invested = total - st["cash_eur"]
             s["investedPct"] = round(invested / total * 100)
-            s["state"] = (f"Оценка {today:%d.%m.%Y}: позиции {invested:,.0f} евро, "
-                          f"наличные {st['cash_eur']:,.0f} евро, курс EUR/USD {eurusd:.4f}. "
+            s["positions"] = details
+            s["positionsPriceDate"] = price_date.isoformat()
+            s["cashEur"] = st["cash_eur"]
+            s["eurUsd"] = round(eurusd, 4)
+            s["state"] = (f"Переоценка {today:%d.%m.%Y} по закрытиям {price_date:%d.%m.%Y}: "
+                          f"позиции {invested:,.2f} евро, наличные {st['cash_eur']:,.0f} евро, "
+                          f"капитал {total:,.2f} евро, курс EUR/USD {eurusd:.4f} "
+                          f"({fx_bar['date']:%d.%m.%Y}). Прибыль по позициям в евро учитывает курс. "
                           + (" ".join(notes) if notes else
                              "Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу."))
 
@@ -294,8 +324,7 @@ def main():
         update_formula(data, state, "proryv", today, fetch)
     if today.weekday() == 2:
         update_formula(data, state, "ritm", today, fetch)
-    if today.weekday() == 0:
-        update_paper(data, state, today, fetch)
+    update_paper(data, state, today, fetch)  # daily revaluation, incl. weekends
     data["updated"] = today.isoformat()
     pathlib.Path(args.data).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     pathlib.Path(args.state).write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n")
