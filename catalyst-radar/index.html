@@ -12,8 +12,11 @@ h1{font-size:22px}h2{font-size:17px;margin:0 0 8px}.big{font-size:30px;font-weig
 <h1>📡 Catalyst Radar</h1>
 <div id="app" class="card">Робот ещё не присылал данные.</div>
 <div class="card"><h2>Правила экзамена № 2</h2>
-<p>Сигнал: рост от 8% за день, объём от 3× обычного, цена от 2 $, средний оборот от 500 000 $. Покупка на бумаге по открытию следующего дня, только с причиной из новостей, без объявленного выкупа.</p>
+<p>Сигнал: рост от 8% за день, объём от 3× обычного, цена от 2 $, средний оборот от 500 000 $. Покупка на бумаге по открытию следующего дня, без объявленного выкупа и без догоняния: рост +60% за 5 торговых дней — входа нет.</p>
+<p><b>Вход только по сильной подтверждённой причине</b> (ужесточено 29.12.2026, до первых входов): отчёт или прогноз выше ожиданий, крупный контракт или заказ, одобрение FDA или регулятора, продажа актива или подразделения за деньги, buyback или дивиденд с конкретикой, инсайдерские покупки или 13D с долей, партнёрство с названным крупным контрагентом.</p>
+<p>Не причина для входа, только наблюдение: тема или сектор («акции X растут»), слух («сообщается», «может», «рассматривает»), мнение аналитика или рейтинг без события, заголовок-вопрос, общий рыночный рост. Сомнение — входа нет.</p>
 <p>Позиция 208,33 € (риск 25 €), максимум 5. Стоп −12%. +25%: продать половину, +50%: ещё четверть, остаток по откату 15% от максимума. Через 10 торговых дней закрыть всё, если не дошло до +50%. Расходы 0,7% на вход и выход. Курс доллара не учитывается.</p>
+<p><b>Критерий экзамена, зафиксирован 29.12.2026 до первых входов:</b> 30 закрытых сделок или 6 месяцев; пройти — лучше S&amp;P 500 после расходов и просадка не глубже −15%, иначе стратегия отклоняется.</p>
 <p class="mut">Причину робот определяет по словам в заголовке и может ошибаться: проверяй заголовок. <a href="history.html">Архив экзамена № 1</a></p></div>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -25,7 +28,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const card=(t,h)=>'<div class="card"><h2>'+t+'</h2>'+h+'</div>';
 function row(s){const t=s.trade,l=/^https:\/\//.test(s.link||'')?s.link:'';
  return '<div class="row"><b>'+esc(s.ticker)+'</b> · '+esc(s.type)+' · '+day(s.date)+(t?' · <b class="'+cls(t.result)+'">'+eur(t.result)+'</b>'+(t.closed?' ('+esc(t.exit)+')':' (открыта)'):' · ждёт открытия')+
- '<div class="mut">+'+num(s.rise,1)+'%, объём '+num(s.volx,1)+'×'+(t?', вход '+num(t.entry)+' $':'')+(s.buyout?', объявлен выкуп':'')+(s.headline?'<br>'+(l?'<a href="'+esc(l)+'">'+esc(s.headline)+'</a>':esc(s.headline)):'')+'</div></div>'}
+ '<div class="mut">+'+num(s.rise,1)+'%, объём '+num(s.volx,1)+'×'+(t?', вход '+num(t.entry)+' $':'')+(s.buyout?', объявлен выкуп':'')+((s.chase||s.rise>=60)?', догоняние +60% — входа нет':'')+(s.strong===false?', только наблюдение':'')+(s.headline?'<br>'+(l?'<a href="'+esc(l)+'">'+esc(s.headline)+'</a>':esc(s.headline)):'')+'</div></div>'}
 function show(d){
  const taken=d.signals.filter(s=>s.taken),closed=taken.filter(s=>s.trade.closed),e=d.equity,last=e[e.length-1];
  let peak=5000,dd=0;e.forEach(p=>{peak=Math.max(peak,p.v);dd=Math.min(dd,(p.v/peak-1)*100)});
@@ -35,15 +38,15 @@ function show(d){
   h+='<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Радар и S&amp;P 500">'+line('sp','#8a96a3',1)+line('v','#2f81f7',2)+'</svg><p class="mut">Синяя: радар. Серая: S&amp;P 500.</p>'}
  h+='</div>';
  const months=(Date.now()-new Date(d.start))/2.63e9;
- h+=card('Экзамен','<p>Закрыто сделок: <b>'+closed.length+'</b> из 30 · прошло '+num(months,1)+' из 6 месяцев</p><p class="mut">Для настоящих денег строже: от 100 сделок, плюс после расходов, лучше S&amp;P 500, просадка не глубже 15%, плюс и без трёх лучших сделок, с причиной заметно лучше, чем без неё. Без трёх лучших сейчас: '+(closed.length>3?eur(closed.map(s=>s.trade.result).sort((a,b)=>b-a).slice(3).reduce((a,b)=>a+b,0)):'мало данных')+'.</p>');
- const open=taken.filter(s=>!s.trade.closed),wait=d.signals.filter(s=>!s.trade&&s.type!=='без причины'&&!s.buyout);
+ h+=card('Экзамен','<p>Закрыто сделок: <b>'+closed.length+'</b> из 30 · прошло '+num(months,1)+' из 6 месяцев</p><p>Критерий (зафиксирован 29.12.2026 до первых входов): лучше S&amp;P 500 после расходов, просадка не глубже −15%, иначе стратегия отклоняется.</p><p class="mut">Для настоящих денег строже: от 100 сделок, плюс после расходов, лучше S&amp;P 500, просадка не глубже 15%, плюс и без трёх лучших сделок, с причиной заметно лучше, чем без неё. Без трёх лучших сейчас: '+(closed.length>3?eur(closed.map(s=>s.trade.result).sort((a,b)=>b-a).slice(3).reduce((a,b)=>a+b,0)):'мало данных')+'.</p>');
+ const open=taken.filter(s=>!s.trade.closed),wait=d.signals.filter(s=>!s.trade&&s.strong&&!s.buyout&&!(s.chase||s.rise>=60));
  h+=card('Открытые позиции ('+open.length+' из 5)',open.map(row).join('')||'<p>Нет.</p>');
  if(wait.length)h+=card('Сигналы на следующее открытие',wait.map(row).join('')+'<p class="mut">Купим, только если есть свободное место из 5.</p>');
  h+=card('Закрытые сделки',closed.slice().reverse().slice(0,30).map(row).join('')||'<p>Пока нет.</p>');
  const done=d.signals.filter(s=>s.trade&&s.trade.closed),line=(name,l)=>'<div class="row"><b>'+name+'</b>: '+l.length+(l.length?', в среднем '+eur(avg(l.map(s=>s.trade.result))):'')+'</div>';
- h+=card('Помогает ли фильтр причины',line('С причиной',done.filter(s=>s.type!=='без причины'&&!s.buyout))+line('Без причины',done.filter(s=>s.type==='без причины'&&!s.buyout))+'<p class="mut">Здесь все сигналы, и те, что не куплены. Меньше 30 в группе: выводов не делаем.</p>');
- h+=card('Советник по типам',['отчёт','контракт','тема','регулятор','слух'].map(k=>{const l=done.filter(s=>s.type===k&&!s.buyout),a=avg(l.map(s=>s.trade.result));return '<div class="row"><b>'+k+'</b>: '+l.length+' · '+(l.length<5?'мало данных':(a>0?'в плюсе ':'в минусе ')+eur(a))+'</div>'}).join(''));
- h+=card('Последние пропущенные',d.signals.filter(s=>!s.taken&&(s.trade||s.buyout||s.type==='без причины')).slice(-20).reverse().map(row).join('')||'<p>Пока нет.</p>');
+ h+=card('Помогает ли фильтр причины',line('С сильной причиной',done.filter(s=>s.strong&&!s.buyout))+line('Без сильной причины',done.filter(s=>!s.strong&&!s.buyout))+'<p class="mut">Здесь все сигналы, и те, что не куплены. Меньше 30 в группе: выводов не делаем.</p>');
+ h+=card('Советник по типам',['отчёт','контракт','регулятор','продажа актива','выкуп/дивиденд','инсайдер','тема','слух','мнение','без причины'].map(k=>{const l=done.filter(s=>s.type===k&&!s.buyout),a=avg(l.map(s=>s.trade.result));return '<div class="row"><b>'+k+'</b>: '+l.length+' · '+(l.length<5?'мало данных':(a>0?'в плюсе ':'в минусе ')+eur(a))+'</div>'}).join(''));
+ h+=card('Последние пропущенные',d.signals.filter(s=>!s.taken&&(s.trade||s.buyout||!s.strong)).slice(-20).reverse().map(row).join('')||'<p>Пока нет.</p>');
  document.getElementById('app').outerHTML='<div>'+h+'</div>';
 }
 fetch('radar.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).catch(()=>{});

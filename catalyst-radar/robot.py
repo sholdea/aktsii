@@ -5,22 +5,71 @@ import json, pathlib, re, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-# Frozen rules of exam No. 2
+# Frozen rules of exam No. 2. Cause rules tightened 2026-12-29, before any
+# entry (0 taken, 0 closed): only a STRONG confirmed cause may enter.
 MIN_RISE, MIN_VOLX, MIN_PRICE = 0.08, 3.0, 2.0
 MIN_DOLLAR_VOL = 500_000          # average of 20 days before the spike
+MAX_RISE_5D = 0.60                # no chasing: +60% in 5 trading days = no entry
 POSITION, COST, STOP = 208.33, 0.007, 0.12
 MAX_OPEN, CAPITAL, DAYS, TRAIL = 5, 5000.0, 10, 0.15
 PATH = pathlib.Path(__file__).with_name("radar.json")
+# Exam criterion, fixed 2026-12-29 before the first entries: 30 closed trades
+# or 6 months, whichever the exam reaches; pass = better than the S&P 500
+# after costs and drawdown no deeper than -15%, otherwise reject the strategy.
+EXAM = {"fixed": "2026-12-29", "closedTrades": 30, "months": 6,
+        "benchmark": "S&P 500 after costs", "maxDrawdownPct": -15}
 
-CAUSES = [  # first match wins
-    ("отчёт", r"earnings|quarter(ly)? results|results for|reports .*results|guidance|revenue (rose|jump|up)"),
-    ("регулятор", r"\bFDA\b|approval|approves|clearance|phase [123]|clinical|trial (results|data)"),
-    ("контракт", r"contract|agreement|partnership|partners with|collaboration|awarded|order\b|acquir|merger|to sell"),
-    ("слух", r"reportedly|rumou?r|stake|in talks|considering"),
-    ("тема", r"\bAI\b|crypto|bitcoin|quantum|drone|nuclear|rare earth"),
+# Doubt = no entry: rumour/hedging words or a question headline veto any cause.
+WEAK_VETO = (r"reportedly|rumou?r|speculat|in talks|considering|exploring|"
+             r"\bmay\b|\bcould\b|\bmight\b|weighs|mulls|eyes\b|potential(ly)?\b")
+# Strong causes require concrete event wording, not one theme word.
+STRONG = [  # first match wins; (type, pattern)
+    ("отчёт", r"\b(beats?|tops?|exceeds?|surpass\w*)\b.{0,40}\b(estimates?|expectations?|forecasts?|consensus)\b"
+              r"|\b(raises?|raised|boosts?|lifts?)\b.{0,30}\b(guidance|outlook|forecast)\b"
+              r"|\b(earnings|eps|revenue|profit)\b.{0,30}\b(beat|beats|above|tops?)\b"
+              r"|\breports?\b.{0,30}\b(record|strong)\b.{0,20}\b(revenue|earnings|profit|sales)\b"),
+    ("регулятор", r"\bFDA\b.{0,40}\b(approv\w+|clearance|grants?)\b"
+                  r"|\b(approv\w+|clearance)\b.{0,30}\bFDA\b"
+                  r"|\bphase [123]\b.{0,60}\b(met|meets|positive|success\w*)\b.{0,30}\b(endpoint|results?|data)\b"
+                  r"|\b(wins?|receives?|gets?)\b.{0,30}\b(FDA|regulatory)\b.{0,20}\b(approval|clearance)\b"),
+    ("продажа актива", r"\b(sells?|sold|agrees to sell|to sell)\b.{0,50}\b(unit|division|business|assets?|stake|subsidiary)\b.{0,40}(\$|for\b)"
+                       r"|\bsale of\b.{0,40}\b(unit|division|business|assets?)\b.{0,40}\$"),
+    ("контракт", r"\b(wins?|secures?|awarded|receives?|lands?|signs?|gets?)\b.{0,50}\b(contract|order|deal|agreement)\b"
+                 r"|\b(contract|order)\b.{0,30}\b(worth|valued at)\b.{0,20}\$"
+                 r"|\$[\d.,]+\s*(million|billion|m|bn)?\b.{0,30}\b(contract|order|deal)\b"
+                 r"|\bpartners? with [A-Z][\w&.-]+|\bpartnership with [A-Z][\w&.-]+"),
+    ("выкуп/дивиденд", r"\b(announces?|authori[sz]es?|approves?)\b.{0,40}\$[\d.,]+\s*(million|billion|m|bn)?\b.{0,30}\b(buyback|share repurchase)\b"
+                       r"|\b(raises?|increases?|boosts?)\b.{0,20}\bdividend\b.{0,30}(\$|%|percent)"
+                       r"|\bdeclares?\b.{0,30}\$[\d.]+\b.{0,20}\bdividend\b"),
+    ("инсайдер", r"\b(insider|director|ceo|cfo|executive)\b.{0,30}\b(buys?|bought|purchases?|buying)\b.{0,40}(shares?|stock|\$)"
+                 r"|\b13D\b.{0,50}\b(stake|%)\b|\breports?\b.{0,30}[\d.]+%\s*stake\b"
+                 r"|\bactivist\b.{0,40}\b(stake|13D)\b"),
+]
+# Observation only, never an entry: theme/sector, rumour, analyst opinion.
+WEAK = [
+    ("слух", r"reportedly|rumou?r|speculat|in talks|considering|exploring|\bmay\b|\bcould\b|weighs|mulls"),
+    ("мнение", r"analyst|price target|upgrade|downgrade|rating|fully priced|overvalued|undervalued|durability test|looks? (cheap|expensive)"),
+    ("тема", r"\bAI\b|crypto|bitcoin|quantum|drone|nuclear|rare earth|stocks (jump|rise|surge|soar)|sector|investors? (notice|attention)"),
 ]
 BUYOUT = (r"to be acquired|agrees to be acquired|to be bought|buyout|take[- ]private|"
           r"per share in cash|in cash per share|tender offer")
+
+def classify(title):
+    """(type, strong) for one headline. Doubt = weak, observation only."""
+    if not title:
+        return "без причины", False
+    if title.strip().endswith("?") or re.search(WEAK_VETO, title, re.I):
+        for kind, pattern in WEAK:
+            if re.search(pattern, title, re.I):
+                return kind, False
+        return "слух", False
+    for kind, pattern in STRONG:
+        if re.search(pattern, title, re.I):
+            return kind, True
+    for kind, pattern in WEAK:
+        if re.search(pattern, title, re.I):
+            return kind, False
+    return "без причины", False
 
 def get(url, tries=3):
     for n in range(tries):
@@ -83,11 +132,14 @@ def spike(series, day):
     if (rise < MIN_RISE or volx < MIN_VOLX or last[4] < MIN_PRICE
             or dollars < MIN_DOLLAR_VOL):
         return None
+    rise5 = last[4] / series[i - 5][4] - 1 if series[i - 5][4] else 0
     return {"price": round(last[4], 4), "rise": round(rise * 100, 1),
+            "rise5": round(rise5 * 100, 1), "chase": rise5 >= MAX_RISE_5D,
             "volx": round(volx, 1), "dollars": round(dollars)}
 
 def cause(symbol, day):
-    """(type, headline, link, buyout) from headlines around the spike day."""
+    """(type, strong, headline, link, buyout) from headlines around the spike.
+    A strong cause in any headline wins; otherwise the first weak label."""
     res = json.loads(get("https://query1.finance.yahoo.com/v1/finance/search?"
                          + urllib.parse.urlencode({"q": symbol, "newsCount": 10,
                                                    "quotesCount": 0})))
@@ -97,11 +149,14 @@ def cause(symbol, day):
             and len(n["relatedTickers"]) <= 3
             and end - 3 * 86400 < n.get("providerPublishTime", 0) < end + 6 * 3600]
     buyout = any(re.search(BUYOUT, n["title"], re.I) for n in news)
-    for kind, pattern in CAUSES:
-        for n in news:
-            if re.search(pattern, n["title"], re.I):
-                return kind, n["title"], n.get("link"), buyout
-    return "без причины", "", None, buyout
+    weak = None
+    for n in news:
+        kind, strong = classify(n["title"])
+        if strong:
+            return kind, True, n["title"], n.get("link"), buyout
+        if weak is None and kind != "без причины":
+            weak = (kind, False, n["title"], n.get("link"), buyout)
+    return weak or ("без причины", False, "", None, buyout)
 
 def trade(series, signal_day):
     """Apply the rules from the next day's open. Within one day the stop is
@@ -140,14 +195,16 @@ def trade(series, signal_day):
             "exit": reason, "result": path[max(path)], "path": path}
 
 def fill_slots(signals):
-    """Decide once which signals with a cause enter the portfolio (max 5 open)."""
+    """Decide once which signals enter: strong cause only, no buyout,
+    no chasing (+60% in 5 days), max 5 open. Weak causes stay shadow."""
     for s in sorted(signals, key=lambda x: (x["date"], -x["dollars"])):
         if "taken" in s or not s.get("trade"):
             continue
         day = s["trade"]["entryDate"]
         busy = sum(1 for o in signals if o.get("taken") and
                    (not o["trade"]["closed"] or max(o["trade"]["path"]) >= day))
-        s["taken"] = s["type"] != "без причины" and not s["buyout"] and busy < MAX_OPEN
+        chase = s.get("chase", s.get("rise", 0) >= MAX_RISE_5D * 100)
+        s["taken"] = bool(s.get("strong")) and not s["buyout"] and not chase and busy < MAX_OPEN
 
 def equity(signals, spy, start):
     taken = [s["trade"]["path"] for s in signals if s.get("taken")]
@@ -192,9 +249,10 @@ def main():
         found = series and (day, sym) not in known and spike(series, day)
         if not found:
             continue
-        kind, title, link, buyout = cause(sym, day)   # an error aborts the run
+        kind, strong, title, link, buyout = cause(sym, day)   # error aborts
         data["signals"].append({"date": day, "ticker": sym, "type": kind,
-                                "headline": title, "link": link, "buyout": buyout, **found})
+                                "strong": strong, "headline": title,
+                                "link": link, "buyout": buyout, **found})
         time.sleep(0.3)
     for s in data["signals"]:
         if s.get("trade", {}).get("closed"):
@@ -205,8 +263,11 @@ def main():
             old = s.get("trade", {}).get("path", {})
             result["path"] = {**old, **result["path"]}
             s["trade"] = result
+    for s in data["signals"]:   # undecided signals get the tightened rules
+        if "taken" not in s:
+            s["type"], s["strong"] = classify(s.get("headline", ""))
     fill_slots(data["signals"])
-    data.update(start=start, updated=day, scanned=fresh,
+    data.update(start=start, updated=day, scanned=fresh, exam=EXAM,
                 equity=equity(data["signals"], spy, start))
     PATH.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print("signals total:", len(data["signals"]))
