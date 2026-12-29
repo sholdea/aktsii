@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Калькулятор риска MT4</title>
+<style>
+:root{color-scheme:dark;--bg:#0f141b;--card:#18202b;--text:#e8eef6;--muted:#9fb0c3;--accent:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--border:#2a3647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}h1{font-size:1.6rem;margin:.2em 0}.sub{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:6px}.hint{color:var(--muted);font-size:.9rem;font-weight:400}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0b1017;color:var(--text);font-size:1.05rem}
+.result{font-size:1.15rem}.big{font-size:2rem;font-weight:800;color:var(--ok)}
+.warn{border-left:4px solid var(--warn);padding:10px 14px;background:#2a2110;border-radius:8px;margin:10px 0}
+.bad{border-left:4px solid var(--bad);padding:10px 14px;background:#2b1215;border-radius:8px;margin:10px 0}
+.okbox{border-left:4px solid var(--ok);padding:10px 14px;background:#0f2417;border-radius:8px;margin:10px 0}
+footer{color:var(--muted);font-size:.9rem;margin-top:24px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Калькулятор риска MT4</h1>
+<p class="sub">Считает размер лота так, чтобы при срабатывании стопа потерять не больше выбранного процента капитала. Это инструмент риска, а не стратегия и не обещание дохода.</p>
+
+<div class="card"><div class="grid">
+<div><label>Капитал, € <span class="hint">деньги на счёте</span></label><input id="capital" type="number" inputmode="decimal" value="1000" min="0" step="any"></div>
+<div><label>Риск на сделку, % <span class="hint">твоё правило: 0,5%</span></label><input id="risk" type="number" inputmode="decimal" value="0.5" min="0" step="any"></div>
+<div><label>Стоп, пипсов <span class="hint">расстояние от входа до стоп-лосса</span></label><input id="stop" type="number" inputmode="decimal" value="50" min="0" step="any"></div>
+<div><label>Цена 1 пипса за лот 1.00, € <span class="hint">для EUR/USD часто около 9–10 €, смотри в MT4</span></label><input id="pip" type="number" inputmode="decimal" value="9.2" min="0" step="any"></div>
+<div><label>Уже открытый риск, % <span class="hint">сумма рисков открытых сделок</span></label><input id="openrisk" type="number" inputmode="decimal" value="0" min="0" step="any"></div>
+<div><label>Текущая просадка счёта, % <span class="hint">насколько капитал ниже максимума</span></label><input id="dd" type="number" inputmode="decimal" value="0" min="0" step="any"></div>
+</div></div>
+
+<div class="card result" id="out"></div>
+
+<div class="card"><h2>Как читать, на примере</h2>
+<p>Капитал 1 000 €, риск 0,5% — это <b>5 €</b> на сделку. Стоп 50 пипсов, цена пипса за лот 1.00 равна 9,20 €. Тогда лот = 5 / (50 × 9,20) ≈ <b>0,01</b>. Если цена дойдёт до стопа, потеряешь около 5 €, а не 50 € и не 500 €.</p>
+<p>Смысл простой: сначала решаешь, сколько евро готов потерять, и только потом калькулятор подбирает лот под твой стоп. Широкий стоп — лот меньше. Узкий стоп — лот больше, но риск в евро тот же.</p>
+<table><tr><th>Правило</th><th>Что значит</th></tr>
+<tr><td>0,5% на сделку</td><td>Одна ошибка стоит полпроцента капитала, серия ошибок не убивает счёт.</td></tr>
+<tr><td>Максимум 2% открытого риска</td><td>Все открытые сделки вместе не должны рисковать больше чем 2% капитала. Коррелированные пары считай одним риском.</td></tr>
+<tr><td>Просадка глубже 5%</td><td>Риск уполовинить до восстановления.</td></tr>
+<tr><td>Просадка глубже 10%</td><td>Только наблюдение и демо, новые живые сделки не открывать.</td></tr>
+<tr><td>Месячный убыток демо 3%</td><td>Пауза и разбор журнала, а не увеличение лота.</td></tr></table>
+<p>Цена пипса зависит от инструмента и брокера: смотри её в MT4 в свойствах символа или проверяй на демо малым лотом. Спред, комиссия и своп в расчёт не входят, реальный убыток может быть чуть больше.</p></div>
+
+<footer>Версия от 30.12.2026 · следующее обновление вручную, без точной даты · noindex — не пароль, страница открыта по ссылке. Идея риск-менеджмента по образцу открытых инструментов EarnForex (Apache-2.0), код этой страницы написан заново.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(){
+ const cap=parseFloat($('capital').value)||0, risk=parseFloat($('risk').value)||0,
+ stop=parseFloat($('stop').value)||0, pip=parseFloat($('pip').value)||0,
+ open=parseFloat($('openrisk').value)||0, dd=parseFloat($('dd').value)||0;
+ const out=$('out');
+ if(cap<=0||risk<=0||stop<=0||pip<=0){out.innerHTML='<p>Заполни капитал, риск, стоп и цену пипса числами больше нуля.</p>';return;}
+ const riskEur=cap*risk/100;
+ const lotRaw=riskEur/(stop*pip);
+ const lot=Math.floor(lotRaw*100)/100;
+ const realLoss=lot*stop*pip;
+ const total=open+risk;
+ let h='<p>Максимальный убыток по плану: <b>'+fmt(riskEur)+' €</b> ('+fmt(risk)+'% от '+fmt(cap,0)+' €)</p>';
+ if(lot>=0.01){h+='<p>Размер лота: <span class="big">'+fmt(lot)+'</span></p><p>При этом лоте убыток на стопе около <b>'+fmt(realLoss)+' €</b>. Лот округлён вниз, чтобы не превысить риск.</p>';}
+ else{h+='<div class="bad"><b>Лот меньше минимального 0.01.</b> Даже лот 0.01 потеряет около '+fmt(0.01*stop*pip)+' €, это больше твоего риска '+fmt(riskEur)+' €. Сделку пропускай или ищи вход с меньшим стопом, риск не увеличивай.</div>';}
+ if(total>2)h+='<div class="bad"><b>Стоп:</b> суммарный открытый риск '+fmt(total)+'% больше твоего предела 2%. Новую сделку не открывай, пока старые не закроются.</div>';
+ else h+='<div class="okbox">Суммарный открытый риск после сделки: '+fmt(total)+'% из предела 2%.</div>';
+ if(risk>0.5)h+='<div class="warn">Риск '+fmt(risk)+'% выше твоего правила 0,5% на сделку. Подумай дважды.</div>';
+ if(dd>10)h+='<div class="bad"><b>Просадка '+fmt(dd)+'% глубже 10%:</b> по твоему правилу только наблюдение и демо.</div>';
+ else if(dd>5)h+='<div class="warn"><b>Просадка '+fmt(dd)+'% глубже 5%:</b> риск уполовинить, то есть считать лот от '+fmt(risk/2)+'%.</div>';
+ out.innerHTML=h;
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script></body></html>
