@@ -140,14 +140,46 @@ def prior_flow(facts, tags, anchor):
             return cands[-1]["val"]
     return None
 
+MIN_MARKET_CAP = 50e6   # below this the share count is almost surely wrong
+MIN_PE = 1.0
+
 def latest_shares(facts):
-    for tag, unit in (("EntityCommonStockSharesOutstanding", "shares"),
-                      ("WeightedAverageNumberOfDilutedSharesOutstanding",
-                       "shares")):
-        items = annual_items(facts, tag, unit)
-        if items:
-            return max(items, key=lambda i: i["end"])["val"]
+    """Share count: cover page (namespace dei) first, then diluted average."""
+    try:
+        items = facts["facts"]["dei"][
+            "EntityCommonStockSharesOutstanding"]["units"]["shares"]
+    except (KeyError, TypeError):
+        items = []
+    items = [i for i in items
+             if i.get("form") in ("10-K", "10-K/A", "10-Q", "10-Q/A")
+             and i.get("end") and i.get("val")]
+    if items:
+        best = max(items, key=lambda i: (i["end"], i.get("filed", "")))
+        # A stale cover value (e.g. before share classes were split) is unsafe.
+        if (date.today() - date.fromisoformat(best["end"])).days <= 500:
+            return best["val"]
+    items = annual_items(
+        facts, "WeightedAverageNumberOfDilutedSharesOutstanding", "shares")
+    if items:
+        best = max(items, key=lambda i: (i["end"], i.get("filed", "")))
+        if (date.today() - date.fromisoformat(best["end"])).days <= 500:
+            return best["val"]
     return None
+
+def check_shares(shares, price, ni, eps):
+    """Return (shares, problem). Catches counts filed in thousands/millions."""
+    if not shares or not price:
+        return shares, None
+    if ni and eps and ni / eps > 0:
+        implied = ni / eps
+        if not 0.02 < shares / implied < 50:
+            return None, "число акций не сходится с прибылью на акцию"
+    mc = shares * price
+    if mc < MIN_MARKET_CAP:
+        return None, "неправдоподобно малая капитализация"
+    if ni and ni > 0 and mc / ni < MIN_PE:
+        return None, "неправдоподобно низкий P/E"
+    return shares, None
 
 
 def annual_series(facts, tags, unit="USD"):
@@ -284,6 +316,10 @@ def score_company(c):
         c["score"] = None
     # --- trap flags, shown in the table and priced into the score ---
     flags = []
+    if c.get("dataIssue"):
+        flags.append("ошибка в данных: " + c["dataIssue"])
+    if c["valueScore"] is None or not c.get("marketCap"):
+        c["score"] = None
     if roe is not None and roe > 0.2 and debt is not None and debt > 3:
         flags.append("ROE высокий при большом долге")
     margin_base = c.get("marginBase")
@@ -350,8 +386,10 @@ def fill_metrics(c, facts):
     div = A(["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
     eps = A(["EarningsPerShareDiluted"], unit="USD/shares")
     opinc = A(["OperatingIncomeLoss"])
-    shares = latest_shares(facts)
     price = c.get("price")
+    shares, issue = check_shares(latest_shares(facts), price, ni, eps)
+    if issue:
+        c["dataIssue"] = issue
     if shares and price:
         c["marketCap"] = shares * price
     mc = c.get("marketCap")
@@ -529,7 +567,7 @@ def blank_company(comp, p):
                 sectorMedianPe=None, peVsSector=None,
                 insiderNet6m=None, insiderBuys6m=None, insiderDate=None,
                 addedDate=None, flags=[],
-                dcfNote=None, fiscalYearEnd=None, risks=[])
+                dcfNote=None, fiscalYearEnd=None, dataIssue=None, risks=[])
 
 def growth_scan(prev_growth, ciks):
     """Refresh the known growth universe with fresh prices and SEC data.
@@ -564,7 +602,9 @@ def growth_scan(prev_growth, ciks):
                              c["valueScore"], c["momentumScore"])
                  if x is not None]
         c["score"] = (round(statistics.mean(parts), 1)
-                      if c.get("price") and len(parts) >= 2 else None)
+                      if c.get("price") and c.get("marketCap")
+                      and c["valueScore"] is not None
+                      and len(parts) >= 2 else None)
         c["strengthScore"] = c["qualityScore"]
         c["verdict"] = ("недостаточно данных" if c["score"] is None else
                         "высокий потенциал по модели"
@@ -632,7 +672,7 @@ def growth_discovery(prev_growth, ciks, exclude):
         if c.get("epsGrowth") is not None: parts.append(clamp(45+c["epsGrowth"]*45))
         c["growthScore"]=round(statistics.mean(parts),1) if parts else None
         allparts=[x for x in (c["growthScore"],c["qualityScore"],c["valueScore"],c["momentumScore"]) if x is not None]
-        c["score"]=round(statistics.mean(allparts),1) if c.get("price") and len(allparts)>=2 else None
+        c["score"]=round(statistics.mean(allparts),1) if c.get("price") and c.get("marketCap") and c["valueScore"] is not None and len(allparts)>=2 else None
         c["strengthScore"]=c["qualityScore"]
         c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 else "нейтрально по модели")
         c["discovered"]=date.today().isoformat()
@@ -779,6 +819,7 @@ def validate(data, prev):
     """Automatic data checks; returns list of fatal problems."""
     problems = []
     value = data.get("value") or []
+    growth = data.get("growth") or []
     if not LIMIT and len(value) < 450:
         problems.append(f"компаний в скане {len(value)}, нужно не меньше 450")
     priced = sum(1 for c in value if c.get("price"))
@@ -797,12 +838,19 @@ def validate(data, prev):
     scored = sum(1 for c in value if c.get("score") is not None)
     if value and scored < len(value) * 0.5:
         problems.append(f"балл только у {scored} из {len(value)} компаний")
-    growth = data.get("growth") or []
     if growth:
         gpriced = sum(1 for c in growth if c.get("price"))
         if gpriced < len(growth) * 0.9:
             problems.append(f"в «Потенциале» цены у {gpriced} из "
                             f"{len(growth)}")
+    for c in value + growth:
+        mc, pe = c.get("marketCap"), c.get("pe")
+        if c.get("score") is not None and (
+                not mc or mc < MIN_MARKET_CAP or (pe and pe < MIN_PE)):
+            problems.append(f"{c.get('ticker')}: балл при неверных данных "
+                            f"(капитализация {mc}, P/E {pe})")
+            if len(problems) > 5:
+                break
     paper = data.get("paperCurrent") or {}
     if paper.get("missing"):
         problems.append("в «Проверке» нет цен: "
