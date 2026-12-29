@@ -3,11 +3,6 @@
     "btc": {
       "points": [
         {
-          "date": "2026-07-02",
-          "price": 61485.3,
-          "sma200": 75069.69
-        },
-        {
           "date": "2026-07-03",
           "price": 62544.2,
           "sma200": 74950.32
@@ -901,16 +896,16 @@
           "date": "2026-12-28",
           "price": 48965.03,
           "sma200": 68249.64
+        },
+        {
+          "date": "2026-12-29",
+          "price": 48065.51,
+          "sma200": 68172.25
         }
       ]
     },
     "eth": {
       "points": [
-        {
-          "date": "2026-07-02",
-          "price": 1698.17,
-          "sma200": 2280.04
-        },
         {
           "date": "2026-07-03",
           "price": 1756.52,
@@ -1805,6 +1800,11 @@
           "date": "2026-12-28",
           "price": 1572.89,
           "sma200": 2034.23
+        },
+        {
+          "date": "2026-12-29",
+          "price": 1535.71,
+          "sma200": 2033.58
         }
       ]
     }
@@ -1837,11 +1837,15 @@
         {
           "date": "2026-12-29",
           "capital": 1000.0
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 1000.0
         }
       ],
       "start": "2026-12-24",
       "startCapital": 1000,
-      "state": "Проверка 29.12.2026 по закрытиям 28.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
+      "state": "Проверка 30.12.2026 по закрытиям 29.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
       "trades": []
     },
     {
@@ -1871,11 +1875,15 @@
         {
           "date": "2026-12-29",
           "capital": 1000.0
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 1000.0
         }
       ],
       "start": "2026-12-24",
       "startCapital": 1000,
-      "state": "Проверка 29.12.2026 по закрытиям 28.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
+      "state": "Проверка 30.12.2026 по закрытиям 29.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
       "trades": []
     },
     {
@@ -1905,11 +1913,15 @@
         {
           "date": "2026-12-29",
           "capital": 1000.0
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 1000.0
         }
       ],
       "start": "2026-12-24",
       "startCapital": 1000,
-      "state": "Проверка 29.12.2026 по закрытиям 28.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
+      "state": "Проверка 30.12.2026 по закрытиям 29.12.2026: в рынке 0.0%, капитал 1,000.00 евро. Робот GitHub, правила заморожены 24.12.2026.",
       "trades": []
     },
     {
@@ -1927,16 +1939,20 @@
         {
           "capital": 1000,
           "date": "2026-12-24"
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 1000
         }
       ],
       "start": "2026-12-23",
       "startCapital": 1000,
-      "state": "Открытых позиций нет, сигналов с запуска не было.",
+      "state": "Проверка 30.12.2026: открытых позиций 0, закрыто 0, капитал по закрытым 1,000.00 евро. Робот GitHub, правила заморожены.",
       "trades": []
     },
     {
       "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
-      "currentCapital": 5050.52,
+      "currentCapital": 5099.8,
       "id": "paper-trader",
       "investedPct": 90,
       "kind": "Акции по анализу, не по формуле",
@@ -1954,11 +1970,15 @@
         {
           "date": "2026-12-29",
           "capital": 5050.52
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 5099.8
         }
       ],
       "start": "2026-12-24",
       "startCapital": 5000,
-      "state": "Переоценка 29.12.2026 по закрытиям 28.12.2026: позиции 4,530.52 евро, наличные 520 евро, капитал 5,050.52 евро, курс EUR/USD 1.0698 (28.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
+      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: позиции 4,579.80 евро, наличные 520 евро, капитал 5,099.80 евро, курс EUR/USD 1.0630 (29.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
       "trades": [
         {
           "amount": 1250,
@@ -2002,60 +2022,491 @@
           "symbol": "ACN",
           "investedEur": 1250,
           "entryUsd": 223.89,
-          "priceUsd": 227.42,
-          "valueEur": 1270.66,
-          "profitEur": 20.66,
-          "profitPct": 1.65,
-          "priceDate": "2026-12-28"
+          "priceUsd": 230.71,
+          "valueEur": 1297.29,
+          "profitEur": 47.29,
+          "profitPct": 3.78,
+          "priceDate": "2026-12-29"
         },
         {
           "name": "Comcast (CMCSA)",
           "symbol": "CMCSA",
           "investedEur": 1000,
           "entryUsd": 27.1,
-          "priceUsd": 27.53,
-          "valueEur": 1016.59,
-          "profitEur": 16.59,
-          "profitPct": 1.66,
-          "priceDate": "2026-12-28"
+          "priceUsd": 27.51,
+          "valueEur": 1022.35,
+          "profitEur": 22.35,
+          "profitPct": 2.23,
+          "priceDate": "2026-12-29"
         },
         {
           "name": "Progressive (PGR)",
           "symbol": "PGR",
           "investedEur": 1000,
           "entryUsd": 227.47,
-          "priceUsd": 231.1,
-          "valueEur": 1016.67,
-          "profitEur": 16.67,
-          "profitPct": 1.67,
-          "priceDate": "2026-12-28"
+          "priceUsd": 232.33,
+          "valueEur": 1028.62,
+          "profitEur": 28.62,
+          "profitPct": 2.86,
+          "priceDate": "2026-12-29"
         },
         {
           "name": "Leidos (LDOS)",
           "symbol": "LDOS",
           "investedEur": 725,
           "entryUsd": 139.44,
-          "priceUsd": 138.5,
-          "valueEur": 720.63,
-          "profitEur": -4.37,
-          "profitPct": -0.6,
-          "priceDate": "2026-12-28"
+          "priceUsd": 139.73,
+          "valueEur": 731.68,
+          "profitEur": 6.68,
+          "profitPct": 0.92,
+          "priceDate": "2026-12-29"
         },
         {
           "name": "Bitcoin (BTC)",
           "symbol": "BTC-USD",
           "investedEur": 500,
           "entryUsd": 48418,
-          "priceUsd": 48965.0312,
-          "valueEur": 505.97,
-          "profitEur": 5.97,
-          "profitPct": 1.19,
-          "priceDate": "2026-12-28"
+          "priceUsd": 48065.5117,
+          "valueEur": 499.85,
+          "profitEur": -0.15,
+          "profitPct": -0.03,
+          "priceDate": "2026-12-29"
         }
       ],
-      "positionsPriceDate": "2026-12-28",
+      "positionsPriceDate": "2026-12-29",
       "cashEur": 520,
-      "eurUsd": 1.0698
+      "eurUsd": 1.063
+    },
+    {
+      "id": "sp500-momentum",
+      "name": "Моментум-корзина · акции S&P 500",
+      "kind": "Бумажный экзамен · без плеча · ребалансировка раз в месяц",
+      "rules": "Правила зафиксированы 30.12.2026 до первого состава. Раз в месяц робот берёт 20 акций S&P 500 с самым сильным ростом за 12 месяцев и держит их долями обратно волатильности: спокойная акция получает долю больше, нервная — меньше, одна акция не больше 10%. Издержки 0,2% от суммы сделок. Старт 10 000 бумажных евро, настоящих покупок нет. Критерий заранее: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%. Не выполнится — стратегия отклоняется без подкручивания правил.",
+      "start": "2026-12-30",
+      "startCapital": 10000,
+      "currentCapital": 9980.0,
+      "investedPct": 100,
+      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: 20 акций, капитал 9,980.00 евро, наличные 0 евро, курс EUR/USD 1.0630. Последний состав зафиксирован 30.12.2026 по закрытиям 29.12.2026, следующая ребалансировка в начале следующего месяца. Всего издержек уплачено бумажно 20.00 евро. Сигнал и бумажная сделка считаются по одному закрытию — честное упрощение, издержки 0,2% оборота вычтены.",
+      "series": [
+        {
+          "date": "2026-12-30",
+          "capital": 9980.0
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Moderna (MRNA)",
+          "price": "251.00 $",
+          "amount": 387.03
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Sandisk (SNDK)",
+          "price": "86.52 $",
+          "amount": 299.37
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Dell Technologies (DELL)",
+          "price": "357.18 $",
+          "amount": 340.46
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Okta, Inc. (OKTA)",
+          "price": "242.50 $",
+          "amount": 438.43
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Palo Alto Networks (PANW)",
+          "price": "507.71 $",
+          "amount": 527.88
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Fortinet (FTNT)",
+          "price": "208.01 $",
+          "amount": 456.02
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Micron Technology (MU)",
+          "price": "712.35 $",
+          "amount": 346.96
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Bloom Energy (BE)",
+          "price": "208.51 $",
+          "amount": 294.51
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Valero Energy (VLO)",
+          "price": "377.71 $",
+          "amount": 779.8
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Marathon Petroleum (MPC)",
+          "price": "376.57 $",
+          "amount": 796.44
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Advanced Micro Devices (AMD)",
+          "price": "476.95 $",
+          "amount": 347.3
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "CrowdStrike (CRWD)",
+          "price": "263.13 $",
+          "amount": 507.74
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "SharkNinja (SN)",
+          "price": "247.06 $",
+          "amount": 825.84
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Seagate Technology (STX)",
+          "price": "602.76 $",
+          "amount": 358.64
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Phillips 66 (PSX)",
+          "price": "261.85 $",
+          "amount": 955.07
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Everpure (P)",
+          "price": "135.64 $",
+          "amount": 386.44
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Hewlett Packard Enterprise (HPE)",
+          "price": "49.10 $",
+          "amount": 403.65
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Western Digital (WDC)",
+          "price": "350.88 $",
+          "amount": 362.69
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Roivant Sciences (ROIV)",
+          "price": "42.67 $",
+          "amount": 831.13
+        },
+        {
+          "date": "2026-12-30",
+          "side": "Покупка",
+          "instrument": "Marvell Technology (MRVL)",
+          "price": "159.62 $",
+          "amount": 334.61
+        }
+      ],
+      "benchmarkSeries": [
+        {
+          "date": "2026-12-30",
+          "capital": 10000.0
+        }
+      ],
+      "positions": [
+        {
+          "name": "Phillips 66 (PSX)",
+          "symbol": "PSX",
+          "investedEur": 955.07,
+          "entryUsd": 261.85,
+          "priceUsd": 261.85,
+          "valueEur": 955.07,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 9.6,
+          "ret12Pct": 105.0,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Roivant Sciences (ROIV)",
+          "symbol": "ROIV",
+          "investedEur": 831.13,
+          "entryUsd": 42.67,
+          "priceUsd": 42.67,
+          "valueEur": 831.13,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 8.3,
+          "ret12Pct": 92.0,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "SharkNinja (SN)",
+          "symbol": "SN",
+          "investedEur": 825.84,
+          "entryUsd": 247.06,
+          "priceUsd": 247.06,
+          "valueEur": 825.84,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 8.3,
+          "ret12Pct": 116.7,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Marathon Petroleum (MPC)",
+          "symbol": "MPC",
+          "investedEur": 796.44,
+          "entryUsd": 376.57,
+          "priceUsd": 376.57,
+          "valueEur": 796.44,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 8.0,
+          "ret12Pct": 130.1,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Valero Energy (VLO)",
+          "symbol": "VLO",
+          "investedEur": 779.8,
+          "entryUsd": 377.71,
+          "priceUsd": 377.71,
+          "valueEur": 779.8,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 7.8,
+          "ret12Pct": 130.3,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Palo Alto Networks (PANW)",
+          "symbol": "PANW",
+          "investedEur": 527.88,
+          "entryUsd": 507.71,
+          "priceUsd": 507.71,
+          "valueEur": 527.88,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 5.3,
+          "ret12Pct": 169.4,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "CrowdStrike (CRWD)",
+          "symbol": "CRWD",
+          "investedEur": 507.74,
+          "entryUsd": 263.13,
+          "priceUsd": 263.13,
+          "valueEur": 507.74,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 5.1,
+          "ret12Pct": 118.7,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Fortinet (FTNT)",
+          "symbol": "FTNT",
+          "investedEur": 456.02,
+          "entryUsd": 208.01,
+          "priceUsd": 208.01,
+          "valueEur": 456.02,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 4.6,
+          "ret12Pct": 155.0,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Okta, Inc. (OKTA)",
+          "symbol": "OKTA",
+          "investedEur": 438.43,
+          "entryUsd": 242.5,
+          "priceUsd": 242.5,
+          "valueEur": 438.43,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 4.4,
+          "ret12Pct": 173.7,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Hewlett Packard Enterprise (HPE)",
+          "symbol": "HPE",
+          "investedEur": 403.65,
+          "entryUsd": 49.1,
+          "priceUsd": 49.1,
+          "valueEur": 403.65,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 4.0,
+          "ret12Pct": 100.5,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Moderna (MRNA)",
+          "symbol": "MRNA",
+          "investedEur": 387.03,
+          "entryUsd": 251.0,
+          "priceUsd": 251.0,
+          "valueEur": 387.03,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 3.9,
+          "ret12Pct": 704.5,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Everpure (P)",
+          "symbol": "P",
+          "investedEur": 386.44,
+          "entryUsd": 135.64,
+          "priceUsd": 135.64,
+          "valueEur": 386.44,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 3.9,
+          "ret12Pct": 102.5,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Western Digital (WDC)",
+          "symbol": "WDC",
+          "investedEur": 362.69,
+          "entryUsd": 350.88,
+          "priceUsd": 350.88,
+          "valueEur": 362.69,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 3.6,
+          "ret12Pct": 93.3,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Seagate Technology (STX)",
+          "symbol": "STX",
+          "investedEur": 358.64,
+          "entryUsd": 602.76,
+          "priceUsd": 602.76,
+          "valueEur": 358.64,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 3.6,
+          "ret12Pct": 110.6,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Advanced Micro Devices (AMD)",
+          "symbol": "AMD",
+          "investedEur": 347.3,
+          "entryUsd": 476.95,
+          "priceUsd": 476.95,
+          "valueEur": 347.3,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 3.5,
+          "ret12Pct": 121.8,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Micron Technology (MU)",
+          "symbol": "MU",
+          "investedEur": 346.96,
+          "entryUsd": 712.35,
+          "priceUsd": 712.35,
+          "valueEur": 346.96,
+          "profitEur": 0.0,
+          "profitPct": 0.0,
+          "weightPct": 3.5,
+          "ret12Pct": 150.1,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Dell Technologies (DELL)",
+          "symbol": "DELL",
+          "investedEur": 340.46,
+          "entryUsd": 357.18,
+          "priceUsd": 357.18,
+          "valueEur": 340.46,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 3.4,
+          "ret12Pct": 176.4,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Marvell Technology (MRVL)",
+          "symbol": "MRVL",
+          "investedEur": 334.61,
+          "entryUsd": 159.62,
+          "priceUsd": 159.62,
+          "valueEur": 334.61,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 3.4,
+          "ret12Pct": 84.9,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Sandisk (SNDK)",
+          "symbol": "SNDK",
+          "investedEur": 299.37,
+          "entryUsd": 86.52,
+          "priceUsd": 86.52,
+          "valueEur": 299.37,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 3.0,
+          "ret12Pct": 176.8,
+          "priceDate": "2026-12-29"
+        },
+        {
+          "name": "Bloom Energy (BE)",
+          "symbol": "BE",
+          "investedEur": 294.51,
+          "entryUsd": 208.51,
+          "priceUsd": 208.51,
+          "valueEur": 294.51,
+          "profitEur": -0.0,
+          "profitPct": -0.0,
+          "weightPct": 2.9,
+          "ret12Pct": 131.2,
+          "priceDate": "2026-12-29"
+        }
+      ],
+      "positionsPriceDate": "2026-12-29",
+      "cashEur": 0.0,
+      "eurUsd": 1.063,
+      "benchmark": "Сравнение: те же 10 000 евро в индексе S&P 500 с 29.12.2026 были бы сейчас 10,000.00 евро (индекс без издержек и дивидендов). Корзина: 9,980.00 евро после издержек, просадка от максимума -0.2%. Критерий: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, иначе отклоняется без подкручивания."
     },
     {
       "id": "proryv1755-4",
@@ -2066,7 +2517,7 @@
       "startCapital": 1000,
       "currentCapital": 1000,
       "investedPct": 0,
-      "state": "Проверка 29.12.2026: открытых позиций 0, закрыто 0, капитал по закрытым 1,000.00 евро. Робот GitHub, правила заморожены.",
+      "state": "Проверка 30.12.2026: открытых позиций 0, закрыто 0, капитал по закрытым 1,000.00 евро. Робот GitHub, правила заморожены.",
       "series": [
         {
           "date": "2026-12-26",
@@ -2075,10 +2526,14 @@
         {
           "date": "2026-12-29",
           "capital": 1000
+        },
+        {
+          "date": "2026-12-30",
+          "capital": 1000
         }
       ],
       "trades": []
     }
   ],
-  "updated": "2026-12-29"
+  "updated": "2026-12-30"
 }
