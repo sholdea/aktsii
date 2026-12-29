@@ -508,7 +508,7 @@ function drawPFChart(){
  if(!PH&&D&&D.portfolioHistory)PH=D.portfolioHistory;
  if(!PH){
   if(!pfLoading){pfLoading=true;
-   fetch("data/portfolio_history.json").then(r=>r.json()).then(d=>{PH=d;pfLoading=false;if(tab==="mine")render()})
+   fetch("data/portfolio_history.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{PH=d;pfLoading=false;if(tab==="mine")render()})
    .catch(()=>{pfLoading=false;const n=document.getElementById("pf-note");if(n)n.textContent="Не удалось загрузить историю цен. Проверь интернет и обнови страницу."})}
   return}
  const s=pfSeries(),note=document.getElementById("pf-note"),leg=document.getElementById("pf-legend");
@@ -991,9 +991,9 @@ applyPrefs();checkImportLink();
 const curBar=document.createElement("div");curBar.style.cssText="display:flex;gap:8px;justify-content:flex-end;padding:6px 12px";
 document.getElementById("main").before(curBar);
 new MutationObserver(()=>{if(D)eurNotes()}).observe(document.getElementById("main"),{childList:true});
-fetch("calm-growth/fx.json").then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{if(f){FX=f;FXD=Object.keys(f).sort()}
+fetch("calm-growth/fx.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{if(f){FX=f;FXD=Object.keys(f).sort()}
  curBar.innerHTML=f?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" style="min-height:44px" onclick="setCur('${c}')">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):"<span>Курс евро не загрузился: суммы в долларах.</span>";
- return fetch("data/data.json")}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+ return fetch("data/data.json?v="+Date.now(),{cache:"no-store"})}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script><script>
 // Long explanations start folded, so lists and tables are visible sooner.
 (function(){
