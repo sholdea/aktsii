@@ -9,7 +9,7 @@
         "symbol": "ACN",
         "units": 5.9775,
         "invested_eur": 1250,
-        "last_value_eur": 1270.66
+        "last_value_eur": 1297.29
       },
       {
         "entry_usd": 27.1,
@@ -17,7 +17,7 @@
         "symbol": "CMCSA",
         "units": 39.5055,
         "invested_eur": 1000,
-        "last_value_eur": 1016.59
+        "last_value_eur": 1022.35
       },
       {
         "entry_usd": 227.47,
@@ -25,7 +25,7 @@
         "symbol": "PGR",
         "units": 4.7065,
         "invested_eur": 1000,
-        "last_value_eur": 1016.67
+        "last_value_eur": 1028.62
       },
       {
         "entry_usd": 139.44,
@@ -33,7 +33,7 @@
         "symbol": "LDOS",
         "units": 5.5665,
         "invested_eur": 725,
-        "last_value_eur": 720.63
+        "last_value_eur": 731.68
       },
       {
         "entry_usd": 48418,
@@ -41,18 +41,282 @@
         "symbol": "BTC-USD",
         "units": 0.011055,
         "invested_eur": 500,
-        "last_value_eur": 505.97
+        "last_value_eur": 499.85
       }
     ]
   },
   "proryv": {
     "closed": [],
-    "last_check": "2026-12-28",
+    "last_check": "2026-12-29",
     "open": []
   },
   "ritm": {
     "closed": [],
-    "last_check": "2026-12-23",
+    "last_check": "2026-12-29",
     "open": []
+  },
+  "momentum_stocks": {
+    "start": "2026-12-30",
+    "cash_eur": 0.0,
+    "positions": [
+      {
+        "symbol": "MRNA",
+        "name": "Moderna (MRNA)",
+        "sector": "Health Care",
+        "units": 1.6391369873342385,
+        "entry_usd": 251.0,
+        "invested_eur": 387.03,
+        "weight": 0.0388,
+        "ret12": 7.0449,
+        "vol": 0.8769
+      },
+      {
+        "symbol": "SNDK",
+        "name": "Sandisk (SNDK)",
+        "sector": "Information Technology",
+        "units": 3.678217753121715,
+        "entry_usd": 86.52,
+        "invested_eur": 299.37,
+        "weight": 0.03,
+        "ret12": 1.7681,
+        "vol": 1.1336
+      },
+      {
+        "symbol": "DELL",
+        "name": "Dell Technologies (DELL)",
+        "sector": "Information Technology",
+        "units": 1.0132717093279089,
+        "entry_usd": 357.18,
+        "invested_eur": 340.46,
+        "weight": 0.0341,
+        "ret12": 1.7637,
+        "vol": 0.9968
+      },
+      {
+        "symbol": "OKTA",
+        "name": "Okta, Inc. (OKTA)",
+        "sector": "Information Technology",
+        "units": 1.921917551532764,
+        "entry_usd": 242.5,
+        "invested_eur": 438.43,
+        "weight": 0.0439,
+        "ret12": 1.7367,
+        "vol": 0.7741
+      },
+      {
+        "symbol": "PANW",
+        "name": "Palo Alto Networks (PANW)",
+        "sector": "Information Technology",
+        "units": 1.1052755503312557,
+        "entry_usd": 507.71,
+        "invested_eur": 527.88,
+        "weight": 0.0529,
+        "ret12": 1.6941,
+        "vol": 0.6429
+      },
+      {
+        "symbol": "FTNT",
+        "name": "Fortinet (FTNT)",
+        "sector": "Information Technology",
+        "units": 2.330489715091193,
+        "entry_usd": 208.01,
+        "invested_eur": 456.02,
+        "weight": 0.0457,
+        "ret12": 1.5504,
+        "vol": 0.7442
+      },
+      {
+        "symbol": "MU",
+        "name": "Micron Technology (MU)",
+        "sector": "Information Technology",
+        "units": 0.517773550202913,
+        "entry_usd": 712.35,
+        "invested_eur": 346.96,
+        "weight": 0.0348,
+        "ret12": 1.5013,
+        "vol": 0.9781
+      },
+      {
+        "symbol": "BE",
+        "name": "Bloom Energy (BE)",
+        "sector": "Industrials",
+        "units": 1.5014721198048462,
+        "entry_usd": 208.51,
+        "invested_eur": 294.51,
+        "weight": 0.0295,
+        "ret12": 1.3122,
+        "vol": 1.1523
+      },
+      {
+        "symbol": "VLO",
+        "name": "Valero Energy (VLO)",
+        "sector": "Energy",
+        "units": 2.1946870420956914,
+        "entry_usd": 377.71,
+        "invested_eur": 779.8,
+        "weight": 0.0781,
+        "ret12": 1.303,
+        "vol": 0.4352
+      },
+      {
+        "symbol": "MPC",
+        "name": "Marathon Petroleum (MPC)",
+        "sector": "Energy",
+        "units": 2.2483088950949295,
+        "entry_usd": 376.57,
+        "invested_eur": 796.44,
+        "weight": 0.0798,
+        "ret12": 1.3005,
+        "vol": 0.4261
+      },
+      {
+        "symbol": "AMD",
+        "name": "Advanced Micro Devices (AMD)",
+        "sector": "Information Technology",
+        "units": 0.7740605656324654,
+        "entry_usd": 476.95,
+        "invested_eur": 347.3,
+        "weight": 0.0348,
+        "ret12": 1.2185,
+        "vol": 0.9772
+      },
+      {
+        "symbol": "CRWD",
+        "name": "CrowdStrike (CRWD)",
+        "sector": "Information Technology",
+        "units": 2.051244772885452,
+        "entry_usd": 263.13,
+        "invested_eur": 507.74,
+        "weight": 0.0509,
+        "ret12": 1.1873,
+        "vol": 0.6684
+      },
+      {
+        "symbol": "SN",
+        "name": "SharkNinja (SN)",
+        "sector": "Consumer Discretionary",
+        "units": 3.553404438661653,
+        "entry_usd": 247.06,
+        "invested_eur": 825.84,
+        "weight": 0.0827,
+        "ret12": 1.1672,
+        "vol": 0.4109
+      },
+      {
+        "symbol": "STX",
+        "name": "Seagate Technology (STX)",
+        "sector": "Information Technology",
+        "units": 0.6325077856825961,
+        "entry_usd": 602.76,
+        "invested_eur": 358.64,
+        "weight": 0.0359,
+        "ret12": 1.1059,
+        "vol": 0.9463
+      },
+      {
+        "symbol": "PSX",
+        "name": "Phillips 66 (PSX)",
+        "sector": "Energy",
+        "units": 3.8773200169947843,
+        "entry_usd": 261.85,
+        "invested_eur": 955.07,
+        "weight": 0.0957,
+        "ret12": 1.0497,
+        "vol": 0.3553
+      },
+      {
+        "symbol": "P",
+        "name": "Everpure (P)",
+        "sector": "Information Technology",
+        "units": 3.028641740712766,
+        "entry_usd": 135.64,
+        "invested_eur": 386.44,
+        "weight": 0.0387,
+        "ret12": 1.0248,
+        "vol": 0.8782
+      },
+      {
+        "symbol": "HPE",
+        "name": "Hewlett Packard Enterprise (HPE)",
+        "sector": "Information Technology",
+        "units": 8.739214302321466,
+        "entry_usd": 49.1,
+        "invested_eur": 403.65,
+        "weight": 0.0404,
+        "ret12": 1.0049,
+        "vol": 0.8408
+      },
+      {
+        "symbol": "WDC",
+        "name": "Western Digital (WDC)",
+        "sector": "Information Technology",
+        "units": 1.09882180170528,
+        "entry_usd": 350.88,
+        "invested_eur": 362.69,
+        "weight": 0.0363,
+        "ret12": 0.9328,
+        "vol": 0.9357
+      },
+      {
+        "symbol": "ROIV",
+        "name": "Roivant Sciences (ROIV)",
+        "sector": "Health Care",
+        "units": 20.705892747203666,
+        "entry_usd": 42.67,
+        "invested_eur": 831.13,
+        "weight": 0.0833,
+        "ret12": 0.9195,
+        "vol": 0.4083
+      },
+      {
+        "symbol": "MRVL",
+        "name": "Marvell Technology (MRVL)",
+        "sector": "Information Technology",
+        "units": 2.2284193587307555,
+        "entry_usd": 159.62,
+        "invested_eur": 334.61,
+        "weight": 0.0335,
+        "ret12": 0.8487,
+        "vol": 1.0142
+      }
+    ],
+    "benchmark_start_spx": 7393.39990234375,
+    "benchmark_start_date": "2026-12-29",
+    "peak_capital": 10000.0,
+    "costs_eur_total": 20.0,
+    "rebalances": [
+      {
+        "date": "2026-12-30",
+        "turnover_eur": 10000.0,
+        "cost_eur": 20.0,
+        "picks": [
+          "MRNA",
+          "SNDK",
+          "DELL",
+          "OKTA",
+          "PANW",
+          "FTNT",
+          "MU",
+          "BE",
+          "VLO",
+          "MPC",
+          "AMD",
+          "CRWD",
+          "SN",
+          "STX",
+          "PSX",
+          "P",
+          "HPE",
+          "WDC",
+          "ROIV",
+          "MRVL"
+        ]
+      }
+    ],
+    "last_rebalance": "2026-12-30",
+    "price_date": "2026-12-29",
+    "eurusd_at_rebalance": 1.0630381107330322,
+    "universe_n": 503,
+    "ranked_n": 500
   }
 }

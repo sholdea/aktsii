@@ -3,7 +3,8 @@
 
 Replaces the Muse crons crypto-demo3-daily (daily), proryv1755-demo-weekdays
 (Mon-Fri), ritm-demo-weekly (Wed) and the *valuation part* of
-paper-trader valuation (daily since 30.12.2026). Frozen rules are NOT changed here; they are
+paper-trader valuation (daily since 30.12.2026) and the S&P 500 momentum
+basket (from 30.12.2026, monthly rebalance, rules frozen in code). Frozen rules are NOT changed here; they are
 copied from the journals:
   crypto_demo3_journal.md / proryv1755_demo_journal.md / ritm_demo_journal.md
   / paper_trader_1000_journal.md (incl. the open 29.12.2026 correction:
@@ -297,6 +298,254 @@ def update_paper(data, state, today, fetch):
                           + (" ".join(notes) if notes else
                              "Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу."))
 
+# ------------------------------------------------- momentum basket (S&P 500)
+# Frozen rules, fixed 30.12.2026 before the first composition (Andrey's "ok"):
+# top-20 S&P 500 by 12-month price growth (last completed close vs the close
+# 252 trading days earlier), weights inverse to 60-day volatility, cap 10%
+# per stock, monthly rebalance on the first robot run of a new month,
+# costs 0.2% of turnover (buys+sells), paper only, no leverage.
+# Criterion fixed in advance: after 12 months beat the S&P 500 after costs
+# and drawdown no deeper than -20%, otherwise rejected without tweaking.
+MOM_TOP_N = 20
+MOM_COST = 0.002
+MOM_CAP = 0.10
+
+
+def _get_text(url):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (paper-demo robot)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def sp500_universe():
+    """Same source as scan.py: Wikipedia list of S&P 500 companies."""
+    html = _get_text("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies")
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(cells) < 4:
+            continue
+        clean = lambda s: re.sub(r"<[^>]+>", "", s).strip()  # noqa: E731
+        ticker, name, sector = clean(cells[0]), clean(cells[1]), clean(cells[2])
+        if ticker and re.fullmatch(r"[A-Z.\-]{1,6}", ticker):
+            out.append({"ticker": ticker.replace(".", "-"), "name": name, "sector": sector})
+    if len(out) < 400:
+        raise RuntimeError(f"S&P 500 universe too small: {len(out)}")
+    return out
+
+
+def spark_closes(symbols):
+    """Daily closes for many symbols via Yahoo spark, 20 per request.
+    Returns {symbol: [(date, close), ...]} sorted, completed bars only
+    are filtered by the caller."""
+    from datetime import datetime, timezone
+    out = {}
+    for i in range(0, len(symbols), 20):
+        batch = symbols[i:i + 20]
+        url = ("https://query1.finance.yahoo.com/v7/finance/spark?symbols="
+               + ",".join(batch) + "&range=2y&interval=1d")
+        j = json.loads(_get_text(url))
+        for item in j["spark"]["result"]:
+            resp = item["response"][0]
+            stamps = resp.get("timestamp") or []
+            closes = (resp.get("indicators", {}).get("quote", [{}])[0].get("close") or [])
+            pts = []
+            for t, c in zip(stamps, closes):
+                if c:
+                    pts.append((datetime.fromtimestamp(t, timezone.utc).date(), float(c)))
+            if pts:
+                out[item["symbol"]] = sorted(pts)
+    return out
+
+
+def momentum_ranking(today):
+    """Rank the S&P 500 by 12-month growth using completed closes < today.
+    Returns (ranked list with ret12/vol/price/price_date, universe size)."""
+    universe = sp500_universe()
+    closes = spark_closes([u["ticker"] for u in universe])
+    ranked = []
+    for u in universe:
+        pts = [(dt, c) for dt, c in closes.get(u["ticker"], []) if dt < today]
+        if len(pts) < 280:
+            continue
+        last_dt, last_c = pts[-1]
+        if (today - last_dt).days > 7:
+            continue  # stale price: do not rank on it
+        base_c = pts[-253][1]  # 252 trading days before the last close
+        rets = [math.log(pts[k][1] / pts[k - 1][1]) for k in range(len(pts) - 60, len(pts))]
+        vol = statistics.pstdev(rets) * math.sqrt(252)
+        if vol <= 0:
+            continue
+        ranked.append({**u, "price": last_c, "price_date": last_dt,
+                       "ret12": last_c / base_c - 1, "vol": vol})
+    if len(ranked) < 400:
+        raise RuntimeError(f"momentum ranking too small: {len(ranked)} of {len(universe)}")
+    ranked.sort(key=lambda x: x["ret12"], reverse=True)
+    return ranked, len(universe)
+
+
+def momentum_weights(picks):
+    """Inverse-volatility weights, capped at MOM_CAP, renormalised."""
+    w = {p["ticker"]: 1.0 / p["vol"] for p in picks}
+    for _ in range(50):
+        total = sum(w.values())
+        w = {k: v / total for k, v in w.items()}
+        over = [k for k, v in w.items() if v > MOM_CAP]
+        if not over:
+            break
+        excess = sum(w[k] - MOM_CAP for k in over)
+        for k in over:
+            w[k] = MOM_CAP
+        rest = [k for k in w if k not in over]
+        rest_total = sum(w[k] for k in rest)
+        for k in rest:
+            w[k] += excess * (w[k] / rest_total if rest_total else 1 / len(rest))
+    return w
+
+
+def momentum_strategy(data):
+    for s in data["strategies"]:
+        if s["id"] == "sp500-momentum":
+            return s
+    s = {"id": "sp500-momentum",
+         "name": "Моментум-корзина · акции S&P 500",
+         "kind": "Бумажный экзамен · без плеча · ребалансировка раз в месяц",
+         "rules": ("Правила зафиксированы 30.12.2026 до первого состава. Раз в месяц робот "
+                   "берёт 20 акций S&P 500 с самым сильным ростом за 12 месяцев и держит их "
+                   "долями обратно волатильности: спокойная акция получает долю больше, "
+                   "нервная — меньше, одна акция не больше 10%. Издержки 0,2% от суммы сделок. "
+                   "Старт 10 000 бумажных евро, настоящих покупок нет. Критерий заранее: "
+                   "через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%. "
+                   "Не выполнится — стратегия отклоняется без подкручивания правил."),
+         "start": "2026-12-30", "startCapital": 10000, "currentCapital": 10000,
+         "investedPct": 0, "state": "", "series": [], "trades": []}
+    idx = next((i for i, x in enumerate(data["strategies"])
+                if x["id"] == "paper-trader"), len(data["strategies"]) - 1)
+    data["strategies"].insert(idx + 1, s)
+    return s
+
+
+def update_momentum(data, state, today, fetch):
+    """Daily revaluation + monthly rebalance of the momentum basket.
+    Signal and paper trade use the same last completed close (disclosed
+    simplification); costs are charged on turnover. A momentum failure
+    must not kill the other strategies: the card then honestly shows
+    the error and the old date instead of a fake fresh one."""
+    s = momentum_strategy(data)
+    st = state.get("momentum_stocks")
+    try:
+        fx_bar = last_completed(fetch("EURUSD=X"), today)
+        eurusd = fx_bar["close"]
+        spx_bar = last_completed(fetch("^GSPC"), today)
+        need_rebalance = (
+            st is None or not st.get("positions")
+            or st["last_rebalance"][:7] != today.isoformat()[:7])
+        if need_rebalance:
+            ranked, universe_n = momentum_ranking(today)
+            picks = ranked[:MOM_TOP_N]
+            weights = momentum_weights(picks)
+            if st is None or not st.get("positions"):
+                capital, current = 10000.0, {}
+                st = {"start": today.isoformat(), "cash_eur": 0.0, "positions": [],
+                      "benchmark_start_spx": spx_bar["close"],
+                      "benchmark_start_date": spx_bar["date"].isoformat(),
+                      "peak_capital": 10000.0, "costs_eur_total": 0.0,
+                      "rebalances": []}
+                s["start"] = today.isoformat()
+            else:
+                current = {}
+                for pos in st["positions"]:
+                    bar = last_completed(fetch(pos["symbol"]), today)
+                    current[pos["symbol"]] = pos["units"] * bar["close"] / eurusd
+                capital = st["cash_eur"] + sum(current.values())
+            target = {p["ticker"]: capital * weights[p["ticker"]] for p in picks}
+            turnover = sum(abs(target.get(k, 0.0) - current.get(k, 0.0))
+                           for k in set(target) | set(current))
+            cost = MOM_COST * turnover
+            scale = (capital - cost) / capital if capital else 0
+            positions, trades = [], []
+            for p in picks:
+                value_eur = target[p["ticker"]] * scale
+                positions.append({
+                    "symbol": p["ticker"], "name": f"{p['name']} ({p['ticker']})",
+                    "sector": p["sector"], "units": value_eur * eurusd / p["price"],
+                    "entry_usd": p["price"], "invested_eur": round(value_eur, 2),
+                    "weight": round(weights[p["ticker"]], 4),
+                    "ret12": round(p["ret12"], 4), "vol": round(p["vol"], 4)})
+                trades.append({"date": today.isoformat(), "side": "Покупка",
+                               "instrument": f"{p['name']} ({p['ticker']})",
+                               "price": f"{p['price']:.2f} $",
+                               "amount": round(value_eur, 2)})
+            st.update({"positions": positions, "cash_eur": 0.0,
+                       "last_rebalance": today.isoformat(),
+                       "price_date": max(p["price_date"] for p in picks).isoformat(),
+                       "eurusd_at_rebalance": eurusd,
+                       "universe_n": universe_n, "ranked_n": len(ranked)})
+            st["costs_eur_total"] = round(st.get("costs_eur_total", 0.0) + cost, 2)
+            st["rebalances"].append({
+                "date": today.isoformat(), "turnover_eur": round(turnover, 2),
+                "cost_eur": round(cost, 2),
+                "picks": [p["ticker"] for p in picks]})
+            s["trades"] = (s.get("trades") or []) + trades
+            state["momentum_stocks"] = st
+        # daily revaluation
+        total, details, price_dates = st["cash_eur"], [], []
+        for pos in st["positions"]:
+            bar = last_completed(fetch(pos["symbol"]), today)
+            price_dates.append(bar["date"])
+            value = pos["units"] * bar["close"] / eurusd
+            total += value
+            profit = value - pos["invested_eur"]
+            details.append({
+                "name": pos["name"], "symbol": pos["symbol"],
+                "investedEur": pos["invested_eur"], "entryUsd": pos["entry_usd"],
+                "priceUsd": round(bar["close"], 4), "valueEur": round(value, 2),
+                "profitEur": round(profit, 2),
+                "profitPct": round(profit / pos["invested_eur"] * 100, 2)
+                if pos["invested_eur"] else 0,
+                "weightPct": round(pos["weight"] * 100, 1),
+                "ret12Pct": round(pos["ret12"] * 100, 1),
+                "priceDate": bar["date"].isoformat()})
+        details.sort(key=lambda x: x["valueEur"], reverse=True)
+        price_date = max(price_dates)
+        st["peak_capital"] = max(st.get("peak_capital", 10000.0), total)
+        drawdown = total / st["peak_capital"] - 1
+        bench = 10000.0 * spx_bar["close"] / st["benchmark_start_spx"]
+        upsert_point(s, today, total)
+        bench_pts = [p for p in s.get("benchmarkSeries", []) if p["date"] != today.isoformat()]
+        bench_pts.append({"date": today.isoformat(), "capital": round(bench, 2)})
+        s["benchmarkSeries"] = sorted(bench_pts, key=lambda p: p["date"])
+        s["investedPct"] = round((total - st["cash_eur"]) / total * 100) if total else 0
+        s["positions"] = details
+        s["positionsPriceDate"] = price_date.isoformat()
+        s["cashEur"] = st["cash_eur"]
+        s["eurUsd"] = round(eurusd, 4)
+        s["benchmark"] = (
+            f"Сравнение: те же 10 000 евро в индексе S&P 500 с {d(st['benchmark_start_date']):%d.%m.%Y} "
+            f"были бы сейчас {bench:,.2f} евро (индекс без издержек и дивидендов). "
+            f"Корзина: {total:,.2f} евро после издержек, просадка от максимума {drawdown*100:.1f}%. "
+            f"Критерий: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, "
+            f"иначе отклоняется без подкручивания.")
+        s["state"] = (
+            f"Переоценка {today:%d.%m.%Y} по закрытиям {price_date:%d.%m.%Y}: "
+            f"20 акций, капитал {total:,.2f} евро, наличные {st['cash_eur']:,.0f} евро, "
+            f"курс EUR/USD {eurusd:.4f}. Последний состав зафиксирован "
+            f"{d(st['last_rebalance']):%d.%m.%Y} по закрытиям {d(st['price_date']):%d.%m.%Y}, "
+            f"следующая ребалансировка в начале следующего месяца. "
+            f"Всего издержек уплачено бумажно {st['costs_eur_total']:,.2f} евро. "
+            "Сигнал и бумажная сделка считаются по одному закрытию — честное упрощение, "
+            "издержки 0,2% оборота вычтены.")
+        st.pop("last_error", None)
+    except Exception as e:  # noqa: BLE001 - card shows it, others still update
+        if st is not None:
+            st["last_error"] = f"{today.isoformat()}: {e}"
+            state["momentum_stocks"] = st
+        s["state"] = (f"Робот не смог обновить моментум-корзину {today:%d.%m.%Y}: {e}. "
+                      "Цифры в карточке — от предыдущего успешного обновления, "
+                      "свежими их не считай. Остальные стратегии обновлены.")
+        print("momentum update failed:", e, file=sys.stderr)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -325,6 +574,7 @@ def main():
     if today.weekday() == 2:
         update_formula(data, state, "ritm", today, fetch)
     update_paper(data, state, today, fetch)  # daily revaluation, incl. weekends
+    update_momentum(data, state, today, fetch)  # daily value, monthly rebalance
     data["updated"] = today.isoformat()
     pathlib.Path(args.data).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     pathlib.Path(args.state).write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n")
