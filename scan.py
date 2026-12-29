@@ -303,6 +303,11 @@ def score_company(c):
         quality.append(clamp(70 - c["shareChange5y"] * 160))
     c["valueScore"] = round(statistics.mean(value), 1) if value else None
     c["qualityScore"] = round(statistics.mean(quality), 1) if quality else None
+    # Unknown debt must never look like low debt.
+    debt_unseen = (debt is None and c.get("fiscalYearEnd")
+                   and c.get("sector") not in ("Financials", "Real Estate"))
+    if debt_unseen and c["qualityScore"] is not None:
+        c["qualityScore"] = min(c["qualityScore"], 50.0)
     mom = c.get("momentum6m")
     c["momentumScore"] = (round(clamp(50 + mom * 120), 1)
                           if mom is not None else None)
@@ -318,6 +323,8 @@ def score_company(c):
     flags = []
     if c.get("dataIssue"):
         flags.append("ошибка в данных: " + c["dataIssue"])
+    if debt_unseen:
+        flags.append("долг не виден: проверь в отчёте")
     if c["valueScore"] is None or not c.get("marketCap"):
         c["score"] = None
     if roe is not None and roe > 0.2 and debt is not None and debt > 3:
@@ -378,14 +385,29 @@ def fill_metrics(c, facts):
     assets = A(["Assets"], flow=False)
     liab_cur = A(["LiabilitiesCurrent"], flow=False)
     assets_cur = A(["AssetsCurrent"], flow=False)
-    debt = (A(["LongTermDebtNoncurrent", "LongTermDebt"], flow=False)
-            or 0) + (A(["DebtCurrent"], flow=False) or 0)
+    debt_long = A(["LongTermDebtNoncurrent",
+                   "LongTermDebtAndCapitalLeaseObligations",
+                   "LongTermDebt"], flow=False)
+    debt_short = A(["DebtCurrent", "LongTermDebtCurrent",
+                    "LongTermDebtAndCapitalLeaseObligationsCurrent"], flow=False)
+    debt_known = debt_long is not None or debt_short is not None
+    debt = (debt_long or 0) + (debt_short or 0)
     cash = A(["CashAndCashEquivalentsAtCarryingValue"], flow=False) or 0
     ocf = A(["NetCashProvidedByUsedInOperatingActivities"])
     capex = A(["PaymentsToAcquirePropertyPlantAndEquipment"]) or 0
     div = A(["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
     eps = A(["EarningsPerShareDiluted"], unit="USD/shares")
     opinc = A(["OperatingIncomeLoss"])
+    if opinc is None:
+        # Some companies report no operating line: pretax income + interest.
+        pretax = A(["IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
+                    "ExtraordinaryItemsAndNoncontrollingInterest",
+                    "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
+                    "MinorityInterestAndIncomeLossFromEquityMethodInvestments"])
+        interest = A(["InterestExpense", "InterestExpenseNonoperating",
+                      "InterestAndDebtExpense"])
+        if pretax is not None and interest is not None:
+            opinc = pretax + interest
     price = c.get("price")
     shares, issue = check_shares(latest_shares(facts), price, ni, eps)
     if issue:
@@ -410,7 +432,8 @@ def fill_metrics(c, facts):
     if equity and assets:
         c["equityRatio"] = equity / assets
     if opinc and opinc > 0:
-        c["netDebtEbitda"] = (debt - cash) / opinc
+        if debt_known:
+            c["netDebtEbitda"] = (debt - cash) / opinc
     c["eps"] = eps
     prev_rev = prior_flow(
         facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",

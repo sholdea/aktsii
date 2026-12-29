@@ -78,7 +78,7 @@ const READY_PORTFOLIOS=[
   {ticker:"XDWT",name:"Xtrackers MSCI World Information Technology UCITS ETF 1C",isin:"IE00BM67HT60",target:35},
   {ticker:"MTUM",name:"iShares Edge MSCI USA Momentum Factor UCITS ETF",isin:"IE00BD1F4N44",target:15},
   {ticker:"PPFB",name:"iShares Physical Gold ETC",isin:"IE00B4ND3602",target:10}]},
- {id:"base",name:"📊 Базовый ETF-портфель",desc:"QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п. Американские ETF из Германии напрямую не купить, нужны европейские UCITS-аналоги.",positions:[
+ {id:"base",name:"📊 Базовый ETF-портфель",desc:"QQQ 40%, MTUM 15%, SCHD 15%, USMV 10%, золото GLD 10%, облигации TLT 10%. Ребалансировка раз в полгода–год или при отклонении 5 п.п. Американские ETF из Германии напрямую не купить. Что искать у брокера (ISIN): вместо QQQ — IE00B53SZB19; MTUM — IE00BD1F4N44; SCHD — IE00B8GKDB10 (дивидендные акции всего мира, не точная замена); USMV — IE00B6SPMN59; GLD — IE00B4ND3602; TLT — IE00BSKRJZ44. График и цены ниже считаются по американским фондам.",positions:[
   {ticker:"QQQ",name:"Invesco QQQ Trust",isin:"",target:40},
   {ticker:"MTUM",name:"iShares MSCI USA Momentum Factor ETF",isin:"",target:15},
   {ticker:"SCHD",name:"Schwab US Dividend Equity ETF",isin:"",target:15},
@@ -562,7 +562,7 @@ function buyNowCard(){const{rows,total}=recRows();
   <div class="tablewrap";margin-top:10px"><table><tr><th>Купить</th><th>Сейчас</th><th>Цель</th><th>Сумма</th><th>Станет</th></tr>${lines}</table></div>`
   :`<span class="small">Введи сумму покупки, и приложение распределит её по ETF.</span>`}
   <div class="small" style="margin-top:8px">Пропустил месяц — ничего страшного: обязательного плана нет. Когда будешь покупать, открой эту вкладку, введи сумму, и распределение посчитается по долям на тот момент. После покупки нажми «Купил» у нужного ETF в таблице позиций.</div>`}
- return `<div class="card" style="border:1px solid #2f6fed"><b>🛒 Что купить сейчас</b>
+ return `<div class="card" style="border:1px solid #2f6fed"><b>🛒 Расчёт докупки по моим долям</b>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">${quick}
  <input type="number" inputmode="decimal" min="0" step="any" value="${amount||""}" placeholder="Своя сумма, €" style="width:150px;margin:0" onchange="setBuyAmount(this.value)"></div>
  ${body}</div>`}
@@ -634,7 +634,7 @@ function taxCard(){const{rows,total}=recRows();const now=new Date(),cy=now.getFu
  if(total<=0)sell=`<span class="small">Сначала введи суммы позиций.</span>`;
  else if(bad.length)sell=`<b>Продать для возврата к целевым долям:</b><br>`+
   over.map(r=>`${r.ticker}: сейчас ${fmt(r.share,1)}% при цели ${r.target}% — продать примерно <b>${fmt(-r.trade)} €</b>`).join("<br>")+
-  `<br><span class="small">Выручку направить в отстающие позиции из карточки «Что купить сейчас». Перед продажей проверь налог: он считается с прибыли, а не со всей суммы продажи.</span>`;
+  `<br><span class="small">Выручку направить в отстающие позиции из карточки «Расчёт докупки по моим долям». Перед продажей проверь налог: он считается с прибыли, а не со всей суммы продажи.</span>`;
  else sell=`<b>Продавать сейчас не нужно:</b> отклонения от целевых долей меньше 5 процентных пунктов`+
   (rows.length?` (${rows.map(r=>r.ticker+" "+fmt(r.share,1)+"% при цели "+r.target+"%").join(", ")})`:"")+
   `. Доли выравнивай новыми покупками, это дешевле и без налога.`+
@@ -808,7 +808,7 @@ function render(){nav();const m=$("#main");if(!D)return;
 Важно: американские ETF QQQ, MTUM, SCHD, USMV в Европе напрямую не купить, для них даны европейские UCITS-аналоги с ISIN. Отдельные американские компании купить можно. Прошлая доходность не обещание будущей, компании портфеля выбраны задним числом.<br><br>
 <b>4. Мой портфель</b><br>
 Твои позиции, доли и сравнение с целевыми долями выбранного портфеля. График за день, месяц, 3 месяца и дольше, против S&P 500.<br>
-Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Что купить сейчас» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Sparer-Pauschbetrag €1 000 одному человеку и €2 000 супругам при совместной декларации и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
+Кнопки: «Изменить» вводит сумму или количество штук, сумма ETF пересчитается по рыночной цене; «Купил» и «Продал» записывают сделку в журнал и меняют позицию; «Расчёт докупки по моим долям» распределяет новые деньги к целевым долям без продаж; цель портфеля показывает прогресс; «Налог и что продать» считает Sparer-Pauschbetrag €1 000 одному человеку и €2 000 супругам при совместной декларации и какие продажи выгодны по налогу; резервная копия скачивается файлом и восстанавливается одной кнопкой, делай её после крупных покупок.<br>
 Как работать: новые деньги направляй туда, где доля ниже цели. Периодичность ребалансировки выбирается в портфеле, дополнительно при отклонении больше 5 процентных пунктов. Не проверяй портфель каждый день, это ведёт к лишним сделкам.<br>
 Новое: импорт истории брокера CSV сам ставит дату начала, считает налог FIFO и использованный минимум. График истории счёта: голубая линия внесено из кармана, зелёная стоимость портфеля, серая те же деньги в S&P 500. Предупреждения покажут отклонение и неиспользованный минимум в декабре. Синхронизация ссылкой переносит портфель на другое устройство.<br><br>
 <b>Как выбрать акцию или ETF новичку</b><br>
@@ -951,4 +951,17 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   if(lastP.d<endD)x.lineTo(L+iw,Y(lastP.v/baseV*10000));
   x.stroke()}}
 applyPrefs();checkImportLink();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
-</script></body></html>
+</script><script>
+// Long explanations start folded, so lists and tables are visible sooner.
+(function(){
+ const main=document.getElementById('main');
+ function fold(){main.querySelectorAll('.card:not([data-fold])').forEach(c=>{
+  if(c.querySelector('table,input,select,button,details,svg,canvas,textarea')||c.textContent.length<700)return;
+  const title=c.querySelector(':scope > b');if(!title||title!==c.firstElementChild||title.textContent.startsWith('Полная инструкция'))return;
+  c.dataset.fold='1';const d=document.createElement('details'),m=document.createElement('summary');
+  m.textContent='Пояснения (нажми, чтобы прочитать)';m.style.cssText='padding:10px 0;cursor:pointer';d.appendChild(m);
+  while(title.nextSibling)d.appendChild(title.nextSibling);c.appendChild(d);});}
+ new MutationObserver(fold).observe(main,{childList:true,subtree:true});fold();
+})();
+</script>
+</body></html>
