@@ -128,7 +128,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <b>Важно.</b> Прошлые результаты не гарантируют будущие. Бумажная проверка не учитывает все расходы реальной торговли и налоги. Реальные деньги имеют смысл только после долгой проверки на демо и собственного решения, малым размером, который не жалко потерять.
 </section>
 
-<footer>Данные обновлены: <span id="updated"></span>. Страница скрыта из поиска, ссылка только для своих.</footer>
+<footer>Данные обновлены: <span id="updated"></span>. <span id="closeDates"></span> <span id="nextRun"></span> Страница скрыта от поиска (noindex), но это не пароль: любой со ссылкой откроет.</footer>
 </main>
 
 <script id="demo-data" type="application/json">
@@ -2230,6 +2230,23 @@ try {
 const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
 const fmtDate = iso => { const [y,m,d] = iso.split('-'); return d + '.' + m + '.' + y; };
 document.getElementById('updated').textContent = fmtDate(data.updated);
+// Расписание честно вычисляется от сегодняшней даты по Берлину, а не зашито текстом.
+function berlinNow(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day,h:+p.hour%24,min:+p.minute}}
+function isoOf(dt){return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0')}
+// Ближайший день из списка weekdays (0=вс..6=сб), запуск робота около 12:44 по Берлину:
+// если сегодня такой день и 12:44 ещё не наступило — сегодня, иначе следующий такой день.
+function nextCheck(weekdays){const n=berlinNow();let dt=new Date(Date.UTC(n.y,n.m-1,n.d));
+ for(let i=0;i<14;i++){if(weekdays.includes(dt.getUTCDay())&&(i>0||n.h*60+n.min<12*60+44))return{iso:isoOf(dt),today:i===0,tomorrow:i===1};dt=new Date(dt.getTime()+864e5)}return null}
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function checkLabel(c){if(!c)return'дата уточняется';const dt=new Date(c.iso+'T00:00:00Z');return (c.today?'сегодня, ':c.tomorrow?'завтра, ':'')+WD[dt.getUTCDay()]+' '+fmtDate(c.iso)}
+(function(){const closes=[...new Set(data.strategies.map(s=>s.positionsPriceDate).filter(Boolean))].sort();
+ document.getElementById('closeDates').textContent=closes.length?('Цены закрытия позиций: '+closes.map(fmtDate).join(', ')+'.'):'Дата цен закрытия указана в карточках стратегий.';
+ const nr=nextCheck([0,1,2,3,4,5,6]);
+ document.getElementById('nextRun').textContent='Следующий запуск робота: '+checkLabel(nr)+', около 12:44 по Берлину зимой.';})();
+function scheduleNote(s){
+ if(s.id==='ritm')return '<p class="state"><b>Расписание:</b> проверка сигналов по средам, ближайшая — '+checkLabel(nextCheck([3]))+'. Между проверками график может не меняться: это расписание, а не поломка.</p>';
+ if(s.id==='proryv1755-4')return '<p class="state"><b>Расписание:</b> проверка по будням, ближайшая — '+checkLabel(nextCheck([1,2,3,4,5]))+'.</p>';
+ return '';}
 const COLORS = ['#4fd1c5','#f6ad55','#63b3ed','#b794f4','#68d391'];
 function lineChart(el, seriesList, yFmt, height) {
   const W = 800, H = height || 320, P = {l:56,r:14,t:14,b:34};
@@ -2311,6 +2328,7 @@ data.strategies.forEach((s, idx) => {
     '<h3>' + s.name + '</h3>' +
     '<p class="kind">' + s.kind + '</p>' +
     '<p class="rules">' + s.rules + '</p>' +
+    scheduleNote(s) +
     '<div class="grid">' +
       '<div class="cell"><small>Старт проверки</small><b>' + fmtDate(s.start) + '</b></div>' +
       '<div class="cell"><small>Стартовый капитал</small><b>' + fmt(s.startCapital) + ' €</b></div>' +
