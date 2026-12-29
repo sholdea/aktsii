@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Радар катализаторов — прототип</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f1419;color:#e8eef4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 48px}
+  h1{font-size:26px;margin:6px 0 4px}
+  h2{font-size:19px;margin:26px 0 10px}
+  .sub{color:#9fb0c0;margin:0 0 12px}
+  .banner{background:#2a2113;border:1px solid #8a6d2f;color:#f2d492;border-radius:12px;padding:12px 14px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px;min-width:0}
+  .ticker{font-weight:700;font-size:18px}
+  .reason{color:#c7d3df;margin:6px 0}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:#232f3d;border:1px solid #33445a;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+  .risk-high{color:#ff9c9c}.risk-mid{color:#ffd479}.risk-low{color:#8fe3b0}
+  .pos{color:#35d07f}.neg{color:#ff7a7a}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px}
+  .stat .v{font-size:22px;font-weight:700}
+  .stat .l{color:#9fb0c0;font-size:13px}
+  button{background:#12b5a5;color:#06231f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px}
+  button.ghost{background:#232f3d;color:#e8eef4;border:1px solid #33445a}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#1a222c;border:1px solid #2a3644;border-radius:14px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #263242;font-size:14px;vertical-align:top}
+  th{color:#9fb0c0;font-weight:600}
+  .tablewrap{overflow-x:auto;border-radius:14px}
+  svg{width:100%;height:auto;display:block;background:#1a222c;border:1px solid #2a3644;border-radius:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;color:#9fb0c0;font-size:14px;margin:8px 2px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  ul{margin:8px 0;padding-left:20px}
+  .small{color:#9fb0c0;font-size:14px}
+
+  .chartgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:12px 0}
+  .chartcard{background:#1a222c;border:1px solid #2a3644;border-radius:14px;padding:14px;min-width:0}
+  .chartcard h3{margin:0 0 6px;font-size:17px}
+  .barrow{display:grid;grid-template-columns:minmax(92px,1.15fr) minmax(90px,2fr) minmax(64px,.8fr);gap:8px;align-items:center;margin:9px 0;font-size:13px}
+  .barlabel{overflow-wrap:anywhere;color:#c7d3df}.barvalue{text-align:right;font-weight:700;overflow-wrap:anywhere}
+  .track{height:16px;background:#0f1419;border:1px solid #2a3644;border-radius:999px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:999px;background:#35d07f}.fill.red{background:#ff7a7a}.fill.amber{background:#ffd479}.fill.blue{background:#58a6ff}.fill.grey{background:#8a97a5}.fill.teal{background:#12b5a5}
+  .chartnote{color:#9fb0c0;font-size:13px;margin:8px 0 0}
+  @media(max-width:560px){.barrow{grid-template-columns:minmax(78px,1fr) minmax(70px,1.4fr) minmax(58px,.8fr);font-size:12px}}
+  @media(max-width:560px){h1{font-size:22px}th,td{padding:8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📡 Радар катализаторов</h1>
+  <p class="sub">Приложение не предугадывает новость. Оно замечает начало движения — новость, необычный объём, рост цены, высокий шорт — и торгует на бумаге по правилам, записанным до теста.</p>
+  <div class="banner">⚠️ Деньги бумажные. Настоящий скан выше, карточки и сделки ниже — учебная демонстрация. Разбор Xerox ниже — задним числом, это не доказательство прибыли. Доход не обещается.</div>
+
+  <div class="stats" style="margin:14px 0">
+    <div class="stat"><div class="v">5 000 €</div><div class="l">Старт бумажного портфеля 24.12.2026</div></div>
+    <div class="stat"><div class="v">4 995,63 €</div><div class="l">Сейчас: 3 бумажные позиции, наличными около 4 370,63 €</div></div>
+    <div class="stat"><div class="v">−4,37 € · −0,09%</div><div class="l">Результат после расходов входа; S&amp;P 500 от старта 0%</div></div>
+    <div class="stat"><div class="v">0%</div><div class="l">Самая глубокая просадка</div></div>
+  </div>
+  <p class="sub">Проверяем на бумажных деньгах, настоящими не рискуем. <b>Катализатор</b> — новость или событие, из-за которого акция резко двинулась. <b>Шорт</b> — ставки трейдеров на падение; когда акция растёт, они вынуждены покупать обратно и толкают цену ещё выше. <b>Трейлинг</b> — защита прибыли: цена откатилась на 15% от максимума, продаём остаток.</p>
+
+  <h2>Открытые бумажные позиции: почему купили</h2>
+  <p class="sub">Вход 24.12.2026 по цене закрытия скана, каждая позиция 208,33 € бумажных денег, риск 25 €. Стоп −12%: цена упала до стопа — продаём всё без надежды. Цена в карточках — на закрытии 24.12.2026 (день входа), это не живая цена; результат пока только расходы входа −1,46 € на позицию.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="ticker">RGP</div>
+      <p class="reason"><b>Причина:</b> компания продаёт свой бизнес Countsy за 74 млн $. Это настоящая новость, причина сильная.</p>
+      <div class="row"><span class="chip">Вход 2,87 $</span><span class="chip">Размер 208,33 €</span><span class="chip">Стоп 2,53 $ (−12%)</span><span class="chip">Цена 24.12: 2,87 $</span><span class="chip neg">Результат −1,46 €</span></div>
+      <p class="small">Рост +42,1% за день, объём в 15,7 раза выше обычного.</p>
+      <p class="reason">📰 <b>Тональность новостей: позитивная.</b> Сила причины: <b class="risk-low">сильная</b> — продажа бизнеса за деньги, факт компании, а не слух.</p>
+    </div>
+    <div class="card">
+      <div class="ticker">CMRC</div>
+      <p class="reason"><b>Причина:</b> компанию покупают за 4,15 $ наличными за акцию. <span class="risk-mid">Причина слабая:</span> цена уже на уровне сделки, вверх почти некуда. Вход механический, по правилам.</p>
+      <div class="row"><span class="chip">Вход 4,16 $</span><span class="chip">Размер 208,33 €</span><span class="chip">Стоп 3,66 $ (−12%)</span><span class="chip">Цена 24.12: 4,16 $</span><span class="chip neg">Результат −1,46 €</span></div>
+      <p class="small">Рост +28,0% за день, объём в 47,4 раза выше обычного.</p>
+      <p class="reason">📰 <b>Тональность новостей: нейтральная.</b> Сила причины: <b class="risk-mid">слабая</b> — сделка настоящая, но цена уже на уровне цены покупки, роста почти не осталось.</p>
+    </div>
+    <div class="card">
+      <div class="ticker">GPRO · GoPro</div>
+      <p class="reason"><b>Причина:</b> слух, что известный ютубер купил около 1% компании. <span class="risk-high">Причина самая слабая:</span> подтверждения в официальных документах SEC нет, слух может оказаться пустым.</p>
+      <div class="row"><span class="chip">Вход 0,71 $</span><span class="chip">Размер 208,33 €</span><span class="chip">Стоп 0,62 $ (−12%)</span><span class="chip">Цена 24.12: 0,71 $</span><span class="chip neg">Результат −1,46 €</span></div>
+      <p class="small">Рост +47,4% за три дня, объём в 4,8 раза выше обычного.</p>
+      <p class="reason">📰 <b>Тональность новостей: позитивная.</b> Сила причины: <b class="risk-high">слабая</b> — заголовки бодрые, но это слух о доле, официального подтверждения нет. Позитивная тональность слух не делает фактом.</p>
+    </div>
+  </div>
+
+
+  <div class="card" style="margin-top:12px"><b>Новое 25.12.2026: тональность новостей и сила причины.</b>
+  <p class="reason">Сканер теперь читает заголовки новостей каждой вспышки и оценивает две вещи. <b>Тональность</b> — заголовки позитивные, нейтральные или негативные. <b>Сила причины</b> — факт компании (контракт, выкуп акций, отчёт лучше ожиданий, одобрение регулятора) против слуха, мнения аналитика и заголовков «топ растущих акций».</p>
+  <p class="reason">Честно: это подсказка для журнала, а не фильтр входа. Правила бумажной торговли не меняем, пока тональность не доказана на будущих сделках экзамена до 30 закрытых сделок.</p></div>
+
+
+  <h2>Статистика по типам причин: что реально работало</h2>
+  <p class="sub">Считается только по <b>закрытым</b> бумажным сделкам настоящего экзамена. Открытые позиции в победы и поражения не входят, пока не закрыты. Цель владельца: сначала мало терять, потом зарабатывать.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Тип причины</th><th>Закрыто</th><th>В плюс / в минус</th><th>Доля побед</th><th>Средний результат</th><th>Лучший / худший</th><th>Стоп −12%</th></tr></thead>
+    <tbody id="typestats"></tbody>
+  </table></div>
+  <div class="banner">Пока закрытых сделок мало, выводы делать рано. Одна удачная сделка может быть случайностью. Смотреть серьёзно можно после 30 закрытых сделок.</div>
+  <p class="small" id="open-note"></p>
+
+  <h2>Советник версия 1 и риск до входа</h2>
+  <p class="sub">Рядом с каждым сигналом советник показывает, что давали похожие прошлые входы с тем же типом причины. Советник <b>не открывает ордера и не блокирует вход</b> — он только показывает оценку, решает человек. Автономной торговли нет. Тональность новостей остаётся подсказкой, а не фильтром.</p>
+  <div class="grid" id="advisor-cards"></div>
+  <p class="small">Много побед с маленькой прибылью могут давать минус, если один стоп съедает десять побед. Поэтому смотрим средний результат в евро после комиссий, а не долю побед.</p>
+
+  <h2>Теневой журнал всех сигналов</h2>
+  <p class="sub">Здесь каждый сигнал сканера, включая отклонённые и пропущенные без входа. Пропущенные помечены: <b>бумажная проверка пропущенных, не сделки</b>. Через 10 торговых дней сюда впишется бумажный итог: дошёл ли до тейк-профита +25%, сработал ли стоп −12%, итог в евро при стандартном размере 208,33 €. Размер компании бесплатный источник не даёт — честно «нет данных», рядом средний долларовый объём как мера ликвидности.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Дата</th><th>Тикер</th><th>Тип причины</th><th>Тональность</th><th>Объём</th><th>Бумажный вход</th><th>Советник</th><th>Решение</th><th>Итог через 10 дней</th></tr></thead>
+    <tbody id="shadow"></tbody>
+  </table></div>
+
+  <h2>Сравнение: с советником и без</h2>
+  <p class="sub">За весь период, только по сигналам с готовым бумажным итогом через 10 торговых дней.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Группа</th><th>Сигналов с итогом</th><th>Средний результат</th><th>Итого</th></tr></thead>
+    <tbody id="comparison"></tbody>
+  </table></div>
+  <div class="banner" id="comparison-note"></div>
+  <p class="small">Никакого самообучения в реальном времени: статистика пересчитывается только по журналу. Раз в месяц владелец сам решает, менять ли правила. Правила входа, стоп −12%, фиксация прибыли частями, размер позиции и экзамен на 30 сделок не менялись.</p>
+
+  <h2>Графики настоящего бумажного экзамена</h2>
+  <p class="sub">Только настоящие бумажные данные с 24.12.2026. Учебный график ниже сюда не входит.</p>
+  <div class="chartgrid">
+    <div class="chartcard"><h3>Капитал против S&amp;P 500</h3>
+      <svg viewBox="0 0 720 260" role="img" aria-label="Настоящий бумажный капитал 4995 евро 63 цента против S and P 500 5000 евро">
+        <line x1="78" x2="660" y1="55" y2="55" stroke="#2a3644"/><line x1="78" x2="660" y1="130" y2="130" stroke="#2a3644"/><line x1="78" x2="660" y1="205" y2="205" stroke="#2a3644"/>
+        <text x="8" y="60" fill="#9fb0c0" font-size="15">5 010 €</text><text x="8" y="135" fill="#9fb0c0" font-size="15">5 000 €</text><text x="8" y="210" fill="#9fb0c0" font-size="15">4 990 €</text>
+        <polyline fill="none" stroke="#8a97a5" stroke-width="4" points="110,130 620,130"/>
+        <polyline fill="none" stroke="#35d07f" stroke-width="4" points="110,130 620,163"/>
+        <circle cx="110" cy="130" r="6" fill="#e8eef4"/><circle cx="620" cy="130" r="6" fill="#8a97a5"/><circle cx="620" cy="163" r="6" fill="#35d07f"/>
+        <text x="82" y="238" fill="#9fb0c0" font-size="15">Старт 24.12</text><text x="520" y="238" fill="#9fb0c0" font-size="15">После входа</text>
+        <text x="438" y="112" fill="#c7d3df" font-size="16">S&amp;P 500: 5 000 €</text><text x="398" y="190" fill="#35d07f" font-size="16">Радар: 4 995,63 €</text>
+      </svg>
+      <p class="chartnote">Шкала специально увеличена от 4 990 до 5 010 €, иначе разница 4,37 € не видна. Это пока только расходы входа.</p>
+    </div>
+    <div class="chartcard"><h3>Просадка и границы риска</h3>
+      <div class="barrow"><div class="barlabel">Сейчас</div><div class="track"><div class="fill red" style="width:0.6%"></div></div><div class="barvalue">−0,09%</div></div>
+      <div class="barrow"><div class="barlabel">Сообщение тебе</div><div class="track"><div class="fill amber" style="width:66.7%"></div></div><div class="barvalue">−10%</div></div>
+      <div class="barrow"><div class="barlabel">Граница экзамена</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="barvalue">−15%</div></div>
+      <p class="chartnote">Просадка — насколько капитал ниже старта или прежнего пика. Почти ноль, потому что цена в карточках — на закрытии 24.12.2026.</p>
+    </div>
+    <div class="chartcard"><h3>Результат и риск открытых позиций</h3>
+      <div class="barrow"><div class="barlabel">RGP сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">CMRC сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">GPRO сейчас</div><div class="track"><div class="fill red" style="width:5.8%"></div></div><div class="barvalue">−1,46 €</div></div>
+      <div class="barrow"><div class="barlabel">Риск до стопа, каждая</div><div class="track"><div class="fill amber" style="width:100.0%"></div></div><div class="barvalue">−25 €</div></div>
+      <p class="chartnote">Красная часть — уже учтённые расходы. Жёлтая шкала показывает максимальный плановый риск одной сделки до стопа −12%.</p>
+    </div>
+    <div class="chartcard"><h3>Воронка настоящего скана 24.12</h3>
+      <div class="barrow"><div class="barlabel">Просканировано</div><div class="track"><div class="fill blue" style="width:100.0%"></div></div><div class="barvalue">5 866</div></div>
+      <div class="barrow"><div class="barlabel">Рост по цене</div><div class="track"><div class="fill teal" style="width:61.3%"></div></div><div class="barvalue">204</div></div>
+      <div class="barrow"><div class="barlabel">Объём от 3×</div><div class="track"><div class="fill amber" style="width:36.2%"></div></div><div class="barvalue">23</div></div>
+      <div class="barrow"><div class="barlabel">Ликвидные</div><div class="track"><div class="fill grey" style="width:18.6%"></div></div><div class="barvalue">5</div></div>
+      <div class="barrow"><div class="barlabel">Бумажные входы</div><div class="track"><div class="fill " style="width:12.7%"></div></div><div class="barvalue">3</div></div>
+      <p class="chartnote">Ширина полос логарифмическая, иначе 3 входа рядом с 5 866 акциями не увидеть. Цифры справа точные.</p>
+    </div>
+    <div class="chartcard"><h3>Причины решений 24.12.2026</h3>
+      <div class="barrow"><div class="barlabel">Контракт / сделка</div><div class="track"><div class="fill blue" style="width:11.1%"></div></div><div class="barvalue">2 входа</div></div>
+      <div class="barrow"><div class="barlabel">Слух</div><div class="track"><div class="fill red" style="width:5.6%"></div></div><div class="barvalue">1 вход</div></div>
+      <div class="barrow"><div class="barlabel">Причины нет</div><div class="track"><div class="fill grey" style="width:11.1%"></div></div><div class="barvalue">2 наблюдение</div></div>
+      <div class="barrow"><div class="barlabel">Неликвидные</div><div class="track"><div class="fill amber" style="width:100.0%"></div></div><div class="barvalue">18 пропущено</div></div>
+      <p class="chartnote">Всего 23 вспышки с объёмом: 3 входа, 2 наблюдения без причины и 18 пропущены из-за низкой ликвидности. Полосы в одном масштабе: 18 неликвидных намного больше остальных.</p>
+    </div>
+    <div class="chartcard"><h3>Что уже в рынке, что в наличных</h3>
+      <div class="barrow"><div class="barlabel">3 позиции</div><div class="track"><div class="fill blue" style="width:12.5%"></div></div><div class="barvalue">625 €</div></div>
+      <div class="barrow"><div class="barlabel">Наличные</div><div class="track"><div class="fill grey" style="width:87.5%"></div></div><div class="barvalue">4 370,63 €</div></div>
+      <p class="chartnote">В рынке только восьмая часть бумажного капитала. Остальное ждёт следующих сигналов, поэтому один стоп не может увести весь портфель.</p>
+    </div>
+  </div>
+
+  <div class="banner">📁 Архив: снимок на 24.12.2026, не обновляется. <a href="./">Текущая проверка</a>. Сканер цен и объёмов по 5 866 акциям США включая маленькие (список Nasdaq Trader), бесплатные данные Yahoo Finance с возможной задержкой.  Рост без названной причины не покупаем, только список наблюдения.</div>
+  <h2>Настоящий скан: 24.12.2026, 22:32</h2>
+  <div class="card"><b>Просканировано 5 866 акций, вспышек с объёмом от 3× — 23, ликвидных 5.</b> Бумажные входы по правилам, позиция 208,33 € (риск 25 € при стопе −12%), вход по закрытию скана с расходами 0,7%; реальный вход был бы следующим открытием. <b>RGP 2,87 $</b> (+42,1%, объём 15,7×, шорт 3,0 дня на покрытие): продажа бизнеса Countsy за 74 млн $. <b>CMRC 4,16 $</b> (+28,0%, объём 47,4×, шорт 12,21 дня): покупка компании за 4,15 $ наличными — цена уже на уровне сделки, вверх почти некуда, вход механический по правилам. <b>GPRO 0,71 $</b> (+47,4% за три дня, объём 4,8×, шорт 2,67 дня): слух о доле ютубера около 1%, подтверждения в SEC нет. WNW (+82,3%) и MF (+9,1%) ликвидны, но свежей причины нет — только наблюдение. Остальные 18 вспышек неликвидны (средний долларовый объём ниже 250 тыс. $) — не покупаем. Портфель 4 995,63 € (−0,09%, только расходы входа), S&amp;P 500 от старта 24.12.2026 (закрытие 7 430,93) — 0%. Ниже — учебная демонстрация правил на выдуманных данных.</div>
+  <h2>Историческая проверка правил: прибыльный ли радар?</h2>
+  <div class="banner">⚠️ Прошлое не доказательство. Причина катализатора в истории не проверялась, вселенная сегодняшняя без снятых с торгов компаний. Но первый ответ честный: на прошлых данных правила теряют.</div>
+  <div class="card">
+    <p class="reason">Те же правила на 3 годах истории 5 866 акций: 18 321 сигнал цены и объёма. Портфель 5 000 €, позиция 500 €, максимум 5 открытых, расходы учтены: <b>307 сделок, итог 488,60 € (−90,2%)</b>, дальше наличные кончились. S&amp;P 500 за тот же отрезок <b>+27,3%</b>.</p>
+    <p class="reason">Выигрышных сделок 28%, средняя сделка −2,94%, типичная сделка — стоп −12% (221 раз из 307). Чем сильнее вспышка, тем хуже следующий день. Минус во все годы 2024–2026.</p>
+
+    <div class="chartgrid">
+      <div class="chartcard"><h3>Итог истории: старт 5 000 €</h3>
+        <div class="barrow"><div class="barlabel">Радар без фильтра причины</div><div class="track"><div class="fill red" style="width:7.7%"></div></div><div class="barvalue">489 €</div></div>
+        <div class="barrow"><div class="barlabel">Старт</div><div class="track"><div class="fill grey" style="width:78.5%"></div></div><div class="barvalue">5 000 €</div></div>
+        <div class="barrow"><div class="barlabel">S&amp;P 500 за тот же отрезок</div><div class="track"><div class="fill blue" style="width:100.0%"></div></div><div class="barvalue">6 367 €</div></div>
+        <p class="chartnote">S&amp;P 500 вырос на 27,3%: 5 000 € превратились бы примерно в 6 367 €. Радар потерял 90,2%.</p>
+      </div>
+      <div class="chartcard"><h3>Чем заканчивались сделки в истории</h3>
+        <div class="barrow"><div class="barlabel">Стоп −12%</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="barvalue">221 раз</div></div>
+        <div class="barrow"><div class="barlabel">Фиксация +25%</div><div class="track"><div class="fill " style="width:32.1%"></div></div><div class="barvalue">71 раз</div></div>
+        <div class="barrow"><div class="barlabel">Выход по времени</div><div class="track"><div class="fill grey" style="width:24.0%"></div></div><div class="barvalue">53 раза</div></div>
+        <div class="barrow"><div class="barlabel">Фиксация +50%</div><div class="track"><div class="fill teal" style="width:15.4%"></div></div><div class="barvalue">34 раза</div></div>
+        <div class="barrow"><div class="barlabel">Трейлинг остатка</div><div class="track"><div class="fill blue" style="width:14.9%"></div></div><div class="barvalue">33 раза</div></div>
+        <p class="chartnote">Одна сделка может дать несколько частичных выходов, поэтому сумма больше 307 сделок. Главный вывод виден сразу: стоп срабатывал чаще всего.</p>
+      </div>
+    </div>
+    <p class="reason"><b>Что это значит:</b> цена и объём сами по себе края не дают. Живой радар покупает только с названной причиной и только ликвидное — этот фильтр в истории проверить бесплатно нельзя, он и есть недоказанная надежда. Настоящий ответ даст бумажный экзамен на будущих данных: 30 закрытых сделок против S&amp;P 500. До этого настоящие деньги не ставим и сигналы не продаём.</p>
+    <p class="small">Чего ещё не хватает: процент шорта от флоата (бесплатный FINRA даёт только акции в шорте и дни на покрытие, отчёт дважды в месяц с задержкой), данные внутри дня без задержки, доказанный результат.</p>
+  </div>
+  <h2>Учебный пример: как работают правила (выдуманные данные)</h2>
+  <p class="sub">Ниже не настоящий рынок, а демонстрация: карточки, кнопка «Следующий день», график и журнал показывают механику правил. Настоящий результат — в блоке выше и в журнале точности ниже.</p>
+  <h2>Вспыхнувшие акции (учебные карточки)</h2>
+  <div class="grid" id="cards"></div>
+
+  <h2>Учебный портфель: старт 5 000 €</h2>
+  <div class="stats">
+    <div class="stat"><div class="v" id="equity">5 000 €</div><div class="l">Стоимость портфеля</div></div>
+    <div class="stat"><div class="v" id="profit">0 €</div><div class="l">Бумажная прибыль после комиссий</div></div>
+    <div class="stat"><div class="v" id="sp">5 000 €</div><div class="l">Те же деньги в S&amp;P 500</div></div>
+    <div class="stat"><div class="v" id="day">День 0</div><div class="l">День экзамена на будущих данных</div></div>
+  </div>
+  <div class="controls">
+    <button id="next">Следующий день ▶</button>
+    <button id="reset" class="ghost">Сначала</button>
+    <span class="small">Нажимай и смотри, как правила покупают, фиксируют прибыль частями и режут убыток стопом.</span>
+  </div>
+  <svg id="chart" viewBox="0 0 720 300" role="img" aria-label="График бумажной прибыли против S&P 500"></svg>
+  <div class="legend">
+    <span><span class="dot" style="background:#35d07f"></span>Радар катализаторов (бумага)</span>
+    <span><span class="dot" style="background:#8a97a5"></span>S&amp;P 500, те же 5 000 €</span>
+  </div>
+
+  <h2>Учебный журнал сделок по правилам</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>День</th><th>Действие</th><th>Акция</th><th>Причина по правилам</th><th>Результат</th></tr></thead>
+    <tbody id="journal"></tbody>
+  </table></div>
+  <p class="small">Все сигналы видны, убытки не прячем. Комиссия 0,2% и проскальзывание 0,5% на каждую сторону уже учтены в цифрах.</p>
+
+  <h2>Журнал точности настоящего радара</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Дата</th><th>Сигнал</th><th>Тип катализатора</th><th>Вход / выход</th><th>Результат</th></tr></thead>
+    <tbody>
+      <tr><td>24.12.2026</td><td>RGP: продажа Countsy за 74 млн $</td><td>Контракт</td><td>Вход 2,87 $, позиция 208,33 €</td><td>Открыта, −1,46 € расходы</td></tr>
+      <tr><td>24.12.2026</td><td>CMRC: покупка за 4,15 $ наличными</td><td>Контракт</td><td>Вход 4,16 $, позиция 208,33 €</td><td>Открыта, −1,46 € расходы</td></tr>
+      <tr><td>24.12.2026</td><td>GPRO: слух о доле ютубера около 1%</td><td>Слух</td><td>Вход 0,71 $, позиция 208,33 €</td><td>Открыта, −1,46 € расходы</td></tr>
+      <tr><td>24.12.2026</td><td>WNW, MF: причина не названа</td><td>—</td><td>Наблюдение</td><td>0 €</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Сюда записывается каждый настоящий сигнал один раз в день по тикеру: повторный скан в тот же день сделку не дублирует. Результат считаем по типам катализаторов: отчёт, контракт, тема, регулятор, слух. Цель экзамена: 30 закрытых сделок, лучше S&amp;P 500 после расходов.</p>
+
+  <h2>Правила эксперта, коротко</h2>
+  <div class="card">
+    <ul>
+      <li><b>Вход</b> только при названном катализаторе, росте от +8% за день и объёме от 3× обычного. Шорт выше 20% — топливо, а не причина.</li>
+      <li><b>Запрет догонять:</b> выросла больше +60% за пять дней — входа нет.</li>
+      <li><b>Размер:</b> риск 25 € на сделку, поэтому при стопе −12% позиция 208,33 € (потолок правил 500 € при таком риске не достигается), максимум 5 открытых. Усреднение вниз запрещено.</li>
+      <li><b>Стоп:</b> −12% от входа — продать всё.</li>
+      <li><b>Прибыль частями:</b> +25% продать половину, +50% ещё четверть, остаток по трейлингу −15% от максимума.</li>
+      <li><b>Время:</b> 10 торговых дней без результата — закрыть.</li>
+      <li><b>Экзамен:</b> 6 месяцев или 30 сделок на будущих данных, лучше S&amp;P 500 после расходов, просадка не глубже −15%. Иначе стратегия отклоняется.</li>
+    </ul>
+  </div>
+
+  <h2>Разобранный случай: Xerox (XRX), декабрь 2026</h2>
+  <div class="banner">Пример задним числом по открытым источникам. В результат экзамена не входит и ничего не доказывает.</div>
+  <div class="card">
+    <p class="reason"><b>18.12.2026</b> — Wall Street Journal: руководители из-за ИИ-кибератак велят печатать важные документы и держать данные офлайн. Радар видит тему, но сигнала ещё нет: нет роста и объёма.</p>
+    <p class="reason"><b>21.12.2026</b> — Xerox +43% до 1,07 $, объём около 37,8 млн акций, шорт около 47%. Все условия сигнала выполнены: бумажный вход малым размером по следующему открытию.</p>
+    <p class="reason"><b>22.12.2026</b> — закрытие около 1,25 $, объём около 76,3 млн. По правилам фиксация прибыли частями, докупка запрещена.</p>
+    <p class="reason"><b>24.12.2026</b> — около 1,32 $, более чем вдвое выше 16.12 (0,55 $). Компания рост заказов не подтверждала: это ставка на тему и шорт-сквиз, риск очень высокий.</p>
+    <p class="small">Честный предел метода: начало движения радар не угадал бы. Он успел бы только на часть пути после первого дня вспышки.</p>
+  </div>
+</div>
+<script>
+var cards=[
+ {t:'XRX · Xerox',r:'Тема: бумажные копии из-за ИИ-кибератак. Компания заказов не подтверждала.',vol:'Объём 10× обычного',short:'Шорт ≈47%',risk:'Риск: очень высокий',cls:'risk-high',move:'+43% за день'},
+ {t:'DEMO-A · Медь и кабели',r:'Тема: дефицит меди, контракт на поставки. Демонстрационная карточка.',vol:'Объём 4× обычного',short:'Шорт 24%',risk:'Риск: высокий',cls:'risk-high',move:'+11% за день'},
+ {t:'DEMO-B · Оборонный подрядчик',r:'Катализатор: государственный контракт. Демонстрационная карточка.',vol:'Объём 3,2× обычного',short:'Шорт 9%',risk:'Риск: средний',cls:'risk-mid',move:'+9% за день'},
+ {t:'DEMO-C · Тихая вспышка',r:'Рост без названной причины. По правилам сигнала нет, пропускаем.',vol:'Объём 5× обычного',short:'Шорт 31%',risk:'Риск: очень высокий',cls:'risk-high',move:'+18% за день'}
+];
+document.getElementById('cards').innerHTML=cards.map(function(c){
+ return '<div class="card"><div class="ticker">'+c.t+'</div><p class="reason">'+c.r+'</p><div class="row">'+
+ '<span class="chip pos">'+c.move+'</span><span class="chip">'+c.vol+'</span><span class="chip">'+c.short+'</span>'+
+ '<span class="chip '+c.cls+'">'+c.risk+'</span></div></div>';
+}).join('');
+
+var equity=[5000,4988,4962,5015,5088,5140,5096,5175,5260,5218,5335,5410,5362,5455,5520,5478,5565,5610,5572,5650];
+var sp=[5000,5008,4995,5012,5025,5031,5018,5044,5060,5052,5075,5088,5079,5102,5115,5108,5126,5138,5130,5148];
+var trades=[
+ [1,'Купить','DEMO-A','Новость + объём 4× + рост 11%, позиция 500 €','—'],
+ [2,'Купить','DEMO-B','Контракт + объём 3,2× + рост 9%, позиция 500 €','—'],
+ [4,'Продать половину','DEMO-A','+25% от входа, фиксация по правилам','+58 €'],
+ [6,'Стоп','DEMO-B','−12% от входа, продаём всё без надежды','−66 €'],
+ [8,'Купить','DEMO-D','Тема + объём 3,5×, позиция 500 €','—'],
+ [11,'Продать половину','DEMO-D','+25% от входа','+57 €'],
+ [13,'Продать четверть','DEMO-A','+50% от входа','+61 €'],
+ [16,'Трейлинг','DEMO-D','Откат −15% от максимума, остаток закрыт','+44 €'],
+ [19,'Закрыть по времени','DEMO-E','10 торговых дней без результата','−18 €']
+];
+var day=0;
+function fmt(n){return n.toLocaleString('ru-RU')+' €';}
+function draw(){
+ var svg=document.getElementById('chart'),W=720,H=300,pad=36;
+ var all=equity.concat(sp),min=Math.min.apply(null,all)-60,max=Math.max.apply(null,all)+60;
+ function X(i){return pad+i*(W-2*pad)/(equity.length-1);}
+ function Y(v){return H-pad-(v-min)*(H-2*pad)/(max-min);}
+ function line(arr,color){
+   var pts=arr.slice(0,day+1).map(function(v,i){return X(i)+','+Y(v);}).join(' ');
+   return '<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+pts+'"/>';
+ }
+ var grid='';
+ [5000,5250,5500].forEach(function(v){
+   grid+='<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2a3644"/>'+
+         '<text x="4" y="'+(Y(v)+4)+'" fill="#9fb0c0" font-size="12">'+v+'</text>';
+ });
+ svg.innerHTML=grid+line(sp,'#8a97a5')+line(equity,'#35d07f')+
+  '<circle cx="'+X(day)+'" cy="'+Y(equity[day])+'" r="5" fill="#35d07f"/>';
+ document.getElementById('equity').textContent=fmt(equity[day]);
+ var p=equity[day]-5000,pe=document.getElementById('profit');
+ pe.textContent=(p>=0?'+':'−')+fmt(Math.abs(p));pe.className='v '+(p>=0?'pos':'neg');
+ document.getElementById('sp').textContent=fmt(sp[day]);
+ document.getElementById('day').textContent='День '+day;
+ var rows=trades.filter(function(t){return t[0]<=day;}).map(function(t){
+   var cls=t[4].indexOf('+')===0?'pos':(t[4].indexOf('−')===0?'neg':'');
+   return '<tr><td>'+t[0]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td>'+t[3]+'</td><td class="'+cls+'">'+t[4]+'</td></tr>';
+ }).join('');
+ document.getElementById('journal').innerHTML=rows||'<tr><td colspan="5">Сделок пока нет. Нажми «Следующий день».</td></tr>';
+ document.getElementById('next').disabled=day>=equity.length-1;
+}
+document.getElementById('next').onclick=function(){if(day<equity.length-1){day++;draw();}};
+document.getElementById('reset').onclick=function(){day=0;draw();};
+draw();
+
+/* Советник v1, статистика по типам, теневой журнал, сравнение.
+   Данные зеркалят journal_data.json и shadow_journal.json рядом со сканером.
+   Расчёт тот же, что в advisor.py; самообучения нет. */
+var CLOSED_TRADES = [];
+var OPEN_POSITIONS = [{"date": "2026-12-24", "ticker": "RGP", "type": "контракт", "entry": 2.87, "position_eur": 208.33, "stop": 2.5256, "result_eur": -1.46, "note": "продажа Countsy за 74 млн $"}, {"date": "2026-12-24", "ticker": "CMRC", "type": "контракт", "entry": 4.16, "position_eur": 208.33, "stop": 3.6608, "result_eur": -1.46, "capped_upside_pct": -0.24, "note": "покупка за 4,15 $ наличными: потолок ниже входа, вверх почти некуда"}, {"date": "2026-12-24", "ticker": "GPRO", "type": "слух", "entry": 0.71, "position_eur": 208.33, "stop": 0.6248, "result_eur": -1.46, "note": "слух о доле ютубера около 1%, без подтверждения SEC"}];
+var SHADOW = [{"date": "2026-12-24", "ticker": "RGP", "type": "контракт", "note": "продажа Countsy за 74 млн $", "sentiment": "positive", "sentiment_score": 0.6, "volume_ratio": 15.84, "avg_dollar_volume": 1542572, "company_size": null, "paper_entry": 2.87, "advisor_verdict": "мало данных", "decision": "вошёл", "liquid": true, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "CMRC", "type": "контракт", "note": "покупка за 4,15 $ наличными, цена уже на уровне сделки", "sentiment": "neutral", "sentiment_score": 0.0, "volume_ratio": 47.63, "avg_dollar_volume": 1842643, "company_size": null, "paper_entry": 4.16, "advisor_verdict": "мало данных", "decision": "вошёл", "liquid": true, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "GPRO", "type": "слух", "note": "доля ютубера около 1%, без подтверждения SEC", "sentiment": "positive", "sentiment_score": 0.67, "volume_ratio": 4.88, "avg_dollar_volume": 11355679, "company_size": null, "paper_entry": 0.71, "advisor_verdict": "мало данных", "decision": "вошёл", "liquid": true, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "WNW", "type": "без причины", "note": "свежего объявления компании нет", "sentiment": "neutral", "sentiment_score": 0.0, "volume_ratio": 126.47, "avg_dollar_volume": 871501, "company_size": null, "paper_entry": 1.05, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": true, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "MF", "type": "без причины", "note": "свежей причины нет", "sentiment": null, "volume_ratio": 5.5, "avg_dollar_volume": null, "company_size": null, "paper_entry": 17.2, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": true, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "CUPR", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 4.24, "avg_dollar_volume": 197104, "company_size": null, "paper_entry": 1.64, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "ESLA", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 3.02, "avg_dollar_volume": 159588, "company_size": null, "paper_entry": 0.57, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "PHOS", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 3.8, "avg_dollar_volume": 135244, "company_size": null, "paper_entry": 11.31, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "WTF", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 86.64, "avg_dollar_volume": 133512, "company_size": null, "paper_entry": 0.62, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "ETS", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 19.12, "avg_dollar_volume": 106134, "company_size": null, "paper_entry": 3.52, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "LIMN", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 24.04, "avg_dollar_volume": 104616, "company_size": null, "paper_entry": 5.24, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "HCWB", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 3.78, "avg_dollar_volume": 72186, "company_size": null, "paper_entry": 1.88, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "BTLN", "type": "контракт", "note": "партнёрство по дронам, неликвидна", "sentiment": "positive", "sentiment_score": 0.5, "volume_ratio": 3.9, "avg_dollar_volume": 64976, "company_size": null, "paper_entry": 2.85, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "LGVN", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 5.22, "avg_dollar_volume": 58673, "company_size": null, "paper_entry": 1.69, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "NXB", "type": "тема", "note": "назначение CFO, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 4.34, "avg_dollar_volume": 53903, "company_size": null, "paper_entry": 0.55, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "MWG", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 12.79, "avg_dollar_volume": 53288, "company_size": null, "paper_entry": 1.47, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "STKS", "type": "тема", "note": "открытие Benihana Express, неликвидна", "sentiment": "neutral", "sentiment_score": 0.0, "volume_ratio": 3.18, "avg_dollar_volume": 49285, "company_size": null, "paper_entry": 0.79, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "TXMD", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 4.09, "avg_dollar_volume": 34366, "company_size": null, "paper_entry": 2.13, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "AXNX", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 921.6, "avg_dollar_volume": 31986, "company_size": null, "paper_entry": 1.63, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "BQ", "type": "отчёт", "note": "отчёт за первое полугодие, неликвидна", "sentiment": "neutral", "sentiment_score": 0.0, "volume_ratio": 734.23, "avg_dollar_volume": 24439, "company_size": null, "paper_entry": 0.76, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "REBN", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 17.94, "avg_dollar_volume": 24125, "company_size": null, "paper_entry": 1.02, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "PMA", "type": "тема", "note": "смена CFO, неликвидна", "sentiment": "neutral", "sentiment_score": 0.0, "volume_ratio": 17.24, "avg_dollar_volume": 15809, "company_size": null, "paper_entry": 1.37, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}, {"date": "2026-12-24", "ticker": "SORA", "type": "без причины", "note": "причины нет, неликвидна", "sentiment": "no_news", "sentiment_score": 0.0, "volume_ratio": 8.79, "avg_dollar_volume": 7861, "company_size": null, "paper_entry": 1.96, "advisor_verdict": "мало данных", "decision": "пропустил", "liquid": false, "outcome": null, "outcome_note": "нет данных: 10 торговых дней ещё не прошло"}];
+var TYPES = ['отчёт','контракт','тема','регулятор','слух'];
+function eur(n){ if(n===null||n===undefined) return 'нет данных';
+  return (n>0?'+':(n<0?'−':'')) + Math.abs(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; }
+function pct(n){ if(n===null||n===undefined) return 'нет данных';
+  return (n>0?'+':(n<0?'−':'')) + Math.abs(n).toLocaleString('ru-RU',{maximumFractionDigits:1}) + '%'; }
+function typeStats(t){
+  var rows=CLOSED_TRADES.filter(function(r){return r.type===t;}), n=rows.length;
+  var wins=rows.filter(function(r){return r.result_eur>0;}).length;
+  var losses=rows.filter(function(r){return r.result_eur<0;}).length;
+  function avg(k){ return n? rows.reduce(function(s,r){return s+r[k];},0)/n : null; }
+  return {n:n,wins:wins,losses:losses,
+    winRate:n?100*wins/n:null, avgEur:avg('result_eur'), avgPct:avg('result_pct'),
+    best:n?Math.max.apply(null,rows.map(function(r){return r.result_eur;})):null,
+    worst:n?Math.min.apply(null,rows.map(function(r){return r.result_eur;})):null,
+    stops:rows.filter(function(r){return r.exit==='стоп';}).length};
+}
+document.getElementById('typestats').innerHTML = TYPES.map(function(t){
+  var s=typeStats(t);
+  return '<tr><td><b>'+t+'</b>'+(s.n<5?' <span class="chip">мало данных</span>':'')+'</td>'+
+   '<td>'+s.n+'</td><td>'+s.wins+' / '+s.losses+'</td><td>'+pct(s.winRate)+'</td>'+
+   '<td>'+eur(s.avgEur)+' · '+pct(s.avgPct)+'</td>'+
+   '<td>'+eur(s.best)+' / '+eur(s.worst)+'</td><td>'+s.stops+' раз</td></tr>';
+}).join('');
+document.getElementById('open-note').textContent =
+  'Открытые сейчас (в статистику выше не входят): ' +
+  OPEN_POSITIONS.map(function(p){return p.ticker+' ('+p.type+', вход '+p.entry+' $)';}).join(', ') +
+  '. Закрытых сделок: '+CLOSED_TRADES.length+' из 30 для экзамена.';
+function advisor(t){
+  var rows=CLOSED_TRADES.filter(function(r){return r.type===t;}), n=rows.length;
+  var avgEur=n?rows.reduce(function(s,r){return s+r.result_eur;},0)/n:null;
+  var avgPct=n?rows.reduce(function(s,r){return s+r.result_pct;},0)/n:null;
+  var stops=rows.filter(function(r){return r.exit==='стоп';}).length;
+  var verdict,line;
+  if(n<5){verdict='мало данных';line='мало данных, советовать рано';}
+  else if(avgEur>0){verdict='одобрил';line='такие входы у тебя давали плюс';}
+  else{verdict='предупредил';line='такие входы у тебя давали минус';}
+  return {n:n,avgEur:avgEur,avgPct:avgPct,stops:stops,verdict:verdict,line:line};
+}
+function riskCard(p){
+  var pos=p.position_eur, stopLoss=pos*0.12, costs=pos*0.007*2;
+  var firstFix=pos*0.5*0.25, full50=pos*0.5*0.25+pos*0.25*0.50;
+  var a=advisor(p.type);
+  var warn='';
+  if(p.capped_upside_pct!==undefined && p.capped_upside_pct!==null){
+    var capped=pos*p.capped_upside_pct/100;
+    if(capped<stopLoss) warn='<p class="reason risk-high"><b>Предупреждение:</b> возможный убыток больше возможной прибыли. Потолок цены сделки даёт около '+eur(capped)+', а стоп заберёт '+eur(-stopLoss)+' плюс расходы. Рискуем '+eur(stopLoss)+' ради почти нуля сверху.</p>';
+  }
+  return '<div class="card"><div class="ticker">'+p.ticker+' · '+p.type+'</div>'+
+   '<p class="reason">'+p.note+'</p>'+
+   '<p class="reason"><b>Советник:</b> похожих закрытых случаев: '+a.n+', средний результат '+eur(a.avgEur)+' · '+pct(a.avgPct)+', стопов: '+a.stops+'. Вывод: <b>'+a.line+'</b>.</p>'+
+   '<p class="reason"><b>Риск до входа:</b> позиция '+eur(pos)+'. Если сработает стоп −12%, потеря '+eur(-stopLoss)+' и расходы входа-выхода около '+eur(costs)+', итого около '+eur(-stopLoss-costs)+'.</p>'+
+   '<p class="reason"><b>Прибыль частями:</b> первая фиксация +25% на половине позиции даст '+eur(firstFix)+'; если дойдёт до +50%, зафиксированная часть даст '+eur(full50)+' (остаток дальше по трейлингу). Соотношение: рискуем '+eur(stopLoss)+' ради первой фиксации '+eur(firstFix)+'.</p>'+warn+'</div>';
+}
+var watched=[{ticker:'WNW',type:'без причины',position_eur:208.33,note:'Наблюдение: причина не названа, входа нет. Карточка показывает, что было бы при входе по правилам.'},
+ {ticker:'MF',type:'без причины',position_eur:208.33,note:'Наблюдение: свежей причины нет, входа нет. Карточка показывает, что было бы при входе по правилам.'}];
+document.getElementById('advisor-cards').innerHTML =
+  OPEN_POSITIONS.concat(watched).map(riskCard).join('');
+var SENT={positive:'позитивная',neutral:'нейтральная',negative:'негативная',no_news:'новостей нет'};
+document.getElementById('shadow').innerHTML = SHADOW.map(function(s){
+  var outcome = s.outcome ? (s.outcome.event+': '+pct(s.outcome.result_pct)+' · '+eur(s.outcome.result_eur))
+                          : 'нет данных: 10 торговых дней ещё не прошло';
+  var decision = s.decision==='вошёл' ? 'вошёл (бумага)' : 'пропустил — бумажная проверка пропущенных, не сделки';
+  return '<tr><td>'+s.date.split('-').reverse().join('.')+'</td><td><b>'+s.ticker+'</b></td>'+
+   '<td>'+s.type+'<br><span class="small">'+s.note+'</span></td>'+
+   '<td>'+(s.sentiment?SENT[s.sentiment]:'нет данных')+'</td>'+
+   '<td>'+(s.volume_ratio?s.volume_ratio.toLocaleString('ru-RU')+'×':'нет данных')+
+   '<br><span class="small">размер компании: нет данных; средний долларовый объём: '+
+   (s.avg_dollar_volume?s.avg_dollar_volume.toLocaleString('ru-RU')+' $':'нет данных')+'</span></td>'+
+   '<td>'+(s.paper_entry?s.paper_entry.toLocaleString('ru-RU')+' $':'нет данных')+'</td>'+
+   '<td>'+s.advisor_verdict+'</td><td>'+decision+'</td><td>'+outcome+'</td></tr>';
+}).join('');
+function agg(rows){
+  var n=rows.length;
+  var total=n?rows.reduce(function(s,r){return s+r.outcome.result_eur;},0):null;
+  return {n:n,total:total,avg:n?total/n:null};
+}
+var done=SHADOW.filter(function(s){return s.outcome;});
+var groups=[['Все сигналы подряд, без советника',agg(done)],
+ ['Только одобренные советником',agg(done.filter(function(s){return s.advisor_verdict==='одобрил';}))],
+ ['Отклонённые советником, бумажно',agg(done.filter(function(s){return s.advisor_verdict==='предупредил';}))]];
+document.getElementById('comparison').innerHTML=groups.map(function(g){
+  return '<tr><td>'+g[0]+'</td><td>'+g[1].n+'</td><td>'+eur(g[1].avg)+'</td><td>'+eur(g[1].total)+'</td></tr>';
+}).join('');
+var helps = groups[1][1].n>=5 && groups[0][1].avg!==null && groups[1][1].avg>groups[0][1].avg;
+document.getElementById('comparison-note').textContent = helps
+  ? 'Одобренные советником пока лучше всех сигналов подряд по среднему результату в евро. Это ещё не доказательство: смотри число сигналов.'
+  : 'Пока советник не помогает, данных мало или фильтр не работает. Сигналов с готовым итогом через 10 дней: '+done.length+'.';
+
+</script>
+</body>
+</html>
