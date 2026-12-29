@@ -543,8 +543,15 @@ def fill_metrics(c, facts):
     return c
 
 def fetch_facts(cik):
-    return json.loads(get(
-        f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
+    url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+    for attempt in range(4):
+        try:
+            time.sleep(0.5)  # 4 workers: stay well under SEC's limit
+            return json.loads(get(url))
+        except Exception as e:
+            if getattr(e, "code", None) == 404 or attempt == 3:
+                raise
+            time.sleep(15 * (attempt + 1))
 
 def fill_in_chunks(pairs):
     """Fill metrics for (company, cik) pairs in small chunks.
@@ -876,6 +883,9 @@ def validate(data, prev):
                             f"(капитализация {mc}, P/E {pe})")
             if len(problems) > 5:
                 break
+    empty = sum(1 for c in value if not c.get("fiscalYearEnd"))
+    if value and empty > 0.1 * len(value):
+        problems.append(f"нет отчётов SEC у {empty} из {len(value)} компаний")
     paper = data.get("paperCurrent") or {}
     if paper.get("missing"):
         problems.append("в «Проверке» нет цен: "
