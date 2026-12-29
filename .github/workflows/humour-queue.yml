@@ -1,0 +1,29 @@
+name: Humour queue robot
+on:
+  schedule:
+    - cron: "54 8 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: aktsii-robots
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 robots/humour_queue_publish.py
+      - run: python3 humour-deutsch/build.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add humour-deutsch/index.html humour-deutsch/scenes.json robots/state/humour_queue.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Humour: 3 new scenes from queue"
+          git pull --rebase origin main
+          git push
