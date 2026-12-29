@@ -81,7 +81,10 @@ def simulate(data, prev=None):
         hold = {s: CAPITAL * w for s, w in weights(signals).items()}
         month, checked, bench, peak, worst = START[:7], START, CAPITAL, CAPITAL, 0.0
     last = points[-1]["d"]
-    for day in [d for d in sorted(data["VWCE.DE"]) if d > last]:
+    # Only days with a price for every part and the benchmark are published.
+    days = set.intersection(*(set(data[p[0]]) for p in PARTS.values()),
+                            set(data[BENCH]))
+    for day in sorted(d for d in days if d > last):
         # Daily price ratios from one download: later adjustments cancel out.
         hold = {s: v * price(s, day) / price(s, last) for s, v in hold.items()}
         bench *= price(BENCH, day) / price(BENCH, last)
@@ -129,6 +132,8 @@ def main():
     old = pathlib.Path(__file__).with_name("live.json")
     prev = json.loads(old.read_text(encoding="utf-8")) if old.exists() else None
     out = simulate(data, prev)
+    if prev and out["asOf"] < prev["asOf"]:
+        raise SystemExit("download is older than the published data, nothing saved")
     message = alert(prev, out)
     if message and os.environ.get("ALERT_FILE"):
         pathlib.Path(os.environ["ALERT_FILE"]).write_text(message, encoding="utf-8")
