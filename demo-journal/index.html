@@ -2059,7 +2059,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
     },
     {
       "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
-      "currentCapital": 4975,
+      "currentCapital": 4995,
       "id": "paper-trader",
       "investedPct": 90,
       "kind": "Акции по анализу, не по формуле",
@@ -2071,13 +2071,13 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
           "date": "2026-12-24"
         },
         {
-          "capital": 4975,
+          "capital": 4995,
           "date": "2026-12-24"
         }
       ],
       "start": "2026-12-24",
       "startCapital": 5000,
-      "state": "Вложено 4 475 евро в пять позиций, наличные 500 евро, комиссии 5 евро.",
+      "state": "Вложено 4 475 евро в пять позиций, наличные 520 евро, комиссии 5 евро. Исправление 29.12.2026: раньше наличные были записаны 500 евро и стоимость 4 975 евро, сумма не сходилась со стартом 5 000 евро на 20 евро.",
       "trades": [
         {
           "amount": 1250,
@@ -2139,7 +2139,15 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 }
 </script>
 <script>
-const data = JSON.parse(document.getElementById('demo-data').textContent);
+(async () => {
+let data = JSON.parse(document.getElementById('demo-data').textContent);
+try {
+  const r = await fetch('data.json?v=' + Date.now(), {cache: 'no-store'});
+  if (r.ok) {
+    const fresh = await r.json();
+    if (fresh && fresh.updated && fresh.updated >= data.updated) data = fresh;
+  }
+} catch (e) { /* офлайн-копия: остаются встроенные данные */ }
 const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
 const fmtDate = iso => { const [y,m,d] = iso.split('-'); return d + '.' + m + '.' + y; };
 document.getElementById('updated').textContent = fmtDate(data.updated);
@@ -2235,6 +2243,7 @@ data.strategies.forEach((s, idx) => {
     {color:'#f87171', points:pts.map(p=>{ peak=Math.max(peak,p.capital); return {date:p.date, v:(p.capital/peak-1)*100}; })}
   ], v=>v.toFixed(1).replace('.',',') + '%', 180);
 });
+})();
 </script>
 </body>
 </html>
