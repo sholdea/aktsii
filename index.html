@@ -72,7 +72,7 @@ const $=s=>document.querySelector(s);
 const fmt=(x,d=2)=>x==null||isNaN(x)?"—":Number(x).toLocaleString("ru-RU",{maximumFractionDigits:d,minimumFractionDigits:d});
 const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
-let tab="value",sortKey="score",sortDir=-1,query="",showAllRows=false,cheapOnly=false;
+let tab="value",sortKey="score",sortDir=-1,query="",showAllRows=false,cheapOnly=true;
 const moneyM=v=>v==null?"—":(v>=0?"+":"−")+fmt(Math.abs(v)/1e6,1)+" млн "+sym();
 const fairRange=(v,c)=>c.fairLow&&c.fairHigh?fmt(c.fairLow,0)+"–"+fmt(c.fairHigh,0)+" "+sym():(v?fmt(v,0)+" "+sym():"—");
 const flagCell=v=>v&&v.length?`<span class="warn">⚠ ${v.join("; ")}</span>`:"—";
@@ -737,7 +737,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
 function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
  const t=Date.parse(D.scanDate||"");if(!isNaN(t)&&(Date.now()-t)>5*86400000)return `<div class="alert"><b>⚠ Данные скана от ${fmtDate(D.scanDate)}:</b> свежий скан пока не опубликован, цены и рейтинг могут устареть.</div>`;return ""}
-function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';showAllRows=false;cheapOnly=false;query='';render()">${t[1]}</button>`).join("")}
+function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';showAllRows=false;cheapOnly=true;query='';render()">${t[1]}</button>`).join("")}
 function table(rows,cols,opts){
  opts=opts||{};
  let r=rows.filter(c=>!query||(c.ticker+" "+c.name+" "+(c.sector||"")).toLowerCase().includes(query));
