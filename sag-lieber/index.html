@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Sag lieber — говори богаче</title>
+<style>
+:root{--bg:#101418;--card:#1a2129;--card2:#212b36;--text:#eef3f7;--muted:#9fb0bf;
+--accent:#35c759;--accent2:#2ea84e;--red:#ff6b5e;--redbg:#2a1b1e;--greenbg:#16261b;
+--border:#2c3844;--radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+font-size:17px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.lang{display:flex;background:var(--card);border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:9px 16px;font-size:15px;font-weight:600;cursor:pointer}
+.lang button.on{background:var(--accent2);color:#fff}
+.bigbtn{display:block;width:100%;border:0;border-radius:var(--radius);background:var(--accent2);
+color:#fff;font-size:20px;font-weight:700;padding:20px 16px;cursor:pointer;margin:14px 0 10px}
+.bigbtn:active{transform:scale(.99)}
+.progress{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.ptext{color:var(--muted);font-size:14px;text-align:center}
+.ghost{display:block;width:100%;border:1px solid var(--border);border-radius:var(--radius);
+background:var(--card);color:var(--text);font-size:16px;padding:14px;cursor:pointer;margin-top:12px}
+.panel{border-radius:var(--radius);padding:16px;margin:12px 0;border:1px solid var(--border)}
+.panel.bad{background:var(--redbg);border-color:#4a2b30}
+.panel.good{background:var(--greenbg);border-color:#24402d}
+.ptitle{font-weight:700;font-size:15px;margin-bottom:8px}
+.bad .ptitle{color:var(--red)} .good .ptitle{color:var(--accent)}
+.base{font-size:27px;font-weight:800;line-height:1.25}
+.ru{color:var(--muted);font-size:15px;margin-top:4px}
+.alt{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+.alt:first-of-type{border-top:0}
+.alt .txt{flex:1;min-width:0}
+.alt .phrase{font-size:19px;font-weight:650}
+.tag{display:inline-block;font-size:12px;color:#bfe6c9;background:rgba(53,199,89,.14);
+border-radius:999px;padding:2px 9px;margin-top:5px}
+.play{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);
+background:var(--card2);color:var(--text);font-size:19px;cursor:pointer}
+.play:active{background:var(--accent2);color:#fff}
+.note{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+padding:13px 15px;color:var(--muted);font-size:15px;margin:12px 0}
+.note b{color:var(--text)}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;border-radius:var(--radius);padding:17px 8px;font-size:17px;font-weight:700;cursor:pointer;border:1px solid var(--border)}
+.know{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.learn{background:var(--card);color:var(--text)}
+.listen{width:100%;border:1px solid var(--border);background:var(--card);color:var(--text);
+border-radius:var(--radius);padding:13px;font-size:16px;cursor:pointer;margin-top:4px}
+.meta{color:var(--muted);font-size:14px;display:flex;justify-content:space-between;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--text);
+border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+input[type=search]{width:100%;padding:14px;border-radius:var(--radius);border:1px solid var(--border);
+background:var(--card);color:var(--text);font-size:16px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;
+background:var(--card);border:1px solid var(--border);border-radius:14px;color:var(--text);
+padding:13px 15px;margin-top:8px;font-size:16px;cursor:pointer}
+.item small{color:var(--muted);display:block;font-size:13px;margin-top:2px}
+.badge{flex:0 0 auto;font-size:13px;color:var(--muted)}
+.badge.k{color:var(--accent)} .badge.l{color:#ffb340}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px;line-height:1.6}
+.hidden{display:none!important}
+.done{text-align:center;padding:34px 10px}
+.done .big{font-size:52px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="title">Sag lieber</h1>
+  <div class="lang">
+    <button id="langDe" type="button">Deutsch</button>
+    <button id="langEn" type="button">English</button>
+  </div>
+</header>
+<p class="sub" id="subtitle"></p>
+<main id="app"></main>
+<footer id="footer"></footer>
+</div>
+<script src="data-1.js"></script>
+<script src="data-2.js"></script>
+<script src="data-3.js"></script>
+<script>
+"use strict";
+const DATA={cats:(window.SAG_PARTS&&window.SAG_PARTS[0]&&window.SAG_PARTS[0].cats)||{},cards:(window.SAG_PARTS||[]).flatMap(p=>p.cards||[])};
+const UI = {
+ de:{sub:"Не говори только простую фразу — скажи богаче и живее. 70 карточек, по одной.",
+  today:"Учить сегодня · 10 карточек", cont:"Продолжить занятие", left:"осталось",
+  knownOf:"знаю", of:"из", more:"Ещё: категории и поиск", hideMore:"Свернуть",
+  search:"Поиск фразы…", all:"Все", bad:"✕ Sag nicht nur:", good:"✓ Sag lieber:",
+  know:"Знаю ✓", learn:"Ещё учу", listen:"▶ Слушать всё подряд", note:"Когда уместно:",
+  card:"Карточка", doneT:"Занятие закончено!", doneS:"Отличная работа. Завтра — следующие карточки.",
+  home:"На главный экран", reset:"Сбросить прогресс", resetQ:"Сбросить весь прогресс?",
+  badgeK:"✓ знаю", badgeL:"● учу", newCards:"новых карточек ещё", repeat:"на повторение",
+  footer:"Версия от 29.12.2026 · следующее обновление вручную, точной даты нет.<br>Страница скрыта из поиска (noindex), но это не пароль: её откроет любой со ссылкой. Этой опубликованной версии нужен интернет; офлайн-копия одним файлом уже у тебя."},
+ en:{sub:"Don't say only the simple phrase — say it richer and more alive. 70 cards, one at a time.",
+  today:"Learn today · 10 cards", cont:"Continue the session", left:"left",
+  knownOf:"known", of:"of", more:"More: categories and search", hideMore:"Hide",
+  search:"Search a phrase…", all:"All", bad:"✕ Don't just say:", good:"✓ Say instead:",
+  know:"I know it ✓", learn:"Still learning", listen:"▶ Listen to all", note:"When it fits:",
+  card:"Card", doneT:"Session finished!", doneS:"Great work. More cards tomorrow.",
+  home:"Back to start", reset:"Reset progress", resetQ:"Reset all progress?",
+  badgeK:"✓ known", badgeL:"● learning", newCards:"new cards left", repeat:"to repeat",
+  footer:"Version of 29 Dec 2026 · next update is manual, no exact date.<br>This page is hidden from search (noindex), but that is not a password: anyone with the link can open it. This published version needs internet; you already have the one-file offline copy."}
+};
+const KEY="sagLieberV1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.lang=S.lang||"de"; S.known=S.known||{}; S.learning=S.learning||{};
+S.queue=S.queue||[]; S.qpos=S.qpos||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const app=document.getElementById("app");
+const player=new Audio(); player.preload="auto";
+let playlist=[];
+player.addEventListener("ended",()=>{ if(playlist.length){ playClip(playlist.shift()); }});
+function playClip(b64){ if(!b64)return; player.src="data:audio/mpeg;base64,"+b64;
+  const p=player.play(); if(p&&p.catch)p.catch(()=>{}); }
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ui(){return UI[S.lang]}
+function cardById(id){return DATA.cards.find(c=>c.id===id)}
+function renderChrome(){
+  document.getElementById("subtitle").textContent=ui().sub;
+  document.getElementById("footer").innerHTML=ui().footer;
+  document.getElementById("langDe").className=S.lang==="de"?"on":"";
+  document.getElementById("langEn").className=S.lang==="en"?"on":"";
+  document.documentElement.lang=S.lang==="de"?"ru":"en";
+}
+document.getElementById("langDe").onclick=()=>{S.lang="de";save();renderChrome();renderHome()};
+document.getElementById("langEn").onclick=()=>{S.lang="en";save();renderChrome();renderHome()};
+
+let moreOpen=false, catFilter="all", query="";
+function renderHome(){
+  renderChrome();
+  const total=DATA.cards.length;
+  const known=Object.keys(S.known).length;
+  const learning=Object.keys(S.learning).filter(id=>!S.known[id]).length;
+  const fresh=total-known-learning;
+  const inSession=S.queue.length&&S.qpos<S.queue.length;
+  let h="";
+  h+='<button class="bigbtn" id="startBtn">'+(inSession
+      ? esc(ui().cont)+" · "+esc(ui().left)+" "+(S.queue.length-S.qpos)
+      : esc(ui().today))+"</button>";
+  h+='<div class="progress"><i style="width:'+Math.round(known/total*100)+'%"></i></div>';
+  h+='<div class="ptext">'+esc(ui().knownOf)+" "+known+" "+esc(ui().of)+" "+total+
+     (learning?" · "+learning+" "+esc(ui().repeat):"")+
+     (fresh?" · "+fresh+" "+esc(ui().newCards):"")+"</div>";
+  h+='<button class="ghost" id="moreBtn">'+esc(moreOpen?ui().hideMore:ui().more)+"</button>";
+  if(moreOpen){
+    h+='<div style="margin-top:14px"><input type="search" id="q" placeholder="'+esc(ui().search)+'" value="'+esc(query)+'">';
+    h+='<div class="chips"><button class="chip'+(catFilter==="all"?" on":"")+'" data-cat="all">'+esc(ui().all)+"</button>";
+    for(const cid in DATA.cats){
+      h+='<button class="chip'+(catFilter===cid?" on":"")+'" data-cat="'+cid+'">'+
+         esc(DATA.cats[cid][S.lang==="de"?0:1])+"</button>";
+    }
+    h+="</div>";
+    const q=query.trim().toLowerCase();
+    for(const c of DATA.cards){
+      if(catFilter!=="all"&&c.cat!==catFilter)continue;
+      const d=c[S.lang];
+      const hay=(d.base+" "+d.alts.map(a=>a[0]).join(" ")+" "+(c.de.base)+" "+(c.de.ru||"")).toLowerCase();
+      if(q&&!hay.includes(q))continue;
+      const badge=S.known[c.id]?'<span class="badge k">'+esc(ui().badgeK)+"</span>"
+        :S.learning[c.id]?'<span class="badge l">'+esc(ui().badgeL)+"</span>":'<span class="badge"></span>';
+      h+='<button class="item" data-open="'+c.id+'"><span>'+esc(d.base)+
+         "<small>"+esc(DATA.cats[c.cat][S.lang==="de"?0:1])+"</small></span>"+badge+"</button>";
+    }
+    h+='<button class="ghost" id="resetBtn">'+esc(ui().reset)+"</button></div>";
+  }
+  app.innerHTML=h;
+  document.getElementById("startBtn").onclick=startSession;
+  document.getElementById("moreBtn").onclick=()=>{moreOpen=!moreOpen;renderHome()};
+  if(moreOpen){
+    const qEl=document.getElementById("q");
+    qEl.oninput=()=>{query=qEl.value;const pos=qEl.selectionStart;renderHome();
+      const n=document.getElementById("q");n.focus();n.setSelectionRange(pos,pos)};
+    app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{catFilter=b.dataset.cat;renderHome()});
+    app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>renderCard(b.dataset.open,false));
+    document.getElementById("resetBtn").onclick=()=>{
+      if(confirm(ui().resetQ)){S.known={};S.learning={};S.queue=[];S.qpos=0;save();renderHome()}};
+  }
+  window.scrollTo(0,0);
+}
+function startSession(){
+  if(!(S.queue.length&&S.qpos<S.queue.length)){
+    const rep=DATA.cards.filter(c=>S.learning[c.id]&&!S.known[c.id]).map(c=>c.id);
+    const fresh=DATA.cards.filter(c=>!S.known[c.id]&&!S.learning[c.id]).map(c=>c.id);
+    const known=DATA.cards.filter(c=>S.known[c.id]).map(c=>c.id);
+    S.queue=rep.concat(fresh,known).slice(0,10); S.qpos=0; save();
+  }
+  renderCard(S.queue[S.qpos],true);
+}
+function renderCard(id,inSession){
+  renderChrome();
+  const c=cardById(id), d=c[S.lang], L=S.lang;
+  let h="";
+  if(inSession)h+='<div class="meta"><span>'+esc(ui().card)+" "+(S.qpos+1)+" / "+S.queue.length+
+    "</span><span>"+esc(DATA.cats[c.cat][L==="de"?0:1])+"</span></div>";
+  else h+='<div class="meta"><span>'+esc(DATA.cats[c.cat][L==="de"?0:1])+"</span><span></span></div>";
+  h+='<div class="panel bad"><div class="ptitle">'+esc(ui().bad)+'</div>'+
+     '<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">'+
+     '<div class="base">'+esc(d.base)+"</div>"+
+     (L==="de"&&d.ru?'<div class="ru">'+esc(d.ru)+"</div>":"")+
+     '</div><button class="play" data-play="base" aria-label="play">▶</button></div></div>';
+  h+='<div class="panel good"><div class="ptitle">'+esc(ui().good)+"</div>";
+  d.alts.forEach((a,i)=>{
+    h+='<div class="alt"><div class="txt"><div class="phrase">'+esc(a[0])+"</div>"+
+       (L==="de"?'<div class="ru">'+esc(a[1])+'</div><span class="tag">'+esc(a[2])+"</span>"
+                :'<span class="tag">'+esc(a[1])+"</span>")+
+       '</div><button class="play" data-play="'+i+'" aria-label="play">▶</button></div>';
+  });
+  h+="</div>";
+  h+='<button class="listen" id="listenAll">'+esc(ui().listen)+"</button>";
+  h+='<div class="note"><b>'+esc(ui().note)+"</b> "+esc(d.note)+"</div>";
+  h+='<div class="row"><button class="learn" id="learnBtn">'+esc(ui().learn)+
+     '</button><button class="know" id="knowBtn">'+esc(ui().know)+"</button></div>";
+  if(!inSession)h+='<button class="ghost" id="backBtn">'+esc(ui().home)+"</button>";
+  app.innerHTML=h;
+  const clips=[d.ba].concat(d.alts.map(a=>a[a.length-1]));
+  app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
+    playlist=[]; playClip(b.dataset.play==="base"?clips[0]:clips[1+Number(b.dataset.play)]);});
+  document.getElementById("listenAll").onclick=()=>{playlist=clips.slice(1);playClip(clips[0])};
+  function mark(known){
+    if(known){S.known[id]=1;delete S.learning[id]}else{S.learning[id]=1;delete S.known[id]}
+    if(inSession){S.qpos++;save();
+      if(S.qpos<S.queue.length)renderCard(S.queue[S.qpos],true);else renderDone();
+    }else{save();renderHome()}
+  }
+  document.getElementById("knowBtn").onclick=()=>mark(true);
+  document.getElementById("learnBtn").onclick=()=>mark(false);
+  const back=document.getElementById("backBtn"); if(back)back.onclick=renderHome;
+  window.scrollTo(0,0);
+}
+function renderDone(){
+  renderChrome();
+  app.innerHTML='<div class="done"><div class="big">🎉</div><h2>'+esc(ui().doneT)+
+    "</h2><p class='sub'>"+esc(ui().doneS)+'</p><button class="bigbtn" id="homeBtn">'+
+    esc(ui().home)+"</button></div>";
+  S.queue=[];S.qpos=0;save();
+  document.getElementById("homeBtn").onclick=renderHome;
+}
+renderHome();
+</script>
+</body>
+</html>
