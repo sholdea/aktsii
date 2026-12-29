@@ -7,13 +7,29 @@ import json, math, os, re, statistics, sys, time, urllib.request, csv, io
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
-UA = {"User-Agent": "Andrey Stocks Research andrei.sholdea@gmail.com",
+# SEC fair access requires a declared User-Agent with a contact email.
+# The address is NOT in the public code: it comes from the environment
+# (GitHub Actions secret SEC_CONTACT_EMAIL). No secret -> clear stop,
+# never a silent fallback to a personal address written in the code.
+SEC_CONTACT_EMAIL = os.environ.get("SEC_CONTACT_EMAIL", "").strip()
+if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", SEC_CONTACT_EMAIL):
+    raise SystemExit(
+        "SEC_CONTACT_EMAIL не задан или не похож на email. Скан остановлен: "
+        "SEC требует контактный адрес в User-Agent, а в публичный код адрес "
+        "не пишется. Задай секрет в GitHub: Settings -> Secrets and "
+        "variables -> Actions -> New repository secret, имя "
+        "SEC_CONTACT_EMAIL, значение - твой контактный email (в чат и на "
+        "скриншотах его не показывай).")
+SEC_UA = f"Andrey Stocks Research {SEC_CONTACT_EMAIL}"
+UA = {"User-Agent": "Andrey Stocks Research (personal research bot)",
       "Accept-Encoding": "gzip"}
 LIMIT = int(os.environ.get("SCAN_LIMIT", "0")) or None
 
 def get(url, timeout=30, ua=None):
     headers = dict(UA)
+    # The contact email goes only to SEC, not to every other source.
     if ua: headers["User-Agent"] = ua
+    elif "sec.gov" in url: headers["User-Agent"] = SEC_UA
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         raw = r.read()
