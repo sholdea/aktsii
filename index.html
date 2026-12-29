@@ -44,13 +44,37 @@ body.light .okbox{background:#dcfce7;color:#166534}
 <nav id="nav"></nav><main id="main"></main>
 <script>
 let D=null;
+// Display currency. Rates: calm-growth/fx.json, dollars per euro by day.
+let CUR="EUR",FX=null,FXD=[];
+try{CUR=localStorage.getItem("aktsii_cur")==="USD"?"USD":"EUR"}catch(e){}
+const rate=d=>{if(!FX)return 1;let r=FX[FXD[0]];for(let i=FXD.length-1;i>=0;i--)if(!d||FXD[i]<=d){r=FX[FXD[i]];break}return r};
+const sym=()=>CUR==="EUR"&&FX?"€":"$";
+function setCur(c){try{localStorage.setItem("aktsii_cur",c)}catch(e){}location.reload()}
+function convertData(){if(sym()!=="€")return;
+ const now=rate(D.scanDate);
+ [D.value,D.growth].forEach(l=>(l||[]).forEach(c=>["price","fairValue","fairLow","fairHigh","graham","eps","marketCap","insiderNet6m"].forEach(k=>{if(typeof c[k]==="number")c[k]/=now})));
+ ["paperCurrent","paperGrowthCurrent","paperV2Current","paperGrowthV2Current"].forEach(k=>{const p=D[k];if(!p)return;
+  const r0=rate(p.start),r1=rate(p.updated);
+  (p.positions||[]).forEach(x=>{if(x.buy)x.buy/=r0;if(x.now){x.now/=r1;x.returnPct=(x.now/x.buy-1)*100}if(x.value)x.value/=r1});
+  if(p.total!=null){p.total/=r1;p.returnPct=(p.total/(10000/r0)-1)*100}
+  if(p.spyReturnPct!=null)p.spyReturnPct=((1+p.spyReturnPct/100)*r0/r1-1)*100;
+  p.startValue=10000/r0;
+  (p.history||[]).forEach(h=>{const r=rate(h.date);if(h.total!=null)h.total/=r;if(h.spy!=null)h.spy/=r})});
+ [D.portfoliosDaily,D.chart].forEach(ch=>{if(ch&&ch.dates)["etf","comp","spy"].forEach(k=>{if(ch[k])ch[k]=ch[k].map((v,i)=>v==null?v:v/rate(ch.dates[i]))})});
+}
+// Text written as fixed dollar amounts gets the euro value next to it.
+function eurNotes(){if(sym()!=="€")return;const r=rate((D.paperCurrent||{}).start),m=$("#main");
+ const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){if(n.nodeValue.includes("≈"))continue;
+  const t=n.nodeValue.replace(/\$(10[  ]000|666,67)/g,(a,x)=>a+" (≈ "+fmt((x==="666,67"?666.67:10000)/r,0)+" €)");
+  if(t!==n.nodeValue)n.nodeValue=t}}
 const $=s=>document.querySelector(s);
 const fmt=(x,d=2)=>x==null||isNaN(x)?"—":Number(x).toLocaleString("ru-RU",{maximumFractionDigits:d,minimumFractionDigits:d});
 const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
 const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="",showAllRows=false,cheapOnly=false;
-const moneyM=v=>v==null?"—":(v>=0?"+":"−")+"$"+fmt(Math.abs(v)/1e6,1)+" млн";
-const fairRange=(v,c)=>c.fairLow&&c.fairHigh?fmt(c.fairLow,0)+"–"+fmt(c.fairHigh,0)+" $":(v?fmt(v,0)+" $":"—");
+const moneyM=v=>v==null?"—":(v>=0?"+":"−")+fmt(Math.abs(v)/1e6,1)+" млн "+sym();
+const fairRange=(v,c)=>c.fairLow&&c.fairHigh?fmt(c.fairLow,0)+"–"+fmt(c.fairHigh,0)+" "+sym():(v?fmt(v,0)+" "+sym():"—");
 const flagCell=v=>v&&v.length?`<span class="warn">⚠ ${v.join("; ")}</span>`:"—";
 const isCheap=c=>c.score!=null&&(c.margin||0)>0.25;
 const isNew=c=>c.addedDate&&(Date.now()-Date.parse(c.addedDate))<45*86400000;
@@ -285,8 +309,7 @@ function investorCheckCard(){const pos=cur().positions.map(x=>({t:x.ticker,v:pos
 
 function settingsCard(){const curCode=localStorage.getItem("aktsii_currency")||"EUR";const lang=localStorage.getItem("aktsii_lang")||"ru";
  return `<div class="card"><b>Настройки приложения</b>
- <div class="form"><div><label>Валюта сумм<select onchange="localStorage.setItem('aktsii_currency',this.value);render()">
- ${["EUR","USD","GBP","CHF"].map(c=>`<option ${c===curCode?"selected":""}>${c}</option>`).join("")}</select></label></div>
+ <div class="form">
  <div><label>Язык / Language<select onchange="localStorage.setItem('aktsii_lang',this.value);render()">
  <option value="ru" ${lang==="ru"?"selected":""}>Русский</option><option value="en" ${lang==="en"?"selected":""}>English (tabs)</option></select></label></div></div>
  <div class="small">Валюта меняет подпись сумм, пересчёт по курсу не делается: вводи суммы в выбранной валюте. English переводит вкладки и заголовки, полный перевод инструкции позже.</div></div>`}
@@ -381,15 +404,15 @@ function drawPaperGeneric(canvasId,pc,color){
  let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.1||100;mn-=pad;mx+=pad;
  const X=i=>L+(hist.length>1?i/(hist.length-1):0.5)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
- for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" $",L-6,y+4)}
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" "+sym(),L-6,y+4)}
  const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();let started=false;hist.forEach((r,i)=>{if(r[key]==null)return;started?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]));started=true});x.stroke()};
  line("spy","#8a97ad");line("total",color);
  x.textAlign="center";x.fillText(hist[0].date,L+30,H-8);x.fillText(hist[hist.length-1].date,L+iw-30,H-8)}
 function paperV2Block(pc,title,desc,canvasId){
  if(!pc)return `<div class="card"><b>${title}</b><br><span class="small">Появится после первого скана робота с новым баллом: состав заморозится в день старта и задним числом не переписывается. ${desc}</span></div>`;
- const rows=(pc.positions||[]).map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} $</td><td>${r.now?fmt(r.now)+" $":"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("");
+ const rows=(pc.positions||[]).map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} ${sym()}</td><td>${r.now?fmt(r.now)+" "+sym():"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("");
  return `<div class="card"><b>${title}</b> на виртуальные $10 000, старт ${fmtDate(pc.start)}, равные доли по $666,67, максимум 3 компании одного сектора.<br>
- <span class="big">${pc.total!=null?fmt(pc.total)+" $":"—"}</span> <b class="${cls(pc.returnPct)}">${pc.returnPct!=null?(pc.returnPct>=0?"+":"")+fmt(pc.returnPct,1)+"%":""}</b> по ${fmtDate(pc.updated)}.
+ <span class="big">${pc.total!=null?fmt(pc.total)+" "+sym():"—"}</span> <b class="${cls(pc.returnPct)}">${pc.returnPct!=null?(pc.returnPct>=0?"+":"")+fmt(pc.returnPct,1)+"%":""}</b> по ${fmtDate(pc.updated)}.
  ${pc.spyReturnPct!=null?`S&P 500 за тот же срок: <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b>.`:""}<br>
  <span class="small">${desc} Старые проверки выше не переписаны: их состав заморожен со дня их старта, новый балл проверяется только на будущих данных с сегодняшнего старта. Короткий срок ничего не доказывает, комиссии и налоги не учтены.</span>
  <canvas id="${canvasId}" height="260"></canvas>
@@ -404,7 +427,7 @@ function drawPaperChart(){
  const all=hist.flatMap(r=>[r.total,r.spy]).filter(v=>v!=null);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.1||100;mn-=pad;mx+=pad;
  const X=i=>L+(hist.length>1?i/(hist.length-1):0.5)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
- for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" $",L-6,y+4)}
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" "+sym(),L-6,y+4)}
  const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();hist.forEach((r,i)=>{if(r[key]==null)return;i?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]))});x.stroke()};
  line("spy","#8a97ad");line("total","#4ade80");
  x.textAlign="center";x.fillText(hist[0].date,L+30,H-8);x.fillText(hist[hist.length-1].date,L+iw-30,H-8)}
@@ -417,7 +440,7 @@ function drawPaperGrowthChart(){
  const all=hist.flatMap(r=>[r.total,r.spy]).filter(v=>v!=null);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*0.1||100;mn-=pad;mx+=pad;
  const X=i=>L+(hist.length>1?i/(hist.length-1):0.5)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
- for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" $",L-6,y+4)}
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" "+sym(),L-6,y+4)}
  const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();hist.forEach((r,i)=>{if(r[key]==null)return;i?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]))});x.stroke()};
  line("spy","#8a97ad");line("total","#f59e0b")}
 function drawAccountChart(){
@@ -691,7 +714,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
   <td>${fmt(v)} €</td><td>${fmt(share,1)}%</td><td>${fmt(target,1)}%</td>
   <td class="${Math.abs(dev)>=5?"warnrow":""}">${dev>=0?"+":""}${fmt(dev,1)} п.п.</td>
   <td>${Math.abs(trade)<1?"—":(trade>0?"докупить ":"продать ")+fmt(Math.abs(trade))+" €"}</td>
-  <td>${info?fmt(info.price)+" $"+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
+  <td>${info?fmt(info.price)+" "+sym()+(info.changePct!=null?`<div class="small ${cls(info.changePct)}">${info.changePct>=0?"+":""}${fmt(info.changePct,1)}% за день</div>`:""):"нет в скане"}</td>
   <td><button class="on" onclick="buyPos(${i})">Купил</button> <button onclick="sellPos(${i})">Продал</button> <button onclick="editPos(${i})">Изменить</button> <button class="del" onclick="delPos(${i})">Удалить</button></td></tr>`}).join("");
  h+=`<div class="tablewrap""><table><tr><th>Тикер</th><th>Сумма</th><th>Доля</th><th>Цель</th><th>Отклонение</th><th>К цели</th><th>Цена в скане ${D.scanDate||""}</th><th></th></tr>${rows}</table></div>
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
@@ -769,28 +792,30 @@ function render(){nav();const m=$("#main");if(!D)return;
   m.innerHTML=scanAgeWarn()+`<div class="card"><b>Рейтинг S&P 500: скан от ${fmtDate(D.scanDate)}</b>${D.pricedCount?`, цены получены для ${D.pricedCount} из ${D.totals.count} компаний`:""}.<br>
   <b>Как читать шапку простыми словами.</b> Компаний в рейтинге ${D.totals.count} — это все крупные компании индекса S&P 500, а не только дешёвые, поэтому вкладка честно называется «Рейтинг». <b>Дешёвых по модели ${cheapN}</b> — у этих ${cheapN} компаний осторожная граница модельной справедливой цены минимум на 25% выше рыночной цены; в таблице они помечены 💎, кнопка под поиском покажет только их. <b>Медианный P/E ${fmt(D.totals.medianPe,1)}</b> — середина списка: у половины компаний P/E ниже ${fmt(D.totals.medianPe,1)}, у половины выше. P/E — сколько годовых прибылей стоит акция: меньше P/E — дешевле, больше — дороже. Пример: прибыль 5 € на акцию, цена 100 €, P/E = 20, ты платишь 20 годовых прибылей. Сравнивай P/E компании с медианой ${fmt(D.totals.medianPe,1)} и, важнее, с медианой её сектора в столбце «P/E к сектору».<br>
   <span class="small">Балл — сводная оценка качества, дешевизны и импульса за 6 месяцев; без рыночной цены или при менее чем двух компонентах балл не ставится. Теперь в балл входят история прибыли и денежного потока за 5 лет, ROIC, размытие акций и сравнение P/E с медианой сектора, а ловушки (ROE на долге, «дёшево, потому что умирает») балл снижают и помечены ⚠. Справедливая цена показывается диапазоном, запас прочности считается от осторожной границы. Для банков, недвижимости и отрицательного FCF DCF честно не показывается. Инсайдеры (Form 4) проверяются по понедельникам только для топ-50 по баллу, у остальных «—»: для всех 503 ежедневно это тысячи файлов и в основном плановые продажи, сигнал слабый.</span>${newColsNote(D.value||[])}</div>`+
-  table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["name","Компания", (v,c)=>esc(v)+(isCheap(c)?' <span class="pos">💎 дешёвая по модели</span>':"")],["price","Цена $",v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн. (осторож.)",v=>pct(v),1],["fairValue","Справедл. диапазон $",fairRange],["pe","P/E",v=>fmt(v,1)],["peVsSector","P/E к сектору",v=>v==null?"—":(v>0?"+":"")+pct(v),0],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["roic","ROIC",v=>pct(v)],["niCagr5","Прибыль 5 лет/год",v=>pct(v),1],["qNiGrowth","Квартал: прибыль к году назад",v=>pct(v),1],["shareChange5y","Акций за 5 лет",v=>v==null?"—":(v>0?"+":"")+pct(v)],["netDebtEbitda","Долг/опер. прибыль",v=>fmt(v,1)],["insiderNet6m","Инсайдеры 6 мес (топ-50)",v=>moneyM(v),1],["flags","⚠ Флаги",flagCell]],{cheap:true})}
+  table(D.value,[["ticker","Тикер",v=>"<b>"+v+"</b>"],["sector","Сектор",v=>secName(v)],["name","Компания", (v,c)=>esc(v)+(isCheap(c)?' <span class="pos">💎 дешёвая по модели</span>':"")],["price","Цена "+sym(),v=>fmt(v)],["changePct","День %",v=>v==null?"—":fmt(v,1)+"%",1],["score","Балл",v=>v==null?"недостаточно данных":fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн. (осторож.)",v=>pct(v),1],["fairValue","Справедл. диапазон "+sym(),fairRange],["pe","P/E",v=>fmt(v,1)],["peVsSector","P/E к сектору",v=>v==null?"—":(v>0?"+":"")+pct(v),0],["pb","P/B",v=>fmt(v,1)],["fcfYield","FCF доходн.",v=>pct(v)],["divYield","Дивиденды",v=>pct(v)],["roe","ROE",v=>pct(v)],["roic","ROIC",v=>pct(v)],["niCagr5","Прибыль 5 лет/год",v=>pct(v),1],["qNiGrowth","Квартал: прибыль к году назад",v=>pct(v),1],["shareChange5y","Акций за 5 лет",v=>v==null?"—":(v>0?"+":"")+pct(v)],["netDebtEbitda","Долг/опер. прибыль",v=>fmt(v,1)],["insiderNet6m","Инсайдеры 6 мес (топ-50)",v=>moneyM(v),1],["flags","⚠ Флаги",flagCell]],{cheap:true})}
  else if(tab==="growth"){const newN=(D.growth||[]).filter(isNew).length;const cheapGN=(D.growth||[]).filter(isCheap).length;
   m.innerHTML=`<div class="card"><button class="on" style="font-size:16px;padding:10px 16px" onclick="var g=document.getElementById('potentialGuide');var open=g.style.display==='none';g.style.display=open?'block':'none';this.textContent=open?'Скрыть руководство по выбору акций':'📖 Руководство по выбору акций: как читать показатели'">📖 Руководство по выбору акций: как читать показатели</button><div class="small" style="margin-top:8px">Руководство объясняет каждый показатель простыми словами, хорошие и плохие значения, ловушки и чего не хватает в данных.</div></div>`+potentialGuide()+`<div class="card"><b>Данные раздела: свежий скан от ${fmtDate(D.growthDate||D.scanDate)}</b>, цены и отчёты SEC обновляет тот же ежедневный робот, что и основной рейтинг. В списке сейчас ${(D.growth||[]).length} компаний вне S&P 500, цены получены для ${D.growthScanned||"—"} из них. Первоначальный широкий отбор был из 1 164 компаний.<br>
   <b>Как список обновляется.</b> Каждый понедельник робот широким сканом проверяет следующие 800 компаний бирж Nasdaq/NYSE вне S&P 500 и вне этого списка (всего таких около пяти тысяч, полный круг примерно за полтора месяца) и добавляет кандидатов с баллом 60+. Чаще не нужно: отчёты компаний выходят раз в квартал, а ежедневный широкий скан только нагружал бы источники. <b>Новая компания помечена 🆕</b> с датой добавления, сейчас таких ${newN}. Выбывшие не исчезают молча: ${(D.growthArchive||[]).length?`в архиве выбывших ${(D.growthArchive||[]).length}, последние: ${(D.growthArchive||[]).slice(-5).map(a=>esc(a.ticker)+" ("+fmtDate(a.removedDate)+")").join(", ")}`:"архив выбывших пока пуст"}.<br>
   Потенциал — сводная оценка роста, качества, дешевизны и импульса за 6 месяцев, теперь с историей за 5 лет, ROIC, размытием и флагами ловушек ⚠. Высокий потенциал по модели не означает безопасности: маленькие компании могут упасть до нуля. Не вкладывай в одну такую компанию большую долю.<br>
   <b>Дешёвые по модели 💎 здесь тоже есть: сейчас ${cheapGN}.</b> Таблица похожа на «Рейтинг S&P 500», и кнопка «Показать только дешёвые по модели» под поиском работает так же: осторожная граница справедливой цены минимум на 25% выше рыночной, в таблице такие помечены 💎. Разница важная: здесь компании вне S&P 500, мельче и рискованнее, а балл «Потенциал» считает рост и импульс, а не только дешевизну. Поэтому 💎 здесь — второй взгляд, а не замена баллу: сильнее всего сочетание «высокий потенциал + 💎 + нет флагов ⚠». Одна 💎 без потенциала часто ловушка стоимости: дёшево, потому что компания слабая.${newColsNote(D.growth||[])}</div>`+
-  table(D.growth,[["ticker","Тикер",(v,c)=>"<b>"+v+"</b>"+(isNew(c)?' <span class="pos">🆕 новая '+fmtDate(c.addedDate)+"</span>":"")],["name","Компания",(v,c)=>esc(v)+(isCheap(c)?' <span class="pos">💎 дешёвая по модели</span>':"")],["price","Цена $",v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн. (осторож.)",v=>pct(v),1],["fairValue","Справедл. диапазон $",fairRange],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["epsGrowth","Рост чистой прибыли",v=>pct(v)],["niCagr5","Прибыль 5 лет/год",v=>pct(v),1],["qNiGrowth","Квартал: прибыль к году назад",v=>pct(v),1],["fcfYield","FCF доходн.",v=>pct(v)],["roe","ROE",v=>pct(v)],["roic","ROIC",v=>pct(v)],["shareChange5y","Акций за 5 лет",v=>v==null?"—":(v>0?"+":"")+pct(v)],["netDebtEbitda","Долг/опер. прибыль",v=>fmt(v,1)],["marketCap","Капитал. $млрд",v=>v==null?"—":fmt(v/1e9,1)],["flags","⚠ Флаги",flagCell]],{cheap:true})}
+  table(D.growth,[["ticker","Тикер",(v,c)=>"<b>"+v+"</b>"+(isNew(c)?' <span class="pos">🆕 новая '+fmtDate(c.addedDate)+"</span>":"")],["sector","Сектор",v=>secName(v)],["name","Компания",(v,c)=>esc(v)+(isCheap(c)?' <span class="pos">💎 дешёвая по модели</span>':"")],["price","Цена "+sym(),v=>fmt(v)],["score","Потенциал",v=>v==null?"недостаточно данных":fmt(v,0)],["growthScore","Рост",v=>fmt(v,0)],["qualityScore","Качество",v=>fmt(v,0)],["valueScore","Дешевизна",v=>fmt(v,0)],["momentumScore","Импульс",v=>fmt(v,0)],["margin","Запас прочн. (осторож.)",v=>pct(v),1],["fairValue","Справедл. диапазон "+sym(),fairRange],["pe","P/E",v=>fmt(v,1)],["revGrowth","Рост выручки",v=>pct(v)],["epsGrowth","Рост чистой прибыли",v=>pct(v)],["niCagr5","Прибыль 5 лет/год",v=>pct(v),1],["qNiGrowth","Квартал: прибыль к году назад",v=>pct(v),1],["fcfYield","FCF доходн.",v=>pct(v)],["roe","ROE",v=>pct(v)],["roic","ROIC",v=>pct(v)],["shareChange5y","Акций за 5 лет",v=>v==null?"—":(v>0?"+":"")+pct(v)],["netDebtEbitda","Долг/опер. прибыль",v=>fmt(v,1)],["marketCap","Капитал. млрд "+sym(),v=>v==null?"—":fmt(v/1e9,1)],["flags","⚠ Флаги",flagCell]],{cheap:true})}
  else if(tab==="port"){m.innerHTML=readyPortfoliosCard()+portfoliosCard();draw()}
  else if(tab==="mine"){m.innerHTML=myPortfolio();drawPFChart()}
  else if(tab==="paper"){const pc=D.paperCurrent;
   const head=pc&&pc.total!=null?`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, равные доли по $666,67.<br>
-  <span class="big">${fmt(pc.total)} $</span> <b class="${cls(pc.returnPct)}">${pc.returnPct>=0?"+":""}${fmt(pc.returnPct,1)}%</b> с ${fmtDate(pc.start)} по ${fmtDate(pc.updated)} (цены обновляет ежедневный робот).<br>
-  S&P 500: те же $10 000 превратились в ${fmt(10000*(1+pc.spyReturnPct/100))} $, <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b> за тот же срок. SPY это ETF на S&P 500, одна акция ${fmt(pc.spyStart)} $ → ${fmt(pc.spyNow)} $.`
+  <span class="big">${fmt(pc.total)} ${sym()}</span> <b class="${cls(pc.returnPct)}">${pc.returnPct>=0?"+":""}${fmt(pc.returnPct,1)}%</b> с ${fmtDate(pc.start)} по ${fmtDate(pc.updated)} (цены обновляет ежедневный робот).<br>
+  S&P 500: те же $10 000 превратились в ${fmt((pc.startValue||10000)*(1+pc.spyReturnPct/100))} ${sym()}, <b class="${cls(pc.spyReturnPct)}">${pc.spyReturnPct>=0?"+":""}${fmt(pc.spyReturnPct,1)}%</b> за тот же срок. SPY это ETF на S&P 500, одна акция ${fmt(pc.spyStart)} $ → ${fmt(pc.spyNow)} $.`
   :`<b>Бумажный портфель</b> на виртуальные $10 000, старт 15.12.2026, против S&P 500 (SPY по $693,97). Текущий результат пока не посчитан: нет свежих цен.`;
-  const rows=pc&&pc.positions?pc.positions.map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} $</td><td>${r.now?fmt(r.now)+" $":"—"}</td><td>${r.value?fmt(r.value)+" $":"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("")
-  :D.paper.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td><td>${fmt(r[2])} $</td><td>—</td><td>—</td><td>—</td></tr>`).join("");
+  const rows=pc&&pc.positions?pc.positions.map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${fmt(r.buy)} ${sym()}</td><td>${r.now?fmt(r.now)+" "+sym():"—"}</td><td>${r.value?fmt(r.value)+" "+sym():"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`).join("")
+  :D.paper.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td><td>${fmt(r[2])} ${sym()}</td><td>—</td><td>—</td><td>—</td></tr>`).join("");
   const pg=D.paperGrowthCurrent;
+  const pgRows=pg&&pg.positions?pg.positions.map(r=>{const c=scanInfo(r.ticker);return `<tr><td><b>${esc(r.ticker)}</b></td><td style="text-align:left">${esc(r.name)}</td><td>${secName(c&&c.sector)}</td><td>${fmt(r.buy)} ${sym()}</td><td>${r.now?fmt(r.now)+" "+sym():"—"}</td><td>${r.value?fmt(r.value)+" "+sym():"—"}</td><td class="${cls(r.returnPct)}">${r.returnPct==null?"—":(r.returnPct>=0?"+":"")+fmt(r.returnPct,1)+"%"}</td></tr>`}).join(""):"";
+  const pgTable=pgRows?`<div class="tablewrap"><table><tr><th>Тикер</th><th>Компания</th><th>Сектор</th><th>Цена старта</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th></tr>${pgRows}</table></div><div class="small">Состав заморожен 23.12.2026. Часть бумаг (например SEI) выбрана по данным, в которых позже нашлась ошибка: этот тест не показывает качество модели.</div>`:"";
   const growthBlock=pg?`<div class="card"><b>Проверка «Потенциала»</b> на виртуальные $10 000, старт 23.12.2026, равные доли по $666,67.<br>
-  <span class="big">${pg.total!=null?fmt(pg.total)+" $":"—"}</span> <b class="${cls(pg.returnPct)}">${pg.returnPct!=null?(pg.returnPct>=0?"+":"")+fmt(pg.returnPct,1)+"%":""}</b> с ${fmtDate(pg.start||"2026-12-23")} по ${fmtDate(pg.updated)} (цены обновляет ежедневный робот).<br>
-  ${pg.spyReturnPct!=null?`S&P 500: те же $10 000 превратились в ${fmt(10000*(1+pg.spyReturnPct/100))} $, <b class="${cls(pg.spyReturnPct)}">${pg.spyReturnPct>=0?"+":""}${fmt(pg.spyReturnPct,1)}%</b> за тот же срок.${pg.spyStart&&pg.spyNow?` SPY это ETF на S&P 500, одна акция ${fmt(pg.spyStart)} $ → ${fmt(pg.spyNow)} $.`:""}<br>`:""}
+  <span class="big">${pg.total!=null?fmt(pg.total)+" "+sym():"—"}</span> <b class="${cls(pg.returnPct)}">${pg.returnPct!=null?(pg.returnPct>=0?"+":"")+fmt(pg.returnPct,1)+"%":""}</b> с ${fmtDate(pg.start||"2026-12-23")} по ${fmtDate(pg.updated)} (цены обновляет ежедневный робот).<br>
+  ${pg.spyReturnPct!=null?`S&P 500: те же $10 000 превратились в ${fmt((pg.startValue||10000)*(1+pg.spyReturnPct/100))} ${sym()}, <b class="${cls(pg.spyReturnPct)}">${pg.spyReturnPct>=0?"+":""}${fmt(pg.spyReturnPct,1)}%</b> за тот же срок.${pg.spyStart&&pg.spyNow?` SPY это ETF на S&P 500, одна акция ${fmt(pg.spyStart)} $ → ${fmt(pg.spyNow)} $.`:""}<br>`:""}
   <span class="small"><b>Как выбран состав — не наугад.</b> Во вкладке «Потенциал» приложение смотрит компании вне S&P 500, в основном маленькие и новые, и ставит балл потенциала: рост выручки и прибыли, качество бизнеса, дешевизна цены, импульс за 6 месяцев. Взяты верхние 15 по баллу, куплены поровну по $666,67, состав заморожен в день старта 23.12.2026. Это проверка той же цели — больше прибыли при меньших потерях, — но риск здесь выше, чем у крупных компаний. Оранжевая линия проверка «Потенциала», серая S&P 500, старт $10 000. Риск здесь выше, чем в проверке выше: маленькие компании могут резко упасть, иногда до нуля, поэтому в настоящем портфеле таким компаниям дают только маленькую долю. Это честная проверка на будущих данных, короткий срок ничего не доказывает, комиссии и налоги не учтены. Это не сигнал покупать эти компании.</span>
-  <canvas id="papergch" height="260"></canvas></div>`:"";
+  <canvas id="papergch" height="260"></canvas>${pgTable}</div>`:"";
   m.innerHTML=`<div class="card">${head}<br><span class="small"><b>Как выбран состав — не наугад.</b> Приложение просканировало 503 компании S&P 500 и поставило каждой балл: качество бизнеса, дешевизна цены, импульс за 6 месяцев. Взяты верхние 15 по баллу, разных отраслей, куплены поровну по $666,67 — равные доли, чтобы одна компания не решала результат. Состав заморожен в день старта 15.12.2026 и задним числом не меняется, иначе проверка была бы обманом. Цель проверки — твоя цель: заработать больше, терять меньше, обыграть S&P 500 с меньшей просадкой. Получится или нет, покажет только время: короткий срок ничего не доказывает, комиссии и налоги не учтены. Зелёная линия бумажный портфель, серая S&P 500, старт $10 000.</span></div><canvas id="paperch" height="260"></canvas></div><div class="tablewrap"><table><tr><th>Тикер</th><th>Компания</th><th>Цена покупки</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th></tr>${rows}</table></div>${growthBlock}${paperV2Block(D.paperV2Current,"Проверка версии 2: рейтинг S&P 500 с новым баллом","Как выбран состав — не наугад: верхние 15 по новому баллу (качество, дешевизна, импульс, история 5 лет, ROIC, размытие, сравнение с сектором, флаги ловушек ⚠ снижают балл), максимум 3 компании одного сектора, чтобы не было ставки на одну отрасль, равные доли по $666,67, состав заморожен в день старта версии 2. Старая проверка выше продолжается как была: сравниваем честно, какая версия балла лучше на будущих данных, а не переписываем прошлое.","paperv2ch")}${paperV2Block(D.paperGrowthV2Current,"Проверка версии 2: «Потенциал» с новым баллом","Как выбран состав — не наугад: верхние 15 «Потенциала» по новому баллу потенциала (рост, качество, дешевизна, импульс, история 5 лет, ROIC, размытие, флаги ловушек), максимум 3 компании одного сектора, равные доли по $666,67, состав заморожен в день старта версии 2. Компании мельче и рискованнее, чем в рейтинге, поэтому в настоящем портфеле таким дают только маленькую долю.","papergv2ch")}`}
  if(tab==="paper"){drawPaperChart();drawPaperGrowthChart();drawPaperGeneric("paperv2ch",D.paperV2Current,"#38bdf8");drawPaperGeneric("papergv2ch",D.paperGrowthV2Current,"#f472b6")}
  else if(tab==="about"){m.innerHTML=`<div class="card"><b>Полная инструкция: как работать с приложением</b><br>
@@ -884,11 +909,11 @@ function readyPortfoliosCard(){return `<div class="card"><button class="on" styl
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["ytd","Этот год"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
- const row=(name,st,col)=>`<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>$${fmt(st.end,0)}</td><td class="${cls(st.ret)}">${st.ret>=0?"+":""}${fmt(st.ret,2)}%${st.years>=0.96?`<div class="small">${st.cagr>=0?"+":""}${fmt(st.cagr,2)}% в год</div>`:""}</td><td>${fmt(st.dd,1)}%</td></tr>`;
+ const row=(name,st,col)=>`<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>${fmt(st.end,0)} ${sym()}</td><td class="${cls(st.ret)}">${st.ret>=0?"+":""}${fmt(st.ret,2)}%${st.years>=0.96?`<div class="small">${st.cagr>=0?"+":""}${fmt(st.cagr,2)}% в год</div>`:""}</td><td>${fmt(st.dd,1)}%</td></tr>`;
  return `<div class="card"><b>Данные раздела: расчёт по истории, дневные цены до ${fmtDate((D.portfoliosDaily&&D.portfoliosDaily.dates[D.portfoliosDaily.dates.length-1])||D.portfoliosDate||"2026-12-15")}, ежедневный робот продлевает график свежими ценами.</b><br><br>
  Период графика:<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
- <div class="small">${fmtDate(s.dates[0])} — ${fmtDate(s.dates[s.dates.length-1])}, старт $10 000 в начале выбранного периода.</div>
- <div class="tablewrap"><table><tr><th>Портфель</th><th>$10 000 →</th><th>Всего за период</th><th>Просадка</th></tr>
+ <div class="small">${fmtDate(s.dates[0])} — ${fmtDate(s.dates[s.dates.length-1])}, старт 10 000 ${sym()} в начале выбранного периода.</div>
+ <div class="tablewrap"><table><tr><th>Портфель</th><th>10 000 ${sym()} →</th><th>Всего за период</th><th>Просадка</th></tr>
  ${chartSel().includes("base")?row("Базовый ETF",e,"#2f6fed"):""}${chartSel().includes("companies")?row("Компании",c,"#4ade80"):""}${chartSel().filter(id=>["careful","balanced","growth"].includes(id)).map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=readySeries(r);if(!rs)return "";const pts=rs.values.map((v,i)=>({d:rs.dates[i],v})).filter(x=>x.v!==null&&x.d>=s.dates[0]&&x.d<=s.dates[s.dates.length-1]);if(pts.length<2)return "";const vals=pts.map(x=>x.v/pts[0].v*10000);while(vals.length&&pts[pts.length-1].d<s.dates[s.dates.length-1]){pts.push({d:s.dates[s.dates.length-1],v:pts[pts.length-1].v});vals.push(vals[vals.length-1])}return row(r.name,portStats(vals,pts.map(x=>x.d)),{careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6"}[id])}).join("")}${row("S&amp;P 500",p,"#8a97ad")}</table></div>
  ${(chartSel().some(id=>["careful","balanced","growth"].includes(id))&&["10","all"].includes(portRange))?`<div class="small" style="margin-top:8px">Готовые портфели начинаются только с июля 2021 года, раньше у них нет данных. Поэтому «10 лет» и «Всё» сейчас показывают одинаковый срок с ${fmtDate(s.dates[0])}. Выключи готовые портфели, и базовый ETF с компаниями покажут полную историю.</div>`:""}${["3","5","10","all"].includes(portRange)?`<div class="small" style="margin-top:8px">Просадки базового ETF, компаний и S&amp;P 500 на этом периоде посчитаны по месячным точкам, реальная просадка могла быть глубже. У готовых портфелей данные дневные, их просадки точнее.</div>`:""}<div class="small" style="margin-top:8px">Проверенные улучшения базового: тренд-фильтр вредит, контроль волатильности спокойнее, но доходность ниже. Прошлый результат не гарантирует будущий.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -897,15 +922,15 @@ function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Н
 
 
 function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
- const sym={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
- const parts=r.positions.map(x=>({w:x.target/100,s:PH.series[sym[x.ticker]||x.ticker]})).filter(x=>x.s);
+ const SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
+ const parts=r.positions.map(x=>({w:x.target/100,s:PH.series[SYM[x.ticker]||x.ticker],eur:/\.(DE|AS)$/.test(SYM[x.ticker]||x.ticker)})).filter(x=>x.s);
  if(parts.length<r.positions.length)return null;
  const firstIdx=parts.map(part=>part.s.findIndex(v=>v));
  const startIdx=Math.max(...firstIdx);
- const bases=parts.map(part=>part.s[startIdx]||part.s.find(v=>v));
+ const bases=parts.map(part=>{const v=part.s[startIdx]||part.s.find(x=>x),fx=rate(PH.dates[startIdx]);return sym()==="€"?(part.eur?v:v/fx):(part.eur?v*fx:v)});
  const lastPx=parts.map(()=>null);const out=[];
  for(let i=0;i<PH.dates.length;i++){
-  parts.forEach((part,j)=>{if(part.s[i])lastPx[j]=part.s[i]});
+  parts.forEach((part,j)=>{if(part.s[i]){const fx=rate(PH.dates[i]);lastPx[j]=sym()==="€"?(part.eur?part.s[i]:part.s[i]/fx):(part.eur?part.s[i]*fx:part.s[i])}});
   if(i<startIdx||lastPx.some(v=>!v)){out.push(null);continue}
   let v=0;parts.forEach((part,j)=>{v+=part.w*lastPx[j]/bases[j]});
   out.push(10000*v)}
@@ -925,7 +950,7 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);
   x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();
-  x.textAlign="right";x.fillText("$"+fmt(v,0),L-6,y+4)}
+  x.textAlign="right";x.fillText(fmt(v,0)+" "+sym(),L-6,y+4)}
  x.textAlign="center";
  const spanDays=(Date.parse(s.dates[s.dates.length-1])-Date.parse(s.dates[0]))/86400000;
  const fmtTick=d=>spanDays<=120?d.slice(8,10)+"."+d.slice(5,7):spanDays<=800?d.slice(5,7)+"."+d.slice(0,4):d.slice(0,4);
@@ -950,7 +975,13 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   const lastP=inRange[inRange.length-1];
   if(lastP.d<endD)x.lineTo(L+iw,Y(lastP.v/baseV*10000));
   x.stroke()}}
-applyPrefs();checkImportLink();fetch("data/data.json").then(r=>r.json()).then(d=>{D=d;if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+applyPrefs();checkImportLink();
+const curBar=document.createElement("div");curBar.style.cssText="display:flex;gap:8px;justify-content:flex-end;padding:6px 12px";
+document.getElementById("main").before(curBar);
+new MutationObserver(()=>{if(D)eurNotes()}).observe(document.getElementById("main"),{childList:true});
+fetch("calm-growth/fx.json").then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{if(f){FX=f;FXD=Object.keys(f).sort()}
+ curBar.innerHTML=f?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" style="min-height:44px" onclick="setCur('${c}')">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):"<span>Курс евро не загрузился: суммы в долларах.</span>";
+ return fetch("data/data.json")}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script><script>
 // Long explanations start folded, so lists and tables are visible sooner.
 (function(){
@@ -962,6 +993,63 @@ applyPrefs();checkImportLink();fetch("data/data.json").then(r=>r.json()).then(d=
   m.textContent='Пояснения (нажми, чтобы прочитать)';m.style.cssText='padding:10px 0;cursor:pointer';d.appendChild(m);
   while(title.nextSibling)d.appendChild(title.nextSibling);c.appendChild(d);});}
  new MutationObserver(fold).observe(main,{childList:true,subtree:true});fold();
+})();
+</script>
+<script>
+// Sectors and a beginner's draft. Reads scan data only, never changes "my portfolios".
+const SECTORS=[
+ ["Information Technology","Технологии","программы, чипы, техника","сильно растут и сильно падают, зависят от ожиданий"],
+ ["Health Care","Здоровье","лекарства, медтехника, страхование здоровья","спрос устойчив, риск испытаний и законов"],
+ ["Financials","Финансы","банки, страховщики, биржи","зависят от ставок и кризисов"],
+ ["Consumer Discretionary","Товары по желанию","авто, одежда, отели, интернет-магазины","страдают, когда людям не до покупок"],
+ ["Consumer Staples","Товары первой нужды","еда, напитки, гигиена","спокойнее рынка, растут медленно"],
+ ["Communication Services","Связь и медиа","интернет-сервисы, операторы, кино","очень разные компании внутри"],
+ ["Industrials","Промышленность","машины, транспорт, оборона, стройка","зависят от состояния экономики"],
+ ["Energy","Энергоносители","нефть и газ","зависят от цен на нефть"],
+ ["Utilities","Коммунальные услуги","электричество, вода, газ","спокойные, чувствительны к ставкам, часто с долгом"],
+ ["Materials","Сырьё и материалы","химия, металлы, упаковка","зависят от цен на сырьё"],
+ ["Real Estate","Недвижимость","фонды недвижимости (REIT)","чувствительны к ставкам"]];
+const SEC_ALIAS={"Technology":"Information Technology","Basic Materials":"Materials","Telecommunications":"Communication Services"};
+const secName=v=>{const x=SECTORS.find(a=>a[0]===(SEC_ALIAS[v]||v));return x?x[1]:"не указан"};
+(function(){
+ const KEY="aktsii_draft",main=document.getElementById("main");
+ let st={sum:10000,etf:80,list:[]};
+ try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.list))st=v}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const guide=`<details class="card"><summary><b>Секторы и виды диверсификации простыми словами</b></summary>
+ <p>Диверсификация значит не ставить всё на одно. Точного числа видов нет, основных шесть: классы активов (акции, облигации, золото), секторы, страны, размер компаний, валюта, время покупки (частями).</p>
+ <p>Акции обычно делят на 11 секторов:</p>${SECTORS.map(x=>`<p><b>${x[1]}</b>: ${x[2]}. Особенность: ${x[3]}.</p>`).join("")}</details>`;
+ function result(){
+  const items=st.list.map(t=>scanInfo(t)).filter(Boolean);
+  if(!items.length)return `<p class="small">Добавь компании по тикеру, чтобы увидеть доли и предупреждения.</p>`;
+  const stock=st.sum*(100-st.etf)/100,each=stock/items.length,share=each/st.sum*100,by={};
+  items.forEach(c=>{const n=secName(c.sector);by[n]=(by[n]||0)+1});
+  const warn=[];
+  if(share>5)warn.push(`Одна компания занимает ${fmt(share,1)}% портфеля, это больше 5%: добавь компании или увеличь долю фондов.`);
+  Object.entries(by).forEach(([n,k])=>{if(n!=="не указан"&&items.length>=4&&k/items.length>0.25)warn.push(`Сектор «${n}»: ${fmt(k/items.length*100,0)}% акций, больше четверти.`)});
+  if(items.length<15)warn.push(`Компаний ${items.length}. Для отдельных акций обычно советуют 15–25.`);
+  if(by["не указан"])warn.push(`У ${by["не указан"]} компаний сектор неизвестен: проверь сам.`);
+  if(each<100)warn.push("Покупки меньше 100 €: комиссия брокера может съедать заметную часть.");
+  return `<p>Фонды (ETF): <b>${fmt(st.sum-stock,0)} €</b>. Акции: <b>${fmt(stock,0)} €</b>, по ${fmt(each,0)} € на компанию. Секторов: ${Object.keys(by).filter(n=>n!=="не указан").length}.</p>
+  ${items.map(c=>`<p><b>${esc(c.ticker)}</b> · ${secName(c.sector)} <button data-del="${esc(c.ticker)}" style="min-height:44px">убрать</button>${c.flags&&c.flags.length?`<br><span class="warn">⚠ ${esc(c.flags.join("; "))}</span>`:""}</p>`).join("")}
+  ${warn.map(w=>`<p class="warn">⚠ ${w}</p>`).join("")||"<p>По этим простым правилам замечаний нет. Это не значит, что выбор хороший.</p>"}`}
+ function box(){
+  const el=document.createElement("div");el.id="draft";el.className="card";
+  el.innerHTML=`<b>Черновик для новичка: проверь разнообразие до покупки</b>
+  <p class="small">Сначала основа из широких фондов, отдельные акции сверху. Это расчёт, а не совет покупать; твои портфели он не меняет.</p>
+  <p><label>Сумма всего, € <input type="number" min="0" id="dSum" value="${st.sum}"></label></p>
+  <p><label>Доля фондов, % <input type="number" min="0" max="100" id="dEtf" value="${st.etf}"></label></p>
+  <p><label>Тикер компании <input id="dT" autocapitalize="characters"></label> <button id="dAdd" style="min-height:44px">Добавить</button> <span id="dMsg" class="warn"></span></p><div id="dOut"></div>`;
+  const q=x=>el.querySelector(x),upd=()=>{q("#dOut").innerHTML=result()};
+  q("#dSum").onchange=e=>{st.sum=Math.max(0,+e.target.value||0);save();upd()};
+  q("#dEtf").onchange=e=>{st.etf=Math.min(100,Math.max(0,+e.target.value||0));e.target.value=st.etf;save();upd()};
+  q("#dAdd").onclick=()=>{const c=scanInfo(q("#dT").value.trim());q("#dMsg").textContent=c?"":"Такого тикера нет в скане.";if(c&&!st.list.includes(c.ticker)){st.list.push(c.ticker);q("#dT").value="";save();upd()}};
+  q("#dOut").onclick=e=>{const t=e.target.dataset.del;if(t){st.list=st.list.filter(x=>x!==t);save();upd()}};
+  upd();return el}
+ function add(){if(!D||main.querySelector("#guideBox")||!["value","growth","mine"].includes(tab))return;
+  const w=document.createElement("div");w.id="guideBox";w.innerHTML=guide;if(tab==="mine")w.prepend(box());
+  if(tab==="mine")main.append(w);else main.prepend(w)}
+ new MutationObserver(add).observe(main,{childList:true});add();
 })();
 </script>
 </body></html>
