@@ -149,11 +149,17 @@ function etfPrice(p){const sym=ETF_SYM[String(p.ticker||"").toUpperCase().replac
  if(!sym||!hist||!hist.series||!hist.series[sym])return null;
  const arr=hist.series[sym];for(let i=arr.length-1;i>=0;i--)if(arr[i]!=null)return{price:arr[i],date:hist.dates[i]};
  return null}
-function posValue(p){const m=etfPrice(p);
+// Shares from the scan lists: price in euro. Exact ticker only, so that a
+// German listing such as SAP.DE is never priced as the US share.
+function sharePrice(p){const t=String(p.ticker||"").trim().toUpperCase();if(!D||!FX||ETF_SYM[t])return null;
+  const c=(D.value||[]).find(x=>x.ticker===t)||(D.growth||[]).find(x=>x.ticker===t);
+  if(!c||!c.price)return null;
+  return{price:sym()==="€"?c.price:c.price/rate(D.scanDate),date:D.scanDate}}
+function posValue(p){const m=etfPrice(p)||sharePrice(p);
  if(p.qty>0&&m)return p.qty*m.price;
  if(p.amount>0)return p.amount;
  if(p.qty>0&&p.priceEur>0)return p.qty*p.priceEur;return 0}
-function posValueNote(p){const m=etfPrice(p);
+function posValueNote(p){const m=etfPrice(p)||sharePrice(p);
  if(p.qty>0&&m)return `по рынку: ${fmt(p.qty)} шт. × ${fmt(m.price)} € (цена ${fmtDate(m.date)})`;
  if(p.qty>0)return `${fmt(p.qty)} шт., сумма введена вручную`;
  return "сумма введена вручную"}
@@ -171,7 +177,7 @@ function cancelTrade(){tradeIdx=-1;render()}
 function confirmTrade(){const pos=cur().positions[tradeIdx];if(!pos)return;
  const el=$("#trade-amount");const amount=parseFloat(String(el?el.value:"").replace(/\s/g,"").replace(",","."));
  if(isNaN(amount)||amount<=0){alert("Введи сумму больше нуля, например 500");return}
- const isSell=tradeType==="sell",value=posValue(pos),m=etfPrice(pos);
+ const isSell=tradeType==="sell",value=posValue(pos),m=(etfPrice(pos)||sharePrice(pos));
  if(isSell&&amount>value){alert("Сумма продажи "+fmt(amount)+" € больше суммы позиции "+fmt(value)+" €. Позиция не может уйти в минус: проверь сумму.");return}
  if(pos.qty>0&&m){pos.qty=Math.max(0,pos.qty+(isSell?-amount:amount)/m.price);pos.amount=pos.qty*m.price}
  else{pos.amount=value+(isSell?-amount:amount);pos.qty=0;pos.priceEur=0}
@@ -181,14 +187,14 @@ function confirmTrade(){const pos=cur().positions[tradeIdx];if(!pos)return;
 function tradeForm(){if(tradeIdx<0)return"";const pos=cur().positions[tradeIdx];if(!pos)return"";
  const isSell=tradeType==="sell";
  return `<div class="card" style="border:1px solid #2f6fed"><b>${isSell?"Продал":"Купил"} ${esc(pos.ticker)}</b><br>
- <span class="small">Сейчас позиция ${fmt(posValue(pos))} € (${posValueNote(pos)}). Введи сумму сделки в евро${pos.qty>0&&etfPrice(pos)?": количество штук пересчитается по последней рыночной цене":""}.</span>
+ <span class="small">Сейчас позиция ${fmt(posValue(pos))} € (${posValueNote(pos)}). Введи сумму сделки в евро${pos.qty>0&&(etfPrice(pos)||sharePrice(pos))?": количество штук пересчитается по последней рыночной цене":""}.</span>
  <div class="form"><div><label>Сумма, €<input id="trade-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="500"></label></div></div>
  <button class="on" onclick="confirmTrade()">${isSell?"Записать продажу":"Записать покупку"}</button> <button onclick="cancelTrade()">Отмена</button></div>`}
 function delPurchase(i){const c=cur();const b=(c.purchases||[])[i];if(!b)return;
  const isSell=b.type==="sell";
  if(!confirm("Убрать запись о "+(isSell?"продаже":"покупке")+" "+b.ticker+" на "+fmt(b.amount)+" € и "+(isSell?"вернуть эту сумму в позицию":"вычесть эту сумму из позиции")+"?"))return;
  const pos=c.positions.find(x=>x.ticker===b.ticker);
- if(pos){const m=etfPrice(pos);const delta=isSell?b.amount:-b.amount;
+ if(pos){const m=etfPrice(pos)||sharePrice(pos);const delta=isSell?b.amount:-b.amount;
   if(pos.qty>0&&m){pos.qty=Math.max(0,pos.qty+delta/m.price);pos.amount=pos.qty*m.price}
   else pos.amount=Math.max(0,posValue(pos)+delta)}
  c.purchases.splice(i,1);savePF();render()}
@@ -698,7 +704,12 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  </div>
  <button class="on" onclick="addPos()">${e?"Сохранить":"Добавить позицию"}</button>
  ${e?`<button onclick="editIdx=-1;render()">Отмена</button>`:""}
- <div class="small" style="margin-top:8px">Достаточно тикера и суммы. Сумма сама обновляется по цене из скана для: ${Object.keys(ETF_SYM).join(", ")}. Для остальных позиций сумма та, что введена вручную, её можно менять кнопкой «Изменить».</div></div>`;
+ <div class="small" style="margin-top:8px"><b>Как добавить свою акцию, которой нет в таблицах</b><br>
+  1. Тикер. Для немецких бумаг с окончанием .DE, например SAP.DE, чтобы не спутать с американскими.<br>
+  2. Поле суммы оставь пустым, иначе сумма будет важнее количества.<br>
+  3. Впиши количество штук и цену одной штуки в евро: стоимость посчитается сама.<br>
+  Такая цена сама не обновляется: нажми «Изменить» и впиши новую из приложения брокера. Для решений на месяцы хватает раза в неделю или в месяц.</div>
+  <div class="small" style="margin-top:8px">Достаточно тикера и суммы. Сумма сама обновляется по цене из скана для: ${Object.keys(ETF_SYM).join(", ")}. Для акций из таблиц S&P 500 и «Потенциал» тоже: впиши тикер и количество штук, цена доллара пересчитается в евро по курсу. Для остальных позиций сумма та, что введена вручную, её можно менять кнопкой «Изменить».</div></div>`;
  if(!pos.length){h+=recCard()+backupCard()+`<div class="card">Портфель «"+esc(cur().name)+"» пока пустой. Добавь первую позицию выше: тикер и сумму в евро, например AAPL и 1000.</div>`+pfChartCard();return h}
  h+=`<div class="card">Итого: <span class="big">${fmt(total)} €</span> · позиций: ${pos.length}
  <div class="small">Цены — по последнему скану робота от ${fmtDate((PH&&PH.updated)||D.scanDate)}, не живые. У брокера итог может отличаться: там цена сейчас и могут входить наличные на счёте.</div>
