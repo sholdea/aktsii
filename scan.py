@@ -691,6 +691,8 @@ def growth_discovery(prev_growth, ciks, exclude):
 PAPER_START = "2026-12-15"
 PAPER_SPY_START = 693.97
 PAPER_TOTAL = 10000.0
+# Raise to freeze new v2 check portfolios once (rev 2: share count fix).
+PAPER_V2_REV = 2
 
 def paper_update(prev_paper, start=None, spy_start=None, prev_history=None):
     """Revalue the paper portfolio at fresh prices vs SPY from start."""
@@ -1105,6 +1107,12 @@ def main():
     # The old checks are never rewritten backwards.
     paper_v2 = prev.get("paperV2")
     paper_v2_current = prev.get("paperV2Current")
+    paper_growth_v2 = prev.get("paperGrowthV2")
+    paper_growth_v2_current = prev.get("paperGrowthV2Current")
+    if prev.get("paperV2Rev") != PAPER_V2_REV:
+        # Old v2 portfolios were picked from wrong data: start again.
+        paper_v2 = paper_v2_current = None
+        paper_growth_v2 = paper_growth_v2_current = None
     try:
         if not paper_v2:
             paper_v2 = select_paper(out)
@@ -1117,8 +1125,6 @@ def main():
             prev_history=(paper_v2_current or {}).get("history"))
     except Exception as e:
         print("paper v2 error (kept previous):", e)
-    paper_growth_v2 = prev.get("paperGrowthV2")
-    paper_growth_v2_current = prev.get("paperGrowthV2Current")
     try:
         if not paper_growth_v2 and growth:
             paper_growth_v2 = select_paper(growth)
@@ -1158,6 +1164,7 @@ def main():
         "paperCurrent": paper_current,
         "paperGrowth": paper_growth,
         "paperGrowthCurrent": paper_growth_current,
+        "paperV2Rev": PAPER_V2_REV,
         "paperV2": paper_v2,
         "paperV2Current": paper_v2_current,
         "paperGrowthV2": paper_growth_v2,
