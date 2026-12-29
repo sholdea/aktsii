@@ -305,6 +305,7 @@ def score_company(c):
     c["qualityScore"] = round(statistics.mean(quality), 1) if quality else None
     # Unknown debt must never look like low debt.
     debt_unseen = (debt is None and c.get("fiscalYearEnd")
+                   and c.get("debtState") != "ok"
                    and c.get("sector") not in ("Financials", "Real Estate"))
     if debt_unseen and c["qualityScore"] is not None:
         c["qualityScore"] = min(c["qualityScore"], 50.0)
@@ -324,7 +325,12 @@ def score_company(c):
     if c.get("dataIssue"):
         flags.append("ошибка в данных: " + c["dataIssue"])
     if debt_unseen:
-        flags.append("долг не виден: проверь в отчёте")
+        flags.append(
+            "долг есть, а операционной прибыли нет"
+            if c.get("debtState") == "noprofit" else
+            "долг не виден: проверь в отчёте"
+            if c.get("debtState") == "unknown" else
+            "долг к прибыли не посчитан")
     if c["valueScore"] is None or not c.get("marketCap"):
         c["score"] = None
     if roe is not None and roe > 0.2 and debt is not None and debt > 3:
@@ -387,9 +393,16 @@ def fill_metrics(c, facts):
     assets_cur = A(["AssetsCurrent"], flow=False)
     debt_long = A(["LongTermDebtNoncurrent",
                    "LongTermDebtAndCapitalLeaseObligations",
-                   "LongTermDebt"], flow=False)
+                   "LongTermDebt",
+                   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+                   "DebtLongtermAndShorttermCombinedAmount",
+                   "LongTermNotesPayable", "SeniorNotes",
+                   "ConvertibleDebtNoncurrent", "ConvertibleNotesPayable",
+                   "LongTermLineOfCredit", "NotesPayable"], flow=False)
     debt_short = A(["DebtCurrent", "LongTermDebtCurrent",
-                    "LongTermDebtAndCapitalLeaseObligationsCurrent"], flow=False)
+                    "LongTermDebtAndCapitalLeaseObligationsCurrent",
+                    "ShortTermBorrowings", "NotesPayableCurrent",
+                    "ConvertibleDebtCurrent"], flow=False)
     debt_known = debt_long is not None or debt_short is not None
     debt = (debt_long or 0) + (debt_short or 0)
     cash = A(["CashAndCashEquivalentsAtCarryingValue"], flow=False) or 0
@@ -431,6 +444,9 @@ def fill_metrics(c, facts):
         c["currentRatio"] = assets_cur / liab_cur
     if equity and assets:
         c["equityRatio"] = equity / assets
+    c["debtState"] = ("unknown" if not debt_known else
+                      "noprofit" if debt > cash and not (opinc and opinc > 0)
+                      else "ok")
     if opinc and opinc > 0:
         if debt_known:
             c["netDebtEbitda"] = (debt - cash) / opinc
@@ -595,7 +611,7 @@ def blank_company(comp, p):
                 fcfPositiveYears=None, historyYears=None,
                 qRevGrowth=None, qNiGrowth=None, shareChange5y=None,
                 sectorMedianPe=None, peVsSector=None,
-                insiderNet6m=None, insiderBuys6m=None, insiderDate=None,
+                insiderNet6m=None, insiderBuys6m=None, insiderBuyers6m=None, insiderDate=None,
                 addedDate=None, flags=[],
                 dcfNote=None, fiscalYearEnd=None, dataIssue=None, risks=[])
 
@@ -793,6 +809,7 @@ def insider_activity(companies, ciks, top_n=50):
                 f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
             r = sub["filings"]["recent"]
             net, buys, checked = 0.0, 0, 0
+            buyers = set()
             for i, form in enumerate(r["form"]):
                 if form != "4" or r["filingDate"][i] < cutoff or checked >= 25:
                     continue
@@ -811,11 +828,13 @@ def insider_activity(companies, ciks, top_n=50):
                     amount = float(sh) * float(pr)
                     if code == "P":
                         net += amount; buys += 1
+                        buyers.add(root.findtext(".//rptOwnerCik") or acc)
                     else:
                         net -= amount
                 time.sleep(0.12)
             c["insiderNet6m"] = round(net)
             c["insiderBuys6m"] = buys
+            c["insiderBuyers6m"] = len(buyers)
             c["insiderDate"] = date.today().isoformat()
             done += 1
         except Exception as e:
@@ -823,6 +842,71 @@ def insider_activity(companies, ciks, top_n=50):
         time.sleep(0.12)
     print("insider checked:", done, "of", len(ranked))
     return done
+
+def risk_numbers(symbol):
+    """One year of daily prices: yearly swing, worst fall, daily turnover."""
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+           "?range=1y&interval=1d")
+    res = json.loads(get(url, ua="Mozilla/5.0"))["chart"]["result"][0]
+    q = res["indicators"]["quote"][0]
+    adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q["close"]
+    closes = [v for v in adj if v]
+    if len(closes) < 120:      # too young for a fair one-year picture
+        return {}
+    moves = [b / a - 1 for a, b in zip(closes, closes[1:])]
+    peak, worst = closes[0], 0.0
+    for v in closes:
+        peak = max(peak, v)
+        worst = min(worst, v / peak - 1)
+    money = [c * n for c, n in zip(q["close"], q["volume"]) if c and n][-20:]
+    return {"volatility": round(statistics.stdev(moves) * math.sqrt(252), 3),
+            "drawdown1y": round(worst, 3),
+            "turnover": round(sum(money) / len(money)) if money else None}
+
+def add_risk(companies):
+    def one(c):
+        try:
+            c.update(risk_numbers(c["ticker"]))
+        except Exception as e:
+            print("risk error", c.get("ticker"), e)
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        list(ex.map(one, companies))
+    print("risk numbers:", sum(1 for c in companies if c.get("volatility")),
+          "of", len(companies))
+
+SIC_SECTORS = [   # first matching range wins
+    (6798, 6798, "Real Estate"), (6500, 6599, "Real Estate"),
+    (6000, 6799, "Financials"), (2833, 2836, "Health Care"),
+    (3826, 3826, "Health Care"), (3841, 3851, "Health Care"),
+    (8000, 8099, "Health Care"), (8731, 8731, "Health Care"),
+    (3570, 3579, "Technology"), (3660, 3699, "Technology"),
+    (7370, 7379, "Technology"), (1200, 1399, "Energy"),
+    (2900, 2999, "Energy"), (4900, 4999, "Utilities"),
+    (4800, 4899, "Telecommunications"), (1000, 1499, "Basic Materials"),
+    (2600, 2899, "Basic Materials"), (3300, 3399, "Basic Materials"),
+    (2000, 2199, "Consumer Staples"), (5400, 5499, "Consumer Staples"),
+    (5912, 5912, "Consumer Staples"), (3711, 3716, "Consumer Discretionary"),
+    (5200, 5999, "Consumer Discretionary"),
+    (7000, 7299, "Consumer Discretionary"),
+    (2200, 2599, "Consumer Discretionary"),
+    (7800, 8299, "Consumer Discretionary"),
+    (1500, 1799, "Industrials"), (3000, 4799, "Industrials"),
+    (7300, 7399, "Industrials"), (8700, 8799, "Industrials")]
+
+def fill_sectors(companies, ciks):
+    """Sector from the company's SEC industry code, only where it is empty."""
+    for c in companies:
+        cik = ciks.get(c.get("ticker"))
+        if c.get("sector") or not cik:
+            continue
+        try:
+            sic = int(json.loads(get(
+                f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))["sic"])
+            c["sector"] = next((name for a, b, name in SIC_SECTORS
+                                if a <= sic <= b), "")
+        except Exception as e:
+            print("sector error", c.get("ticker"), e)
+        time.sleep(0.15)
 
 def select_paper(companies, n=15, sector_cap=3):
     """Top-n by score with a sector cap: diversification by construction."""
@@ -1085,7 +1169,8 @@ def main():
     try:
         prev_insider = {c["ticker"]: c for c in prev.get("value", [])
                         if c.get("insiderDate")}
-        if date.today().weekday() == 0 or not prev_insider:
+        if date.today().weekday() == 0 or not any(
+                "insiderBuyers6m" in c for c in prev_insider.values()):
             insider_activity(out, ciks)
         else:
             for c in out:
@@ -1094,6 +1179,7 @@ def main():
                     c["insiderNet6m"] = old.get("insiderNet6m")
                     c["insiderBuys6m"] = old.get("insiderBuys6m")
                     c["insiderDate"] = old.get("insiderDate")
+                    c["insiderBuyers6m"] = old.get("insiderBuyers6m")
     except Exception as e:
         print("insider step error (kept None):", e)
     out.sort(key=lambda c: c["score"] if c["score"] is not None else -1,
@@ -1106,6 +1192,7 @@ def main():
     growth_archive = prev.get("growthArchive", [])
     growth_new = 0
     try:
+        fill_sectors(prev.get("growth", []), ciks)
         growth, growth_refreshed = growth_scan(prev.get("growth", []), ciks)
         if os.environ.get("WIDE_SCAN")=="1" or date.today().weekday()==0:
             growth, found, dropped = growth_discovery(
@@ -1118,6 +1205,22 @@ def main():
     except Exception as e:
         print("growth scan error (kept previous):", e)
         growth = prev.get("growth", [])
+    # Extras shown in both tables; they do not change any score.
+    try:
+        fill_sectors(growth, ciks)
+        add_risk(out + growth)
+        old_g = {c["ticker"]: c for c in prev.get("growth", [])
+                 if c.get("insiderDate")}
+        if date.today().weekday() == 0 or not old_g:
+            insider_activity(growth, ciks)
+        else:
+            for c in growth:
+                for k in ("insiderNet6m", "insiderBuys6m",
+                          "insiderBuyers6m", "insiderDate"):
+                    if c["ticker"] in old_g:
+                        c[k] = old_g[c["ticker"]].get(k)
+    except Exception as e:
+        print("extras error:", e)
     paper_current = prev.get("paperCurrent")
     try:
         paper_current = paper_update(
