@@ -57,5 +57,14 @@ check("new badge marking", marked[0]["streams"][0]["new"] is False and marked[0]
 check("player source extracted", scan.extract_streams('https://playercdn.cdnvideo.ru/player.html?account=x&source=//live.cdnvideo.ru/otr/playlist.m3u8', "https://otr-online.ru/", ["otr-online.ru"]) == ["https://live.cdnvideo.ru/otr/playlist.m3u8"])
 check("vod clip excluded", scan.extract_streams("https://www.m24.ru/b/c/2470624.m3u8", "https://www.m24.ru/live", ["m24.ru"]) == [])
 check("new badge on page", "🆕 new" in page)
+pl_items=[{"name":"A","country":"Россия","category":"Культура","streams":[{"url":"https://a.ru/1.m3u8","alive":True},{"url":"https://a.ru/2.m3u8","alive":True}]},
+{"name":"B","country":"Молдова","category":"Кино и сериалы","streams":[]},
+{"name":"C","country":"Румыния","category":"Культура","streams":[{"url":"https://c.ro/x.m3u8","alive":False}]}]
+pl_text,pl_n=scan.build_playlist(pl_items,"2026-12-30")
+check("playlist only alive streams", pl_n==2 and "https://a.ru/1.m3u8" in pl_text and "c.ro" not in pl_text)
+check("playlist honest header counts", "Каналов всего: 3" in pl_text and "с потоком для плеера: 1" in pl_text)
+check("playlist stream numbering", "A (поток 1)" in pl_text and "A (поток 2)" in pl_text)
+check("m3u8 playlist button and robot file", 'id="btnM3u8"' in page and "playlist.m3u8" in page and "playlist.m3u8" in (Path(__file__).parent/"scan.py").read_text(encoding="utf-8"))
+check("page playlist honest label", "только живые потоки" in page and 'id="btnAll"' in page and "нет потока для плеера" in page)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

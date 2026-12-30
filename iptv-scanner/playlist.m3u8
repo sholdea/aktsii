@@ -1,0 +1,16 @@
+#EXTM3U
+# Только живые потоки официальных каналов. Каналов всего: 72, с потоком для плеера: 5.
+# Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.
+# Обновлено роботом: 2026-12-30 18:13 UTC
+#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D România
+https://stream2.kanald.ro/kanald/master.m3u8
+#EXTINF:-1 group-title="Россия · Культура",ТНВ (поток 1)
+https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
+#EXTINF:-1 group-title="Россия · Культура",ТНВ (поток 2)
+https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Познавательные",Москва 24
+https://www.m24.ru/trans/air/pl.m3u8?e=1798668000&s=wNz0f1nH9VnHNRb1mnlxhA
+#EXTINF:-1 group-title="Россия · Кино и сериалы",Звезда
+https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Кино и сериалы",НТВ
+https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4

@@ -189,6 +189,28 @@ def mark_new(items, prev_keys):
             s["new"] = normalize_stream(s["url"]) not in prev_keys
     return items
 
+def build_playlist(items, updated=""):
+    """Плейлист .m3u: только живые потоки. Каналы без потока в .m3u положить
+    нельзя: плеер ждёт адрес потока, адрес сайта канала он не проиграет.
+    Полный список всех каналов с пометкой «нет потока» даёт кнопка на странице."""
+    total = len(items)
+    with_stream = sum(1 for i in items if any(s.get("alive") for s in i["streams"]))
+    lines = ["#EXTM3U",
+             f"# Только живые потоки официальных каналов. Каналов всего: {total}, с потоком для плеера: {with_stream}.",
+             "# Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.",
+             f"# Обновлено роботом: {updated}"]
+    seen_url, n = set(), 0
+    for i in items:
+        alive = [s for s in i["streams"] if s.get("alive") and normalize_stream(s["url"]) not in seen_url]
+        for k, s in enumerate(alive, 1):
+            seen_url.add(normalize_stream(s["url"]))
+            name = i["name"] if len(alive) == 1 else f'{i["name"]} (поток {k})'
+            lines.append(f'#EXTINF:-1 group-title="{i["country"]} · {i["category"]}",{name}')
+            lines.append(s["url"])
+            n += 1
+    return "\n".join(lines) + "\n", n
+
+
 def main():
     src = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
     # каналы без дубликатов: страна + название один раз
@@ -209,16 +231,10 @@ def main():
             "with_stream": sum(1 for i in items if i["streams"]),
             "channels": items}
     (HERE / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    lines, seen_url = ["#EXTM3U"], set()
-    for i in items:
-        for s in i["streams"]:
-            key = normalize_stream(s["url"])
-            if s["alive"] and key not in seen_url:
-                seen_url.add(key)
-                lines.append(f'#EXTINF:-1 group-title="{i["country"]} · {i["category"]}",{i["name"]}')
-                lines.append(s["url"])
-    (HERE / "playlist.m3u").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"channels={len(items)} with_stream={data['with_stream']} playlist={len(seen_url)}")
+    text, n = build_playlist(items, data["updated"])
+    (HERE / "playlist.m3u").write_text(text, encoding="utf-8")
+    (HERE / "playlist.m3u8").write_text(text, encoding="utf-8")
+    print(f"channels={len(items)} with_stream={data['with_stream']} playlist={n}")
 
 if __name__ == "__main__":
     main()
