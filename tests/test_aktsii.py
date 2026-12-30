@@ -98,6 +98,19 @@ check('S&P 500 серый как был', 'const SP500_COLOR="#8a97ad"' in s and
 check('старый зелёный UCITS5 убран', 'ucits5:"#34d399"' not in s)
 check('UCITS5 кнопка на графике общая', 'toggleChartSel' in s and 'Показать на графике' in s)
 check('слияние истории цен для новых фондов', 'mergeMissingPH' in s and 'data/portfolio_history.json' in s)
+# Мой портфель всегда для сравнения на вкладке Портфели, как S&P 500, бежевый
+check('мой портфель бежевый на тёмной теме', 'MY_PORTFOLIO_COLOR="#d6c7a8"' in s)
+check('мой портфель бежевый темнее на светлой теме', 'MY_PORTFOLIO_COLOR_LIGHT="#9c7c4c"' in s and 'PREFS.theme==="light"?MY_PORTFOLIO_COLOR_LIGHT:MY_PORTFOLIO_COLOR' in s)
+check('ряд моего портфеля строится из вкладки Мой портфель', 'function myPortfolioSeries()' in s and 'pfWeights()' in s.split('function myPortfolioSeries()')[1].split('function myPortfolioInRange')[0])
+check('мой портфель нормируется к 10000 в периоде', 'function myPortfolioInRange(s)' in s and 'x.v/baseV*10000' in s)
+check('мой портфель всегда строкой в таблице Портфелей', '${mineRow}${row("S&amp;P 500"' in s)
+check('мой портфель не зависит от кнопок выбора графика', 'chartSel().includes("mine")' not in s and 'toggleChartSel(\'mine\')' not in s)
+check('мой портфель линия на графике линий', 'x.strokeStyle=myPortfolioColor()' in s)
+check('мой портфель линия на графике просадок', 'ddSeries.push({dates:mine.dates,vals:mine.vals,col:myPortfolioColor()})' in s)
+check('шкала графика учитывает мой портфель', 'if(mine)all.push(...mine.vals)' in s)
+check('приватность моего портфеля подписана', 'позиции никуда не отправляются' in s and 'в публичный код не попадают' in s)
+check('позиции без истории цен честно названы', 'Без истории цен и потому не в линии' in s)
+check('нет данных моего портфеля честно показано', 'нет линии: введи позиции с историей цен' in s)
 # JS синтаксис каждого script
 scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
 ok=True

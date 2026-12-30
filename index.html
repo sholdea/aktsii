@@ -149,6 +149,9 @@ const READY_PORTFOLIOS=[
 ];
 const PORTFOLIO_COLORS={base:"#3b82f6",companies:"#4ade80",ucits5:"#ffffff",careful:"#06b6d4",balanced:"#eab308",growth:"#f97316"};
 const SP500_COLOR="#8a97ad";
+// Мой портфель: нейтральный бежевый, на светлой теме темнее, чтобы линию было видно.
+const MY_PORTFOLIO_COLOR="#d6c7a8",MY_PORTFOLIO_COLOR_LIGHT="#9c7c4c";
+function myPortfolioColor(){return PREFS.theme==="light"?MY_PORTFOLIO_COLOR_LIGHT:MY_PORTFOLIO_COLOR}
 function portfolioColor(id){return id==="ucits5"&&PREFS.theme==="light"?"#000000":PORTFOLIO_COLORS[id]}
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
@@ -974,17 +977,21 @@ function portfolioGuide(){return `<div class="card" id="portfolioGuide" style="d
 <p><b>Итог:</b> хороший портфель скучный снаружи: широкие ETF в основе, немного понятных компаний, записанные доли и причины, редкие проверки, ребалансировка по порогу. Крутой график вверх в скором будущем не обещает никто честный; параметры и дисциплина улучшают шансы на годы.</p>
 </div>`}
 
-function readyPortfoliosCard(){return `<div class="card"><button class="on" style="font-size:16px;padding:10px 16px" onclick="var g=document.getElementById('portfolioGuide');var open=g.style.display==='none';g.style.display=open?'block':'none';this.textContent=open?'Скрыть руководство по портфелю':'📖 Руководство по портфелю: состав, слежение, продажа, ребалансировка'">📖 Руководство по портфелю: состав, слежение, продажа, ребалансировка</button><div class="small" style="margin-top:8px">По экспертам и книгам: Грэм, Баффет и Мангер, Богл, Линч, О'Нил, Аснесс, Фабер, Далио. Простым языком.</div></div>`+portfolioGuide()+`<div class="card"><b>По каким принципам собраны готовые портфели — не наугад.</b><div class="small">Цель та же, что у тебя: заработать больше, терять меньше, обыграть S&amp;P 500 с меньшей просадкой. Честно: обещать это нельзя, состав только улучшает шансы и смягчает падения. <b>Базовый ETF</b> неизменен: QQQ 40% (технологии США, рост), MTUM 15% (импульс), SCHD 15% (дивиденды, качество), USMV 10% (спокойные акции, меньше просадка), золото GLD 10% и длинные облигации TLT 10% (защита, когда акции падают). <b>Осторожный</b>: мировые акции 40%, облигации 30%, золото 20%, дивидендные акции 10% — защита важнее роста, просадка меньше. <b>Сбалансированный</b>: мировые акции 50%, технологии 20%, золото 15%, облигации 15% — рост и защита примерно поровну. <b>Рост</b>: мировые акции 40%, технологии 35%, импульс 15%, золото 10% — больше прибыли на длинном сроке, просадка глубже. <b>Портфель компаний</b>: 12 сильных компаний равными долями, но выбраны задним числом, поэтому его прошлый график повторять нельзя, он только для сравнения. Ребалансировка готовых портфелей: раз в полгода–год или при отклонении доли на 5 процентных пунктов.</div><div class="small" style="margin-top:8px">Выбор здесь добавляет портфель только на график этой вкладки, S&amp;P 500 всегда для сравнения. Линия портфеля начинается только с даты, когда появились все его компоненты, даже при периоде 10 лет. В «Мой портфель» готовый портфель добавляется отдельной кнопкой, там же можно создать свой.</div>`+
+function readyPortfoliosCard(){return `<div class="card"><button class="on" style="font-size:16px;padding:10px 16px" onclick="var g=document.getElementById('portfolioGuide');var open=g.style.display==='none';g.style.display=open?'block':'none';this.textContent=open?'Скрыть руководство по портфелю':'📖 Руководство по портфелю: состав, слежение, продажа, ребалансировка'">📖 Руководство по портфелю: состав, слежение, продажа, ребалансировка</button><div class="small" style="margin-top:8px">По экспертам и книгам: Грэм, Баффет и Мангер, Богл, Линч, О'Нил, Аснесс, Фабер, Далио. Простым языком.</div></div>`+portfolioGuide()+`<div class="card"><b>По каким принципам собраны готовые портфели — не наугад.</b><div class="small">Цель та же, что у тебя: заработать больше, терять меньше, обыграть S&amp;P 500 с меньшей просадкой. Честно: обещать это нельзя, состав только улучшает шансы и смягчает падения. <b>Базовый ETF</b> неизменен: QQQ 40% (технологии США, рост), MTUM 15% (импульс), SCHD 15% (дивиденды, качество), USMV 10% (спокойные акции, меньше просадка), золото GLD 10% и длинные облигации TLT 10% (защита, когда акции падают). <b>Осторожный</b>: мировые акции 40%, облигации 30%, золото 20%, дивидендные акции 10% — защита важнее роста, просадка меньше. <b>Сбалансированный</b>: мировые акции 50%, технологии 20%, золото 15%, облигации 15% — рост и защита примерно поровну. <b>Рост</b>: мировые акции 40%, технологии 35%, импульс 15%, золото 10% — больше прибыли на длинном сроке, просадка глубже. <b>Портфель компаний</b>: 12 сильных компаний равными долями, но выбраны задним числом, поэтому его прошлый график повторять нельзя, он только для сравнения. Ребалансировка готовых портфелей: раз в полгода–год или при отклонении доли на 5 процентных пунктов.</div><div class="small" style="margin-top:8px">Выбор здесь добавляет портфель только на график этой вкладки, S&amp;P 500 и твой «Мой портфель» всегда для сравнения. Линия «Мой портфель» считается прямо в твоём браузере по позициям вкладки «Мой портфель»: позиции никуда не отправляются и в публичный код не попадают. Линия портфеля начинается только с даты, когда появились все его компоненты, даже при периоде 10 лет. В «Мой портфель» готовый портфель добавляется отдельной кнопкой, там же можно создать свой.</div>`+
  READY_PORTFOLIOS.map(r=>`<div style="border-top:1px solid #334155;padding:10px 0"><b>${r.name}</b><div class="small">${r.desc}</div><div>${r.positions.map(x=>`${tickerBtn(x.ticker)} ${x.target}%`).join(" · ")}</div><div class="small">${r.positions.map(x=>esc(x.name)+(x.isin?" ("+esc(x.isin)+")":"")).join("<br>")}</div><button class="${chartSel().includes(r.id)?"on":""}" style="margin-top:8px" onclick="toggleChartSel('${r.id}')">${chartSel().includes(r.id)?"✓ На графике":"Показать на графике"}</button> <button class="on" style="margin-top:8px" onclick="chooseReady('${r.id}')">Добавить в «Мой портфель»</button></div>`).join("")+`</div>`}
 function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Нет данных графика портфелей.</div>`;
  const btns=[["1d","День"],["1m","Месяц"],["3m","3 месяца"],["6m","6 месяцев"],["1","1 год"],["3","3 года"],["5","5 лет"],["10","10 лет"],["ytd","Этот год"],["all","Всё"]].map(r=>`<button class="${portRange===r[0]?"on":""}" onclick="portRange='${r[0]}';render()">${r[1]}</button>`).join(" ");
  const e=portStats(s.etf,s.dates),c=portStats(s.comp,s.dates),p=portStats(s.spy,s.dates);
+ const mine=myPortfolioInRange(s);
+ const mineName="Мой портфель"+(cur().name&&cur().name!=="Мой портфель"?" («"+esc(cur().name)+"»)":"");
+ const mineNote=mine?`<div class="small" style="margin-top:8px">Бежевая линия «Мой портфель» всегда на графиках для сравнения, как S&amp;P 500: ${esc(mine.items.map(x=>x.ticker+" "+fmt(x.w*100,0)+"%").join(" / "))} (${esc(mine.src)}), старт 10 000 ${sym()} ${mine.firstDate>s.dates[0]?"с "+fmtDate(mine.firstDate)+", раньше истории цен этих позиций нет":"в начале выбранного периода"}. Считается в твоём браузере по вкладке «Мой портфель», позиции никуда не отправляются.${mine.excluded.length?" Без истории цен и потому не в линии: "+esc(mine.excluded.join(", "))+".":""}</div>`:"";
  const row=(name,st,col)=>`<tr><td><span class="sw" style="background:${col}"></span>${name}</td><td>${fmt(st.end,0)} ${sym()}</td><td class="${cls(st.ret)}">${st.ret>=0?"+":""}${fmt(st.ret,2)}%${st.years>=0.96?`<div class="small">${st.cagr>=0?"+":""}${fmt(st.cagr,2)}% в год</div>`:""}</td><td>${fmt(st.dd,1)}%</td></tr>`;
+ const mineRow=mine?row(mineName,portStats(mine.vals,mine.dates),myPortfolioColor()):`<tr><td><span class="sw" style="background:${myPortfolioColor()}"></span>${mineName}</td><td colspan="3">нет линии: введи позиции с историей цен во вкладке «Мой портфель»</td></tr>`;
  return `<div class="card"><b>Данные раздела: расчёт по истории, дневные цены до ${fmtDate((D.portfoliosDaily&&D.portfoliosDaily.dates[D.portfoliosDaily.dates.length-1])||D.portfoliosDate||"2026-12-15")}, ежедневный робот продлевает график свежими ценами.</b><br><br>
  Период графика:<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${btns}</div>
  <div class="small">${fmtDate(s.dates[0])} — ${fmtDate(s.dates[s.dates.length-1])}, старт 10 000 ${sym()} в начале выбранного периода.</div>
  <div class="tablewrap"><table><tr><th>Портфель</th><th>10 000 ${sym()} →</th><th>Всего<br>за период</th><th>Просадка</th></tr>
- ${chartSel().includes("base")?row("Базовый ETF",e,portfolioColor("base")):""}${chartSel().includes("companies")?row("Компании",c,portfolioColor("companies")):""}${chartSel().filter(id=>["careful","balanced","growth","ucits5"].includes(id)).map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=readySeries(r);if(!rs)return "";const pts=rs.values.map((v,i)=>({d:rs.dates[i],v})).filter(x=>x.v!==null&&x.d>=s.dates[0]&&x.d<=s.dates[s.dates.length-1]);if(pts.length<2)return "";const vals=pts.map(x=>x.v/pts[0].v*10000);while(vals.length&&pts[pts.length-1].d<s.dates[s.dates.length-1]){pts.push({d:s.dates[s.dates.length-1],v:pts[pts.length-1].v});vals.push(vals[vals.length-1])}return row(r.name,portStats(vals,pts.map(x=>x.d)),portfolioColor(id))}).join("")}${row("S&amp;P 500",p,SP500_COLOR)}</table></div>
+ ${chartSel().includes("base")?row("Базовый ETF",e,portfolioColor("base")):""}${chartSel().includes("companies")?row("Компании",c,portfolioColor("companies")):""}${chartSel().filter(id=>["careful","balanced","growth","ucits5"].includes(id)).map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=readySeries(r);if(!rs)return "";const pts=rs.values.map((v,i)=>({d:rs.dates[i],v})).filter(x=>x.v!==null&&x.d>=s.dates[0]&&x.d<=s.dates[s.dates.length-1]);if(pts.length<2)return "";const vals=pts.map(x=>x.v/pts[0].v*10000);while(vals.length&&pts[pts.length-1].d<s.dates[s.dates.length-1]){pts.push({d:s.dates[s.dates.length-1],v:pts[pts.length-1].v});vals.push(vals[vals.length-1])}return row(r.name,portStats(vals,pts.map(x=>x.d)),portfolioColor(id))}).join("")}${mineRow}${row("S&amp;P 500",p,SP500_COLOR)}</table></div>${mineNote}
  ${(chartSel().some(id=>["careful","balanced","growth","ucits5"].includes(id))&&["10","all"].includes(portRange))?`<div class="small" style="margin-top:8px">Готовые портфели начинаются только с июля 2021 года, раньше у них нет данных. Поэтому «10 лет» и «Всё» сейчас показывают одинаковый срок с ${fmtDate(s.dates[0])}. Выключи готовые портфели, и базовый ETF с компаниями покажут полную историю.</div>`:""}${["3","5","10","all"].includes(portRange)?`<div class="small" style="margin-top:8px">Просадки базового ETF, компаний и S&amp;P 500 на этом периоде посчитаны по месячным точкам, реальная просадка могла быть глубже. У готовых портфелей данные дневные, их просадки точнее.</div>`:""}<div class="small" style="margin-top:8px">Проверенные улучшения базового: тренд-фильтр вредит, контроль волатильности спокойнее, но доходность ниже. Прошлый результат не гарантирует будущий.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
 </div></div>
@@ -1012,6 +1019,48 @@ function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
   let v=0;parts.forEach((part,j)=>{v+=part.w*lastPx[j]/bases[j]});
   out.push(10000*v)}
  return{dates:PH.dates,values:out}}
+// Мой портфель на вкладке «Портфели»: всегда для сравнения, как S&P 500.
+// Состав и доли берутся из вкладки «Мой портфель» (localStorage этого браузера),
+// ряд строится тем же способом, что график там: текущие доли, ребалансировка
+// примерно раз в полгода. Позиции без истории цен в линию не попадают и честно
+// называются в подписи. Ничего из позиций не отправляется на сервер.
+function myPortfolioSeries(){
+ if(!PH||!PH.dates||!PH.series)return null;
+ const {items,src}=pfWeights();
+ if(!items.length)return null;
+ const inLine=new Set(items.map(x=>x.ticker));
+ const excluded=cur().positions.map(x=>x.ticker).filter(t=>!inLine.has(t));
+ const rows=[];
+ for(let i=0;i<PH.dates.length;i++){
+  const px={};let ok=true;
+  for(const it of items){px[it.sym]=PH.series[it.sym]?PH.series[it.sym][i]:null;if(px[it.sym]==null)ok=false}
+  if(ok)rows.push({d:PH.dates[i],px})}
+ if(rows.length<2)return null;
+ let units=items.map(it=>10000*it.w/rows[0].px[it.sym]),reb=0;
+ const values=rows.map((row,i)=>{
+  if(i>0&&i-reb>=126){const val=units.reduce((a,u,j)=>a+u*row.px[items[j].sym],0);
+   units=items.map((it,j)=>val*it.w/row.px[it.sym]);reb=i}
+  return units.reduce((a,u,j)=>a+u*row.px[items[j].sym],0)});
+ return{dates:rows.map(r=>r.d),values,items,src,excluded}}
+// Ряд моего портфеля внутри выбранного периода вкладки «Портфели»,
+// нормированный к 10 000 в первой доступной точке периода и продлённый
+// горизонтально до конца периода, как готовые портфели.
+function myPortfolioInRange(s){
+ const ms=myPortfolioSeries();if(!ms)return null;
+ const startD=s.dates[0],endD=s.dates[s.dates.length-1];
+ const allPts=ms.values.map((v,i)=>({d:ms.dates[i],v}));
+ const pts=allPts.filter(x=>x.d>=startD&&x.d<=endD);
+ // Якорь на начало периода по последней известной цене: иначе короткий
+ // период «День» мог остаться с одной точкой и без линии.
+ const before=[...allPts].reverse().find(x=>x.d<startD);
+ if(before&&(!pts.length||pts[0].d>startD))pts.unshift({d:startD,v:before.v});
+ if(pts.length<2)return null;
+ const baseV=pts[0].v,r0=rate(pts[0].d);
+ const vals=pts.map(x=>x.v/baseV*10000*(sym()==="€"?1:rate(x.d)/r0));
+ const dates=pts.map(x=>x.d);
+ if(dates[dates.length-1]<endD){dates.push(endD);vals.push(vals[vals.length-1])}
+ return{dates,vals,src:ms.src,items:ms.items,excluded:ms.excluded,firstDate:pts[0].d}}
+
 function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
@@ -1021,6 +1070,7 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
  for(const id of sel0){if(!["careful","balanced","growth","ucits5"].includes(id))continue;const r=READY_PORTFOLIOS.find(x=>x.id===id);const rs=r&&readySeries(r);if(!rs)continue;
   const pts=[];rs.values.forEach((v,i)=>{if(v!==null&&rs.dates[i]>=s.dates[0]&&rs.dates[i]<=s.dates[s.dates.length-1])pts.push(v)});
   if(pts.length>=2)pts.forEach(v=>all.push(v/pts[0]*10000))}
+ const mine=myPortfolioInRange(s);if(mine)all.push(...mine.vals);
  let mn=Math.min(...all),mx=Math.max(...all);
  const pad=(mx-mn)*0.06||500;mn=Math.max(0,mn-pad);mx+=pad;
  const X=i=>L+i/(s.dates.length-1)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
@@ -1056,6 +1106,11 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   const ddPts=inRange.map(p=>({d:p.d,v:p.v/baseV*10000}));
   if(lastP.d<endD)ddPts.push({d:endD,v:lastP.v/baseV*10000});
   ddSeries.push({dates:ddPts.map(p=>p.d),vals:ddPts.map(p=>p.v),col:portfolioColor(id)})}
+ if(mine){const t0=Date.parse(s.dates[0]),t1=Date.parse(s.dates[s.dates.length-1]);
+  x.strokeStyle=myPortfolioColor();x.lineWidth=2.5;x.lineJoin="round";x.lineCap="round";x.beginPath();
+  mine.vals.forEach((v,i)=>{const px=L+(Date.parse(mine.dates[i])-t0)/Math.max(t1-t0,1)*iw;const py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.stroke();
+  ddSeries.push({dates:mine.dates,vals:mine.vals,col:myPortfolioColor()})}
  drawDrawdown(s,ddSeries)}
 function drawDrawdown(s,series){const c=$("#ddch");if(!c)return;
  const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=250;
