@@ -78,6 +78,16 @@ _forum = gen.parse_forum_feed(
 check("forum signals junk filter", len(_forum) == 1 and "side hustle" in _forum[0]["title"])
 check("signals block on page", "Сигналы с форумов и GitHub" in HTML and "renderSignals" in HTML)
 check("license note on page", "разрешительной лицензией" in HTML)
+check("signal translation on page", "title_ru" in HTML and "перевод машинный" in HTML)
+check("junk signals filtered", not gen._signal_ok("Complaint about Namecheap side hustle")
+      and not gen._signal_ok("Bing Rewards passive income")
+      and not gen._signal_ok("Random unrelated story")
+      and gen._signal_ok("My side hustle app story"))
+_tr = gen.add_translations([{"title": "Passive income app"}],
+    fetch=lambda url: '[[["Приложение пассивного дохода","Passive income app"]]]')
+check("signal machine translation", _tr[0]["title_ru"] == "Приложение пассивного дохода" and _tr[0]["translation"] == "google")
+_tr2 = gen.add_translations([{"title": "Passive income app"}], fetch=lambda url: (_ for _ in ()).throw(Exception("down")))
+check("signal translation fallback original", _tr2[0]["title_ru"] == "Passive income app" and _tr2[0]["translation"] == "original")
 
 failed = [n for n, ok in checks if not ok]
 for name, ok in checks:

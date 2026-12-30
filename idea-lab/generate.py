@@ -152,7 +152,14 @@ def select_best(ideas, keep=KEEP):
 ALLOWED_LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
                     "ISC", "CC0-1.0", "Unlicense", "0BSD"}
 SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
-                   "webinar", "coaching", "scam", "fraud"]
+                   "webinar", "coaching", "scam", "fraud", "namecheap",
+                   "bing rewards", "crypto", "bitcoin", "ethereum", "nft",
+                   "cleanup", "clean up", "refactor", "complaint", "rant",
+                   "giveaway", "airdrop", "forex", "trading bot"]
+SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
+                   "etsy", "sell", "selling", "business", "app", "tool",
+                   "automation", "ai agent", "agent", "digital product",
+                   "printable", "template", "saas", "indie", "maker"]
 HN_QUERIES = ["side hustle", "passive income"]
 FORUM_FEEDS = [
     ("Форум Reddit r/Entrepreneur", "https://old.reddit.com/r/Entrepreneur/.rss"),
@@ -163,7 +170,44 @@ GITHUB_QUERIES = ["topic:passive-income stars:>50", "topic:side-hustle stars:>20
 
 def _signal_ok(title):
     t = title.lower()
-    return bool(title) and not any(n in t for n in SIGNAL_NEGATIVE)
+    if not title or any(n in t for n in SIGNAL_NEGATIVE):
+        return False
+    return any(p in t for p in SIGNAL_POSITIVE)
+
+# Бесплатный машинный перевод заголовков сигналов без токенов и ключа:
+# Google Translate (публичный gtx) -> MyMemory -> оригинал честно.
+def _parse_google(text):
+    data = json.loads(text)
+    return "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+
+def _parse_mymemory(text):
+    data = json.loads(text)
+    return (data.get("responseData") or {}).get("translatedText", "").strip()
+
+def translate_signal(title, fetch=None):
+    if fetch is None:
+        def fetch(url):
+            req = urllib.request.Request(url, headers={"User-Agent": "idea-lab/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.read().decode("utf-8", "replace")
+    q = urllib.parse.quote(title)
+    attempts = [
+        ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q={q}", _parse_google),
+        ("mymemory", f"https://api.mymemory.translated.net/get?q={q}&langpair=en|ru", _parse_mymemory),
+    ]
+    for name, url, parse in attempts:
+        try:
+            out = parse(fetch(url))
+            if out and out.lower() != title.lower() and re.search(r"[а-яё]", out, re.I):
+                return out, name
+        except Exception:
+            continue
+    return title, "original"
+
+def add_translations(signals, fetch=None):
+    for it in signals:
+        it["title_ru"], it["translation"] = translate_signal(it["title"], fetch=fetch)
+    return signals
 
 def parse_forum_feed(xml_text, source):
     out = []
@@ -249,7 +293,7 @@ def fetch_signals(fetch=None):
         key = re.sub(r"\W+", "", it["title"].lower())
         if key not in seen:
             seen.add(key); uniq.append(it)
-    return uniq[:20], errors
+    return add_translations(uniq[:20]), errors
 
 def main():
     seed = int(date.today().strftime("%Y%m%d"))
