@@ -37,6 +37,113 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
 MIN_SCORE = 2
 MAX_ITEMS = 30
 
+# Словарный перевод заголовков на русский без ИИ и без токенов.
+# Честное ограничение: это словарь фраз и слов, а не полный перевод.
+# Имена фирм, людей и незнакомые слова остаются как в оригинале,
+# порядок слов может быть корявым. Оригинал всегда рядом на странице.
+PHRASES_RU = {
+ "passive income": "пассивный доход", "passives einkommen": "пассивный доход",
+ "index fund": "индексный фонд", "index funds": "индексные фонды",
+ "index investing": "индексное инвестирование",
+ "make money": "заработать", "geld verdienen": "заработать",
+ "side hustle": "подработка", "retirement savings": "пенсионные накопления",
+ "dividend stocks": "дивидендные акции", "stock market": "фондовый рынок",
+ "stock markets": "фондовые рынки", "interest rate": "процентная ставка",
+ "interest rates": "процентные ставки", "credit card": "кредитная карта",
+ "credit-card": "кредитной карты", "small business": "малый бизнес",
+ "online business": "онлайн-бизнес", "remote work": "удалённая работа",
+ "artificial intelligence": "искусственный интеллект",
+ "künstliche intelligenz": "искусственный интеллект",
+ "ai agent": "ИИ-агент", "ki-agent": "ИИ-агент", "ai start-up": "ИИ-стартап",
+ "ai startup": "ИИ-стартап", "tax-loss selling": "продажа для налогового убытка",
+ "around-the-clock": "круглосуточной", "supply chain": "цепочка поставок",
+ "unwanted christmas presents": "ненужные рождественские подарки",
+ "christmas presents": "рождественские подарки",
+ "how to": "как", "here's who": "вот кто", "what happens": "что будет",
+ "should i": "стоит ли мне", "dip into": "лезть в", "pay my": "оплатить мой",
+ "lose my job": "потеряю работу", "look attractive": "выглядят привлекательно",
+ "beaten down": "сильно упали", "starts in": "начинается в",
+ "can get up to": "может получить до", "for retirement": "на пенсию",
+ "keep the labels": "сохраните бирки", "sell it straight away": "продайте сразу",
+ "turn selective": "становятся осторожнее", "in volatile": "при волатильной",
+ "faces a wave": "сталкивается с волной", "face a wave": "сталкиваются с волной",
+ "deepen losses": "усиливают потери", "is that a good thing": "хорошо ли это",
+ "moving towards": "движутся к", "hits an ace": "делает удачный ход",
+ "investment in": "инвестицией в", "für anfänger": "для начинающих",
+ "ab 2027": "с 2027 года", "wegen": "из-за", "fehlendem impressum": "отсутствующего импрессума",
+ "mahnt": "предупреждает", "verbraucherzentrale": "центр защиты потребителей",
+}
+WORDS_RU = {
+ "the":"", "my":"мой", "if":"если", "i":"я", "you":"вы", "your":"ваш", "it":"это", "this":"это", "that":"что", "how":"как", "what":"что", "when":"когда", "why":"почему", "a":"", "an":"", "and":"и", "or":"или", "of":"", "to":"к", "in":"в",
+ "on":"на", "for":"для", "with":"с", "from":"из", "by":"", "at":"в", "as":"как",
+ "is":"", "are":"", "was":"был", "were":"были", "be":"быть", "will":"будет",
+ "can":"можно", "could":"мог", "may":"может", "new":"новый", "more":"больше",
+ "most":"больше всего", "up":"вверх", "down":"вниз", "out":"", "over":"над",
+ "after":"после", "before":"до", "about":"о", "into":"в", "than":"чем",
+ "investors":"инвесторы", "investor":"инвестор", "investing":"инвестирование",
+ "investment":"инвестиция", "investments":"инвестиции", "stocks":"акции",
+ "stock":"акция", "shares":"акции", "market":"рынок", "markets":"рынки",
+ "fund":"фонд", "funds":"фонды", "etf":"ETF", "etfs":"ETF", "dividend":"дивиденд",
+ "dividends":"дивиденды", "retirement":"пенсия", "pension":"пенсия",
+ "pensions":"пенсии", "savings":"накопления", "saver":"вкладчик",
+ "savers":"вкладчики", "income":"доход", "money":"деньги", "wealth":"богатство",
+ "tax":"налог", "taxes":"налоги", "debt":"долг", "job":"работа", "jobs":"работы",
+ "business":"бизнес", "startup":"стартап", "startups":"стартапы",
+ "entrepreneur":"предприниматель", "freelance":"фриланс", "trading":"торговля",
+ "trade":"торговля", "ai":"ИИ", "ki":"ИИ", "tech":"технологий",
+ "technology":"технологии", "automation":"автоматизация",
+ "automatisierung":"автоматизация", "agent":"агент", "agents":"агенты",
+ "bank":"банк", "banks":"банки", "bond":"облигация", "bonds":"облигации",
+ "yield":"доходность", "portfolio":"портфель", "index":"индекс",
+ "china":"Китай", "chinese":"китайская", "chinas":"Китая", "china’s":"Китая",
+ "japan":"Япония", "us":"США", "hong":"Гонконг", "kong":"Конг",
+ "star":"звезда", "tennis":"тенниса", "record":"рекордное число",
+ "closures":"закрытий", "liquidations":"ликвидаций", "wave":"волна",
+ "losses":"потери", "strike":"удар", "cuba":"Кубу", "chip":"чипов",
+ "curb":"ограничений", "jitters":"опасений", "volatile":"волатильной",
+ "selective":"осторожнее", "supply":"поставок", "chain":"цепочка",
+ "labels":"бирки", "sell":"продать", "selling":"продажа", "presents":"подарки",
+ "christmas":"рождественские", "unwanted":"ненужные", "attractive":"привлекательно",
+ "beaten":"упали", "dip":"лезть", "pay":"оплатить", "lose":"потеряю",
+ "match":"доплата", "starts":"начинается", "get":"получить", "who":"кто",
+ "good":"хорошо", "thing":"это", "towards":"к", "moving":"движутся",
+ "around":"круглосуточной", "clock":"", "themed":"тематические",
+ "fofs":"фонды фондов", "face":"сталкиваются", "amid":"на фоне",
+ "deepen":"усиливают", "deepens":"усиливает", "hits":"делает", "ace":"удачный ход",
+ "aktien":"акции", "sparen":"копить", "sparplan":"план накоплений",
+ "rente":"пенсия", "zinsen":"проценты", "investieren":"инвестировать",
+ "dividende":"дивиденд", "nebenverdienst":"подработка",
+ "altersvorsorgedepot":"пенсионный депозит", "anfänger":"начинающих",
+ "erklärt":"объясняется", "für":"для", "und":"и", "der":"", "die":"",
+ "das":"", "den":"", "dem":"", "im":"в", "am":"в", "ab":"", "von":"из",
+ "mit":"с", "ohne":"без", "gegen":"против", "über":"о", "nach":"после",
+ "vor":"до", "bei":"у", "aus":"из", "ist":"", "sind":"", "wird":"будет",
+ "werden":"станут", "mehr":"больше", "weniger":"меньше", "neu":"новый",
+ "neue":"новые", "neuen":"новых", "geld":"деньги", "arbeit":"работа",
+ "steuer":"налог", "steuern":"налоги", "bank":"банк", "banken":"банки",
+ "staat":"государство", "regierung":"правительство", "deutschland":"Германия",
+ "europa":"Европа", "welt":"мир", "jahr":"год", "jahre":"лет",
+ "million":"миллион", "milliarden":"миллиардов", "prozent":"процентов",
+ "verbraucherzentrale":"центр защиты потребителей", "mahnt":"предупреждает",
+ "wegen":"из-за", "fehlendem":"отсутствующего", "impressum":"импрессума",
+ "ki-agent":"ИИ-агент", "agent":"агент",
+}
+
+def translate_ru(title):
+    """Словарный перевод: фразы целиком, потом слова; незнакомое не трогаем."""
+    text = " " + title.strip() + " "
+    for phrase in sorted(PHRASES_RU, key=len, reverse=True):
+        text = re.sub(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)',
+                      PHRASES_RU[phrase], text, flags=re.I)
+    def repl(m):
+        w = m.group(0)
+        return WORDS_RU.get(w.lower(), w)
+    text = re.sub(r"[A-Za-zÄÖÜäöüß’'-]+", repl, text)
+    text = re.sub(r'\s+([,.:;!?])', r'\1', text)
+    text = re.sub(r'\s+', ' ', text).strip(' -')
+    return text[:1].upper() + text[1:] if text else title
+
+
 def _hit(term, text):
     # Границы слова: "anlage" внутри "Telefonanlagen" больше не срабатывает.
     return re.search(r'(?<!\w)' + re.escape(term) + r'(?!\w)', text) is not None
@@ -53,7 +160,7 @@ def parse_feed(xml_text, source, region=""):
     def add(title, link):
         s = score(title)
         if title and s >= MIN_SCORE:
-            items.append({"title": title, "link": link, "source": source,
+            items.append({"title": title, "title_ru": translate_ru(title), "link": link, "source": source,
                           "region": region, "score": s})
     try:
         root = ET.fromstring(xml_text)
@@ -95,7 +202,7 @@ def main():
     (HERE / 'data.json').write_text(json.dumps(
         {"updated": now, "items": uniq, "errors": errors}, ensure_ascii=False, indent=1), encoding='utf-8')
     lines = [f"# Заголовки после фильтра · {now}", ""]
-    lines += [f"- [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
+    lines += [f"- {it.get('title_ru', it['title'])} · оригинал: [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
     if errors:
         lines += ["", "Ошибки источников:"] + [f"- {e}" for e in errors]
     (HERE / 'headlines.md').write_text("\n".join(lines) + "\n", encoding='utf-8')

@@ -2,7 +2,7 @@
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect import score, parse_feed, MIN_SCORE
+from collect import score, parse_feed, translate_ru, MIN_SCORE
 
 # Сильный признак проходит один, два средних проходят вместе.
 assert score("ETF Sparplan für Anfänger") >= MIN_SCORE
@@ -32,4 +32,10 @@ assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia"},
 assert len(sources) >= 16
 assert len({s["url"] for s in sources}) == len(sources)
 assert all(s["url"].startswith("https://") for s in sources)
+# Словарный перевод на русский без ИИ: фразы, слова, незнакомое не трогаем.
+assert translate_ru("Passive income with an index fund") == "Пассивный доход с индексный фонд"
+assert translate_ru("ETF Sparplan für Anfänger") == "ETF план накоплений для начинающих"
+assert "инвесторы" in translate_ru("Investors turn selective").lower()
+assert "Meta" in translate_ru("Verbraucherzentrale mahnt Meta wegen KI-Agent Muse ab")
+assert items[0]["title_ru"] and "план накоплений" in items[0]["title_ru"]
 print("PASS income-collector")
