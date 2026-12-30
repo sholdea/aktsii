@@ -110,5 +110,40 @@ with _tf.TemporaryDirectory() as _td:
     _sp.run(["git", "-C", str(_repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "daily"], check=True)
     _porcelain = _sp.run(["git", "-C", str(_repo), "status", "--porcelain"], capture_output=True, text=True).stdout
     check("workflow git step clean after staging", _porcelain == "")
+# Jurnal TV: сохранённый ?token=... в плейлисте дал ERROR_SOURCE в плеере.
+# Токены и подписи не сохраняем: адрес проверяем без токена, мёртвый без
+# токена удаляем, канал честно уходит на официальный сайт.
+check("jurnal token stripped on extract", scan.extract_streams(
+    'src="https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=abc123"',
+    "https://www.jurnaltv.md/live", ["jurnaltv.md"]) == ["https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8"])
+check("signed e/s stripped, normal params kept",
+      scan.strip_token_params("https://www.m24.ru/trans/air/pl.m3u8?e=1798668000&s=abc") == "https://www.m24.ru/trans/air/pl.m3u8"
+      and scan.strip_token_params("https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4") == "https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4")
+check("token rotation same dedup key",
+      scan.normalize_stream("https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=aaa")
+      == scan.normalize_stream("https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=bbb"))
+check("token in path rejected", scan.extract_streams(
+    "https://live.cdn.jurnaltv.md/token/abc/JurnalTV_HD/index.m3u8",
+    "https://www.jurnaltv.md/live", ["jurnaltv.md"]) == [])
+_checked = []
+_jurnal = scan.scan_channel(
+    {"name": "Jurnal TV", "country": "Молдова", "category": "Развлекательные", "ads": "средне",
+     "site": "https://www.jurnaltv.md/", "watch": "https://www.jurnaltv.md/live", "domains": ["jurnaltv.md"]},
+    fetch_fn=lambda u: (200, 'src="https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=abc123"'),
+    check_fn=lambda u: _checked.append(u) or False)  # без токена не отвечает = мёртвый
+check("stream checked without token", _checked and all("token=" not in u for u in _checked))
+check("token-only stream removed as dead", _jurnal["streams"] == [] and _jurnal["status"] == "смотреть на официальном сайте")
+_pl_token, _ = scan.build_playlist(
+    [{"name": "Jurnal TV", "country": "Молдова", "category": "Развлекательные",
+      "streams": [{"url": "https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=abc123", "alive": True}]}], "2026-12-30")
+check("playlist never contains token", "token=" not in _pl_token and "abc123" not in _pl_token)
+check("dedup strips stored token", scan.dedup_global(
+    [{"name": "J", "status": "поток найден на официальном сайте",
+      "streams": [{"url": "https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=abc123", "alive": True}]}]
+    )[0]["streams"][0]["url"] == "https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8")
+check("page strips token in browser playlist", "cleanStreamUrl" in page and "токены" in page)
+for _f in ("data.json", "playlist.m3u", "playlist.m3u8"):
+    _txt = (Path(__file__).parent / _f).read_text(encoding="utf-8")
+    check(f"no token saved in {_f}", "token=" not in _txt)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

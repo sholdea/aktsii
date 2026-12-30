@@ -4,6 +4,10 @@
 страницы эфира, скрипты сайта, официальные iframe-плееры, относительные
 адреса и адреса на CDN, которые сам канал вставил в свой сайт.
 Пиратские пакеты и чужие сайты не сканируются. Дубликатов адресов нет.
+Временные токены и подписи в адресах потоков не сохраняются: адрес
+проверяется без токена, не отвечает без него — поток удаляется как
+мёртвый, канал смотреть на официальном сайте (случай Jurnal TV:
+сохранённый token в плейлисте дал ERROR_SOURCE в плеере).
 Работает на GitHub без Muse и без токенов."""
 import base64, json, os, re, subprocess, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -36,9 +40,32 @@ def host_ok(url, domains):
 def cdn_ok(url):
     return host_ok(url, CDN_SUFFIXES)
 
-def normalize_stream(url):
-    """Ключ для дедупликации: один адрес потока — один раз, без utm-мусора."""
+# Временные токены и подписи в адресе потока: такой адрес быстро протухает
+# или привязан к сессии/IP, в плеере потом ERROR_SOURCE (Jurnal TV).
+# Токены не сохраняем никогда: вырезаем до проверки и до записи в данные.
+TOKEN_PARAMS = {
+    "token", "access_token", "auth", "auth_token", "authorization",
+    "signature", "sig", "sign", "hash", "key", "secret", "session",
+    "sessionid", "sid", "expires", "expire", "exp", "expiry",
+    "hdnea", "hdntl", "wmsauthsign", "acl",
+    # подписанные адреса вида ?e=<срок>&s=<подпись> (Москва 24)
+    "e", "s",
+}
+def is_token_param(name):
+    n = (name or "").lower()
+    return n in TOKEN_PARAMS or "token" in n or "signature" in n or "secret" in n
+
+def strip_token_params(url):
+    """Адрес потока без токенов и подписей; обычные параметры сохраняются."""
     p = urlparse(url)
+    q = [(k, v) for k, v in parse_qsl(p.query) if not is_token_param(k)]
+    out = f"{p.scheme or 'https'}://{p.netloc}{p.path}"
+    return out + (("?" + urlencode(q)) if q else "")
+
+def normalize_stream(url):
+    """Ключ для дедупликации: один адрес потока — один раз, без utm-мусора
+    и без токенов (ротация токена не делает поток новым или вторым)."""
+    p = urlparse(strip_token_params(url))
     q = [(k, v) for k, v in parse_qsl(p.query) if not k.startswith("utm_")]
     return f"https://{(p.hostname or '').lower()}{p.path}" + (("?" + urlencode(sorted(q))) if q else "")
 
@@ -76,6 +103,9 @@ def extract_streams(html, base, domains):
                 u = urljoin(base, unquote(m_inner.group(1)))
         if ".html" in urlparse(u).path.lower():
             continue
+        if re.search(r"/(?:token|auth|signature)/", urlparse(u).path, re.I):
+            continue  # токен зашит в путь: без него адрес не сохранить, с ним нельзя
+        u = strip_token_params(u)  # токены не сохраняем: проверяем адрес без токена
         if any(v in u.lower() for v in VOD_MARKERS):  # видео по запросу, не прямой эфир
             continue
         if re.search(r"/b/c/\d+\.m3u8", u):  # клипы по запросу, не эфир
@@ -222,18 +252,22 @@ def scan_channel(ch, fetch_fn=fetch, check_fn=check_stream):
             return bool(check_fn(s, referer=ch.get("watch")))
         except TypeError:
             return bool(check_fn(s))
-    # мёртвые потоки сканер удаляет сам: остаются только ответившие
-    item["streams"] = [{"url": s, "alive": True} for s in streams[:3] if alive(s)]
+    # мёртвые потоки сканер удаляет сам: остаются только ответившие.
+    # Адреса уже без токенов, поэтому поток, живой только с временным
+    # токеном (Jurnal TV), сюда не попадёт и канал уйдёт на официальный сайт.
+    item["streams"] = [{"url": strip_token_params(s), "alive": True} for s in streams[:3] if alive(strip_token_params(s))]
     item["status"] = "поток найден на официальном сайте" if item["streams"] else "смотреть на официальном сайте"
     item["errors"] = errors
     return item
 
 def dedup_global(items):
-    """Один адрес потока во всём списке только один раз, без дубликатов."""
+    """Один адрес потока во всём списке только один раз, без дубликатов.
+    Заодно вырезает токены из адресов, чтобы в данные они не попали никак."""
     seen = set()
     for i in items:
         uniq = []
         for s in i["streams"]:
+            s = dict(s, url=strip_token_params(s["url"]))
             key = normalize_stream(s["url"])
             if key not in seen:
                 seen.add(key)
@@ -275,7 +309,7 @@ def build_playlist(items, updated=""):
             seen_url.add(normalize_stream(s["url"]))
             name = i["name"] if len(alive) == 1 else f'{i["name"]} (поток {k})'
             lines.append(f'#EXTINF:-1 group-title="{i["country"]} · {i["category"]}",{name}')
-            lines.append(s["url"])
+            lines.append(strip_token_params(s["url"]))  # в плейлист токены не попадают
             n += 1
     return "\n".join(lines) + "\n", n
 
@@ -310,7 +344,7 @@ def main():
     items.sort(key=lambda x: (COUNTRY_ORDER.get(x["country"], 9), ADS_ORDER.get(x["ads"], 9), CAT_ORDER.get(x["category"], 9), x["name"]))
     items = mark_new(dedup_global(items), previous_stream_keys())
     data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
+            "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
             "count": len(items),
             "with_stream": sum(1 for i in items if i["streams"]),
             "channels": items}

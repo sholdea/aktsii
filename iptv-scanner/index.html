@@ -27,13 +27,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <a href="playlist.m3u" download><button id="btnPlaylist" type="button">Скачать плейлист .m3u — только живые потоки</button></a>
 <button id="btnM3u8" type="button">Скачать плейлист .m3u8 — только живые потоки</button>
 <button id="btnAll" type="button">Скачать все каналы списком .txt</button>
-<p class="muted" id="playlistNote">В приложении все официальные каналы. В плейлист .m3u попадают только каналы с живым потоком для плеера: канал без потока в .m3u положить нельзя, плеер адрес сайта не проиграет. Все каналы с пометкой «нет потока» — в списке .txt, смотреть их на официальном сайте.</p>
+<p class="muted" id="playlistNote">В приложении все официальные каналы. В плейлист .m3u попадают только каналы с живым потоком для плеера: канал без потока в .m3u положить нельзя, плеер адрес сайта не проиграет. Все каналы с пометкой «нет потока» — в списке .txt, смотреть их на официальном сайте. Временные токены в адресах не сохраняем: такой адрес в плеере потом даёт ошибку, поэтому поток только с токеном в плейлист не кладём.</p>
 <p class="muted" id="meta">Загружаю список робота…</p></div>
 <div id="list"></div>
 <details><summary>▶ Описание: как устроен сканер и workflow</summary>
 <div class="card">
 <p>Робот <code>scan.py</code> обходит только официальные сайты каналов из белого списка <code>sources.json</code> и ищет адреса потоков в коде этих сайтов: страницы эфира и ссылки на них с главной, скрипты сайта и плеера, JSON-конфиги плеера, вложенные официальные iframe-плееры, закодированные адреса и CDN, которые сам канал вставил в свой сайт. Пиратские пакеты, чужие сайты и украденные адреса не собираются: в Германии это против закона. Дубликатов каналов и адресов потоков нет: один адрес — один раз.</p>
-<p>Честно: не каждый канал отдаёт поток наружу, часть закрыта по правам для Германии (геоблок). Тогда кнопка ведёт смотреть на официальный сайт канала — это законный путь. Плейлист .m3u содержит только потоки, найденные на официальных сайтах и ответившие роботу. Мёртвые потоки сканер удаляет сам при каждом скане, а новые помечает галочкой 🆕 new.</p>
+<p>Честно: не каждый канал отдаёт поток наружу, часть закрыта по правам для Германии (геоблок). Тогда кнопка ведёт смотреть на официальный сайт канала — это законный путь. Плейлист .m3u содержит только потоки, найденные на официальных сайтах и ответившие роботу. Мёртвые потоки сканер удаляет сам при каждом скане, а новые помечает галочкой 🆕 new. Временные токены и подписи в адресах потоков не сохраняются: адрес проверяется без токена, не отвечает без него — поток удаляется как мёртвый (так Jurnal TV ушёл из плейлиста на официальный сайт, сохранённый токен давал ERROR_SOURCE в плеере).</p>
 <p>Звёздочка ★ — избранное в твоём браузере, робот её не видит.</p>
 <p>Один твой шаг дома: создать workflow, чтобы робот запускался сам каждый день.</p>
 <p><a href="https://github.com/sholdea/aktsii/new/main/.github/workflows">Создать файл workflow</a>, имя файла: <code>iptv-scanner.yml</code></p>
@@ -67,13 +67,14 @@ let channels=[],favOnly=false;
 const favs=new Set(JSON.parse(localStorage.getItem("iptvFavs")||"[]"));
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function cleanStreamUrl(u){try{const url=new URL(u);[...url.searchParams.keys()].forEach(k=>{const n=k.toLowerCase();if(/token|signature|secret/.test(n)||["e","s","sig","sign","hash","key","auth","session","sid","exp","expires","expire","expiry","hdnea","hdntl"].includes(n))url.searchParams.delete(k)});return url.toString()}catch(e){return u}}
 function render(){
  const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,q=$("search").value.toLowerCase();
  const rows=channels.filter(x=>(!c||x.country===c)&&(!t||x.category===t)&&(!a||x.ads===a)&&(!q||x.name.toLowerCase().includes(q))&&(!favOnly||favs.has(x.name)));
  let lastCountry="";
  $("list").innerHTML=rows.length?rows.map(x=>{
   const head=x.country!==lastCountry?`<h2>${esc(x.country)}</h2>`:""; lastCountry=x.country;
-  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(s.url)}">${esc(s.url)}</a></div>`).join("");
+  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(cleanStreamUrl(s.url))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
   <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>
   <div class="muted">${esc(x.status)}</div>${st}
@@ -89,7 +90,7 @@ $("btnM3u8").onclick=()=>{
  let out=["#EXTM3U",`# Только живые потоки официальных каналов. Каналов всего: ${channels.length}, с потоком для плеера: ${withStream}.`,"# Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера."];
  channels.forEach(x=>{(x.streams||[]).forEach((st,k)=>{
   const name=x.streams.length===1?x.name:`${x.name} (поток ${k+1})`;
-  out.push(`#EXTINF:-1 group-title="${x.country} · ${x.category}",${name}`,st.url);
+  out.push(`#EXTINF:-1 group-title="${x.country} · ${x.category}",${name}`,cleanStreamUrl(st.url));
  })});
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([out.join("\n")+"\n"],{type:"audio/x-mpegurl;charset=utf-8"}));
@@ -100,7 +101,7 @@ $("btnAll").onclick=()=>{
  channels.forEach(x=>{
   if(x.country!==last){last=x.country;out.push("","== "+last+" ==")}
   out.push(x.name+" · "+x.category+" · "+x.ads);
-  if((x.streams||[]).length)x.streams.forEach(s=>out.push("  поток: "+s.url));
+  if((x.streams||[]).length)x.streams.forEach(s=>out.push("  поток: "+cleanStreamUrl(s.url)));
   else out.push("  нет потока для плеера, смотреть: "+x.watch);
  });
  const a=document.createElement("a");
