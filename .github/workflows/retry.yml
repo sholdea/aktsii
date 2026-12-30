@@ -1,0 +1,35 @@
+name: Retry failed robots
+on:
+  workflow_run:
+    workflows:
+      - Daily scan
+      - Calm Growth robot
+      - Catalyst Radar robot
+      - Demo journal robot
+      - Humour queue robot
+      - IdeaLab daily
+      - Income collector
+      - IPTV scanner daily
+      - IPTV deep scan weekly
+      - Job Radar robot
+    types: [completed]
+permissions:
+  actions: write
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          for n in 1 2; do
+            sleep 1800
+            gh run rerun "$RUN" --failed --repo "$REPO"
+            sleep 30
+            gh run watch "$RUN" --repo "$REPO" --exit-status && exit 0
+          done
+          exit 1
