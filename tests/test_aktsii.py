@@ -45,6 +45,12 @@ check('класс тикера-ссылки задан', '.tickerbtn' in s)
 check('тикер синий подчёркнутый', bool(re.search(r'\.tickerbtn\{[^}]*color:[^}]*text-decoration:underline',s)) or 'underline' in s[s.find('.tickerbtn'):s.find('.tickerbtn')+400])
 check('карточка тикера открывается', 'openTicker' in s)
 check('отрасль бизнеса в карточке', 'Чем зарабатывает' in s)
+# Ссылки SEC 10-K в карточке тикера читаются на тёмной и светлой теме, не браузерный тёмно-синий
+check('ссылки светло-синие подчёркнутые на тёмной теме', 'a{color:#60a5fa;text-decoration:underline' in s)
+check('посещённые ссылки светло-синие на тёмной теме', 'a:visited{color:#93c5fd}' in s)
+check('ссылки тёмно-синие на светлой теме', 'body.light a{color:#1d4ed8}' in s)
+check('посещённые ссылки читаются на светлой теме', 'body.light a:visited{color:#6d28d9}' in s)
+check('ссылки SEC 10-K в карточке есть', s.count('10-K в SEC')>=2 and 'Отчёты компании в SEC (10-K' in s)
 # Базовый ETF неизменен и сумма 100
 m=re.search(r'id:"base".*?positions:\[(.*?)\]\}',s,re.S)
 targets=[int(x) for x in re.findall(r'target:(\d+)',m.group(1))] if m else []
