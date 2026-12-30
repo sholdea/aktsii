@@ -1,8 +1,24 @@
 {
- "updated": "2026-12-30T13:26:14.154487+00:00",
- "items": [],
- "errors": [
-  "tagesschau Wirtschaft: <urlopen error Tunnel connection failed: 403 Forbidden>",
-  "heise: <urlopen error Tunnel connection failed: 403 Forbidden>"
- ]
+ "updated": "2026-12-30T14:46:59.936122+00:00",
+ "items": [
+  {
+   "title": "Ab 2027 fördert der Staat das Aktiensparen - so funktioniert es",
+   "link": "https://www.tagesschau.de/wirtschaft/verbraucher/altersvorsortedepot-rente-aktienmarkt-100.html",
+   "source": "tagesschau Wirtschaft",
+   "score": 1
+  },
+  {
+   "title": "Jetzt handeln! Angriffe auf Starface-Telefonanlagen",
+   "link": "https://www.heise.de/news/Jetzt-handeln-Angriffe-auf-Starface-Telefonanlagen-11570389.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "source": "heise",
+   "score": 1
+  },
+  {
+   "title": "Hell, günstig & mit Netflix: 36 Full-HD-Beamer im Test – das sind die 10 besten",
+   "link": "https://www.heise.de/bestenlisten/testsieger/hell-guenstig-und-mit-netflix-36-full-hd-beamer-im-test-das-sind-die-10-besten/qpx0dvs?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "source": "heise",
+   "score": 1
+  }
+ ],
+ "errors": []
 }
