@@ -137,7 +137,11 @@ try:
 except Exception as e:
     check('данные читаются', False, str(e))
 check('руководство по портфелю внизу вкладки Портфели', 'readyPortfoliosCard()+portfoliosCard()+' in s and s.find('portfoliosCard()+') < s.find('Руководство по портфелю: состав'))
-check('руководство по портфелю дизайн как Потенциал', "details class=\"card rowcompact\" ontoggle=\"document.getElementById('portfolioGuide')" in s)
+check('руководство по портфелю дизайн как Потенциал', '<details class="card rowcompact"><summary><b>📖 Руководство по портфелю: состав' in s)
+check('нет дубля заголовка руководства по портфелю', 'Руководство: как собрать портфель и следить за ним' not in s)
+check('нет дубля заголовка руководства по акциям', 'Руководство: как выбирать акцию по этой таблице' not in s)
+check('руководства одним блоком без ontoggle-хака', "ontoggle=\"document.getElementById('portfolioGuide')" not in s and "ontoggle=\"document.getElementById('potentialGuide')" not in s)
+check('содержимое руководства по портфелю внутри details', 'По экспертам и книгам: Грэм' in s and s.find('Руководство по портфелю: состав') < s.find('Главная мысль книг одной фразой') < s.find('Главная мысль книг одной фразой')+20000)
 check('синей кнопки руководства по портфелю нет', 'Скрыть руководство по портфелю' not in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
