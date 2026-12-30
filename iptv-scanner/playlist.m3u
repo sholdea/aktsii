@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 group-title="Россия · Кино и сериалы",Звезда
+https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Кино и сериалы",НТВ
+https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4
