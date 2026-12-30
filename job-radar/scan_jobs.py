@@ -78,5 +78,85 @@ def main():
     print("TOTAL", len(jobs), "errors", errors)
     print(json.dumps(per, ensure_ascii=False))
 
+
+# --- Employer-site scan (Andrey 30.12.2026): factories within 20 km of
+# Straubing and Regensburg, list in employers.json. The robot fetches each
+# career page politely, respects robots.txt, and records keyword hits plus
+# job-looking links. It never invents vacancies: no link found = no vacancy.
+import os, re, subprocess
+from urllib import robotparser
+EMP_KEYWORDS = ["produktionsmitarbeiter", "sps-programmierer", "sps programmierer",
+                "elektriker", "elektroniker", "mechatroniker", "industriemechaniker",
+                "maschinenbediener", "anlagenfahrer", "schweißer", "cnc"]
+
+def _fetch(url, timeout=10):
+    req = urllib.request.Request(url, headers={"User-Agent": "job-radar-robot/1.0 (+https://sholdea.github.io/aktsii/job-radar/)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read(600_000).decode("utf-8", "ignore")
+
+def _robots_ok(url):
+    try:
+        p = urllib.parse.urlparse(url)
+        rp = robotparser.RobotFileParser()
+        rp.set_url(f"{p.scheme}://{p.netloc}/robots.txt")
+        rp.read()
+        return rp.can_fetch("job-radar-robot", url)
+    except Exception:
+        return True  # no robots.txt reachable: page itself decides
+
+def scan_employers():
+    try:
+        catalog = json.loads((BASE / "employers.json").read_text(encoding="utf-8"))
+    except Exception as e:
+        print("EMPLOYERS catalog missing", e); return None
+    employers = [e for e in catalog.get("employers", []) if e.get("km", 99) <= 20]
+    results, ok, blocked, matched = [], 0, 0, 0
+    for e in employers:
+        url = e.get("karriere", "")
+        item = {"name": e["name"], "ort": e.get("ort"), "base_city": e.get("base_city"),
+                "km": e.get("km"), "url": url, "ok": False, "hits": [], "links": []}
+        try:
+            if not _robots_ok(url):
+                item["error"] = "robots.txt"; blocked += 1; results.append(item); continue
+            html = _fetch(url)
+            item["ok"] = True; ok += 1
+            low = html.lower()
+            item["hits"] = [k for k in EMP_KEYWORDS if k in low]
+            seen = set()
+            for href, text in re.findall(r'href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+                title = re.sub(r"<[^>]+>", " ", text); title = " ".join(title.split())
+                full = urllib.parse.urljoin(url, href)
+                if full in seen or len(title) < 8: continue
+                if re.search(r"(job|stelle|karriere|vacanc|bewerb)", full, re.I) and \
+                   any(k.split()[0] in title.lower() for k in EMP_KEYWORDS):
+                    seen.add(full); item["links"].append({"title": title[:140], "url": full})
+                if len(item["links"]) >= 10: break
+            if item["links"]: matched += len(item["links"])
+        except Exception as ex:
+            item["error"] = type(ex).__name__; blocked += 1
+        results.append(item)
+        time.sleep(0.3)
+    out = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+           "radius_km": 20, "cities": ["Straubing", "Regensburg"],
+           "checked": len(employers), "ok": ok, "blocked": blocked, "matched": matched,
+           "results": results}
+    (BASE / "employers_scan.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    print("EMPLOYERS checked", len(employers), "ok", ok, "blocked", blocked, "matched links", matched)
+    return out
+
+def stage_outputs():
+    # Workflow commits only jobs.json; stage our extra outputs ourselves
+    # (same fix as IPTV scanner), only on GitHub Actions.
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    try:
+        subprocess.run(["git", "add", "job-radar/jobs.json", "job-radar/employers_scan.json",
+                        "job-radar/employers.json"], check=False,
+                       cwd=str(BASE.parent))
+    except Exception as e:
+        print("stage_outputs failed", e)
+
 if __name__ == "__main__":
     main()
+    scan_employers()
+    stage_outputs()

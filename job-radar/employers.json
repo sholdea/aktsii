@@ -1,0 +1,410 @@
+{
+ "updated": "2026-12-30",
+ "radius_km": 20,
+ "cities": [
+  "Straubing",
+  "Regensburg"
+ ],
+ "employers": [
+  {
+   "field_de": "Automatisierung und Sondermaschinen, Siemens/Beckhoff",
+   "field_en": "Automation and special machines, Siemens/Beckhoff",
+   "field_ru": "Автоматизация и специальные машины, Siemens/Beckhoff",
+   "karriere": "http://www.tobiasguttenberger.de",
+   "km": 1,
+   "name": "Ingenieurbüro Guttenberger",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Ingenieurbüro, SPS Siemens TIA Portal",
+   "field_en": "Engineering office, PLC Siemens TIA Portal",
+   "field_ru": "Инженерное бюро, SPS Siemens TIA Portal",
+   "karriere": "https://www.grode-engineering.de",
+   "km": 8,
+   "name": "GRODE Engineering",
+   "ort": "Neutraubling",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Abfüll- und Verpackungsmaschinen, Linienautomatisierung",
+   "field_en": "Filling and packaging machines, line automation",
+   "field_ru": "Машины розлива и упаковки, автоматизация линий",
+   "karriere": "https://www.krones.com/de/karriere/ausgewaehlte-berufsfelder/kronesdigital/jobportal-deutschland/",
+   "km": 8,
+   "name": "KRONES AG",
+   "ort": "Neutraubling",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Hochautomatisierte Produktionslinien, SPS Siemens/Beckhoff",
+   "field_en": "Highly automated production lines, PLC Siemens/Beckhoff",
+   "field_ru": "Высокоавтоматизированные производственные линии, SPS Siemens/Beckhoff",
+   "karriere": "https://www.teslaautomation.de",
+   "km": 8,
+   "name": "Tesla Automation",
+   "ort": "Neutraubling",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Autonome mobile Roboter",
+   "field_en": "Autonomous mobile robots",
+   "field_ru": "Автономные мобильные роботы",
+   "karriere": "https://www.innok-robotics.de/karriere",
+   "km": 11,
+   "name": "Innok Robotics",
+   "ort": "Regenstauf",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Elektrotechnik, Produktionsautomatisierung",
+   "field_en": "Electrical engineering, production automation",
+   "field_ru": "Электротехника, автоматизация производства",
+   "karriere": "https://www.reinhausen.com/karriere",
+   "km": 3,
+   "name": "Maschinenfabrik Reinhausen",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Automobilwerk, Produktionsautomatisierung",
+   "field_en": "Car plant, production automation",
+   "field_ru": "Автомобильный завод, автоматизация производства",
+   "karriere": "https://www.bmwgroup.jobs/karriere",
+   "km": 5,
+   "name": "BMW Group Werk Regensburg",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Halbleiter, Automatisierung und Engineering",
+   "field_en": "Semiconductors, automation and engineering",
+   "field_ru": "Полупроводники, автоматизация и инженерия",
+   "karriere": "https://jobs.infineon.com/careers",
+   "km": 4,
+   "name": "Infineon Technologies",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Automotive-Elektronik, Produktion und Engineering",
+   "field_en": "Automotive electronics, production and engineering",
+   "field_ru": "Автомобильная электроника, производство и инженерия",
+   "karriere": "https://www.aumovio.com/en/career/job-openings.html",
+   "km": 4,
+   "name": "AUMOVIO",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Smart Infrastructure, Gebäudeautomation und Elektrotechnik",
+   "field_en": "Smart Infrastructure, building automation and electrical engineering",
+   "field_ru": "Smart Infrastructure, автоматизация зданий и электротехника",
+   "karriere": "https://www.siemens.de/karriere",
+   "km": 4,
+   "name": "Siemens AG Regensburg",
+   "ort": "Regensburg",
+   "base_city": "Regensburg"
+  },
+  {
+   "field_de": "Automatisierung und Maschinenbau",
+   "field_en": "Automation and mechanical engineering",
+   "field_ru": "Автоматизация и машиностроение",
+   "karriere": "https://www.krones.com/de/karriere",
+   "km": 45,
+   "name": "KRONES AG (Straubing area)",
+   "ort": "Straubing",
+   "base_city": "Straubing"
+  },
+  {
+   "field_de": "Automobil und Produktion",
+   "field_en": "Automotive and production",
+   "field_ru": "Автомобили и производство",
+   "karriere": "https://www.bmwgroup.jobs",
+   "km": 0,
+   "name": "BMW Group München",
+   "ort": "München",
+   "base_city": "other"
+  },
+  {
+   "field_de": "Elektronik und Engineering",
+   "field_en": "Electronics and engineering",
+   "field_ru": "Электроника и инженерия",
+   "karriere": "https://jobs.siemens.com",
+   "km": 0,
+   "name": "Siemens AG München",
+   "ort": "München",
+   "base_city": "other"
+  },
+  {
+   "field_de": "Automatisierung und Antriebstechnik",
+   "field_en": "Automation and drive technology",
+   "field_ru": "Автоматизация и приводная техника",
+   "karriere": "https://www.siemens.de/karriere",
+   "km": 0,
+   "name": "Siemens AG Nürnberg",
+   "ort": "Nürnberg",
+   "base_city": "other"
+  },
+  {
+   "field_de": "Maschinenbau und Automatisierung",
+   "field_en": "Mechanical engineering and automation",
+   "field_ru": "Машиностроение и автоматизация",
+   "karriere": "https://www.man.eu/karriere",
+   "km": 0,
+   "name": "MAN Truck & Bus Nürnberg",
+   "ort": "Nürnberg",
+   "base_city": "other"
+  },
+  {
+   "name": "SENNEBOGEN Maschinenfabrik",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 3,
+   "karriere": "https://www.sennebogen.com/karriere",
+   "field_ru": "Строительные машины, краны, производство",
+   "field_en": "Construction machines, cranes, production",
+   "field_de": "Baumaschinen, Krane, Produktion"
+  },
+  {
+   "name": "Strama-MPS",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.strama-mps.de/karriere",
+   "field_ru": "Специальные машины, автоматизация, SPS",
+   "field_en": "Special machines, automation, PLC",
+   "field_de": "Sondermaschinen, Automatisierung, SPS"
+  },
+  {
+   "name": "Sonplas",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.sonplas.de/karriere",
+   "field_ru": "Специальные машины, монтажные и испытательные установки",
+   "field_en": "Special machines, assembly and test systems",
+   "field_de": "Sondermaschinen, Montage- und Prüfanlagen"
+  },
+  {
+   "name": "Loibl Förderanlagen",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.loibl-group.com/karriere",
+   "field_ru": "Транспортные системы для сыпучих грузов",
+   "field_en": "Conveying systems for bulk materials",
+   "field_de": "Förderanlagen für Schüttgüter"
+  },
+  {
+   "name": "ADM Oilseeds Werk Straubing",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 3,
+   "karriere": "https://www.adm.com/karriere",
+   "field_ru": "Маслозавод, производство, операторы установок",
+   "field_en": "Oil mill, production, plant operators",
+   "field_de": "Ölmühle, Produktion, Anlagenfahrer"
+  },
+  {
+   "name": "Wienerberger Werk Straubing",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 3,
+   "karriere": "https://www.wienerberger.de/karriere",
+   "field_ru": "Кирпичный завод, производство",
+   "field_en": "Brick plant, production",
+   "field_de": "Ziegelwerk, Produktion"
+  },
+  {
+   "name": "Antolin Straubing",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.antolin.com/en/careers",
+   "field_ru": "Автомобильные компоненты, производство",
+   "field_en": "Automotive components, production",
+   "field_de": "Automobilkomponenten, Produktion"
+  },
+  {
+   "name": "Auria Solutions Straubing",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.auria-solutions.com/careers",
+   "field_ru": "Автомобильные компоненты, производство",
+   "field_en": "Automotive components, production",
+   "field_de": "Automobilkomponenten, Produktion"
+  },
+  {
+   "name": "Völkl / Marker Dalbello",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.voelkl.com/karriere",
+   "field_ru": "Производство лыж и спортивного инвентаря",
+   "field_en": "Ski and sports equipment production",
+   "field_de": "Ski- und Sportartikelproduktion"
+  },
+  {
+   "name": "Dynacord / Electro-Voice",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 2,
+   "karriere": "https://www.dynacord.com/karriere",
+   "field_ru": "Производство акустики и электроники",
+   "field_en": "Loudspeaker and electronics production",
+   "field_de": "Lautsprecher- und Elektronikproduktion"
+  },
+  {
+   "name": "Ingram Micro Logistikzentrum Straubing",
+   "ort": "Straubing",
+   "base_city": "Straubing",
+   "km": 4,
+   "karriere": "https://careers.ingrammicro.com/de/standorte/emea/germany/logistics/",
+   "field_ru": "Логистика, склад, ремонт электроники",
+   "field_en": "Logistics, warehouse, electronics repair",
+   "field_de": "Logistik, Lager, Elektronikreparatur"
+  },
+  {
+   "name": "Donautal Geflügelspezialitäten",
+   "ort": "Bogen",
+   "base_city": "Straubing",
+   "km": 8,
+   "karriere": "https://www.phw-gruppe.de/karriere",
+   "field_ru": "Пищевое производство, около 1200 сотрудников",
+   "field_en": "Food production, about 1200 employees",
+   "field_de": "Lebensmittelproduktion, ca. 1200 Mitarbeiter"
+  },
+  {
+   "name": "Kermi",
+   "ort": "Plattling",
+   "base_city": "Straubing",
+   "km": 17,
+   "karriere": "https://www.kermi.de/karriere",
+   "field_ru": "Отопительная техника, производство, крупнейший работодатель Plattling",
+   "field_en": "Heating technology, production",
+   "field_de": "Heiztechnik, Produktion"
+  },
+  {
+   "name": "Südzucker Werk Plattling",
+   "ort": "Plattling",
+   "base_city": "Straubing",
+   "km": 17,
+   "karriere": "https://www.suedzuckergroup.com/de/karriere",
+   "field_ru": "Сахарный завод, производство",
+   "field_en": "Sugar factory, production",
+   "field_de": "Zuckerfabrik, Produktion"
+  },
+  {
+   "name": "UPM Plattling Papier",
+   "ort": "Plattling",
+   "base_city": "Straubing",
+   "km": 17,
+   "karriere": "https://www.upm.com/careers",
+   "field_ru": "Бумажная фабрика, производство",
+   "field_en": "Paper mill, production",
+   "field_de": "Papierfabrik, Produktion"
+  },
+  {
+   "name": "Interpane Glas Plattling",
+   "ort": "Plattling",
+   "base_city": "Straubing",
+   "km": 17,
+   "karriere": "https://www.interpane.com/karriere",
+   "field_ru": "Обработка плоского стекла, производство",
+   "field_en": "Flat glass processing, production",
+   "field_de": "Flachglasveredelung, Produktion"
+  },
+  {
+   "name": "ams OSRAM",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 4,
+   "karriere": "https://ams-osram.com/careers",
+   "field_ru": "Оптические полупроводники, производство",
+   "field_en": "Optical semiconductors, production",
+   "field_de": "Optische Halbleiter, Produktion"
+  },
+  {
+   "name": "BSH Hausgeräte Regensburg",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 5,
+   "karriere": "https://www.bsh-group.com/karriere",
+   "field_ru": "Бытовая техника, производство",
+   "field_en": "Home appliances, production",
+   "field_de": "Hausgeräte, Produktion"
+  },
+  {
+   "name": "ANDRITZ Fiedler",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 4,
+   "karriere": "https://www.andritz.com/careers",
+   "field_ru": "Машиностроение, сита и роторы",
+   "field_en": "Mechanical engineering, screens and rotors",
+   "field_de": "Maschinenbau, Siebkörbe und Rotoren"
+  },
+  {
+   "name": "Walhalla Kalk",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 5,
+   "karriere": "https://www.walhalla-kalk.de/karriere",
+   "field_ru": "Известковый завод, производство",
+   "field_en": "Lime plant, production",
+   "field_de": "Kalkwerk, Produktion"
+  },
+  {
+   "name": "Dallmeier electronic",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 4,
+   "karriere": "https://www.dallmeier.com/karriere",
+   "field_ru": "Видеотехника, электроника, производство",
+   "field_en": "Video technology, electronics, production",
+   "field_de": "Videotechnik, Elektronik, Produktion"
+  },
+  {
+   "name": "bohrer maschinenbau",
+   "ort": "Regenstauf",
+   "base_city": "Regensburg",
+   "km": 11,
+   "karriere": "https://www.bohrer-maschinenbau.de/karriere",
+   "field_ru": "Машиностроение, CNC, моечные установки",
+   "field_en": "Mechanical engineering, CNC, washing systems",
+   "field_de": "Maschinenbau, CNC, Waschanlagen"
+  },
+  {
+   "name": "UFSK-International OSYS",
+   "ort": "Regensburg",
+   "base_city": "Regensburg",
+   "km": 5,
+   "karriere": "https://www.ufsk-osys.com/karriere",
+   "field_ru": "Медицинская техника, монтаж",
+   "field_en": "Medical technology, assembly",
+   "field_de": "Medizintechnik, Montage"
+  },
+  {
+   "name": "knur fertigungstechnik",
+   "ort": "Neutraubling",
+   "base_city": "Regensburg",
+   "km": 8,
+   "karriere": "https://www.knur-fertigungstechnik.de/karriere",
+   "field_ru": "CNC-производство, детали и малые серии",
+   "field_en": "CNC production, parts and small series",
+   "field_de": "CNC-Fertigung, Einzelteile und Kleinserien"
+  },
+  {
+   "name": "Heidelberg Materials Burglengenfeld",
+   "ort": "Burglengenfeld",
+   "base_city": "Regensburg",
+   "km": 18,
+   "karriere": "https://www.heidelbergmaterials.de/karriere",
+   "field_ru": "Цементный завод, производство",
+   "field_en": "Cement plant, production",
+   "field_de": "Zementwerk, Produktion"
+  }
+ ]
+}
