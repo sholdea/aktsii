@@ -7,6 +7,7 @@ const apps=[
  {name:"Акции",url:"../",data:"../data/data.json",field:"scanDate",sched:"будни утром",green:4,yellow:7},
  {name:"Спокойный рост",url:"../calm-growth/",data:"../calm-growth/live.json",field:"updated",sched:"вт–сб утром",green:4,yellow:7},
  {name:"Catalyst Radar №2",url:"../catalyst-radar/",data:"../catalyst-radar/radar.json",field:"updated",sched:"будни поздно вечером",green:4,yellow:7},
+ {name:"Проверка №3 с заменами",url:"../check3/",data:"../data/data.json",field:"check3.updated",sched:"будни утром, замены раз в месяц",green:4,yellow:7},
  {name:"Журнал демо и Моментум-корзина",url:"../demo-journal/",data:"../demo-journal/data.json",field:"updated",sched:"ежедневно днём",green:2,yellow:4},
  {name:"Радар вакансий",url:"../job-radar/",data:"../job-radar/jobs.json",field:"updated",sched:"ежедневно утром",green:2,yellow:4},
  {name:"Немецкий с юмором",url:"../humour-deutsch/",data:"../humour-deutsch/scenes.json",count:true,sched:"ежедневно, очередь сцен",green:0,yellow:0},
@@ -31,7 +32,7 @@ async function load(){
    const r=await fetch(a.data+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok)throw 0;
    const d=await r.json();
    if(a.count){meta+="Сейчас сцен: "+(Array.isArray(d)?d.length:"?")+". Дата последнего обновления в данных не записана, поэтому цвет не ставлю."}
-   else{const v=d[a.field];const age=ageDays(v);meta+="Последнее обновление робота: <b>"+fmt(v)+"</b>"+(age===null?"":age===0?" (сегодня)":" ("+age+" дн. назад)")+".";
+   else{const v=a.field.split(".").reduce((o,k)=>o&&o[k],d);const age=ageDays(v);meta+=v?"Последнее обновление робота: <b>"+fmt(v)+"</b>":"Первый состав ещё не создан, робот создаст на ближайшем скане"+(age===null?"":age===0?" (сегодня)":" ("+age+" дн. назад)")+".";
     cls=age===null?"grey":age<=a.green?"g":age<=a.yellow?"y":"r";
     if(cls==="r")meta+=" Робот давно не обновлял, проверь GitHub Actions.";
     if(cls==="y")meta+=" Задержка возможна из-за выходных или GitHub.";}
