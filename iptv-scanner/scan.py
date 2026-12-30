@@ -36,6 +36,46 @@ UA = {"User-Agent": BROWSER_UA,
 # HLS .m3u8 и DASH .mpd — VLC играет оба формата
 STREAM_RE = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.(?:m3u8|mpd)(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.(?:m3u8|mpd)(?:\?[^\s"'<>\\]*)?|(?<=["'])[\w.-]+(?:/[\w.-]+)+\.(?:m3u8|mpd)(?:\?[^\s"'<>\\]*)?""", re.I)
 M3U8 = STREAM_RE
+
+# ЗАПРЕТ ЕС (санкции, Annex XV Regulation (EU) 833/2014): вещание и
+# распространение этих каналов в ЕС приостановлено по всем каналам —
+# кабель, спутник, IPTV, сайты и приложения. Андрей живёт в Германии.
+# Эти каналы НЕ добавляются никогда: ни в sources, ни в data, ни в
+# плейлисты, даже если официальный сайт отдаёт живой поток.
+# Список: НТВ/НТВ Мир, Россия 1, Россия 24, Россия РТР/РТР Планета,
+# Первый канал (и его версии, включая «Евразию»), РЕН ТВ, Звезда,
+# Спас, ТВ Центр, RT/Russia Today, Sputnik, Царьград.
+EU_BANNED_NAMES = {
+    "нтв", "нтв мир", "ntv", "ntv mir",
+    "россия 1", "rossiya 1", "россия 24", "rossiya 24", "russia 24",
+    "россия ртр", "ртр планета", "rossiya rtr", "rtr planeta",
+    "первый канал", "pervyi kanal", "pervy kanal", "первый канал евразия",
+    "рен тв", "ren tv",
+    "звезда", "красная звезда", "zvezda", "krasnaya zvezda", "tvzvezda",
+    "спас", "spas", "spas tv",
+    "тв центр", "tv centre international", "tv center international",
+    "russia today", "rt", "sputnik", "спутник",
+    "царьград", "tsargrad",
+}
+EU_BANNED_DOMAINS = (
+    "ntv.ru", "1tv.ru", "1tv.kz", "russia.tv", "vesti.ru", "ren.tv",
+    "tvzvezda.ru", "spastv.ru", "tvc.ru", "rt.com", "tsargrad.tv",
+)
+
+def is_eu_banned(ch):
+    """True, если канал в санкционном списке ЕС: по названию или домену сайта."""
+    if not isinstance(ch, dict):
+        return False
+    name = re.sub(r"\s+", " ", (ch.get("name") or "").strip().lower())
+    if name in EU_BANNED_NAMES:
+        return True
+    for field in ("site", "watch"):
+        host = urlparse(ch.get(field) or "").hostname or ""
+        host = host.lower()
+        if any(host == d or host.endswith("." + d) for d in EU_BANNED_DOMAINS):
+            return True
+    return False
+
 ADS_ORDER = {"мало рекламы": 0, "средне": 1, "много рекламы": 2}
 CAT_ORDER = {"Культура": 0, "Познавательные": 1, "Кино и сериалы": 2, "Развлекательные": 3}
 # CDN и плееры, которые официальные каналы сами вставляют в свой сайт.
@@ -615,6 +655,8 @@ def build_playlist(items, updated="", variant="vlc"):
                  f"# Обновлено роботом: {updated}"]
     seen_url, n = set(), 0
     for i in items:
+        if is_eu_banned(i):
+            continue  # запрет ЕС: в плейлист не попадает даже из старых данных
         alive = [s for s in i["streams"] if s.get("alive") and normalize_stream(s["url"]) not in seen_url]
         if variant == "tv":
             alive = [s for s in alive if _stream_format(s) == "hls"
@@ -663,6 +705,8 @@ def main():
     # каналы без дубликатов: страна + название один раз
     channels, seen_ch = [], set()
     for ch in src["channels"]:
+        if is_eu_banned(ch):
+            continue  # запрет ЕС: канал не сканируется и никуда не попадает
         key = (ch["country"], ch["name"].strip().lower())
         if key not in seen_ch:
             seen_ch.add(key)
@@ -678,7 +722,7 @@ def main():
                               ADS_ORDER.get(x["ads"], 9), CAT_ORDER.get(x["category"], 9), x["name"]))
     items = mark_new(dedup_global(items), previous_stream_keys())
     data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
+            "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
             "count": len(items),
             "with_stream": sum(1 for i in items if i["streams"]),
             "channels": items}

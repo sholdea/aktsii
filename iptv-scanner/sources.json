@@ -261,54 +261,6 @@
    "lang": "русский"
   },
   {
-   "ads": "средне",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "domains": [
-    "tvc.ru"
-   ],
-   "name": "ТВ Центр",
-   "site": "https://www.tvc.ru/",
-   "watch": "https://www.tvc.ru/live",
-   "lang": "русский"
-  },
-  {
-   "ads": "средне",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "domains": [
-    "tvzvezda.ru"
-   ],
-   "name": "Звезда",
-   "site": "https://tvzvezda.ru/",
-   "watch": "https://tvzvezda.ru/schedule/",
-   "lang": "русский"
-  },
-  {
-   "ads": "много рекламы",
-   "category": "Развлекательные",
-   "country": "Россия",
-   "domains": [
-    "1tv.ru"
-   ],
-   "name": "Первый канал",
-   "site": "https://www.1tv.ru/",
-   "watch": "https://www.1tv.ru/live",
-   "lang": "русский"
-  },
-  {
-   "ads": "много рекламы",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "domains": [
-    "ntv.ru"
-   ],
-   "name": "НТВ",
-   "site": "https://www.ntv.ru/",
-   "watch": "https://www.ntv.ru/air/",
-   "lang": "русский"
-  },
-  {
    "name": "GRT (TV Gagauzia)",
    "country": "Молдова",
    "category": "Культура",
@@ -611,18 +563,6 @@
    "lang": "русский"
   },
   {
-   "name": "Спас",
-   "country": "Россия",
-   "category": "Культура",
-   "ads": "мало рекламы",
-   "site": "https://spastv.ru/",
-   "watch": "https://spastv.ru/",
-   "domains": [
-    "spastv.ru"
-   ],
-   "lang": "русский"
-  },
-  {
    "name": "ТНВ",
    "country": "Россия",
    "category": "Культура",
@@ -667,19 +607,6 @@
    "watch": "https://otvonline.ru/",
    "domains": [
     "otvonline.ru"
-   ],
-   "lang": "русский"
-  },
-  {
-   "name": "Россия 24",
-   "country": "Россия",
-   "category": "Познавательные",
-   "ads": "мало рекламы",
-   "site": "https://www.vesti.ru/",
-   "watch": "https://smotrim.ru/live",
-   "domains": [
-    "vesti.ru",
-    "smotrim.ru"
    ],
    "lang": "русский"
   },
@@ -744,18 +671,6 @@
    "lang": "русский"
   },
   {
-   "name": "РЕН ТВ",
-   "country": "Россия",
-   "category": "Кино и сериалы",
-   "ads": "много рекламы",
-   "site": "https://ren.tv/",
-   "watch": "https://ren.tv/live",
-   "domains": [
-    "ren.tv"
-   ],
-   "lang": "русский"
-  },
-  {
    "name": "СТС",
    "country": "Россия",
    "category": "Кино и сериалы",
@@ -776,19 +691,6 @@
    "watch": "https://domashniy.ru/",
    "domains": [
     "domashniy.ru"
-   ],
-   "lang": "русский"
-  },
-  {
-   "name": "Россия 1",
-   "country": "Россия",
-   "category": "Развлекательные",
-   "ads": "мало рекламы",
-   "site": "https://russia.tv/",
-   "watch": "https://smotrim.ru/live",
-   "domains": [
-    "russia.tv",
-    "smotrim.ru"
    ],
    "lang": "русский"
   },
@@ -1044,18 +946,6 @@
    "watch": "https://ktk.kz/",
    "domains": [
     "ktk.kz"
-   ],
-   "lang": "русский"
-  },
-  {
-   "name": "Первый канал Евразия",
-   "country": "Казахстан",
-   "category": "Развлекательные",
-   "ads": "много рекламы",
-   "site": "https://1tv.kz/",
-   "watch": "https://1tv.kz/",
-   "domains": [
-    "1tv.kz"
    ],
    "lang": "русский"
   },

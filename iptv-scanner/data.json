@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-30 19:20 UTC",
- "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
- "count": 127,
- "with_stream": 22,
+ "note": "Каналы из санкционного списка ЕС запрещены и удалены. Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
+ "count": 118,
+ "with_stream": 19,
  "channels": [
   {
    "name": "GRT (TV Gagauzia)",
@@ -1119,24 +1119,6 @@
    "errors": []
   },
   {
-   "name": "Спас",
-   "country": "Россия",
-   "category": "Культура",
-   "ads": "мало рекламы",
-   "site": "https://spastv.ru/",
-   "watch": "https://spastv.ru/",
-   "lang": "русский",
-   "streams": [
-    {
-     "url": "https://tvspas.mediacdn.ru/cdn/spas/playlist.m3u8",
-     "alive": true,
-     "new": false
-    }
-   ],
-   "status": "поток найден на официальном сайте",
-   "errors": []
-  },
-  {
    "name": "ТНВ",
    "country": "Россия",
    "category": "Культура",
@@ -1160,18 +1142,6 @@
    "errors": []
   },
   {
-   "name": "Россия 24",
-   "country": "Россия",
-   "category": "Познавательные",
-   "ads": "мало рекламы",
-   "site": "https://www.vesti.ru/",
-   "watch": "https://smotrim.ru/live",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
-  },
-  {
    "name": "Карусель",
    "country": "Россия",
    "category": "Развлекательные",
@@ -1182,20 +1152,6 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": []
-  },
-  {
-   "name": "Россия 1",
-   "country": "Россия",
-   "category": "Развлекательные",
-   "ads": "мало рекламы",
-   "site": "https://russia.tv/",
-   "watch": "https://smotrim.ru/live",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://russia.tv/: URLError"
-   ]
   },
   {
    "name": "360",
@@ -1293,39 +1249,6 @@
    ]
   },
   {
-   "ads": "средне",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "name": "Звезда",
-   "site": "https://tvzvezda.ru/",
-   "watch": "https://tvzvezda.ru/schedule/",
-   "lang": "русский",
-   "streams": [
-    {
-     "url": "https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8",
-     "alive": true,
-     "new": false
-    }
-   ],
-   "status": "поток найден на официальном сайте",
-   "errors": []
-  },
-  {
-   "ads": "средне",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "name": "ТВ Центр",
-   "site": "https://www.tvc.ru/",
-   "watch": "https://www.tvc.ru/live",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.tvc.ru/live: TimeoutError",
-    "https://www.tvc.ru/: URLError"
-   ]
-  },
-  {
    "name": "2x2",
    "country": "Россия",
    "category": "Развлекательные",
@@ -1381,39 +1304,6 @@
    ]
   },
   {
-   "ads": "много рекламы",
-   "category": "Кино и сериалы",
-   "country": "Россия",
-   "name": "НТВ",
-   "site": "https://www.ntv.ru/",
-   "watch": "https://www.ntv.ru/air/",
-   "lang": "русский",
-   "streams": [
-    {
-     "url": "https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4",
-     "alive": true,
-     "new": false
-    }
-   ],
-   "status": "поток найден на официальном сайте",
-   "errors": []
-  },
-  {
-   "name": "РЕН ТВ",
-   "country": "Россия",
-   "category": "Кино и сериалы",
-   "ads": "много рекламы",
-   "site": "https://ren.tv/",
-   "watch": "https://ren.tv/live",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://ren.tv/live: HTTPError",
-    "https://ren.tv/: HTTPError"
-   ]
-  },
-  {
    "name": "СТС",
    "country": "Россия",
    "category": "Кино и сериалы",
@@ -1449,18 +1339,6 @@
    "ads": "много рекламы",
    "site": "https://muz-tv.ru/",
    "watch": "https://muz-tv.ru/",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
-  },
-  {
-   "ads": "много рекламы",
-   "category": "Развлекательные",
-   "country": "Россия",
-   "name": "Первый канал",
-   "site": "https://www.1tv.ru/",
-   "watch": "https://www.1tv.ru/live",
    "lang": "русский",
    "streams": [],
    "status": "смотреть на официальном сайте",
@@ -1593,18 +1471,6 @@
    "errors": [
     "https://ktk.kz/: URLError"
    ]
-  },
-  {
-   "name": "Первый канал Евразия",
-   "country": "Казахстан",
-   "category": "Развлекательные",
-   "ads": "много рекламы",
-   "site": "https://1tv.kz/",
-   "watch": "https://1tv.kz/",
-   "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
   },
   {
    "name": "ЭлТР",
@@ -1815,7 +1681,7 @@
    "errors": []
   }
  ],
- "playlist_vlc": 25,
- "playlist_tv": 20,
- "playlist_universal": 20
+ "playlist_vlc": 22,
+ "playlist_tv": 17,
+ "playlist_universal": 17
 }

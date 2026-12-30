@@ -48,7 +48,7 @@ check("vod mp4 excluded", scan.extract_streams("https://cdn.tvzvezda.ru/v.mp4/in
 check("script urls official only", scan.script_urls('<script src="/app.js"></script><script src="https://evil.example/x.js"></script>', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/app.js"])
 check("grouped by country", "lastCountry" in page and "<h2>" in page)
 check("filters", all(x in page for x in ["countrySel", "langSel", "catSel", "adsSel", "search"]))
-check("channels>=120 expanded", len(src["channels"]) >= 120)
+check("channels>=110 expanded (118 after EU ban removed 9)", len(src["channels"]) >= 110)
 keys = [(c["country"], c["name"].strip().lower()) for c in src["channels"]]
 check("no duplicate channels", len(keys) == len(set(keys)))
 check("relative stream", scan.extract_streams('src="/live/index.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live/index.m3u8"])
@@ -315,5 +315,19 @@ _shared = [
 ]
 _ded = scan.dedup_global(_shared)
 check("shared stream goes to matching channel", _ded[0]["streams"] == [] and len(_ded[1]["streams"]) == 1)
+
+# Запрет ЕС: санкционные каналы не добавляются никогда
+_banned = ["НТВ", "Россия 1", "Россия 24", "Первый канал", "Первый канал Евразия",
+           "РЕН ТВ", "Звезда", "Спас", "ТВ Центр"]
+check("eu banned names absent in sources",
+      not ({c["name"] for c in src["channels"]} & set(_banned)))
+check("is_eu_banned by name", all(scan.is_eu_banned({"name": n}) for n in _banned))
+check("is_eu_banned by domain", scan.is_eu_banned({"name": "X", "site": "https://www.ntv.ru/"}))
+check("not banned: Россия К, МИР, ОТР",
+      not any(scan.is_eu_banned({"name": n}) for n in ["Россия К (Культура)", "МИР", "ОТР"]))
+_fake = [{"name": "НТВ", "country": "Россия", "category": "Кино и сериалы",
+          "streams": [{"url": "https://example.com/ntv.m3u8", "alive": True}]}]
+check("banned excluded from playlist", scan.build_playlist(_fake, variant="tv")[1] == 0
+      and scan.build_playlist(_fake, variant="vlc")[1] == 0)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

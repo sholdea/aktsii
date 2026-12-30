@@ -94,6 +94,46 @@ def stream_format(url):
     return "dash" if urlparse(url).path.lower().endswith(".mpd") else "hls"
 
 
+# ЗАПРЕТ ЕС (санкции, Annex XV Regulation (EU) 833/2014): вещание и
+# распространение этих каналов в ЕС приостановлено по всем каналам —
+# кабель, спутник, IPTV, сайты и приложения. Андрей живёт в Германии.
+# Эти каналы НЕ добавляются никогда: ни в sources, ни в data, ни в
+# плейлисты, даже если официальный сайт отдаёт живой поток.
+# Список: НТВ/НТВ Мир, Россия 1, Россия 24, Россия РТР/РТР Планета,
+# Первый канал (и его версии, включая «Евразию»), РЕН ТВ, Звезда,
+# Спас, ТВ Центр, RT/Russia Today, Sputnik, Царьград.
+EU_BANNED_NAMES = {
+    "нтв", "нтв мир", "ntv", "ntv mir",
+    "россия 1", "rossiya 1", "россия 24", "rossiya 24", "russia 24",
+    "россия ртр", "ртр планета", "rossiya rtr", "rtr planeta",
+    "первый канал", "pervyi kanal", "pervy kanal", "первый канал евразия",
+    "рен тв", "ren tv",
+    "звезда", "красная звезда", "zvezda", "krasnaya zvezda", "tvzvezda",
+    "спас", "spas", "spas tv",
+    "тв центр", "tv centre international", "tv center international",
+    "russia today", "rt", "sputnik", "спутник",
+    "царьград", "tsargrad",
+}
+EU_BANNED_DOMAINS = (
+    "ntv.ru", "1tv.ru", "1tv.kz", "russia.tv", "vesti.ru", "ren.tv",
+    "tvzvezda.ru", "spastv.ru", "tvc.ru", "rt.com", "tsargrad.tv",
+)
+
+def is_eu_banned(ch):
+    """True, если канал в санкционном списке ЕС: по названию или домену сайта."""
+    if not isinstance(ch, dict):
+        return False
+    name = re.sub(r"\s+", " ", (ch.get("name") or "").strip().lower())
+    if name in EU_BANNED_NAMES:
+        return True
+    for field in ("site", "watch"):
+        host = urlparse(ch.get(field) or "").hostname or ""
+        host = host.lower()
+        if any(host == d or host.endswith("." + d) for d in EU_BANNED_DOMAINS):
+            return True
+    return False
+
+
 def channel_key(country, name):
     return f"{(country or '').strip()}|{(name or '').strip().lower()}"
 
@@ -304,6 +344,8 @@ def select_channels(sources, data, deep=None):
     deep_keys = set((deep or {}).get("channels", {}).keys())
     out = []
     for ch in (sources or {}).get("channels", []):
+        if is_eu_banned(ch):
+            continue  # запрет ЕС
         key = channel_key(ch.get("country"), ch.get("name"))
         if key not in with_stream or key in deep_keys:
             out.append(ch)
@@ -388,9 +430,15 @@ def merge_deep_into_data(data, deep, sources=None, checker=None, now_iso=None):
     data = json.loads(json.dumps(data or {"channels": []}))
     deep = json.loads(json.dumps(deep or {"channels": {}}))
     items = data.setdefault("channels", [])
+    items[:] = [i for i in items if not is_eu_banned(i)]  # запрет ЕС
+    if isinstance(deep.get("channels"), dict):
+        deep["channels"] = {k: v for k, v in deep["channels"].items()
+                            if not is_eu_banned(v)}
     by_key = {channel_key(i.get("country"), i.get("name")): i for i in items}
     if sources:
         for ch in sources.get("channels", []):
+            if is_eu_banned(ch):
+                continue  # запрет ЕС
             key = channel_key(ch.get("country"), ch.get("name"))
             if key not in by_key:
                 item = {k: ch.get(k) for k in

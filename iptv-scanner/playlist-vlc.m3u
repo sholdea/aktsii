@@ -1,5 +1,5 @@
 #EXTM3U
-# Только живые потоки официальных каналов. Каналов всего: 127, с потоком для плеера: 22.
+# Только живые потоки официальных каналов. Каналов всего: 118, с потоком для плеера: 19.
 # Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.
 # Обновлено роботом: 2026-12-30 19:20 UTC
 #EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" group-title="Молдова · Культура",TVR Moldova
@@ -40,16 +40,10 @@ https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn
 https://bl.webcaster.pro/media/playlist/free_ada82ef24ff0e05a23e244fad61289a2/5_1585122629/240p/4f5b4f1d237b3b667f0cb1447ab4d0ea/1798710650.m3u8?sr=65&seek=1798663800&uid=3JPUO4GT-WZS1-C021-QSK1-E35O41ZXHO27&ref=https%3A%2F%2Fotr-online.ru%2F
 #EXTINF:-1 tvg-id="rossiya-rossiya-k-kultura" tvg-name="Россия К (Культура)" group-title="Россия · Культура",Россия К (Культура)
 https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
-#EXTINF:-1 tvg-id="rossiya-spas" tvg-name="Спас" group-title="Россия · Культура",Спас
-https://tvspas.mediacdn.ru/cdn/spas/playlist.m3u8
 #EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" group-title="Россия · Культура",ТНВ (поток 1)
 https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
 #EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" group-title="Россия · Культура",ТНВ (поток 2)
 https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="rossiya-zvezda" tvg-name="Звезда" group-title="Россия · Кино и сериалы",Звезда
-https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
-#EXTINF:-1 tvg-id="rossiya-ntv" tvg-name="НТВ" group-title="Россия · Кино и сериалы",НТВ
-https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4
 #EXTINF:-1 tvg-id="tadzhikistan-tv-safina" tvg-name="ТВ Сафина" group-title="Таджикистан · Культура",ТВ Сафина
 https://c42.radioboss.fm/hls/200/stream.m3u8
 #EXTINF:-1 tvg-id="estoniya-etv" tvg-name="ETV+" group-title="Эстония · Культура",ETV+
