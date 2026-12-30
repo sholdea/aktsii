@@ -10,21 +10,24 @@ main{max-width:900px;margin:0 auto;padding:16px}h1{font-size:clamp(20px,5vw,30px
 button,a.btn{display:inline-block;background:#24304d;color:#fff;border:1px solid #3a4a73;border-radius:10px;padding:10px 14px;margin:4px 4px 4px 0;text-decoration:none;cursor:pointer;font-size:15px}
 li{margin:10px 0;line-height:1.45}a{color:#7db4ff}.muted{color:#9aa7c2}.err{color:#ffb3b3}
 .badge{display:inline-block;border:1px solid #3a4a73;border-radius:999px;padding:1px 8px;font-size:12px;margin-right:6px}
+details summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}details[open] summary{margin-bottom:8px}
 button.interest{width:auto;padding:6px 10px;font-size:14px;margin-top:6px}button.interest.on{background:#5a4a12;border-color:#a98a1f}
 @media(max-width:520px){main{padding:10px}button,a.btn{width:100%;text-align:center}}
 </style></head><body><main>
 <h1>Сборщик заголовков о заработке</h1>
-<div class="card"><p>GitHub-робот сам собирает публичные RSS Европы, США, Азии и Австралии по понедельникам и фильтрует мусор по словам, без Muse и без карточек одобрения. Здесь только короткий список после фильтра, максимум 30 заголовков, чтобы не тратить токены и не засорять чат.</p>
-<p>Заголовки переводит робот бесплатным машинным переводчиком, без токенов и без ключа. Честно: это машинный перевод, не человек — смысл понятен, но имена и термины могут ошибаться. Если сервис упадёт, робот подставит словарный перевод. Оригинал показан мелким под переводом.</p>
-<p>Фильтр строгий: сильный признак (ETF, Sparplan, passive income, Altersvorsorgedepot) проходит один, слабые слова только по два вместе, одно слабое слово не проходит. Минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär, casino, lotto. Чужие льготы и пенсионные программы (Saver's Match, 401(k), Roth IRA, superannuation) отсекаются целиком: из Германии они недоступны. ✅ — применимо из Германии, такие заголовки робот ставит первыми. 💡 — чужая новость или идея, применимость надо проверить. Заголовок — не доказательство и не обещание дохода. Цели Андрея: Германия и развитые страны, малый вклад до 10 000 €, его участие 1%, законно, бесплатно.</p>
-<p>Кнопка «⭐ Мне интересно» у заголовка сохраняет выбор в этом браузере. Потом нажми «Скопировать интересные» и пришли список Tinka — она проанализирует только выбранное и не потратит токены на остальное.</p>
-<button onclick="load()">Обновить список</button>
+<div class="card"><button onclick="load()">Обновить список</button>
 <button onclick="toggleOnly()" id="onlyBtn">Показать только интересные</button>
 <button onclick="copyInteresting()">Скопировать интересные</button>
 <a class="btn" href="headlines.md">Список текстом</a>
 <a class="btn" href="README.md">Как устроено и workflow</a>
 <a class="btn" href="../status/">Состояние приложений</a></div>
 <div class="card"><div id="meta" class="muted">Загружаю…</div><ol id="list"></ol><div id="errors" class="err"></div></div>
+<details class="card"><summary>▶ Описание: как устроен сборщик</summary>
+<p>GitHub-робот сам собирает публичные RSS Европы, США, Азии и Австралии по понедельникам и фильтрует мусор по словам, без Muse и без карточек одобрения. Здесь только короткий список после фильтра, максимум 30 заголовков, чтобы не тратить токены и не засорять чат.</p>
+<p>Заголовки переводит робот бесплатным машинным переводчиком, без токенов и без ключа. Честно: это машинный перевод, не человек — смысл понятен, но имена и термины могут ошибаться. Если сервис упадёт, робот подставит словарный перевод. Оригинал показан мелким под переводом.</p>
+<p>Фильтр строгий: сильный признак (ETF, Sparplan, passive income, Altersvorsorgedepot) проходит один, слабые слова только по два вместе, одно слабое слово не проходит. Минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär, casino, lotto. Чужие льготы и пенсионные программы (Saver's Match, 401(k), Roth IRA, superannuation) отсекаются целиком: из Германии они недоступны. ✅ — применимо из Германии, такие заголовки робот ставит первыми. 💡 — чужая новость или идея, применимость надо проверить. Заголовок — не доказательство и не обещание дохода. Цели Андрея: Германия и развитые страны, малый вклад до 10 000 €, его участие 1%, законно, бесплатно.</p>
+<p>Кнопка «⭐ Мне интересно» у заголовка сохраняет выбор в этом браузере. Потом нажми «Скопировать интересные» и пришли список Tinka — она проанализирует только выбранное и не потратит токены на остальное.</p>
+</details>
 <footer class="muted">Скрыто от поиска (noindex), но это не пароль: любой со ссылкой откроет. Обновление роботом по понедельникам после создания workflow Андреем.</footer>
 </main><script>
 
