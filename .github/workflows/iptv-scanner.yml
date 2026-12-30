@@ -1,0 +1,23 @@
+name: IPTV scanner daily
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  iptv-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python iptv-scanner/scan.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add iptv-scanner/data.json iptv-scanner/playlist.m3u
+          git diff --cached --quiet || git commit -m "IPTV scanner daily update"
+          git pull --rebase
+          git push
