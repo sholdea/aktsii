@@ -25,10 +25,12 @@ footer{color:var(--muted);font-size:.9rem;margin-top:24px}table{width:100%;borde
 <p class="sub">Считает размер лота так, чтобы при срабатывании стопа потерять не больше выбранного процента капитала. Это инструмент риска, а не стратегия и не обещание дохода.</p>
 
 <div class="card"><div class="grid">
-<div><label>Капитал, € <span class="hint">деньги на счёте</span></label><input id="capital" type="number" inputmode="decimal" value="1000" min="0" step="any"></div>
+<div><label for="cur">Валюта счёта <span class="hint">суммы ниже вводи в ней же, пересчёта по курсу нет</span></label><select id="cur" style="width:100%;padding:12px;border-radius:10px;font-size:1.05rem"><option value="€">€ Евро</option><option value="$">$ Доллар</option></select></div>
+<div><label for="unit">Стоп измерен в <span class="hint">10 пунктов = 1 пипс у 5-значных котировок</span></label><select id="unit" style="width:100%;padding:12px;border-radius:10px;font-size:1.05rem"><option value="1">пипсах</option><option value="10">пунктах MT4</option></select></div>
+<div><label>Капитал <span class="hint">деньги на счёте</span></label><input id="capital" type="number" inputmode="decimal" value="1000" min="0" step="any"></div>
 <div><label>Риск на сделку, % <span class="hint">твоё правило: 0,5%</span></label><input id="risk" type="number" inputmode="decimal" value="0.5" min="0" step="any"></div>
-<div><label>Стоп, пипсов <span class="hint">расстояние от входа до стоп-лосса</span></label><input id="stop" type="number" inputmode="decimal" value="50" min="0" step="any"></div>
-<div><label>Цена 1 пипса за лот 1.00, € <span class="hint">для EUR/USD часто около 9–10 €, смотри в MT4</span></label><input id="pip" type="number" inputmode="decimal" value="9.2" min="0" step="any"></div>
+<div><label>Стоп <span class="hint">расстояние от входа до стоп-лосса</span></label><input id="stop" type="number" inputmode="decimal" value="50" min="0" step="any"></div>
+<div><label>Цена 1 пипса (не пункта) за лот 1.00 <span class="hint">у каждого инструмента своя: смотри в MT4</span></label><input id="pip" type="number" inputmode="decimal" value="" placeholder="например 9,2 для EUR/USD" min="0" step="any"></div>
 <div><label>Уже открытый риск, % <span class="hint">сумма рисков открытых сделок</span></label><input id="openrisk" type="number" inputmode="decimal" value="0" min="0" step="any"></div>
 <div><label>Текущая просадка счёта, % <span class="hint">насколько капитал ниже максимума</span></label><input id="dd" type="number" inputmode="decimal" value="0" min="0" step="any"></div>
 </div></div>
@@ -53,24 +55,23 @@ const $=id=>document.getElementById(id);
 const fmt=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 function calc(){
  const cap=parseFloat($('capital').value)||0, risk=parseFloat($('risk').value)||0,
- stop=parseFloat($('stop').value)||0, pip=parseFloat($('pip').value)||0,
- open=parseFloat($('openrisk').value)||0, dd=parseFloat($('dd').value)||0;
+ stop=(parseFloat($('stop').value)||0)/Number($('unit').value), pip=parseFloat($('pip').value)||0,
+ open=parseFloat($('openrisk').value)||0, dd=parseFloat($('dd').value)||0, c=$('cur').value;
  const out=$('out');
  if(cap<=0||risk<=0||stop<=0||pip<=0){out.innerHTML='<p>Заполни капитал, риск, стоп и цену пипса числами больше нуля.</p>';return;}
- const riskEur=cap*risk/100;
- const lotRaw=riskEur/(stop*pip);
- const lot=Math.floor(lotRaw*100)/100;
- const realLoss=lot*stop*pip;
- const total=open+risk;
- let h='<p>Максимальный убыток по плану: <b>'+fmt(riskEur)+' €</b> ('+fmt(risk)+'% от '+fmt(cap,0)+' €)</p>';
- if(lot>=0.01){h+='<p>Размер лота: <span class="big">'+fmt(lot)+'</span></p><p>При этом лоте убыток на стопе около <b>'+fmt(realLoss)+' €</b>. Лот округлён вниз, чтобы не превысить риск.</p>';}
- else{h+='<div class="bad"><b>Лот меньше минимального 0.01.</b> Даже лот 0.01 потеряет около '+fmt(0.01*stop*pip)+' €, это больше твоего риска '+fmt(riskEur)+' €. Сделку пропускай или ищи вход с меньшим стопом, риск не увеличивай.</div>';}
- if(total>2)h+='<div class="bad"><b>Стоп:</b> суммарный открытый риск '+fmt(total)+'% больше твоего предела 2%. Новую сделку не открывай, пока старые не закроются.</div>';
- else h+='<div class="okbox">Суммарный открытый риск после сделки: '+fmt(total)+'% из предела 2%.</div>';
- if(risk>0.5)h+='<div class="warn">Риск '+fmt(risk)+'% выше твоего правила 0,5% на сделку. Подумай дважды.</div>';
- if(dd>10)h+='<div class="bad"><b>Просадка '+fmt(dd)+'% глубже 10%:</b> по твоему правилу только наблюдение и демо.</div>';
- else if(dd>5)h+='<div class="warn"><b>Просадка '+fmt(dd)+'% глубже 5%:</b> риск уполовинить, то есть считать лот от '+fmt(risk/2)+'%.</div>';
+ if(dd>10){out.innerHTML='<div class="bad"><b>Сделку не открывать.</b> Просадка '+fmt(dd)+'% глубже 10%: по твоему правилу только наблюдение и демо.</div>';return;}
+ const used=dd>5?risk/2:risk, total=open+used;
+ if(total>2+1e-9){out.innerHTML='<div class="bad"><b>Сделку не открывать.</b> Открытый риск вместе с этой сделкой '+fmt(total)+'%, это больше предела 2%.</div>';return;}
+ const riskMoney=cap*used/100, lot=Math.floor(riskMoney/(stop*pip)*100+1e-7)/100;
+ let h='';
+ if(dd>5)h+='<div class="warn">Просадка '+fmt(dd)+'%: риск уже уменьшен вдвое, до '+fmt(used)+'%.</div>';
+ h+='<p>Максимальный убыток по плану: <b>'+fmt(riskMoney)+' '+c+'</b> ('+fmt(used)+'% от '+fmt(cap,0)+' '+c+')</p>';
+ if(lot>=0.01)h+='<p>Размер лота: <span class="big">'+fmt(lot)+'</span></p><p>Убыток на стопе около <b>'+fmt(lot*stop*pip)+' '+c+'</b>. Сравни с суммой, которую показывает MT4.</p>';
+ else h+='<div class="bad"><b>Сделку пропустить:</b> даже лот 0,01 потеряет около '+fmt(0.01*stop*pip)+' '+c+', это больше риска '+fmt(riskMoney)+' '+c+'.</div>';
+ h+='<div class="okbox">Открытый риск после сделки: '+fmt(total)+'% из предела 2%.</div>';
+ if(used>0.5)h+='<div class="warn">Риск '+fmt(used)+'% выше твоего правила 0,5% на сделку.</div>';
  out.innerHTML=h;
 }
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+try{$('cur').value=localStorage.getItem('risk_cur')==='$'?'$':'€'}catch(e){}
+document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{try{localStorage.setItem('risk_cur',$('cur').value)}catch(e){}calc()}));calc();
 </script></body></html>
