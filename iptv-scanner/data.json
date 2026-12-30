@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 18:00 UTC",
+ "updated": "2026-12-30 18:13 UTC",
  "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 72,
  "with_stream": 5,
@@ -69,8 +69,8 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://www.publika.md/live: RemoteDisconnected",
-    "https://www.publika.md/: RemoteDisconnected"
+    "https://www.publika.md/live: URLError",
+    "https://www.publika.md/: URLError"
    ]
   },
   {
@@ -83,8 +83,8 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://realitateatv.md/live: RemoteDisconnected",
-    "https://realitateatv.md/: RemoteDisconnected"
+    "https://realitateatv.md/live: URLError",
+    "https://realitateatv.md/: URLError"
    ]
   },
   {
@@ -118,7 +118,9 @@
    "watch": "https://canal3.md/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://canal3.md/: URLError"
+   ]
   },
   {
    "ads": "средне",
@@ -143,7 +145,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://canal2.md/: RemoteDisconnected"
+    "https://canal2.md/: URLError"
    ]
   },
   {
@@ -180,7 +182,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://prime.md/: RemoteDisconnected"
+    "https://prime.md/: URLError"
    ]
   },
   {
@@ -252,7 +254,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://www.tvrinfo.ro/: URLError"
+    "https://www.tvrinfo.ro/: HTTPError"
    ]
   },
   {
@@ -302,7 +304,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://favorittv.ro/: RemoteDisconnected"
+    "https://favorittv.ro/: URLError"
    ]
   },
   {
@@ -315,7 +317,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://www.b1tv.ro/: URLError"
+    "https://www.b1tv.ro/: HTTPError"
    ]
   },
   {
@@ -327,10 +329,7 @@
    "watch": "https://www.digi24.ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.digi24.ro/live: URLError",
-    "https://www.digi24.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -341,10 +340,7 @@
    "watch": "https://euronews.ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://euronews.ro/live: URLError",
-    "https://euronews.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Realitatea Plus",
@@ -355,9 +351,7 @@
    "watch": "https://www.realitatea.net/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.realitatea.net/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "România TV",
@@ -368,9 +362,7 @@
    "watch": "https://www.romaniatv.net/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.romaniatv.net/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Magic TV",
@@ -392,9 +384,7 @@
    "watch": "https://www.nationaltv.ro/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.nationaltv.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Rock TV",
@@ -414,11 +404,15 @@
    "ads": "много рекламы",
    "site": "https://www.kanald.ro/",
    "watch": "https://www.kanald.ro/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.kanald.ro/: URLError"
-   ]
+   "streams": [
+    {
+     "url": "https://stream2.kanald.ro/kanald/master.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "errors": []
   },
   {
    "ads": "много рекламы",
@@ -430,8 +424,8 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://www.protv.ro/live: URLError",
-    "https://www.protv.ro/: URLError"
+    "https://www.protv.ro/live: HTTPError",
+    "https://www.protv.ro/: HTTPError"
    ]
   },
   {
@@ -443,9 +437,7 @@
    "watch": "https://antenaplay.ro/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://a1.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Antena Stars",
@@ -456,9 +448,7 @@
    "watch": "https://antenastars.ro/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://antenastars.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Happy Channel",
@@ -470,7 +460,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://happychannel.ro/: RemoteDisconnected"
+    "https://happychannel.ro/: URLError"
    ]
   },
   {
@@ -482,9 +472,7 @@
    "watch": "https://primatv.ro/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://primatv.ro/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "БСТ",
@@ -493,20 +481,11 @@
    "ads": "мало рекламы",
    "site": "https://bash.news/",
    "watch": "https://bash.news/",
-   "streams": [
-    {
-     "url": "https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8",
-     "alive": true,
-     "new": true
-    },
-    {
-     "url": "https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8",
-     "alive": true,
-     "new": true
-    }
-   ],
-   "status": "поток найден на официальном сайте",
-   "errors": []
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://bash.news/: URLError"
+   ]
   },
   {
    "name": "ЛенТВ24",
@@ -529,7 +508,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://otvonline.ru/: RemoteDisconnected"
+    "https://otvonline.ru/: URLError"
    ]
   },
   {
@@ -587,12 +566,12 @@
     {
      "url": "https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8",
      "alive": true,
-     "new": true
+     "new": false
     },
     {
      "url": "https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8",
      "alive": true,
-     "new": true
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -618,9 +597,7 @@
    "watch": "https://www.karusel-tv.ru/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.karusel-tv.ru/live: HTTPError"
-   ]
+   "errors": []
   },
   {
    "name": "Россия 1",
@@ -632,7 +609,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://russia.tv/: RemoteDisconnected"
+    "https://russia.tv/: URLError"
    ]
   },
   {
@@ -645,7 +622,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://tv360.ru/: RemoteDisconnected"
+    "https://tv360.ru/: URLError"
    ]
   },
   {
@@ -658,7 +635,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://doctortv.ru/: TimeoutError"
+    "https://doctortv.ru/: URLError"
    ]
   },
   {
@@ -671,8 +648,8 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://liveplanet.ru/tv: RemoteDisconnected",
-    "https://liveplanet.ru/: RemoteDisconnected"
+    "https://liveplanet.ru/tv: URLError",
+    "https://liveplanet.ru/: URLError"
    ]
   },
   {
@@ -685,7 +662,7 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://historytv.ru/: TimeoutError"
+    "https://historytv.ru/: URLError"
    ]
   },
   {
@@ -697,7 +674,7 @@
    "watch": "https://www.m24.ru/live",
    "streams": [
     {
-     "url": "https://www.m24.ru/trans/air/pl.m3u8?e=1798660800&s=B8Bw8vj6OFItLQZTULuMAg",
+     "url": "https://www.m24.ru/trans/air/pl.m3u8?e=1798668000&s=wNz0f1nH9VnHNRb1mnlxhA",
      "alive": true,
      "new": true
     }
@@ -755,7 +732,9 @@
    "watch": "https://www.tvc.ru/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://www.tvc.ru/: URLError"
+   ]
   },
   {
    "name": "2x2",
@@ -835,7 +814,8 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": [
-    "https://ren.tv/live: HTTPError"
+    "https://ren.tv/live: HTTPError",
+    "https://ren.tv/: HTTPError"
    ]
   },
   {
@@ -860,7 +840,9 @@
    "watch": "https://tv3.ru/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://tv3.ru/live: URLError"
+   ]
   },
   {
    "name": "Муз-ТВ",
