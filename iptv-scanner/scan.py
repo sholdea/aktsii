@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""IPTV-сканер официальных бесплатных каналов MD/RO/RU.
+"""IPTV-сканер официальных бесплатных каналов: Молдова, Румыния,
+Беларусь, Россия и другие страны, вещающие на русском и румынском.
+Сортировка по странам.
 Ищет .m3u8 только в коде официальных сайтов каналов из sources.json:
 страницы эфира, скрипты сайта, официальные iframe-плееры, относительные
 адреса и адреса на CDN, которые сам канал вставил в свой сайт.
@@ -37,7 +39,7 @@ CDN_SUFFIXES = (
     "brightcove.net", "kaltura.com", "akamaihd.net", "edgekey.net",
     "edgesuite.net", "llnwd.net", "streamlock.net", "wowza.com",
     "cloudflarestream.com", "videodelivery.net", "dmcdn.net",
-    "vimeocdn.com", "ttvnw.net",
+    "vimeocdn.com", "ttvnw.net", "mncdn.com",
 )
 PLAYER_SUFFIXES = CDN_SUFFIXES + ("youtube.com", "youtube-nocookie.com", "dailymotion.com", "vimeo.com", "twitch.tv")
 # чужие вставки, которые плеером эфира не являются
@@ -362,8 +364,13 @@ def main():
             channels.append(ch)
     with ThreadPoolExecutor(max_workers=8) as ex:
         items = list(ex.map(scan_channel, channels))
-    COUNTRY_ORDER = {"Молдова": 0, "Румыния": 1, "Россия": 2}
-    items.sort(key=lambda x: (COUNTRY_ORDER.get(x["country"], 9), ADS_ORDER.get(x["ads"], 9), CAT_ORDER.get(x["category"], 9), x["name"]))
+    COUNTRY_ORDER = {"Молдова": 0, "Румыния": 1, "Беларусь": 2, "Россия": 3,
+                     "Украина": 4, "Казахстан": 5, "Кыргызстан": 6, "Узбекистан": 7,
+                     "Таджикистан": 8, "Армения": 9, "Азербайджан": 10,
+                     "Эстония": 11, "Латвия": 12, "Литва": 13, "Израиль": 14,
+                     "Германия": 15, "США": 16}
+    items.sort(key=lambda x: (COUNTRY_ORDER.get(x["country"], 99), x["country"],
+                              ADS_ORDER.get(x["ads"], 9), CAT_ORDER.get(x["category"], 9), x["name"]))
     items = mark_new(dedup_global(items), previous_stream_keys())
     data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",

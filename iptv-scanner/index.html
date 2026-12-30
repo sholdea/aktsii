@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>IPTV официальных каналов — Молдова, Румыния, Россия</title>
+<title>IPTV официальных каналов — Молдова, Румыния, Беларусь, Россия и русскоязычные</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#e8edf2;line-height:1.5}
@@ -17,9 +17,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 @media(max-width:600px){button,select,input{width:100%}h1{font-size:1.2rem}}
 </style></head><body><main>
 <h1>📺 IPTV официальных каналов</h1>
-<p>Молдова, Румыния и Россия. Только официальные бесплатные каналы, в приоритете меньше рекламы: культура, познавательные типа Discovery, кино, развлекательные. Робот на GitHub сам проверяет официальные сайты каналов, без Muse и без токенов.</p>
+<p>Молдова, Румыния, Беларусь, Россия и другие страны, вещающие на русском и румынском, сортировка по странам. Только официальные бесплатные каналы, в приоритете меньше рекламы: культура, познавательные типа Discovery, кино, развлекательные. Робот на GitHub сам проверяет официальные сайты каналов, без Muse и без токенов.</p>
 <div class="card">
-<label>Страна <select id="countrySel"><option value="">Все страны</option><option>Молдова</option><option>Румыния</option><option>Россия</option></select></label>
+<label>Страна <select id="countrySel"><option value="">Все страны</option></select></label>
+<label>Язык <select id="langSel"><option value="">Все языки</option><option>русский</option><option>румынский</option></select></label>
 <label>Тема <select id="catSel"><option value="">Все темы</option><option>Культура</option><option>Познавательные</option><option>Кино и сериалы</option><option>Развлекательные</option></select></label>
 <label>Реклама <select id="adsSel"><option value="">Любая</option><option>мало рекламы</option><option>средне</option><option>много рекламы</option></select></label>
 <input id="search" type="search" placeholder="Поиск канала">
@@ -69,20 +70,20 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function cleanStreamUrl(u){try{const url=new URL(u);[...url.searchParams.keys()].forEach(k=>{const n=k.toLowerCase();if(/token|signature|secret/.test(n)||["e","s","sig","sign","hash","key","auth","session","sid","exp","expires","expire","expiry","hdnea","hdntl"].includes(n))url.searchParams.delete(k)});return url.toString()}catch(e){return u}}
 function render(){
- const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,q=$("search").value.toLowerCase();
- const rows=channels.filter(x=>(!c||x.country===c)&&(!t||x.category===t)&&(!a||x.ads===a)&&(!q||x.name.toLowerCase().includes(q))&&(!favOnly||favs.has(x.name)));
+ const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,l=$("langSel").value,q=$("search").value.toLowerCase();
+ const rows=channels.filter(x=>(!c||x.country===c)&&(!l||x.lang===l)&&(!t||x.category===t)&&(!a||x.ads===a)&&(!q||x.name.toLowerCase().includes(q))&&(!favOnly||favs.has(x.name)));
  let lastCountry="";
  $("list").innerHTML=rows.length?rows.map(x=>{
   const head=x.country!==lastCountry?`<h2>${esc(x.country)}</h2>`:""; lastCountry=x.country;
   const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(cleanStreamUrl(s.url))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
-  <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>
+  <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>${x.lang?`<span class="tag">${esc(x.lang)}</span>`:""}
   <div class="muted">${esc(x.status)}</div>${st}
   <div><a href="${esc(x.watch)}" target="_blank" rel="noopener">Смотреть на официальном сайте</a> · <a href="${esc(x.site)}" target="_blank" rel="noopener">Сайт канала</a></div></div>`}).join("")
   :'<div class="card">По этим фильтрам каналов нет. Сбрось фильтр или поиск.</div>';
  document.querySelectorAll(".star").forEach(b=>b.onclick=()=>{const n=b.dataset.name;favs.has(n)?favs.delete(n):favs.add(n);localStorage.setItem("iptvFavs",JSON.stringify([...favs]));render()});
 }
-["countrySel","catSel","adsSel"].forEach(id=>$(id).onchange=render);
+["countrySel","langSel","catSel","adsSel"].forEach(id=>$(id).onchange=render);
 $("search").oninput=render;
 $("btnFav").onclick=()=>{favOnly=!favOnly;$("btnFav").textContent=favOnly?"Показать все каналы":"Только избранные ★";render()};
 $("btnM3u8").onclick=()=>{
@@ -110,6 +111,7 @@ $("btnAll").onclick=()=>{
 };
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{
  channels=d.channels||[];
+ [...new Set(channels.map(x=>x.country))].forEach(cn=>{const o=document.createElement("option");o.textContent=cn;$("countrySel").appendChild(o)});
  const nStreams=channels.reduce((n,x)=>n+(x.streams||[]).length,0);
  $("btnPlaylist").textContent=`Скачать плейлист .m3u — только живые потоки (${nStreams})`;
  $("btnM3u8").textContent=`Скачать плейлист .m3u8 — только живые потоки (${nStreams})`;

@@ -10,7 +10,8 @@
    ],
    "name": "TVR Cultural",
    "site": "https://www.tvr.ro/",
-   "watch": "https://www.tvrplus.ro/"
+   "watch": "https://www.tvrplus.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -22,7 +23,8 @@
    ],
    "name": "TVR Folclor",
    "site": "https://www.tvr.ro/",
-   "watch": "https://www.tvrplus.ro/"
+   "watch": "https://www.tvrplus.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -34,7 +36,8 @@
    ],
    "name": "TVR 1",
    "site": "https://www.tvr.ro/",
-   "watch": "https://www.tvrplus.ro/"
+   "watch": "https://www.tvrplus.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -46,7 +49,8 @@
    ],
    "name": "TVR 2",
    "site": "https://www.tvr.ro/",
-   "watch": "https://www.tvrplus.ro/"
+   "watch": "https://www.tvrplus.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -59,7 +63,8 @@
    ],
    "name": "TVR Info",
    "site": "https://www.tvrinfo.ro/",
-   "watch": "https://www.tvrplus.ro/"
+   "watch": "https://www.tvrplus.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -70,7 +75,8 @@
    ],
    "name": "Digi 24",
    "site": "https://www.digi24.ro/",
-   "watch": "https://www.digi24.ro/live"
+   "watch": "https://www.digi24.ro/live",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -81,7 +87,8 @@
    ],
    "name": "Euronews România",
    "site": "https://euronews.ro/",
-   "watch": "https://euronews.ro/live"
+   "watch": "https://euronews.ro/live",
+   "lang": "румынский"
   },
   {
    "ads": "много рекламы",
@@ -92,7 +99,8 @@
    ],
    "name": "Pro TV",
    "site": "https://www.protv.ro/",
-   "watch": "https://www.protv.ro/live"
+   "watch": "https://www.protv.ro/live",
+   "lang": "румынский"
   },
   {
    "ads": "много рекламы",
@@ -104,7 +112,8 @@
    ],
    "name": "Antena 1",
    "site": "https://a1.ro/",
-   "watch": "https://antenaplay.ro/"
+   "watch": "https://antenaplay.ro/",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -115,7 +124,8 @@
    ],
    "name": "Moldova 1",
    "site": "https://trm.md/",
-   "watch": "https://trm.md/ro/live"
+   "watch": "https://trm.md/ro/live",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -126,7 +136,8 @@
    ],
    "name": "Moldova 2",
    "site": "https://trm.md/",
-   "watch": "https://trm.md/ro/live"
+   "watch": "https://trm.md/ro/live",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -137,7 +148,8 @@
    ],
    "name": "TV8",
    "site": "https://tv8.md/",
-   "watch": "https://tv8.md/live"
+   "watch": "https://tv8.md/live",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -148,7 +160,8 @@
    ],
    "name": "Jurnal TV",
    "site": "https://www.jurnaltv.md/",
-   "watch": "https://www.jurnaltv.md/live"
+   "watch": "https://www.jurnaltv.md/live",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -159,7 +172,8 @@
    ],
    "name": "Publika TV",
    "site": "https://www.publika.md/",
-   "watch": "https://www.publika.md/live"
+   "watch": "https://www.publika.md/live",
+   "lang": "румынский"
   },
   {
    "ads": "средне",
@@ -170,7 +184,8 @@
    ],
    "name": "Cinema 1",
    "site": "https://cinema1.md/",
-   "watch": "https://cinema1.md/live"
+   "watch": "https://cinema1.md/live",
+   "lang": "румынский"
   },
   {
    "ads": "мало рекламы",
@@ -182,7 +197,8 @@
    ],
    "name": "Россия К (Культура)",
    "site": "https://tvkultura.ru/",
-   "watch": "https://tvkultura.ru/brand/show/brand_id/20898/"
+   "watch": "https://tvkultura.ru/brand/show/brand_id/20898/",
+   "lang": "русский"
   },
   {
    "ads": "мало рекламы",
@@ -193,7 +209,8 @@
    ],
    "name": "ОТР",
    "site": "https://otr-online.ru/",
-   "watch": "https://otr-online.ru/online/"
+   "watch": "https://otr-online.ru/online/",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -204,7 +221,8 @@
    ],
    "name": "Моя Планета",
    "site": "https://moya-planeta.ru/",
-   "watch": "https://moya-planeta.ru/tv"
+   "watch": "https://moya-planeta.ru/tv",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -215,7 +233,8 @@
    ],
    "name": "Наука",
    "site": "https://naukatv.ru/",
-   "watch": "https://naukatv.ru/tv"
+   "watch": "https://naukatv.ru/tv",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -226,7 +245,8 @@
    ],
    "name": "Живая Планета",
    "site": "https://liveplanet.ru/",
-   "watch": "https://liveplanet.ru/tv"
+   "watch": "https://liveplanet.ru/tv",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -237,7 +257,8 @@
    ],
    "name": "МИР",
    "site": "https://mir24.tv/",
-   "watch": "https://mir24.tv/broadcast"
+   "watch": "https://mir24.tv/broadcast",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -248,7 +269,8 @@
    ],
    "name": "ТВ Центр",
    "site": "https://www.tvc.ru/",
-   "watch": "https://www.tvc.ru/live"
+   "watch": "https://www.tvc.ru/live",
+   "lang": "русский"
   },
   {
    "ads": "средне",
@@ -259,7 +281,8 @@
    ],
    "name": "Звезда",
    "site": "https://tvzvezda.ru/",
-   "watch": "https://tvzvezda.ru/schedule/"
+   "watch": "https://tvzvezda.ru/schedule/",
+   "lang": "русский"
   },
   {
    "ads": "много рекламы",
@@ -270,7 +293,8 @@
    ],
    "name": "Первый канал",
    "site": "https://www.1tv.ru/",
-   "watch": "https://www.1tv.ru/live"
+   "watch": "https://www.1tv.ru/live",
+   "lang": "русский"
   },
   {
    "ads": "много рекламы",
@@ -281,7 +305,8 @@
    ],
    "name": "НТВ",
    "site": "https://www.ntv.ru/",
-   "watch": "https://www.ntv.ru/air/"
+   "watch": "https://www.ntv.ru/air/",
+   "lang": "русский"
   },
   {
    "name": "GRT (TV Gagauzia)",
@@ -292,7 +317,8 @@
    "watch": "https://grt.md/",
    "domains": [
     "grt.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Agro TV Moldova",
@@ -303,7 +329,8 @@
    "watch": "https://agrotv.md/",
    "domains": [
     "agrotv.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "N4",
@@ -314,7 +341,8 @@
    "watch": "https://n4.md/live",
    "domains": [
     "n4.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Realitatea TV Moldova",
@@ -325,7 +353,8 @@
    "watch": "https://realitateatv.md/live",
    "domains": [
     "realitateatv.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Vocea Basarabiei TV",
@@ -336,7 +365,8 @@
    "watch": "https://voceabasarabiei.md/",
    "domains": [
     "voceabasarabiei.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Canal 3",
@@ -347,7 +377,8 @@
    "watch": "https://canal3.md/",
    "domains": [
     "canal3.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Canal 2",
@@ -358,7 +389,8 @@
    "watch": "https://canal2.md/",
    "domains": [
     "canal2.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Exclusiv TV",
@@ -369,7 +401,8 @@
    "watch": "https://exclusivtv.md/",
    "domains": [
     "exclusivtv.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Prime TV Moldova",
@@ -380,7 +413,8 @@
    "watch": "https://prime.md/",
    "domains": [
     "prime.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Pro TV Chișinău",
@@ -391,7 +425,8 @@
    "watch": "https://protv.md/live",
    "domains": [
     "protv.md"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Trinitas TV",
@@ -402,7 +437,8 @@
    "watch": "https://www.trinitas.tv/live",
    "domains": [
     "trinitas.tv"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Speranța TV",
@@ -413,7 +449,8 @@
    "watch": "https://www.sperantatv.ro/",
    "domains": [
     "sperantatv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Etno TV",
@@ -424,7 +461,8 @@
    "watch": "https://etnotv.ro/",
    "domains": [
     "etnotv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Favorit TV",
@@ -435,7 +473,8 @@
    "watch": "https://favorittv.ro/",
    "domains": [
     "favorittv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "B1 TV",
@@ -446,7 +485,8 @@
    "watch": "https://www.b1tv.ro/",
    "domains": [
     "b1tv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Realitatea Plus",
@@ -457,7 +497,8 @@
    "watch": "https://www.realitatea.net/",
    "domains": [
     "realitatea.net"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "România TV",
@@ -468,7 +509,8 @@
    "watch": "https://www.romaniatv.net/",
    "domains": [
     "romaniatv.net"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Kanal D România",
@@ -479,7 +521,8 @@
    "watch": "https://www.kanald.ro/",
    "domains": [
     "kanald.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Național TV",
@@ -490,7 +533,8 @@
    "watch": "https://www.nationaltv.ro/",
    "domains": [
     "nationaltv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Magic TV",
@@ -501,7 +545,8 @@
    "watch": "https://magictv.ro/",
    "domains": [
     "magictv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Rock TV",
@@ -512,7 +557,8 @@
    "watch": "https://rocktv.ro/",
    "domains": [
     "rocktv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Prima TV",
@@ -523,7 +569,8 @@
    "watch": "https://primatv.ro/",
    "domains": [
     "primatv.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Antena Stars",
@@ -535,7 +582,8 @@
    "domains": [
     "antenastars.ro",
     "antenaplay.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Happy Channel",
@@ -547,7 +595,8 @@
    "domains": [
     "happychannel.ro",
     "antenaplay.ro"
-   ]
+   ],
+   "lang": "румынский"
   },
   {
    "name": "Санкт-Петербург",
@@ -558,7 +607,8 @@
    "watch": "https://topspb.tv/",
    "domains": [
     "topspb.tv"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Спас",
@@ -569,7 +619,8 @@
    "watch": "https://spastv.ru/",
    "domains": [
     "spastv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "ТНВ",
@@ -580,7 +631,8 @@
    "watch": "https://tnv.ru/",
    "domains": [
     "tnv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "ЛенТВ24",
@@ -591,7 +643,8 @@
    "watch": "https://lentv24.ru/",
    "domains": [
     "lentv24.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "БСТ",
@@ -602,7 +655,8 @@
    "watch": "https://bash.news/",
    "domains": [
     "bash.news"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "ОТВ Екатеринбург",
@@ -613,7 +667,8 @@
    "watch": "https://otvonline.ru/",
    "domains": [
     "otvonline.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Россия 24",
@@ -625,7 +680,8 @@
    "domains": [
     "vesti.ru",
     "smotrim.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "История",
@@ -636,7 +692,8 @@
    "watch": "https://historytv.ru/",
    "domains": [
     "historytv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Доктор",
@@ -647,7 +704,8 @@
    "watch": "https://doctortv.ru/",
    "domains": [
     "doctortv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Москва 24",
@@ -658,7 +716,8 @@
    "watch": "https://www.m24.ru/live",
    "domains": [
     "m24.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "360",
@@ -669,7 +728,8 @@
    "watch": "https://tv360.ru/",
    "domains": [
     "tv360.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "ТВ3",
@@ -680,7 +740,8 @@
    "watch": "https://tv3.ru/live",
    "domains": [
     "tv3.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "РЕН ТВ",
@@ -691,7 +752,8 @@
    "watch": "https://ren.tv/live",
    "domains": [
     "ren.tv"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "СТС",
@@ -702,7 +764,8 @@
    "watch": "https://ctc.ru/",
    "domains": [
     "ctc.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Домашний",
@@ -713,7 +776,8 @@
    "watch": "https://domashniy.ru/",
    "domains": [
     "domashniy.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Россия 1",
@@ -725,7 +789,8 @@
    "domains": [
     "russia.tv",
     "smotrim.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Карусель",
@@ -736,7 +801,8 @@
    "watch": "https://www.karusel-tv.ru/live",
    "domains": [
     "karusel-tv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "2x2",
@@ -747,7 +813,8 @@
    "watch": "https://2x2tv.ru/live",
    "domains": [
     "2x2tv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "RU.TV",
@@ -758,7 +825,8 @@
    "watch": "https://ru.tv/",
    "domains": [
     "ru.tv"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "ТНТ",
@@ -769,7 +837,8 @@
    "watch": "https://tnt-online.ru/live",
    "domains": [
     "tnt-online.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Пятница!",
@@ -780,7 +849,8 @@
    "watch": "https://friday.ru/live",
    "domains": [
     "friday.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Че",
@@ -791,7 +861,8 @@
    "watch": "https://chetv.ru/",
    "domains": [
     "chetv.ru"
-   ]
+   ],
+   "lang": "русский"
   },
   {
    "name": "Муз-ТВ",
@@ -802,8 +873,683 @@
    "watch": "https://muz-tv.ru/",
    "domains": [
     "muz-tv.ru"
-   ]
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Беларусь 3",
+   "country": "Беларусь",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://news.by/",
+   "watch": "https://news.by/onlayn-veschanie",
+   "domains": [
+    "news.by",
+    "3belarus.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Беларусь 1",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://news.by/",
+   "watch": "https://news.by/onlayn-veschanie",
+   "domains": [
+    "news.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Беларусь 2",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://news.by/",
+   "watch": "https://news.by/onlayn-veschanie",
+   "domains": [
+    "news.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Беларусь 24",
+   "country": "Беларусь",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://belarus24.by/",
+   "watch": "https://belarus24.by/",
+   "domains": [
+    "belarus24.by",
+    "news.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Первый информационный",
+   "country": "Беларусь",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://news.by/",
+   "watch": "https://news.by/onlayn-veschanie",
+   "domains": [
+    "news.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "ОНТ",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://ont.by/",
+   "watch": "https://ont.by/",
+   "domains": [
+    "ont.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "СТВ",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://ctv.by/",
+   "watch": "https://ctv.by/",
+   "domains": [
+    "ctv.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Беларусь 5",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://news.by/",
+   "watch": "https://news.by/onlayn-veschanie",
+   "domains": [
+    "news.by"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Мир Беларусь",
+   "country": "Беларусь",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://mir24.tv/",
+   "watch": "https://mir24.tv/broadcast",
+   "domains": [
+    "mir24.tv"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "FREEDOM",
+   "country": "Украина",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://freedomtv.ua/",
+   "watch": "https://freedomtv.ua/",
+   "domains": [
+    "freedomtv.ua"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Хабар 24",
+   "country": "Казахстан",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://24.kz/",
+   "watch": "https://24.kz/",
+   "domains": [
+    "24.kz",
+    "khabar.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Хабар",
+   "country": "Казахстан",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://khabar.kz/",
+   "watch": "https://khabar.kz/",
+   "domains": [
+    "khabar.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Astana TV",
+   "country": "Казахстан",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://astanatv.kz/",
+   "watch": "https://astanatv.kz/",
+   "domains": [
+    "astanatv.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "КТК",
+   "country": "Казахстан",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://ktk.kz/",
+   "watch": "https://ktk.kz/",
+   "domains": [
+    "ktk.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Первый канал Евразия",
+   "country": "Казахстан",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://1tv.kz/",
+   "watch": "https://1tv.kz/",
+   "domains": [
+    "1tv.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "31 канал",
+   "country": "Казахстан",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://31.kz/",
+   "watch": "https://31.kz/",
+   "domains": [
+    "31.kz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "КТРК",
+   "country": "Кыргызстан",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://ktrk.kg/",
+   "watch": "https://ktrk.kg/",
+   "domains": [
+    "ktrk.kg"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "ЭлТР",
+   "country": "Кыргызстан",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://eltr.kg/",
+   "watch": "https://eltr.kg/",
+   "domains": [
+    "eltr.kg"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "НТС",
+   "country": "Кыргызстан",
+   "category": "Кино и сериалы",
+   "ads": "средне",
+   "site": "https://nts.kg/",
+   "watch": "https://nts.kg/",
+   "domains": [
+    "nts.kg"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "O'zbekiston 24",
+   "country": "Узбекистан",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://mtrk.uz/",
+   "watch": "https://mtrk.uz/",
+   "domains": [
+    "mtrk.uz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "MY5",
+   "country": "Узбекистан",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://my5.uz/",
+   "watch": "https://my5.uz/",
+   "domains": [
+    "my5.uz"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "ТВ Сафина",
+   "country": "Таджикистан",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://safina.tj/",
+   "watch": "https://safina.tj/",
+   "domains": [
+    "safina.tj"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "Армения ТВ",
+   "country": "Армения",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://armeniatv.am/",
+   "watch": "https://armeniatv.am/",
+   "domains": [
+    "armeniatv.am"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "CBC",
+   "country": "Азербайджан",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://cbc.az/",
+   "watch": "https://cbc.az/",
+   "domains": [
+    "cbc.az"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "ETV+",
+   "country": "Эстония",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://etvpluss.err.ee/",
+   "watch": "https://etvpluss.err.ee/",
+   "domains": [
+    "err.ee"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "LTV7",
+   "country": "Латвия",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://ltv.lsm.lv/",
+   "watch": "https://ltv.lsm.lv/",
+   "domains": [
+    "lsm.lv"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "TV3 Life",
+   "country": "Латвия",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://tv3.lv/",
+   "watch": "https://tv3.lv/",
+   "domains": [
+    "tv3.lv"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "LRT Plius",
+   "country": "Литва",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://www.lrt.lt/",
+   "watch": "https://www.lrt.lt/",
+   "domains": [
+    "lrt.lt"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "9 канал",
+   "country": "Израиль",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.9tv.co.il/",
+   "watch": "https://www.9tv.co.il/",
+   "domains": [
+    "9tv.co.il"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "OstWest",
+   "country": "Германия",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://ostwest.tv/",
+   "watch": "https://ostwest.tv/",
+   "domains": [
+    "ostwest.tv"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "RTVi",
+   "country": "США",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://rtvi.com/",
+   "watch": "https://rtvi.com/",
+   "domains": [
+    "rtvi.com"
+   ],
+   "lang": "русский"
+  },
+  {
+   "name": "TVR 3",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://www.tvr.ro/",
+   "watch": "https://www.tvrplus.ro/",
+   "domains": [
+    "tvr.ro",
+    "tvrplus.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "TVR Internațional",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://www.tvr.ro/",
+   "watch": "https://www.tvrplus.ro/",
+   "domains": [
+    "tvr.ro",
+    "tvrplus.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "TVR Sport",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://www.tvr.ro/",
+   "watch": "https://www.tvrplus.ro/",
+   "domains": [
+    "tvr.ro",
+    "tvrplus.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Antena 3 CNN",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.antena3.ro/",
+   "watch": "https://antenaplay.ro/",
+   "domains": [
+    "antena3.ro",
+    "antenaplay.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Acasă",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://acasatv.ro/",
+   "watch": "https://acasatv.ro/",
+   "domains": [
+    "acasatv.ro",
+    "protv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Acasă Gold",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://acasatv.ro/",
+   "watch": "https://acasatv.ro/",
+   "domains": [
+    "acasatv.ro",
+    "protv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Pro Cinema",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://procinema.ro/",
+   "watch": "https://procinema.ro/",
+   "domains": [
+    "procinema.ro",
+    "protv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Pro Arena",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://proarena.ro/",
+   "watch": "https://proarena.ro/",
+   "domains": [
+    "proarena.ro",
+    "protv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Cinemaraton",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "средне",
+   "site": "https://cinemaraton.ro/",
+   "watch": "https://cinemaraton.ro/",
+   "domains": [
+    "cinemaraton.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Kanal D2",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://kanald2.ro/",
+   "watch": "https://kanald2.ro/",
+   "domains": [
+    "kanald2.ro",
+    "kanald.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Prima News",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://primanews.ro/",
+   "watch": "https://primanews.ro/",
+   "domains": [
+    "primanews.ro",
+    "primatv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Prima History",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://primatv.ro/",
+   "watch": "https://primatv.ro/",
+   "domains": [
+    "primatv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Prima Comedy",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://primatv.ro/",
+   "watch": "https://primatv.ro/",
+   "domains": [
+    "primatv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Kiss TV",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://kisstv.ro/",
+   "watch": "https://kisstv.ro/",
+   "domains": [
+    "kisstv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Medika TV",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://medikatv.ro/",
+   "watch": "https://medikatv.ro/",
+   "domains": [
+    "medikatv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Nostalgia TV",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "средне",
+   "site": "https://nostalgiatv.ro/",
+   "watch": "https://nostalgiatv.ro/",
+   "domains": [
+    "nostalgiatv.ro"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "TVR Moldova",
+   "country": "Молдова",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://tvrmoldova.md/",
+   "watch": "https://tvrmoldova.md/",
+   "domains": [
+    "tvrmoldova.md",
+    "mncdn.com"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Prima TV Moldova",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://primatv.md/",
+   "watch": "https://primatv.md/",
+   "domains": [
+    "primatv.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Cinemaraton Moldova",
+   "country": "Молдова",
+   "category": "Кино и сериалы",
+   "ads": "средне",
+   "site": "https://cinemaraton.md/",
+   "watch": "https://cinemaraton.md/",
+   "domains": [
+    "cinemaraton.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "One TV",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://onetv.md/",
+   "watch": "https://onetv.md/",
+   "domains": [
+    "onetv.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Next TV",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://nexttv.md/",
+   "watch": "https://nexttv.md/",
+   "domains": [
+    "nexttv.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "7 TV",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://7tv.md/",
+   "watch": "https://7tv.md/",
+   "domains": [
+    "7tv.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Global 24",
+   "country": "Молдова",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://global24.md/",
+   "watch": "https://global24.md/",
+   "domains": [
+    "global24.md"
+   ],
+   "lang": "румынский"
+  },
+  {
+   "name": "Суспільне Чернівці",
+   "country": "Украина",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://cv.suspilne.media/",
+   "watch": "https://cv.suspilne.media/",
+   "domains": [
+    "suspilne.media"
+   ],
+   "lang": "румынский"
   }
  ],
- "note": "Только официальные сайты каналов. Робот ищет адреса потоков (.m3u8) в коде официальных сайтов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские пакеты и чужие сайты не сканируются. Дубликатов каналов и адресов нет."
+ "note": "Только официальные бесплатные каналы: Молдова, Румыния, Беларусь, Россия и другие страны, вещающие на русском и румынском. Сортировка по странам. Потоки ищутся только в коде официальных сайтов каналов, пиратские адреса не собираются, токены не сохраняются."
 }

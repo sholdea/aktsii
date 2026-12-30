@@ -11,7 +11,12 @@ def check(name, cond):
 
 src = json.loads((Path(__file__).parent / "sources.json").read_text(encoding="utf-8"))
 check("channels>=20", len(src["channels"]) >= 20)
-check("countries MD RO RU", {c["country"] for c in src["channels"]} == {"Молдова", "Румыния", "Россия"})
+check("countries MD RO BY RU and Russian-speaking", {"Молдова", "Румыния", "Беларусь", "Россия", "Казахстан", "Эстония", "Израиль"} <= {c["country"] for c in src["channels"]})
+check("belarus channels", sum(1 for c in src["channels"] if c["country"]=="Беларусь") >= 8)
+check("russian and romanian languages", {c.get("lang") for c in src["channels"]} == {"русский", "румынский"})
+check("romanian channels expanded", sum(1 for c in src["channels"] if c.get("lang")=="румынский") >= 55)
+check("russian channels other countries", any(c["country"]=="Казахстан" and c["lang"]=="русский" for c in src["channels"]) and any(c["country"]=="Эстония" and c["lang"]=="русский" for c in src["channels"]))
+check("country order in scan", "Беларусь" in Path(__file__).with_name("scan.py").read_text(encoding="utf-8").split("COUNTRY_ORDER")[1].split("items.sort")[0])
 check("categories priority", {"Культура", "Кино и сериалы", "Развлекательные", "Познавательные"} <= {c["category"] for c in src["channels"]})
 check("official domains match watch", all(scan.host_ok(c["watch"], c["domains"]) for c in src["channels"]))
 
@@ -37,8 +42,8 @@ check("escaped stream in code", scan.extract_streams(r'url:"https:\/\/www.tvrplu
 check("vod mp4 excluded", scan.extract_streams("https://cdn.tvzvezda.ru/v.mp4/index.m3u8", "https://tvzvezda.ru/", ["tvzvezda.ru"]) == [])
 check("script urls official only", scan.script_urls('<script src="/app.js"></script><script src="https://evil.example/x.js"></script>', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/app.js"])
 check("grouped by country", "lastCountry" in page and "<h2>" in page)
-check("filters", all(x in page for x in ["countrySel", "catSel", "adsSel", "search"]))
-check("channels>=70 expanded", len(src["channels"]) >= 70)
+check("filters", all(x in page for x in ["countrySel", "langSel", "catSel", "adsSel", "search"]))
+check("channels>=120 expanded", len(src["channels"]) >= 120)
 keys = [(c["country"], c["name"].strip().lower()) for c in src["channels"]]
 check("no duplicate channels", len(keys) == len(set(keys)))
 check("relative stream", scan.extract_streams('src="/live/index.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live/index.m3u8"])
