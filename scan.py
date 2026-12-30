@@ -1055,6 +1055,233 @@ def select_paper(companies, n=15, sector_cap=3):
     return [[c["ticker"], c.get("name", c["ticker"]), c["price"]]
             for c in picked]
 
+# --- «Проверка №3 с заменами» (правила зафиксированы 30.12.2026,
+# до первой сделки; v2 не трогается) ---
+# Покупка: верхние по баллу среди дешёвых (запас прочности >25%)
+# с риском зелёный/жёлтый и без красных флагов, макс. 3 одного
+# сектора, 15 позиций поровну, старт 10 000 бумажных евро.
+# Буквальные «верхние 20 всей таблицы» портфель не дают: на скане
+# 29.12.2026 условиям запаса и риска из них отвечали только 2
+# компании, поэтому рейтинг кандидатов — среди дешёвых.
+# Продажа только на ежемесячной проверке (первый скан месяца):
+# балл <55, или риск красный 2 проверки подряд, или запас исчез
+# (margin <= 0). Макс. 3 замены в месяц, мин. держание 3 месяца,
+# кроме аварии (красный флаг или ошибка данных). Издержки 0,2%
+# оборота. Критерий: 12 месяцев, лучше S&P 500 после издержек,
+# просадка не глубже -20%, оборот не больше 120% за год.
+CHECK3_RULES = {
+    "fixed": "2026-12-30", "startTotal": 10000.0, "positions": 15,
+    "sectorCap": 3, "marginMin": 0.25, "sellScoreBelow": 55,
+    "maxReplacementsPerMonth": 3, "minHoldMonths": 3,
+    "costRate": 0.002, "criterionMonths": 12,
+    "maxDrawdown": -0.20, "maxTurnoverYear": 1.20,
+}
+_RED_FLAG = re.compile(
+    r"ловушка стоимости|долг есть, а операционной прибыли нет|"
+    r"ошибка в данных")
+
+def check3_risk(c):
+    """Same formula as the «Риск» column in index.html."""
+    flags = c.get("flags") or []
+    debt, dd, vol = (c.get("netDebtEbitda"), c.get("drawdown1y"),
+                     c.get("volatility"))
+    if (any(_RED_FLAG.search(f) for f in flags)
+            or (debt is not None and debt > 4)
+            or (dd is not None and dd <= -0.4)):
+        return "red"
+    if (flags or (debt is not None and debt > 3)
+            or (dd is not None and dd <= -0.25)
+            or (vol is not None and vol >= 0.35)):
+        return "yellow"
+    if debt is None and dd is None and vol is None:
+        return "nodata"
+    return "green"
+
+def check3_candidates(companies, held, sector_counts):
+    ranked = sorted(
+        [c for c in companies
+         if c.get("score") is not None and c.get("price")
+         and (c.get("margin") or 0) > CHECK3_RULES["marginMin"]
+         and check3_risk(c) in ("green", "yellow")
+         and c["ticker"] not in held
+         and ordinary_stock_reason(c, check_liquidity=True) is None],
+        key=lambda c: -c["score"])
+    picked, counts = [], dict(sector_counts)
+    for c in ranked:
+        sec = c.get("sector") or "?"
+        if counts.get(sec, 0) >= CHECK3_RULES["sectorCap"]:
+            continue
+        picked.append(c)
+        counts[sec] = counts.get(sec, 0) + 1
+    return picked
+
+def _months_between(a, b):
+    return (b.year - a.year) * 12 + (b.month - a.month) + (
+        1 if b.day >= a.day else 0) - 1 if (b.year, b.month) != (
+        a.year, a.month) else 0
+
+def check3_update(companies, prev):
+    today = date.today()
+    by_ticker = {c["ticker"]: c for c in companies}
+    if not prev or not prev.get("positions"):
+        picked = check3_candidates(companies, set(), {})[
+            :CHECK3_RULES["positions"]]
+        if len(picked) < CHECK3_RULES["positions"]:
+            return {"rules": CHECK3_RULES, "start": None,
+                    "updated": today.isoformat(), "positions": [],
+                    "waiting": (f"кандидатов по правилам только "
+                                f"{len(picked)}, нужно 15; первый "
+                                f"состав не создан")}
+        per = CHECK3_RULES["startTotal"] / len(picked)
+        cost = per * CHECK3_RULES["costRate"]
+        positions = [{
+            "ticker": c["ticker"], "name": c.get("name", c["ticker"]),
+            "sector": c.get("sector") or "", "buyDate": today.isoformat(),
+            "buyPrice": c["price"], "shares": (per - cost) / c["price"],
+            "scoreAtBuy": c["score"], "marginAtBuy": c.get("margin"),
+            "riskAtBuy": check3_risk(c), "redStreak": 0,
+        } for c in picked]
+        spy = prices(["SPY"]).get("SPY", {}).get("price")
+        total = sum(p["shares"] * p["buyPrice"] for p in positions)
+        return {
+            "rules": CHECK3_RULES, "start": today.isoformat(),
+            "updated": today.isoformat(),
+            "startTotal": CHECK3_RULES["startTotal"], "cash": 0.0,
+            "total": round(total, 2),
+            "returnPct": round((total / 10000 - 1) * 100, 2),
+            "spyStart": spy, "spyNow": spy, "spyReturnPct": 0.0,
+            "drawdown": round(total / 10000 - 1, 4),
+            "turnover": round(len(picked) * per / 10000, 4),
+            "costsPaid": round(cost * len(picked), 2),
+            "positions": positions, "trades": [{
+                "date": today.isoformat(), "action": "buy",
+                "ticker": p["ticker"], "price": p["buyPrice"],
+                "reason": "первый состав по правилам от 30.12.2026"}
+                for p in positions],
+            "lastMonthlyCheck": today.strftime("%Y-%m"),
+            "history": [{"date": today.isoformat(),
+                         "total": round(total, 2), "spy": 10000.0}],
+        }
+    state = dict(prev)
+    positions = [dict(p) for p in state["positions"]]
+    cash = state.get("cash") or 0.0
+    trades = list(state.get("trades") or [])
+    turnover = state.get("turnover") or 0.0
+    costs = state.get("costsPaid") or 0.0
+    # Monthly replacement check: first scan of a new month.
+    if state.get("lastMonthlyCheck") != today.strftime("%Y-%m"):
+        state["lastMonthlyCheck"] = today.strftime("%Y-%m")
+        sells = []
+        for p in positions:
+            c = by_ticker.get(p["ticker"])
+            if not c:
+                continue
+            risk = check3_risk(c)
+            p["redStreak"] = (p.get("redStreak") or 0) + 1 \
+                if risk == "red" else 0
+            p["scoreNow"], p["marginNow"], p["riskNow"] = (
+                c.get("score"), c.get("margin"), risk)
+            emergency = bool(c.get("dataIssue")) or any(
+                _RED_FLAG.search(f) for f in (c.get("flags") or []))
+            held_months = _months_between(
+                date.fromisoformat(p["buyDate"]), today)
+            reason = None
+            if emergency:
+                reason = "авария: красный флаг или ошибка данных"
+            elif held_months >= CHECK3_RULES["minHoldMonths"]:
+                if c.get("score") is not None and \
+                        c["score"] < CHECK3_RULES["sellScoreBelow"]:
+                    reason = f"балл {c['score']} ниже 55"
+                elif p["redStreak"] >= 2:
+                    reason = "риск красный 2 проверки подряд"
+                elif c.get("margin") is not None and c["margin"] <= 0:
+                    reason = "запас прочности исчез"
+            if reason and c.get("price"):
+                sells.append((p, c, reason))
+        sells = sells[:CHECK3_RULES["maxReplacementsPerMonth"]]
+        for p, c, reason in sells:
+            proceeds = p["shares"] * c["price"]
+            fee = proceeds * CHECK3_RULES["costRate"]
+            cash += proceeds - fee
+            costs += fee
+            turnover += proceeds / CHECK3_RULES["startTotal"]
+            trades.append({"date": today.isoformat(), "action": "sell",
+                           "ticker": p["ticker"], "price": c["price"],
+                           "reason": reason})
+            positions.remove(p)
+        if sells:
+            held = {p["ticker"] for p in positions}
+            counts = {}
+            for p in positions:
+                counts[p["sector"] or "?"] = \
+                    counts.get(p["sector"] or "?", 0) + 1
+            buys = check3_candidates(companies, held, counts)[:len(sells)]
+            if buys:
+                per = cash / len(buys)
+                for c in buys:
+                    fee = per * CHECK3_RULES["costRate"]
+                    positions.append({
+                        "ticker": c["ticker"],
+                        "name": c.get("name", c["ticker"]),
+                        "sector": c.get("sector") or "",
+                        "buyDate": today.isoformat(),
+                        "buyPrice": c["price"],
+                        "shares": (per - fee) / c["price"],
+                        "scoreAtBuy": c["score"],
+                        "marginAtBuy": c.get("margin"),
+                        "riskAtBuy": check3_risk(c), "redStreak": 0})
+                    cash -= per
+                    costs += fee
+                    turnover += per / CHECK3_RULES["startTotal"]
+                    trades.append({
+                        "date": today.isoformat(), "action": "buy",
+                        "ticker": c["ticker"], "price": c["price"],
+                        "reason": "замена по ежемесячной проверке"})
+    # Daily revaluation at fresh prices.
+    px = prices([p["ticker"] for p in positions] + ["SPY"])
+    total, missing = cash, []
+    for p in positions:
+        now = px.get(p["ticker"], {}).get("price")
+        c = by_ticker.get(p["ticker"]) or {}
+        p["now"] = now
+        p["scoreNow"] = c.get("score", p.get("scoreNow"))
+        p["marginNow"] = c.get("margin", p.get("marginNow"))
+        p["riskNow"] = check3_risk(c) if c else p.get("riskNow")
+        if now:
+            p["value"] = round(p["shares"] * now, 2)
+            p["returnPct"] = round((now / p["buyPrice"] - 1) * 100, 2)
+            total += p["value"]
+        else:
+            missing.append(p["ticker"])
+    spy_now = px.get("SPY", {}).get("price")
+    spy_start = state.get("spyStart") or spy_now
+    history = [h for h in (state.get("history") or [])
+               if h.get("date") != today.isoformat()]
+    spy_value = (round(10000 * spy_now / spy_start, 2)
+                 if spy_now and spy_start else None)
+    if not missing:
+        history.append({"date": today.isoformat(),
+                        "total": round(total, 2), "spy": spy_value})
+    peak = max([10000.0] + [h["total"] for h in history
+                            if h.get("total")])
+    state.update({
+        "rules": CHECK3_RULES, "updated": today.isoformat(),
+        "cash": round(cash, 2), "positions": positions,
+        "trades": trades[-200:], "turnover": round(turnover, 4),
+        "costsPaid": round(costs, 2), "missing": missing,
+        "total": round(total, 2) if not missing else None,
+        "returnPct": (round((total / 10000 - 1) * 100, 2)
+                      if not missing else None),
+        "spyStart": spy_start, "spyNow": spy_now,
+        "spyReturnPct": (round((spy_now / spy_start - 1) * 100, 2)
+                         if spy_now and spy_start else None),
+        "drawdown": (round(total / peak - 1, 4)
+                     if not missing and peak else None),
+        "history": history[-400:],
+    })
+    return state
+
+
 def validate(data, prev):
     """Automatic data checks; returns list of fatal problems."""
     problems = []
@@ -1405,6 +1632,13 @@ def main():
                 prev_history=(paper_growth_v2_current or {}).get("history"))
     except Exception as e:
         print("paper growth v2 error (kept previous):", e)
+    check3 = prev.get("check3")
+    try:
+        check3 = check3_update(out, check3)
+        print("check3:", check3.get("start"), check3.get("total"),
+              len(check3.get("positions") or []))
+    except Exception as e:
+        print("check3 error (kept previous):", e)
     data = {
         "scanDate": date.today().isoformat(),
         "scanWarning": None,
@@ -1435,6 +1669,7 @@ def main():
         "paperV2Current": paper_v2_current,
         "paperGrowthV2": paper_growth_v2,
         "paperGrowthV2Current": paper_growth_v2_current,
+        "check3": check3,
         "paperDate": (paper_current.get("updated")
                       if paper_current else "2026-12-15"),
         "portfolioHistory": prev.get("portfolioHistory"),

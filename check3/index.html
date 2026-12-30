@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>Проверка №3 с заменами — бумажный тест</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0f141b;color:#e8eef5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:980px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:8px 0}.sub{color:#a9b7c6;line-height:1.55}.card{background:#182231;border:1px solid #2a3a4f;border-radius:16px;padding:16px;margin:12px 0}.big{font-size:34px;font-weight:800}.pos{color:#35c759}.neg{color:#ff6b60}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid #2a3a4f;text-align:center;white-space:nowrap}th{color:#a9b7c6}.left{text-align:left}.wrap{overflow-x:auto}canvas{width:100%;height:220px;display:block}footer{color:#8fa2b5;font-size:13px;line-height:1.6;margin-top:24px}li{line-height:1.55}@media(max-width:560px){h1{font-size:23px}.big{font-size:28px}main{padding:14px 10px 32px}}</style></head>
+<body><main>
+<h1>Проверка №3 с заменами</h1>
+<p class="sub">Бумажный тест. Настоящих сделок нет, доходность не обещается. Отдельная страница внутри акций: данные и робот те же, что у таблицы акций. «Проверка» v2 не тронута, у неё замороженный состав, здесь состав может меняться раз в месяц по правилам ниже.</p>
+<div id="app"><div class="card">Загружаю свежие данные робота без кэша…</div></div>
+<div class="card"><h2>Правила, зафиксированы 30.12.2026 до первой сделки</h2>
+<ul>
+<li><b>Покупка:</b> верхние по баллу среди дешёвых по модели (запас прочности больше 25%) с риском 🟢 зелёный или 🟡 жёлтый и без красных флагов. Максимум 3 компании одного сектора, всего 15 позиций поровну, старт 10 000 бумажных евро.</li>
+<li>Честно про «верхние 20»: буквально верхние 20 всей таблицы портфель не дают, на скане 29.12.2026 запасу и риску из них отвечали только 2 компании. Поэтому кандидаты ранжируются по баллу среди дешёвых с не красным риском.</li>
+<li><b>Продажа</b> только на ежемесячной проверке, первый скан месяца: балл ниже 55, или риск 🔴 красный две проверки подряд, или запас прочности исчез. Максимум 3 замены в месяц, минимальное держание 3 месяца, кроме аварии: красный флаг или ошибка данных.</li>
+<li>Пороги входа и выхода разные специально: входим по высокому баллу, выходим только ниже 55, иначе шум цены гонял бы покупки и продажи каждую неделю.</li>
+<li>Издержки 0,2% оборота на покупку и продажу. Налоги Германии в бумажном тесте не считаются, в реальности продажа с прибылью фиксирует налог около 26,375% сверх Freibetrag.</li>
+<li><b>Критерий заранее:</b> через 12 месяцев лучше S&amp;P 500 после издержек, просадка не глубже −20%, оборот не больше 120% за год. Не выполнила — отклоняется без подкручивания.</li>
+<li>Балл не доказан: эта проверка испытывает всю систему «балл + замены», а не обещает прибыль. Зелёный риск не значит безопасно.</li>
+</ul></div>
+<footer>Обновлено: <span id="upd">—</span> · следующее обновление: ближайший будний скан робота акций утром, замены только первый скан месяца · noindex — скрытность от поиска, не пароль.</footer>
+</main>
+<script>
+const fmt=(x,d=2)=>x==null||isNaN(x)?"—":Number(x).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
+const riskName=r=>({green:"🟢 низкий",yellow:"🟡 средний",red:"🔴 высокий",nodata:"⚪ нет данных"}[r]||"—");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function draw(hist){
+ const cv=document.getElementById("chart");if(!cv||!hist||hist.length<2)return;
+ const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+ const x=cv.getContext("2d");x.scale(dpr,dpr);
+ const vals=hist.flatMap(p=>[p.total,p.spy]).filter(v=>v!=null);
+ const mn=Math.min(...vals)*0.99,mx=Math.max(...vals)*1.01;
+ const X=i=>30+i*(w-40)/(hist.length-1),Y=v=>h-25-(v-mn)/(mx-mn)*(h-45);
+ const line=(key,color)=>{x.strokeStyle=color;x.lineWidth=2;x.beginPath();let started=false;
+  hist.forEach((p,i)=>{if(p[key]==null)return;started?x.lineTo(X(i),Y(p[key])):x.moveTo(X(i),Y(p[key]));started=true});x.stroke()};
+ line("spy","#8e9aab");line("total","#35c759");
+ x.fillStyle="#a9b7c6";x.font="12px system-ui";
+ x.fillText("зелёная — Проверка №3, серая — S&P 500",30,14);
+ x.fillText(hist[0].date,30,h-6);x.fillText(hist[hist.length-1].date,w-90,h-6);
+}
+async function load(){
+ const app=document.getElementById("app");
+ try{
+  const r=await fetch("../data/data.json?v="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw 0;
+  const d=await r.json(),c=d.check3;
+  document.getElementById("upd").textContent=c&&c.updated?c.updated+" (скан акций "+(d.scanDate||"—")+")":"ещё не было, скан акций "+(d.scanDate||"—");
+  if(!c||!c.positions||!c.positions.length){
+   app.innerHTML=`<div class="card"><b>Первый состав ещё не создан.</b><p class="sub">Правила зафиксированы 30.12.2026 до первой сделки. Первый состав создаст робот акций на ближайшем буднем скане по свежим данным и зафиксирует дату старта. Задним числом ничего не подделывается.${c&&c.waiting?" Причина ожидания: "+esc(c.waiting)+".":""}</p></div>`;
+   return;
+  }
+  const rows=c.positions.map(p=>`<tr><td class="left"><b>${esc(p.ticker)}</b><br>${esc(p.name)}</td><td class="left">${esc(p.sector)}</td><td>${esc(p.buyDate)}</td><td>${fmt(p.buyPrice)}</td><td>${fmt(p.now)}</td><td>${fmt(p.value,0)} €</td><td class="${(p.returnPct||0)>=0?"pos":"neg"}">${p.returnPct==null?"—":fmt(p.returnPct,1)+"%"}</td><td>${fmt(p.scoreNow,0)}</td><td>${pct(p.marginNow)}</td><td>${riskName(p.riskNow)}</td></tr>`).join("");
+  const trades=(c.trades||[]).slice(-30).reverse().map(t=>`<tr><td>${esc(t.date)}</td><td>${t.action==="buy"?"покупка":"продажа"}</td><td><b>${esc(t.ticker)}</b></td><td>${fmt(t.price)}</td><td class="left">${esc(t.reason)}</td></tr>`).join("");
+  app.innerHTML=`
+  <div class="card"><div class="sub">Живой бумажный тест · старт ${esc(c.start)} · обновлено ${esc(c.updated)}</div>
+  <div class="big">${fmt(c.total,0)} €</div>
+  <p class="sub">Результат <b class="${(c.returnPct||0)>=0?"pos":"neg"}">${c.returnPct==null?"—":fmt(c.returnPct,2)+"%"}</b> · S&amp;P 500 за тот же срок <b>${c.spyReturnPct==null?"—":fmt(c.spyReturnPct,2)+"%"}</b> · просадка ${pct(c.drawdown)} · оборот ${pct(c.turnover)} · издержки заплачено ${fmt(c.costsPaid)} € · наличные ${fmt(c.cash)} €</p>
+  <canvas id="chart"></canvas>
+  <p class="sub">График с момента старта. Точек пока мало — это начало экзамена, а не доказательство.</p></div>
+  <div class="card"><h2>Позиции сейчас (${c.positions.length})</h2><div class="wrap"><table>
+  <tr><th class="left">Компания</th><th class="left">Сектор</th><th>Куплена</th><th>Цена входа $</th><th>Цена сейчас $</th><th>Стоимость</th><th>Результат</th><th>Балл</th><th>Запас</th><th>Риск</th></tr>${rows}</table></div></div>
+  <div class="card"><h2>Журнал сделок</h2><div class="wrap"><table>
+  <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th class="left">Причина</th></tr>${trades}</table></div></div>`;
+  draw(c.history);
+ }catch(e){
+  app.innerHTML=`<div class="card"><b>Не удалось прочитать данные робота.</b><p class="sub">Обнови страницу позже. Правила ниже зафиксированы 30.12.2026.</p></div>`;
+ }
+}
+load();
+</script></body></html>
