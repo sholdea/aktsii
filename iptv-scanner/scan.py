@@ -641,7 +641,7 @@ def build_playlist(items, updated="", variant="vlc"):
     return text, n
 
 
-OUTPUT_FILES = ("data.json", "playlist.m3u", "playlist.m3u8",
+OUTPUT_FILES = ("data.json", "deep-data.json", "playlist.m3u", "playlist.m3u8",
                 "playlist-tv.m3u", "playlist-vlc.m3u")
 
 def stage_outputs(env=None, runner=subprocess.run):
@@ -654,7 +654,8 @@ def stage_outputs(env=None, runner=subprocess.run):
     env = os.environ if env is None else env
     if env.get("GITHUB_ACTIONS") != "true":
         return False
-    runner(["git", "-C", str(HERE), "add", "--", *OUTPUT_FILES], check=True)
+    existing = [f for f in OUTPUT_FILES if (HERE / f).exists()]
+    runner(["git", "-C", str(HERE), "add", "--", *existing], check=True)
     return True
 
 def main():
@@ -681,6 +682,22 @@ def main():
             "count": len(items),
             "with_stream": sum(1 for i in items if i["streams"]),
             "channels": items}
+    # находки глубокого еженедельного скана браузером (deep_scan.py):
+    # живые вливаются в данные и плейлисты, мёртвые при перепроверке
+    # удаляются из deep-data.json; без deep-data.json лёгкий скан
+    # работает как раньше
+    try:
+        from deep_scan import load_json, merge_deep_into_data
+        deep = load_json(HERE / "deep-data.json", {"channels": {}})
+        if deep.get("channels"):
+            data, deep, _stats = merge_deep_into_data(
+                data, deep, sources=src,
+                checker=lambda url, referer=None: check_stream_detail(url, referer=referer))
+            (HERE / "deep-data.json").write_text(
+                json.dumps(deep, ensure_ascii=False, indent=1), encoding="utf-8")
+            items = data["channels"]
+    except Exception as e:
+        print(f"deep merge skipped: {e}")
     text, n = build_playlist(items, data["updated"], variant="vlc")
     tv_text, tv_n = build_playlist(items, data["updated"], variant="tv")
     data["playlist_vlc"] = n

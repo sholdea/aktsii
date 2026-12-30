@@ -106,8 +106,10 @@ check("vod news hls excluded", scan.extract_streams("https://trm.md/img/pages/20
 # workflow добавляет только data.json и playlist.m3u: робот сам ставит
 # playlist.m3u8 в коммит, иначе git pull --rebase падает с кодом 128
 _calls = []
+_existing_outputs = [f for f in scan.OUTPUT_FILES if (scan.HERE / f).exists()]
 check("stage outputs on github actions", scan.stage_outputs(env={"GITHUB_ACTIONS": "true"}, runner=lambda *a, **k: _calls.append((a, k))) is True
-      and _calls and _calls[0][0][0][-len(scan.OUTPUT_FILES):] == list(scan.OUTPUT_FILES) and _calls[0][1].get("check") is True)
+      and _calls and _calls[0][0][0][-len(_existing_outputs):] == _existing_outputs and _calls[0][1].get("check") is True
+      and "deep-data.json" in scan.OUTPUT_FILES)
 _calls.clear()
 check("no staging locally", scan.stage_outputs(env={}, runner=lambda *a, **k: _calls.append((a, k))) is False and _calls == [])
 import subprocess as _sp, tempfile as _tf
