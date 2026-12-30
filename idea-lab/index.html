@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>IdeaLab — генератор идей заработка</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#e8edf2;line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem} .card{background:#1a2129;border:1px solid #2b3542;border-radius:12px;padding:14px;margin:12px 0}
+button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:1rem;margin:4px 4px 4px 0;cursor:pointer;min-height:48px}
+button:active{background:#1b4385} .score{color:#7ee2a0;font-weight:700}
+.muted{color:#9fb0c0;font-size:.92rem} details{margin:10px 0} summary{cursor:pointer;font-weight:600;padding:8px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;border-radius:10px;overflow:auto}
+@media(max-width:600px){button{width:100%}h1{font-size:1.25rem}}
+</style></head><body><main>
+<h1>💡 IdeaLab — генератор идей заработка</h1>
+<p>Как StrategyLab, но для идей: робот на GitHub каждый день перебирает 500 комбинаций
+«чья боль × формат продукта × канал продажи × особенность», оценивает по твоим целям и
+оставляет только лучшие. Работает без Muse и без токенов.</p>
+<div class="card"><b>Фильтр твоих целей:</b> старт бесплатно или почти бесплатно, вклад до 10 000 €,
+твоё участие около 1%, законно, только свои тексты и код, чужие права не нарушаются,
+настоящая боль покупателя, а не выдуманная. Идея — не доказательство спроса и не обещание дохода:
+каждую лучшую идею проверяем маленьким тестом спроса до большой работы.</div>
+<button id="btnBest">Лучшие идеи робота</button>
+<button id="btnGen">Сгенерировать сейчас в браузере</button>
+<button id="btnHow">Как устроено и workflow</button>
+<a href="../status/"><button type="button">Состояние приложений</button></a>
+<p class="muted" id="meta">Загрузка списка робота…</p>
+<div id="list"></div>
+<details id="how"><summary>Как устроено и workflow (один твой шаг)</summary>
+<p>Робот <code>generate.py</code> запускается на GitHub по расписанию, пишет лучшие идеи в
+<code>data.json</code> рядом с этой страницей. Кнопка «Сгенерировать сейчас» делает то же самое
+прямо в браузере, без сервера. Чтобы робот запускался сам, создай workflow один раз:</p>
+<pre>name: IdeaLab daily
+on:
+  schedule:
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 idea-lab/generate.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add idea-lab/data.json
+          git diff --cached --quiet || git commit -m "IdeaLab daily ideas"
+          git pull --rebase
+          git push</pre>
+<p class="muted">Файл: <code>.github/workflows/idea-lab.yml</code>. Честно: уникальность комбинации
+не гарантия, что похожего продукта нет; перед продажей проверяем чужие права, правила площадки,
+Gewerbe и налоги. Доход не обещается.</p></details>
+<p class="muted">Обновлено роботом: <span id="upd">—</span> · следующее обновление: ежедневно утром после создания workflow ·
+страница скрыта от поиска (noindex), это не пароль.</p>
+</main>
+<script>
+const PAINS=[["ученики экзамена DTZ B1","не знают, что говорить на Sprechen",5],["ученики немецкого A2-B1","забывают фразы без повторения вслух",4],["новички-инвесторы в Германии","не понимают, дешёвая акция или ловушка",4],["искатели работы в Германии","пропускают новые вакансии своей профессии",4],["учителя немецкого","тратят вечера на карточки и упражнения",4],["переехавшие в Германию","не понимают письма ведомств",5],["люди, изучающие английский","боятся говорить и молчат",4],["владельцы малых фирм в Германии","теряют заявки без автоответа",4]];
+const FORMATS=[["веб-приложение по ссылке",2,5],["набор карточек Anki",1,5],["PDF-шпаргалка с аудио",1,5],["YouTube-серия с паузами для повторения",3,4],["ежедневный робот-список на GitHub",2,5],["калькулятор в браузере",1,5],["аудиокурс для прогулок MP3",2,4],["шаблоны текстов для копирования",1,5]];
+const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
+const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(ideas,note){
+ document.getElementById("meta").textContent=note;
+ document.getElementById("list").innerHTML=ideas.map(i=>
+  `<div class="card"><span class="score">Балл ${i.score}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
+   Канал: ${esc(i.channel)}<br>Особенность: ${esc(i.twist)}<br>
+   <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>${esc(i.test)}</span></div>`).join("");
+}
+async function loadBest(){
+ try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
+  document.getElementById("upd").textContent=d.updated;
+  render(d.ideas,`Робот перебрал ${d.tried_today} комбинаций, оставил лучших: ${d.kept}. ${d.note}`);
+ }catch(e){document.getElementById("meta").textContent="Список робота ещё пуст: workflow не создан или первый запуск не прошёл. Кнопка генерации в браузере работает уже сейчас.";}
+}
+function genNow(){
+ const ideas=[];
+ for(let n=0;n<500;n++){
+  const p=PAINS[Math.floor(Math.random()*PAINS.length)],f=FORMATS[Math.floor(Math.random()*FORMATS.length)],
+        c=CHANNELS[Math.floor(Math.random()*CHANNELS.length)],t=TWISTS[Math.floor(Math.random()*TWISTS.length)];
+  ideas.push({title:f[0][0].toUpperCase()+f[0].slice(1)+" для: "+p[0]+" — "+p[1],channel:c[0],twist:t,
+   price_eur:[4.99,7.99,9.99,14.99,19.99][Math.floor(Math.random()*5)],start_cost_eur:c[2],
+   participation:"около 1%: публикация и проверка",score:p[2]*4+f[2]*3+c[1]*2-f[1]*2-c[2],
+   test:"Проверка спроса: 1 бесплатный образец + 1 платное объявление, 60-90 дней."});
+ }
+ const seen=new Set(),best=ideas.filter(i=>!seen.has(i.title+i.twist)&&seen.add(i.title+i.twist))
+   .sort((a,b)=>b.score-a.score).slice(0,20);
+ render(best,"Сгенерировано в браузере только что: перебрано 500 комбинаций, показаны лучшие 20. Это идеи, не доказательство спроса.");
+}
+document.getElementById("btnBest").onclick=loadBest;
+document.getElementById("btnGen").onclick=genNow;
+document.getElementById("btnHow").onclick=()=>{const d=document.getElementById("how");d.open=true;d.scrollIntoView({behavior:"smooth"});};
+loadBest();
+</script></body></html>
