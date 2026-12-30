@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Тесты приложения акций. Живое не меняют: читают снимок index.html и data.json.
+Запуск: python3 test_aktsii.py [index.html] [data.json]
+Ловит: дубли блоков/дат, пропавшие кнопки/таблицы/руководство/секторы/тикеры,
+порядок блоков внизу, базовый ETF, суммы бумажных портфелей и счётчики скана.
+"""
+import json, re, subprocess, sys, tempfile, collections, os
+HERE=os.path.dirname(os.path.abspath(__file__))
+IDX=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'live_index_snapshot.html')
+DATA=sys.argv[2] if len(sys.argv)>2 else os.path.expanduser('~/workspace/projects/aktsii-github/data/data.json')
+s=open(IDX,encoding='utf-8').read()
+fails=[]; passes=0
+def check(name,cond,detail=''):
+    global passes
+    if cond: passes+=1; print(f'PASS {name}')
+    else: fails.append(name); print(f'FAIL {name} {detail}')
+def cnt(p): return s.count(p)
+# Приватность и каркас
+check('noindex meta один раз', cnt('<meta name="robots" content="noindex, nofollow, noarchive">')==1)
+check('title один', cnt('<title>Поиск недооценённых акций</title>')==1)
+ids=re.findall(r'\bid="([^"]+)"',s)
+dup=[k for k,v in collections.Counter(ids).items() if v>1]
+# sectorsSlot/potentialGuide живут в шаблонах Рейтинга и Потенциала, на экране один таб за раз
+check('нет дублей id кроме шаблонных', set(dup)<={'sectorsSlot','potentialGuide'}, f'дубли={dup}')
+# Руководство / секторы / данные: каждый блок один раз на таб
+check('руководство Рейтинга один раз', cnt('Руководство по выбору акций: каждый столбец простыми словами</b>')==1)
+check('руководство Потенциала один раз', cnt('Руководство по выбору акций: как читать показатели</b>')==1)
+check('секторы один источник', cnt('Секторы и виды диверсификации простыми словами')>=1)
+check('дата Потенциала без дубля в шаблоне', cnt('Данные раздела: свежий скан от ${')==1, f"count={cnt('Данные раздела: свежий скан от ${')}")
+check('нет старой подписи столбцов сверху', 'Что означает каждый столбец таблицы, хорошие и плохие значения' not in s)
+# Порядок внизу: руководство -> секторы -> данные/рейтинг, в обоих табах
+for tab,guide,data_mark in [('Рейтинг','каждый столбец простыми словами</b>','Рейтинг S&P 500: скан от ${'),
+                            ('Потенциал','как читать показатели</b>','Данные раздела: свежий скан от ${')]:
+    g=s.find(guide); slot=s.find('id="sectorsSlot"',g); d=s.find(data_mark,g)
+    check(f'порядок внизу {tab}: руководство<секторы<данные', -1<g<slot<d, f'{g},{slot},{d}')
+# Кнопки и вкладки не пропали
+for label in ['✓ Только дешёвые по модели','По баллу','Идеи по потенциалу','Крупный шрифт','€ Евро','$ Доллар','Как читать','Мой портфель','Потенциал']:
+    check(f'кнопка/вкладка: {label}', label in s)
+# Таблицы: ключевые столбцы и порядок цена->диапазон->запас, отчёт перед флагами (в шаблоне заголовков)
+for col in ['Справедливый диапазон','Запас прочности','Риск','Отчёт','Флаги','Инсайдеры']:
+    check(f'столбец есть: {col}', col in s)
+check('таблиц в шаблонах >=5', cnt('<table')>=5, f"count={cnt('<table')}")
+# Тикеры-ссылки
+check('класс тикера-ссылки задан', '.tickerbtn' in s)
+check('тикер синий подчёркнутый', bool(re.search(r'\.tickerbtn\{[^}]*color:[^}]*text-decoration:underline',s)) or 'underline' in s[s.find('.tickerbtn'):s.find('.tickerbtn')+400])
+check('карточка тикера открывается', 'openTicker' in s)
+check('отрасль бизнеса в карточке', 'Чем зарабатывает' in s)
+# Базовый ETF неизменен и сумма 100
+m=re.search(r'id:"base".*?positions:\[(.*?)\]\}',s,re.S)
+targets=[int(x) for x in re.findall(r'target:(\d+)',m.group(1))] if m else []
+check('базовый ETF веса 40/15/15/10/10/10', targets==[40,15,15,10,10,10], f'{targets}')
+check('базовый ETF сумма 100%', sum(targets)==100)
+# JS синтаксис каждого script
+scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
+ok=True
+for i,js in enumerate(scripts):
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False,encoding='utf-8') as f: f.write(js); p=f.name
+    r=subprocess.run(['node','--check',p],capture_output=True,text=True)
+    if r.returncode!=0: ok=False; print('JS error script',i,r.stderr[:300])
+check(f'JavaScript синтаксис ({len(scripts)} блоков)', ok)
+# Данные: счётчики и суммы сходятся
+try:
+    d=json.load(open(DATA,encoding='utf-8'))
+    check('данные: pricedCount = строк Рейтинга', d.get('pricedCount')==len(d.get('value',[])), f"{d.get('pricedCount')} vs {len(d.get('value',[]))}")
+    check('данные: totals.count = строк Рейтинга', d.get('totals',{}).get('count')==len(d.get('value',[])))
+    check('данные: growthScanned = строк Потенциала', d.get('growthScanned')==len(d.get('growth',[])))
+    tickers=[r.get('ticker') for r in d.get('value',[])]
+    check('данные: тикеры Рейтинга без дублей', len(tickers)==len(set(tickers)))
+    for key in ['paperCurrent','paperGrowthCurrent']:
+        pc=d.get(key,{})
+        pos=pc.get('positions',[])
+        if pos and pc.get('total') is not None:
+            total=sum(p.get('value',0) for p in pos)
+            check(f'сумма позиций {key} = total', abs(total-pc['total'])<1.0, f'{total:.2f} vs {pc["total"]}')
+    print(f"INFO data scanDate={d.get('scanDate')} growthDate={d.get('growthDate')} value={len(d.get('value',[]))} growth={len(d.get('growth',[]))}")
+except Exception as e:
+    check('данные читаются', False, str(e))
+print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
+sys.exit(1 if fails else 0)
