@@ -189,5 +189,23 @@
   "name": "Молдова: NewsMaker afaceri",
   "region": "Moldova",
   "url": "https://newsmaker.md/ro/tag/afaceri/feed"
+ },
+ {
+  "name": "Молдова: Topic.md форум Economie",
+  "region": "Moldova",
+  "type": "topicmd",
+  "url": "https://www.topicmd.com/forum.php?action=viewforum&forumid=8&subcat=71"
+ },
+ {
+  "name": "Молдова: Topic.md форум Internet",
+  "region": "Moldova",
+  "type": "topicmd",
+  "url": "https://www.topicmd.com/forum.php?action=viewforum&forumid=25"
+ },
+ {
+  "name": "Молдова: Topic.md форум Proiecte personale",
+  "region": "Moldova",
+  "type": "topicmd",
+  "url": "https://www.topicmd.com/forum.php?action=viewforum&forumid=35"
  }
 ]

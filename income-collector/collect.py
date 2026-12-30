@@ -20,7 +20,9 @@ STRONG = ["etf", "sparplan", "index fund", "indexfonds", "passive income",
           "ki-agent", "dividend etf", "пассивный доход", "подработка", "заработать онлайн",
           "онлайн-бизнес", "малый бизнес", "цифровой продукт", "приложение для",
           "venit pasiv", "afacere online", "mică afacere", "produs digital",
-          "aplicație pentru", "venit suplimentar", "automatizare"]
+          "aplicație pentru", "venit suplimentar", "automatizare",
+          "заработок онлайн", "venit online", "bani online",
+          "искусственный интеллект", "inteligență artificială"]
 # Чужие льготы и пенсионные программы: Андрею из Германии недоступны,
 # заголовок отсекается целиком (Saver's Match, 401(k) и т.п. — не его цели).
 FOREIGN_BENEFITS = ["401(k)", "roth ira", "traditional ira", "saver's match",
@@ -43,7 +45,9 @@ DE_APPLICABLE = ["altersvorsorgedepot", "sparplan", "nebenverdienst",
           "фриланс", "удалённая работа", "продажи онлайн",
           "venit pasiv", "afacere online", "mică afacere", "produs digital",
           "aplicație pentru", "venit suplimentar", "automatizare", "freelance",
-          "muncă la distanță", "vânzări online"]
+          "muncă la distanță", "vânzări online", "заработок онлайн",
+          "venit online", "bani online", "искусственный интеллект",
+          "inteligență artificială"]
 # Средние признаки: нужно минимум два разных (по 1 баллу).
 MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
           "aktien", "stocks", "trading", "automation", "automatisierung",
@@ -55,7 +59,7 @@ MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
           "online business", "startup", "startups", "entrepreneur", "ai", "ki",
           "стартап", "приложение", "автоматизация", "инвестиции", "дивиденды",
           "фриланс", "удалённая работа", "продажи онлайн", "маркетплейс",
-          "startup", "aplicație", "investiții", "dividende", "freelance",
+          "startup", "aplicație", "investiții", "dividende", "freelance", "трейдинг", "акции", "acțiuni",
           "muncă la distanță", "vânzări online", "antreprenor", "afaceri"]
 # Мусор и обман: один минус отсекает заголовок целиком.
 NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
@@ -65,6 +69,7 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "horoskop", "projektor", "projector", "telefonanlage",
             "smartphone", "iphone", "fußball", "football", "wetter", "weather",
             "insider trading", "fraud", "scam", "betrug", "steal",
+            "binary options", "бинарные опционы", "opțiuni binare", "forex signals",
             # Россия/Румыния/Молдова: только идеи, применимые в ЕС/Германии.
             # Местные льготы, санкции и переводы отсекаются целиком.
             "маткапитал", "материнский капитал", "пособие", "пособия", "льгота",
@@ -290,6 +295,44 @@ def parse_feed(xml_text, source, region=""):
     return items
 
 
+# Topic.md (молдавский форум): RSS нет, робот читает только первую страницу
+# разделов Economie/Internet/Proiecte personale и только заголовки тем.
+# Темы Андрея: заработок онлайн, ИИ, трейдинг, инвестиции (RU/RO/EN).
+TOPICMD_THEMES = ["заработок", "заработать", "доход онлайн", "venit online",
+                  "bani online", "venit pasiv", "искусственный интеллект",
+                  "inteligență artificială", "ии", "ai", "трейдинг",
+                  "trading", "инвестиции", "investiții", "investitii",
+                  "акции", "acțiuni", "пассивный доход", "онлайн-бизнес",
+                  "afacere online", "приложение для", "aplicație pentru"]
+
+def parse_topicmd(html_text, source, region="Moldova"):
+    import html as _html
+    items, seen = [], set()
+    for href, inner in re.findall(r'<a[^>]+href=["\']([^"\']*action=viewtopic[^"\']*)["\'][^>]*>(.*?)</a>', html_text, re.S | re.I):
+        title = _html.unescape(re.sub(r'<[^>]+>', ' ', inner))
+        title = re.sub(r'\s+', ' ', title).strip()
+        link = _html.unescape(href)
+        if link.startswith('/'):
+            link = 'https://www.topicmd.com' + link
+        elif not link.startswith('http'):
+            link = 'https://www.topicmd.com/' + link.lstrip('./')
+        key = re.sub(r'\W+', '', title.lower())
+        if not title or key in seen or len(title) < 8:
+            continue
+        seen.add(key)
+        t = title.lower()
+        if not any(_hit(k, t) for k in TOPICMD_THEMES):
+            continue
+        sc = score(title)
+        # Тема форума сама переносимая идея; местные льготы/мусор уже отсечены score.
+        if sc >= MIN_SCORE:
+            items.append({"title": title,
+                          "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title),
+                          "link": link, "source": source, "region": region,
+                          "score": sc, "applies_de": True})
+    return items[:10]
+
+
 # GitHub: только заголовки-идеи, код чужих проектов не копируется.
 # Пропускаем только разрешительные лицензии; без лицензии или с
 # копилефтом (GPL/AGPL) проект в список не попадает.
@@ -357,6 +400,12 @@ def main():
                 with urllib.request.urlopen(req, timeout=20) as r:
                     all_items += parse_github(r.read().decode('utf-8', 'replace'),
                                               src['name'], src.get('region', 'GitHub'))
+                continue
+            if src.get('type') == 'topicmd':
+                req = urllib.request.Request(src['url'], headers={'User-Agent': 'income-collector/1.0'})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    all_items += parse_topicmd(r.read().decode('utf-8', 'replace'),
+                                               src['name'], src.get('region', 'Moldova'))
                 continue
             req = urllib.request.Request(src['url'], headers={'User-Agent': 'income-collector/1.0'})
             with urllib.request.urlopen(req, timeout=20) as r:

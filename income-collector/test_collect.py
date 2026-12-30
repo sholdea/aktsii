@@ -137,3 +137,22 @@ assert _md[0]["title_ru"] == _md[0]["title"], _md
 assert translate_title("Venit pasiv pentru afaceri în Moldova") == ("Venit pasiv pentru afaceri în Moldova", "original")
 assert "Молдова" in html and "не переводит" in html
 print("Moldova EU-applicable, RU/RO no-translate PASS")
+
+# Topic.md форум: только заголовки тем заработок онлайн/ИИ/трейдинг/инвестиции
+from collect import parse_topicmd
+_topic_html = """
+<a href="forum.php?action=viewtopic&topicid=1">Заработок онлайн и пассивный доход</a>
+<a href="/forum.php?action=viewtopic&topicid=2">Inteligență artificială pentru afacere online</a>
+<a href="forum.php?action=viewtopic&topicid=3">Трейдинг и инвестиции в акции</a>
+<a href="forum.php?action=viewtopic&topicid=4">Investiții și trading: acțiuni online</a>
+<a href="forum.php?action=viewtopic&topicid=5">FIFA World football game</a>
+<a href="forum.php?action=viewtopic&topicid=6">Binary options trading signals</a>
+<a href="forum.php?action=viewtopic&topicid=7">Granturi pentru venit online</a>
+"""
+_tm = parse_topicmd(_topic_html, "Молдова: Topic.md форум Economie", "Moldova")
+assert len(_tm) == 4, _tm
+assert all(i["region"] == "Moldova" and i["applies_de"] for i in _tm), _tm
+assert all(i["title_ru"] == i["title"] for i in _tm), _tm
+assert any(s.get("type") == "topicmd" for s in sources)
+assert "https://www.topicmd.com/forum.php?redirected=true" in html
+print("Topic.md forum themes PASS")
