@@ -25,9 +25,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <label>Реклама <select id="adsSel"><option value="">Любая</option><option>мало рекламы</option><option>средне</option><option>много рекламы</option></select></label>
 <input id="search" type="search" placeholder="Поиск канала">
 <button id="btnFav" type="button">Только избранные ★</button>
-<a href="playlist.m3u" download><button id="btnPlaylist" type="button">Скачать плейлист .m3u — только живые потоки</button></a>
-<button id="btnM3u8" type="button">Скачать плейлист .m3u8 — только живые потоки</button>
+<a href="playlist.m3u"><button id="btnTv" type="button">Универсальный плейлист для OTTPlayer, Smart TV и VLC</button></a>
+<button id="btnCopyTv" type="button">Скопировать ссылку плейлиста</button>
 <button id="btnAll" type="button">Скачать все каналы списком .txt</button>
+<p class="muted" id="tvNote">Скопируй ссылку <code>https://sholdea.github.io/aktsii/iptv-scanner/playlist.m3u</code> и вставь её в приложение (OTTPlayer, SS IPTV, Smart IPTV, VLC или другое) как URL плейлиста. Скачивать файл не надо: приложение само будет подтягивать обновления робота. В универсальном плейлисте только HLS-потоки без специальных заголовков, один поток на канал. Дополнительно есть <a href="playlist-vlc.m3u" download>полная версия только для VLC</a> с потоками, которым нужен Referer, и DASH.</p>
 <p class="muted" id="playlistNote">В приложении все официальные каналы. В плейлист .m3u попадают только каналы с живым потоком для плеера: канал без потока в .m3u положить нельзя, плеер адрес сайта не проиграет. Все каналы с пометкой «нет потока» — в списке .txt, смотреть их на официальном сайте. Временные токены в адресах не сохраняем: такой адрес в плеере потом даёт ошибку, поэтому поток только с токеном в плейлист не кладём.</p>
 <p class="muted" id="meta">Загружаю список робота…</p></div>
 <div id="list"></div>
@@ -78,25 +79,15 @@ function render(){
   const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(cleanStreamUrl(s.url))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
   <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>${x.lang?`<span class="tag">${esc(x.lang)}</span>`:""}
-  <div class="muted">${esc(x.status)}</div>${st}
+  <div class="muted">${esc(x.status)}${x.reason&&!(x.streams||[]).length?` — ${esc(x.reason)}`:""}</div>${st}
   <div><a href="${esc(x.watch)}" target="_blank" rel="noopener">Смотреть на официальном сайте</a> · <a href="${esc(x.site)}" target="_blank" rel="noopener">Сайт канала</a></div></div>`}).join("")
   :'<div class="card">По этим фильтрам каналов нет. Сбрось фильтр или поиск.</div>';
  document.querySelectorAll(".star").forEach(b=>b.onclick=()=>{const n=b.dataset.name;favs.has(n)?favs.delete(n):favs.add(n);localStorage.setItem("iptvFavs",JSON.stringify([...favs]));render()});
 }
 ["countrySel","langSel","catSel","adsSel"].forEach(id=>$(id).onchange=render);
 $("search").oninput=render;
+$("btnCopyTv").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText("https://sholdea.github.io/aktsii/iptv-scanner/playlist.m3u");$("btnCopyTv").textContent="Ссылка скопирована"};
 $("btnFav").onclick=()=>{favOnly=!favOnly;$("btnFav").textContent=favOnly?"Показать все каналы":"Только избранные ★";render()};
-$("btnM3u8").onclick=()=>{
- const withStream=channels.filter(x=>(x.streams||[]).length).length;
- let out=["#EXTM3U",`# Только живые потоки официальных каналов. Каналов всего: ${channels.length}, с потоком для плеера: ${withStream}.`,"# Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера."];
- channels.forEach(x=>{(x.streams||[]).forEach((st,k)=>{
-  const name=x.streams.length===1?x.name:`${x.name} (поток ${k+1})`;
-  out.push(`#EXTINF:-1 group-title="${x.country} · ${x.category}",${name}`,cleanStreamUrl(st.url));
- })});
- const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([out.join("\n")+"\n"],{type:"audio/x-mpegurl;charset=utf-8"}));
- a.download="playlist.m3u8";a.click();URL.revokeObjectURL(a.href);
-};
 $("btnAll").onclick=()=>{
  let last="",out=["Все официальные каналы IPTV-сканера","","В плейлист .m3u попадают только живые потоки. Каналы с пометкой «нет потока» смотреть на официальном сайте.",""];
  channels.forEach(x=>{
@@ -113,8 +104,7 @@ fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{
  channels=d.channels||[];
  [...new Set(channels.map(x=>x.country))].forEach(cn=>{const o=document.createElement("option");o.textContent=cn;$("countrySel").appendChild(o)});
  const nStreams=channels.reduce((n,x)=>n+(x.streams||[]).length,0);
- $("btnPlaylist").textContent=`Скачать плейлист .m3u — только живые потоки (${nStreams})`;
- $("btnM3u8").textContent=`Скачать плейлист .m3u8 — только живые потоки (${nStreams})`;
+ if(d.playlist_universal!=null)$("btnTv").textContent=`Универсальный плейлист для OTTPlayer, Smart TV и VLC (${d.playlist_universal} каналов)`;
  $("btnAll").textContent=`Скачать все каналы списком .txt (${channels.length})`;
  $("meta").textContent=`Обновлено роботом: ${d.updated}. Каналов: ${d.count}, с потоком на официальном сайте: ${d.with_stream}. ${d.note}`;
  render();

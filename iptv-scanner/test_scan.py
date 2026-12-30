@@ -20,10 +20,15 @@ check("country order in scan", "Беларусь" in Path(__file__).with_name("s
 check("categories priority", {"Культура", "Кино и сериалы", "Развлекательные", "Познавательные"} <= {c["category"] for c in src["channels"]})
 check("official domains match watch", all(scan.host_ok(c["watch"], c["domains"]) for c in src["channels"]))
 
-html = 'x https://www.tvrplus.ro/live/cultural.m3u8 y https://pirate.example/free.m3u8 z'
+html = 'x https://www.tvrplus.ro/live/cultural.m3u8 y https://googleads.g.doubleclick.net/ad.m3u8 z'
 streams = scan.extract_streams(html, "https://www.tvrplus.ro/", ["tvrplus.ro"])
-check("only official stream kept", streams == ["https://www.tvrplus.ro/live/cultural.m3u8"])
-check("pirate rejected", not scan.host_ok("https://pirate.example/free.m3u8", ["tvrplus.ro"]))
+check("official stream kept, ad stream rejected", streams == ["https://www.tvrplus.ro/live/cultural.m3u8"])
+check("unknown cdn trusted by provenance", scan.extract_streams(
+    'src="https://stream.unknown-cdn.example/live/index.m3u8"',
+    "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://stream.unknown-cdn.example/live/index.m3u8"])
+check("dash mpd extracted", scan.extract_streams(
+    'src="https://stream.unknown-cdn.example/live/manifest.mpd"',
+    "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://stream.unknown-cdn.example/live/manifest.mpd"])
 
 ch = {"name": "Test", "country": "Румыния", "category": "Культура", "ads": "мало рекламы",
       "site": "https://www.tvr.ro/", "watch": "https://www.tvrplus.ro/", "domains": ["tvr.ro", "tvrplus.ro"]}
@@ -48,7 +53,9 @@ keys = [(c["country"], c["name"].strip().lower()) for c in src["channels"]]
 check("no duplicate channels", len(keys) == len(set(keys)))
 check("relative stream", scan.extract_streams('src="/live/index.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live/index.m3u8"])
 check("protocol-relative cdn in official code", scan.extract_streams('source=//live-otronline.cdnvideo.ru/otr/playlist.m3u8', "https://otr-online.ru/online/", ["otr-online.ru"]) == ["https://live-otronline.cdnvideo.ru/otr/playlist.m3u8"])
-check("unknown external rejected", scan.extract_streams('https://pirate.example/free.m3u8 https://unknown-cdn.example/x.m3u8', "https://otr-online.ru/", ["otr-online.ru"]) == [])
+check("unknown cdn in official code accepted, analytics rejected", scan.extract_streams(
+    'https://unknown-cdn.example/x.m3u8 https://www.google-analytics.com/collect.m3u8',
+    "https://otr-online.ru/", ["otr-online.ru"]) == ["https://unknown-cdn.example/x.m3u8"])
 check("iframe official player only", scan.iframe_urls('<iframe src="https://player.mediavitrina.ru/x/player.html"></iframe><iframe src="https://evil.example/x"></iframe><iframe src="https://www.googletagmanager.com/ns.html"></iframe>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/x/player.html"])
 dup = scan.dedup_global([
     {"name": "A", "status": "поток найден на официальном сайте", "streams": [{"url": "https://cdn.example.ru/a.m3u8?utm_source=x", "alive": True}]},
@@ -69,7 +76,9 @@ pl_text,pl_n=scan.build_playlist(pl_items,"2026-12-30")
 check("playlist only alive streams", pl_n==2 and "https://a.ru/1.m3u8" in pl_text and "c.ro" not in pl_text)
 check("playlist honest header counts", "Каналов всего: 3" in pl_text and "с потоком для плеера: 1" in pl_text)
 check("playlist stream numbering", "A (поток 1)" in pl_text and "A (поток 2)" in pl_text)
-check("m3u8 playlist button and robot file", 'id="btnM3u8"' in page and "playlist.m3u8" in page and "playlist.m3u8" in (Path(__file__).parent/"scan.py").read_text(encoding="utf-8"))
+check("universal playlist main link and robot file", "Универсальный плейлист для OTTPlayer, Smart TV и VLC" in page
+      and "https://sholdea.github.io/aktsii/iptv-scanner/playlist.m3u" in page
+      and "playlist.m3u8" in (Path(__file__).parent/"scan.py").read_text(encoding="utf-8"))
 check("page playlist honest label", "только живые потоки" in page and 'id="btnAll"' in page and "нет потока для плеера" in page)
 check("url-encoded stream in player code", scan.extract_streams('hls:"https%3A%2F%2Fwww.tvrplus.ro%2Flive.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live.m3u8"])
 import base64 as _b64
@@ -78,7 +87,9 @@ check("base64 stream in player config", scan.extract_streams(f'cfg="{_blob}"', "
 check("player file param extracted", scan.extract_streams('https://www.tvrplus.ro/player.html?file=https://www.tvrplus.ro/x.m3u8', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/x.m3u8"])
 check("data-src iframe player", scan.iframe_urls('<iframe data-src="https://player.mediavitrina.ru/x"></iframe>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/x"])
 check("live links same site only", scan.live_link_urls('<a href="/live">a</a><a href="https://evil.example/live">b</a><a href="/news">c</a>', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/live"])
-check("json config urls official player only", scan.json_urls('fetch("/player/config.json");fetch("https://evil.example/config.json")', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/player/config.json"])
+check("json config urls by provenance, analytics skipped", scan.json_urls(
+    'fetch("/player/config.json");fetch("https://cdn.unknown.example/player/config.json");fetch("https://www.googletagmanager.com/gtm.json")',
+    "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/player/config.json", "https://cdn.unknown.example/player/config.json"])
 check("script player cdn kept analytics skipped", scan.script_urls('<script src="https://player.mediavitrina.ru/p.js"></script><script src="https://www.googletagmanager.com/gtm.js"></script>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/p.js"])
 _pages = {
     "https://www.tvr.ro/": (200, '<a href="/live">live</a>'),
@@ -96,7 +107,7 @@ check("vod news hls excluded", scan.extract_streams("https://trm.md/img/pages/20
 # playlist.m3u8 в коммит, иначе git pull --rebase падает с кодом 128
 _calls = []
 check("stage outputs on github actions", scan.stage_outputs(env={"GITHUB_ACTIONS": "true"}, runner=lambda *a, **k: _calls.append((a, k))) is True
-      and _calls and _calls[0][0][0][-3:] == ["data.json", "playlist.m3u", "playlist.m3u8"] and _calls[0][1].get("check") is True)
+      and _calls and _calls[0][0][0][-len(scan.OUTPUT_FILES):] == list(scan.OUTPUT_FILES) and _calls[0][1].get("check") is True)
 _calls.clear()
 check("no staging locally", scan.stage_outputs(env={}, runner=lambda *a, **k: _calls.append((a, k))) is False and _calls == [])
 import subprocess as _sp, tempfile as _tf
@@ -186,5 +197,121 @@ _tv8 = scan.scan_channel({"name": "TV8", "country": "Молдова", "category"
     fetch_fn=lambda u: _tv8_pages[u], check_fn=lambda u: _tv8_checked.append(u) or True)
 check("tv8 chain live-iframe-script-api-cdn stream", [s["url"] for s in _tv8["streams"]] == ["https://tv8.b-cdn.net/live/index.m3u8"])
 check("tv8 stream checked without token", _tv8_checked and all("token=" not in u for u in _tv8_checked))
+
+# --- техника 30.12: доверие происхождению, DASH, Referer для VLC, диагностика ---
+_stats = {}
+scan.extract_streams('https://a.unknown.example/live.m3u8 https://googleads.g.doubleclick.net/ad.m3u8 https://www.tvr.ro/vod/x.m3u8',
+                     "https://www.tvr.ro/live", ["tvr.ro"], stats=_stats)
+check("extract stats reasons", _stats.get("candidates") == 3 and _stats.get("accepted") == 1
+      and _stats.get("rejected_ad") == 1 and _stats.get("rejected_vod") == 1)
+_pl_ref, _ = scan.build_playlist(
+    [{"name": "R", "country": "Молдова", "category": "Культура",
+      "streams": [{"url": "https://cdn.unknown.example/live.m3u8", "alive": True,
+                   "referer": "https://tv8.md/live", "user_agent": scan.BROWSER_UA}]}], "2026-12-30")
+check("playlist vlcopt referer and ua", "#EXTVLCOPT:http-referrer=https://tv8.md/live" in _pl_ref
+      and "#EXTVLCOPT:http-user-agent=" in _pl_ref
+      and _pl_ref.index("#EXTVLCOPT:http-referrer") < _pl_ref.index("https://cdn.unknown.example/live.m3u8"))
+check("browser headers not bot ua", "Chrome" in scan.UA["User-Agent"] and "official-channel-check" not in scan.UA["User-Agent"]
+      and "ro" in scan.UA["Accept-Language"])
+check("page mentions referer vlc extra", "Referer" in page and "playlist-vlc.m3u" in page)
+# проверка потока: VLC без Referer получает 403, с Referer официального сайта жив
+_orig_get = scan._get
+def _fake_get(url, headers, timeout, limit=65536, range_bytes=None):
+    if url.endswith(".ts"):
+        return 206, b"\x47" * 100
+    if "Referer" not in headers:
+        raise scan.urllib.error.HTTPError(url, 403, "forbidden", None, None)
+    return 200, b"#EXTM3U\n#EXT-X-TARGETDURATION:6\nseg1.ts\n"
+scan._get = _fake_get
+try:
+    _det = scan.check_stream_detail("https://cdn.unknown.example/live.m3u8", referer="https://tv8.md/live")
+finally:
+    scan._get = _orig_get
+check("check detects referer needed", _det["ok"] and _det["referer"] == "https://tv8.md/live" and _det["user_agent"] is None)
+# манифест жив, сегмент 403: поток мёртв для VLC, не кладём в плейлист
+def _fake_get_seg403(url, headers, timeout, limit=65536, range_bytes=None):
+    if url.endswith(".ts"):
+        raise scan.urllib.error.HTTPError(url, 403, "forbidden", None, None)
+    return 200, b"#EXTM3U\nseg1.ts\n"
+scan._get = _fake_get_seg403
+try:
+    _det2 = scan.check_stream_detail("https://cdn.unknown.example/live.m3u8", referer="https://tv8.md/live")
+finally:
+    scan._get = _orig_get
+check("segment 403 stream dead", not _det2["ok"] and "403" in _det2["detail"])
+# DASH: манифест + первый сегмент
+def _fake_get_dash(url, headers, timeout, limit=65536, range_bytes=None):
+    if url.endswith(".mpd"):
+        return 200, b'<?xml version="1.0"?><MPD><Period><AdaptationSet><SegmentList><SegmentURL media="seg1.m4s"/></SegmentList></AdaptationSet></Period></MPD>'
+    return 206, b"\x00" * 50
+scan._get = _fake_get_dash
+try:
+    _det3 = scan.check_stream_detail("https://cdn.unknown.example/live/manifest.mpd")
+finally:
+    scan._get = _orig_get
+check("dash manifest and segment ok", _det3["ok"] and _det3["detail"] == "segment_ok")
+# диагностика канала без потока: JS-плеер и геоблок 403 различаются
+_nojs = scan.scan_channel(ch, fetch_fn=lambda u: (200, "<html>player</html>"), check_fn=lambda u: True)
+check("reason js player", "JS/API" in _nojs["reason"] and _nojs["debug"]["candidates"] == 0)
+_orig_detail = scan.check_stream_detail
+scan.check_stream_detail = lambda url, timeout=10, referer=None: {"ok": False, "status": 403, "detail": "http_403", "referer": None, "user_agent": None}
+try:
+    _geo = scan.scan_channel(ch, fetch_fn=lambda u: (200, html))
+finally:
+    scan.check_stream_detail = _orig_detail
+check("reason geoblock 403", "403" in _geo["reason"] and _geo["debug"]["dead"].get("http_403"))
+# большой скрипт: адрес потока в хвосте после 1.5 МБ не теряется при fetch
+import io as _io
+_big = (b"x" * 2_000_000) + b' https://www.tvrplus.ro/live/tail.m3u8'
+class _Resp:
+    status = 200
+    def read(self, n=-1): return _big[:n] if n and n > 0 else _big
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+_orig_urlopen = scan.urllib.request.urlopen
+scan.urllib.request.urlopen = lambda req, timeout=12: _Resp()
+try:
+    _st, _txt = scan.fetch("https://www.tvrplus.ro/big.js")
+finally:
+    scan.urllib.request.urlopen = _orig_urlopen
+check("fetch keeps tail of big script", "tail.m3u8" in _txt)
+
+# --- OTTPlayer / Smart TV: ТВ-версия без VLC-опций, только HLS, один поток ---
+_tv_items = [
+    {"name": "TV8", "country": "Молдова", "category": "Познавательные", "logo": "https://tv8.md/logo.png",
+     "streams": [{"url": "https://cdn.example/live.m3u8", "alive": True, "format": "hls"},
+                 {"url": "https://cdn.example/live2.m3u8", "alive": True, "format": "hls"}]},
+    {"name": "RefChan", "country": "Россия", "category": "Культура",
+     "streams": [{"url": "https://cdn.example/ref.m3u8", "alive": True, "format": "hls", "referer": "https://x.ru/live"}]},
+    {"name": "DashChan", "country": "Румыния", "category": "Кино и сериалы",
+     "streams": [{"url": "https://cdn.example/manifest.mpd", "alive": True, "format": "dash"}]},
+]
+_tv_text, _tv_n = scan.build_playlist(_tv_items, "2026-12-30", variant="tv")
+check("tv playlist one hls per channel no vlcopt", _tv_n == 1 and "live.m3u8" in _tv_text
+      and "live2.m3u8" not in _tv_text and "ref.m3u8" not in _tv_text
+      and "manifest.mpd" not in _tv_text and "#EXTVLCOPT" not in _tv_text)
+check("tv playlist tvg attrs and group", 'tvg-id="moldova-tv8"' in _tv_text and 'tvg-name="TV8"' in _tv_text
+      and 'tvg-logo="https://tv8.md/logo.png"' in _tv_text and 'group-title="Молдова · Познавательные"' in _tv_text)
+_vlc_text, _vlc_n = scan.build_playlist(_tv_items, "2026-12-30", variant="vlc")
+check("vlc playlist keeps dash and referer streams", _vlc_n == 4 and ".mpd" in _vlc_text
+      and "#EXTVLCOPT:http-referrer=https://x.ru/live" in _vlc_text)
+check("logo from official site only", scan.extract_logo(
+    '<meta property="og:image" content="/logo.png">', "https://tv8.md/live", ["tv8.md"]) == "https://tv8.md/logo.png"
+    and scan.extract_logo('<meta property="og:image" content="https://evil.example/logo.png">',
+                          "https://tv8.md/live", ["tv8.md"]) is None)
+check("tvg id cyrillic transliterated", scan.tvg_id("Россия", "Звезда") == "rossiya-zvezda")
+check("page universal button copy and vlc extra", "btnCopyTv" in page and "playlist-vlc.m3u" in page
+      and "как URL плейлиста" in page and page.count("Универсальный плейлист") >= 1)
+check("output files include tv and vlc playlists", "playlist-tv.m3u" in scan.OUTPUT_FILES
+      and "playlist-vlc.m3u" in scan.OUTPUT_FILES)
+
+_shared = [
+    {"name": "Беларусь 1", "country": "Беларусь", "status": "поток найден на официальном сайте",
+     "streams": [{"url": "https://ngtrk.example/belarus24/playlist.m3u8", "alive": True}]},
+    {"name": "Беларусь 24", "country": "Беларусь", "status": "поток найден на официальном сайте",
+     "streams": [{"url": "https://ngtrk.example/belarus24/playlist.m3u8", "alive": True}]},
+]
+_ded = scan.dedup_global(_shared)
+check("shared stream goes to matching channel", _ded[0]["streams"] == [] and len(_ded[1]["streams"]) == 1)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)
