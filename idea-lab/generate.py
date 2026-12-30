@@ -155,15 +155,33 @@ SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
                    "webinar", "coaching", "scam", "fraud", "namecheap",
                    "bing rewards", "crypto", "bitcoin", "ethereum", "nft",
                    "cleanup", "clean up", "refactor", "complaint", "rant",
-                   "giveaway", "airdrop", "forex", "trading bot"]
+                   "giveaway", "airdrop", "forex", "trading bot",
+                   # Россия/Румыния: местные льготы, санкции, переводы — мимо,
+                   # показываем только идеи, применимые в ЕС/Германии.
+                   "маткапитал", "материнский капитал", "пособие", "пособия",
+                   "льгота", "льготы", "санкции", "санкций", "денежные переводы",
+                   "перевод денег", "обход санкций", "параллельный импорт", "сбп",
+                   "startup nation", "anaf", "tezaur", "ajutor de stat",
+                   "subvenție", "subvenții", "sancțiuni", "transfer de bani",
+                   "alocație", "pensie", "impozit"]
 SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "etsy", "sell", "selling", "business", "app", "tool",
                    "automation", "ai agent", "agent", "digital product",
-                   "printable", "template", "saas", "indie", "maker"]
+                   "printable", "template", "saas", "indie", "maker",
+                   "пассивный доход", "подработка", "заработать онлайн",
+                   "онлайн-бизнес", "малый бизнес", "цифровой продукт",
+                   "приложение для", "автоматизация", "фриланс",
+                   "venit pasiv", "afacere online", "mică afacere",
+                   "produs digital", "aplicație pentru", "venit suplimentar",
+                   "automatizare", "vânzări online"]
 HN_QUERIES = ["side hustle", "passive income"]
 FORUM_FEEDS = [
     ("Форум Reddit r/Entrepreneur", "https://old.reddit.com/r/Entrepreneur/.rss"),
     ("Форум Reddit r/sidehustle", "https://old.reddit.com/r/sidehustle/.rss"),
+    ("Россия: vc.ru стартапы и бизнес", "https://vc.ru/rss/all"),
+    ("Россия: Habr", "https://habr.com/ru/rss/all/all/"),
+    ("Румыния: StartupCafe", "https://startupcafe.ro/feed"),
+    ("Румыния: HotNews Economie", "https://hotnews.ro/c/economie/feed"),
 ]
 GITHUB_QUERIES = ["topic:passive-income stars:>50", "topic:side-hustle stars:>20",
                   "topic:ai-agent stars:>500", "topic:etsy stars:>50"]
@@ -190,10 +208,14 @@ def translate_signal(title, fetch=None):
             req = urllib.request.Request(url, headers={"User-Agent": "idea-lab/1.0"})
             with urllib.request.urlopen(req, timeout=10) as r:
                 return r.read().decode("utf-8", "replace")
+    if re.search(r"[а-яё]", title.lower()):
+        return title, "original"
+    lang = "ro" if (re.search(r"[ăâîșț]", title.lower()) or
+                    any(w in title.lower() for w in ("venit", "afacere", "aplicație", "pentru"))) else "en"
     q = urllib.parse.quote(title)
     attempts = [
-        ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q={q}", _parse_google),
-        ("mymemory", f"https://api.mymemory.translated.net/get?q={q}&langpair=en|ru", _parse_mymemory),
+        ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={lang}&tl=ru&dt=t&q={q}", _parse_google),
+        ("mymemory", f"https://api.mymemory.translated.net/get?q={q}&langpair={lang}|ru", _parse_mymemory),
     ]
     for name, url, parse in attempts:
         try:

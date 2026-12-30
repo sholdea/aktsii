@@ -89,6 +89,16 @@ check("signal machine translation", _tr[0]["title_ru"] == "Приложение 
 _tr2 = gen.add_translations([{"title": "Passive income app"}], fetch=lambda url: (_ for _ in ()).throw(Exception("down")))
 check("signal translation fallback original", _tr2[0]["title_ru"] == "Passive income app" and _tr2[0]["translation"] == "original")
 
+check("ru ro sources", any("vc.ru" in u for _, u in gen.FORUM_FEEDS) and any("startupcafe.ro" in u for _, u in gen.FORUM_FEEDS))
+check("ru eu idea ok", gen._signal_ok("Пассивный доход: приложение для малого бизнеса"))
+check("ru benefits blocked", not gen._signal_ok("Маткапитал и пособия для пассивного дохода"))
+check("ru sanctions blocked", not gen._signal_ok("Обход санкций: денежные переводы онлайн"))
+check("ro eu idea ok", gen._signal_ok("Venit pasiv dintr-o aplicație pentru mică afacere"))
+check("ro benefits blocked", not gen._signal_ok("Startup Nation: subvenție pentru afacere online"))
+check("ro sanctions blocked", not gen._signal_ok("Sancțiuni și transfer de bani online"))
+check("ru signal no translate", gen.translate_signal("Пассивный доход онлайн") == ("Пассивный доход онлайн", "original"))
+check("ru ro text on page", "применимые в Евросоюзе" in HTML)
+
 failed = [n for n, ok in checks if not ok]
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
