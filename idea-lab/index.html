@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <button id="btnHow">Как устроено и workflow</button>
 <a href="../status/"><button type="button">Состояние приложений</button></a>
 <p class="muted" id="meta">Загрузка списка робота…</p>
-<div id="list"></div>
+<div class="card"><b>График: балл лучших идей</b><br><canvas id="chart" width="860" height="260" style="width:100%;height:auto"></canvas><p class="muted">Ожидаемость каждой идеи: спрос, конкуренция и усилия 0–10 под карточкой. Это оценка генератора, не обещание продаж. Приложения Android/iPhone: сначала бесплатная веб-версия, магазины только после доказательства спроса (Google Play 25 $ один раз, App Store 99 $/год).</p></div><div id="list"></div>
 <details id="how"><summary>Как устроено и workflow (один твой шаг)</summary>
 <p>Робот <code>generate.py</code> запускается на GitHub по расписанию, пишет лучшие идеи в
 <code>data.json</code> рядом с этой страницей. Кнопка «Сгенерировать сейчас» делает то же самое
@@ -59,8 +59,8 @@ Gewerbe и налоги. Доход не обещается.</p></details>
 страница скрыта от поиска (noindex), это не пароль.</p>
 </main>
 <script>
-const PAINS=[["ученики экзамена DTZ B1","не знают, что говорить на Sprechen",5],["ученики немецкого A2-B1","забывают фразы без повторения вслух",4],["новички-инвесторы в Германии","не понимают, дешёвая акция или ловушка",4],["искатели работы в Германии","пропускают новые вакансии своей профессии",4],["учителя немецкого","тратят вечера на карточки и упражнения",4],["переехавшие в Германию","не понимают письма ведомств",5],["люди, изучающие английский","боятся говорить и молчат",4],["владельцы малых фирм в Германии","теряют заявки без автоответа",4]];
-const FORMATS=[["веб-приложение по ссылке",2,5],["набор карточек Anki",1,5],["PDF-шпаргалка с аудио",1,5],["YouTube-серия с паузами для повторения",3,4],["ежедневный робот-список на GitHub",2,5],["калькулятор в браузере",1,5],["аудиокурс для прогулок MP3",2,4],["шаблоны текстов для копирования",1,5]];
+const PAINS=[["ученики экзамена DTZ B1","не знают, что говорить на Sprechen",5],["ученики немецкого A2-B1","забывают фразы без повторения вслух",4],["новички-инвесторы в Германии","не понимают, дешёвая акция или ловушка",4],["искатели работы в Германии","пропускают новые вакансии своей профессии",4],["учителя немецкого","тратят вечера на карточки и упражнения",4],["переехавшие в Германию","не понимают письма ведомств",5],["люди, изучающие английский","боятся говорить и молчат",4],["владельцы малых фирм в Германии","теряют заявки без автоответа",4],["люди с телефоном","нет простого приложения одной задачи без рекламы и подписки",4],["пожилые люди с телефоном","приложения перегружены, нужна одна большая кнопка",4]];
+const FORMATS=[["веб-приложение по ссылке",2,5],["набор карточек Anki",1,5],["PDF-шпаргалка с аудио",1,5],["YouTube-серия с паузами для повторения",3,4],["ежедневный робот-список на GitHub",2,5],["калькулятор в браузере",1,5],["аудиокурс для прогулок MP3",2,4],["шаблоны текстов для копирования",1,5],["приложение Android и iPhone, сначала веб-версия",3,5],["приложение Android, одна задача, офлайн",3,5]];
 const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
 const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -69,7 +69,17 @@ function render(ideas,note){
  document.getElementById("list").innerHTML=ideas.map(i=>
   `<div class="card"><span class="score">Балл ${i.score}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
    Канал: ${esc(i.channel)}<br>Особенность: ${esc(i.twist)}<br>
-   <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>${esc(i.test)}</span></div>`).join("");
+   <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>
+   Ожидаемость: спрос ${i.expectation?i.expectation.demand_0_10:"—"}/10 · конкуренция ${i.expectation?i.expectation.competition_0_10:"—"}/10 · усилия ${i.expectation?i.expectation.effort_0_10:"—"}/10<br>${esc(i.test)}</span></div>`).join("");
+ drawChart(ideas);
+}
+function drawChart(ideas){
+ const c=document.getElementById("chart");if(!c)return;const x=c.getContext("2d");
+ x.clearRect(0,0,c.width,c.height);const top=ideas.slice(0,15),max=Math.max(...top.map(i=>i.score),1);
+ const bw=c.width/top.length;
+ top.forEach((i,n)=>{const bh=(i.score/max)*200;x.fillStyle="#3fae6a";
+  x.fillRect(n*bw+4,230-bh,bw-8,bh);x.fillStyle="#e8edf2";x.font="13px system-ui";
+  x.fillText(i.score,n*bw+6,222-bh);x.fillText(n+1,n*bw+6,250);});
 }
 async function loadBest(){
  try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
@@ -85,7 +95,7 @@ function genNow(){
   ideas.push({title:f[0][0].toUpperCase()+f[0].slice(1)+" для: "+p[0]+" — "+p[1],channel:c[0],twist:t,
    price_eur:[4.99,7.99,9.99,14.99,19.99][Math.floor(Math.random()*5)],start_cost_eur:c[2],
    participation:"около 1%: публикация и проверка",score:p[2]*4+f[2]*3+c[1]*2-f[1]*2-c[2],
-   test:"Проверка спроса: 1 бесплатный образец + 1 платное объявление, 60-90 дней."});
+   expectation:{demand_0_10:Math.min(10,p[2]*2),competition_0_10:Math.max(1,11-p[2]*2),effort_0_10:f[1]*2},test:"Проверка спроса: 1 бесплатный образец + 1 платное объявление, 60-90 дней."});
  }
  const seen=new Set(),best=ideas.filter(i=>!seen.has(i.title+i.twist)&&seen.add(i.title+i.twist))
    .sort((a,b)=>b.score-a.score).slice(0,20);
