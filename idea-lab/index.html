@@ -26,6 +26,15 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <button id="btnGen">Сгенерировать сейчас в браузере</button>
 <button id="btnHow">Как устроено и workflow</button>
 <a href="../status/"><button type="button">Состояние приложений</button></a>
+<div class="card"><b>Отсекать плохие на старте:</b> оставить лучшие
+<input id="pct" type="range" min="5" max="100" step="5" value="30" style="width:55%;vertical-align:middle">
+<b id="pctVal">30%</b> идей
+<button id="btnCut" type="button">Отсечь плохие</button>
+<p class="muted">Как в StrategyLab: сначала жёсткий отбор по баллу, слабые не показываем и время на них не тратим. 30% из 30 лучших = 9 идей.</p></div>
+<div class="card"><b>Эксперт и пользователь о графиках — стоящие или нет?</b><br>
+Эксперт: график балла стоящий, видно разрыв между лучшими и остальными и где отсекать. Ожидаемость спрос/конкуренция — оценка генератора, не данные рынка, верить как цифрам нельзя, только для сортировки.<br>
+Пользователь: график нужен простой, один, с подписью; много графиков перегружает телефон. Поэтому здесь один график балла, остальное цифрами в карточке.<br>
+<span class="muted">Вердикт: график оставляем один, ожидаемость честно подписана оценкой, решение — только тест спроса.</span></div>
 <p class="muted" id="meta">Загрузка списка робота…</p>
 <div class="card"><b>График: балл лучших идей</b><br><canvas id="chart" width="860" height="260" style="width:100%;height:auto"></canvas><p class="muted">Ожидаемость каждой идеи: спрос, конкуренция и усилия 0–10 под карточкой. Это оценка генератора, не обещание продаж. Приложения Android/iPhone: сначала бесплатная веб-версия, магазины только после доказательства спроса (Google Play 25 $ один раз, App Store 99 $/год).</p></div><div id="list"></div>
 <details id="how"><summary>Как устроено и workflow (один твой шаг)</summary>
@@ -64,7 +73,8 @@ const FORMATS=[["веб-приложение по ссылке",2,5],["набо�
 const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
 const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function render(ideas,note){
+let CURRENT=[];
+function render(ideas,note){CURRENT=ideas;
  document.getElementById("meta").textContent=note;
  document.getElementById("list").innerHTML=ideas.map(i=>
   `<div class="card"><span class="score">Балл ${i.score}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
@@ -101,6 +111,13 @@ function genNow(){
    .sort((a,b)=>b.score-a.score).slice(0,20);
  render(best,"Сгенерировано в браузере только что: перебрано 500 комбинаций, показаны лучшие 20. Это идеи, не доказательство спроса.");
 }
+document.getElementById("pct").oninput=e=>document.getElementById("pctVal").textContent=e.target.value+"%";
+document.getElementById("btnCut").onclick=()=>{
+ const pct=+document.getElementById("pct").value;
+ const sorted=[...CURRENT].sort((a,b)=>b.score-a.score);
+ const keep=Math.max(1,Math.round(sorted.length*pct/100));
+ render(sorted.slice(0,keep),`Отсечено на старте: оставлены лучшие ${pct}% (${keep} из ${sorted.length}), слабые скрыты.`);
+};
 document.getElementById("btnBest").onclick=loadBest;
 document.getElementById("btnGen").onclick=genNow;
 document.getElementById("btnHow").onclick=()=>{const d=document.getElementById("how");d.open=true;d.scrollIntoView({behavior:"smooth"});};
