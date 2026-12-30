@@ -35,6 +35,24 @@ function draw(hist){
  x.fillText("зелёная — Проверка №3, серая — S&P 500",30,14);
  x.fillText(hist[0].date,30,h-6);x.fillText(hist[hist.length-1].date,w-90,h-6);
 }
+function drawDD(hist){
+ const cv=document.getElementById("ddchart");if(!cv||!hist||hist.length<2)return;
+ const dd=key=>{let peak=-Infinity;return hist.map(p=>{const v=p[key];if(v==null)return null;peak=Math.max(peak,v);return peak>0?(v/peak-1)*100:null})};
+ const a=dd("total"),b=dd("spy"),vals=[...a,...b].filter(v=>v!=null);
+ if(!vals.length)return;
+ const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+ const x=cv.getContext("2d");x.scale(dpr,dpr);
+ const mn=Math.min(...vals,0),mx=0,pad=Math.max(1,(mx-mn)*0.08);
+ const X=i=>30+i*(w-40)/(hist.length-1),Y=v=>h-25-(v-(mn-pad))/((mx+pad)-(mn-pad))*(h-45);
+ x.strokeStyle="#2a3a4f";x.lineWidth=1;x.beginPath();x.moveTo(30,Y(0));x.lineTo(w-10,Y(0));x.stroke();
+ const line=(arr,color)=>{x.strokeStyle=color;x.lineWidth=2;x.beginPath();let started=false;
+  arr.forEach((v,i)=>{if(v==null)return;started?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));started=true});x.stroke()};
+ line(b,"#8e9aab");line(a,"#35c759");
+ x.fillStyle="#a9b7c6";x.font="12px system-ui";
+ x.fillText("зелёная — Проверка №3, серая — S&P 500, 0% = на пике",30,14);
+ x.fillText(mn.toFixed(1)+"%",30,Y(mn)-4);
+ x.fillText(hist[0].date,30,h-6);x.fillText(hist[hist.length-1].date,w-90,h-6);
+}
 async function load(){
  const app=document.getElementById("app");
  try{
@@ -52,13 +70,17 @@ async function load(){
   <div class="card"><div class="sub">Живой бумажный тест · старт ${esc(c.start)} · обновлено ${esc(c.updated)}</div>
   <div class="big">${fmt(c.total,0)} €</div>
   <p class="sub">Результат <b class="${(c.returnPct||0)>=0?"pos":"neg"}">${c.returnPct==null?"—":fmt(c.returnPct,2)+"%"}</b> · S&amp;P 500 за тот же срок <b>${c.spyReturnPct==null?"—":fmt(c.spyReturnPct,2)+"%"}</b> · просадка ${pct(c.drawdown)} · оборот ${pct(c.turnover)} · издержки заплачено ${fmt(c.costsPaid)} € · наличные ${fmt(c.cash)} €</p>
+  <h2>График капитала с момента старта</h2>
   <canvas id="chart"></canvas>
-  <p class="sub">График с момента старта. Точек пока мало — это начало экзамена, а не доказательство.</p></div>
+  <p class="sub">График с момента старта. Точек пока мало — это начало экзамена, а не доказательство.</p>
+  <h2>Просадка от пика: Проверка №3 и S&amp;P 500</h2>
+  <canvas id="ddchart"></canvas>
+  <p class="sub">На сколько ниже своего максимума: 0% значит на вершине, −20% — на пятую часть ниже пика, предел критерия. Зелёная — Проверка №3, серая — S&amp;P 500. Точек пока мало, тест молодой: по первым точкам выводов не делаем.</p></div>
   <div class="card"><h2>Позиции сейчас (${c.positions.length})</h2><div class="wrap"><table>
   <tr><th class="left">Компания</th><th class="left">Сектор</th><th>Куплена</th><th>Цена входа $</th><th>Цена сейчас $</th><th>Стоимость</th><th>Результат</th><th>Балл</th><th>Запас</th><th>Риск</th></tr>${rows}</table></div></div>
   <div class="card"><h2>Журнал сделок</h2><div class="wrap"><table>
   <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th class="left">Причина</th></tr>${trades}</table></div></div>`;
-  draw(c.history);
+  draw(c.history);drawDD(c.history);
  }catch(e){
   app.innerHTML=`<div class="card"><b>Не удалось прочитать данные робота.</b><p class="sub">Обнови страницу позже. Правила ниже зафиксированы 30.12.2026.</p></div>`;
  }
