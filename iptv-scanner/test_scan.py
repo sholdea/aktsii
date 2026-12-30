@@ -145,5 +145,41 @@ check("page strips token in browser playlist", "cleanStreamUrl" in page and "т�
 for _f in ("data.json", "playlist.m3u", "playlist.m3u8"):
     _txt = (Path(__file__).parent / _f).read_text(encoding="utf-8")
     check(f"no token saved in {_f}", "token=" not in _txt)
+
+# TV8 (https://tv8.md/live): поток в коде страницы эфира мог лежать на
+# незнакомом CDN/плеере, и старый белый список его отрезал. Теперь робот
+# читает iframe-плеер и скрипт плеера на незнакомом хосте, API-конфиг без
+# .json и поток на известном CDN; токен по-прежнему не сохраняется.
+check("tv8 in sources with live page", any(c["name"] == "TV8" and c["watch"] == "https://tv8.md/live" and c["domains"] == ["tv8.md"] for c in src["channels"]))
+check("stream on known cdn from official code", scan.extract_streams(
+    'src="https://tv8.b-cdn.net/live/index.m3u8?token=abc123"',
+    "https://tv8.md/live", ["tv8.md"]) == ["https://tv8.b-cdn.net/live/index.m3u8"])
+check("relative stream without leading slash", scan.extract_streams(
+    'data-hls="hls/live/index.m3u8"', "https://tv8.md/live", ["tv8.md"]) == ["https://tv8.md/hls/live/index.m3u8"])
+check("unicode-escaped stream in player config", scan.extract_streams(
+    r'cfg="https\u003a\u002f\u002flive.tv8.md\u002findex.m3u8"',
+    "https://tv8.md/live", ["tv8.md"]) == ["https://live.tv8.md/index.m3u8"])
+check("iframe player unknown host kept, social skipped",
+      scan.iframe_urls('<iframe src="https://player.unknown-cdn.example/embed/live"></iframe><iframe src="https://www.facebook.com/plugins/video.php"></iframe><iframe src="https://evil.example/x"></iframe>',
+                       "https://tv8.md/live", ["tv8.md"]) == ["https://player.unknown-cdn.example/embed/live"])
+check("player script unknown cdn kept", scan.script_urls(
+    '<script src="https://cdn.unknown.example/player.min.js"></script><script src="https://evil.example/x.js"></script>',
+    "https://tv8.md/live", ["tv8.md"]) == ["https://cdn.unknown.example/player.min.js"])
+check("api live config without json", scan.json_urls(
+    'fetch("/api/live");fetch("https://evil.example/api/live")',
+    "https://tv8.md/live", ["tv8.md"]) == ["https://tv8.md/api/live"])
+_tv8_pages = {
+    "https://tv8.md/live": (200, '<iframe src="https://player.unknown-cdn.example/embed/live"></iframe>'),
+    "https://tv8.md/": (200, '<a href="/live">live</a>'),
+    "https://player.unknown-cdn.example/embed/live": (200, '<script src="https://cdn.unknown.example/player.min.js"></script>'),
+    "https://cdn.unknown.example/player.min.js": (200, 'fetch("https://tv8.md/api/live")'),
+    "https://tv8.md/api/live": (200, '{"hls":"https://tv8.b-cdn.net/live/index.m3u8?token=abc123"}'),
+}
+_tv8_checked = []
+_tv8 = scan.scan_channel({"name": "TV8", "country": "Молдова", "category": "Познавательные", "ads": "средне",
+    "site": "https://tv8.md/", "watch": "https://tv8.md/live", "domains": ["tv8.md"]},
+    fetch_fn=lambda u: _tv8_pages[u], check_fn=lambda u: _tv8_checked.append(u) or True)
+check("tv8 chain live-iframe-script-api-cdn stream", [s["url"] for s in _tv8["streams"]] == ["https://tv8.b-cdn.net/live/index.m3u8"])
+check("tv8 stream checked without token", _tv8_checked and all("token=" not in u for u in _tv8_checked))
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

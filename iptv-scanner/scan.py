@@ -18,7 +18,7 @@ from urllib.parse import urlparse, urljoin, parse_qsl, urlencode, unquote
 HERE = Path(__file__).parent
 UA = {"User-Agent": "Mozilla/5.0 (compatible; official-channel-check/1.0)"}
 # абсолютные, протокол-относительные (//host/...) и относительные (/path/...) адреса
-M3U8 = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?""", re.I)
+M3U8 = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?|(?<=["'])[\w.-]+(?:/[\w.-]+)+\.m3u8(?:\?[^\s"'<>\\]*)?""", re.I)
 ADS_ORDER = {"мало рекламы": 0, "средне": 1, "много рекламы": 2}
 CAT_ORDER = {"Культура": 0, "Познавательные": 1, "Кино и сериалы": 2, "Развлекательные": 3}
 # CDN и плееры, которые официальные каналы сами вставляют в свой сайт.
@@ -29,8 +29,20 @@ CDN_SUFFIXES = (
     "clients-cdnnow.ru", "cdnnow.ru", "akamaized.net", "cloudfront.net",
     "fastly.net", "gcdn.co", "mediavitrina.ru", "vgtrk.com", "smotrim.ru",
     "rutube.ru", "yandex.net", "cdn.yandex.net",
+    # известные CDN/плеерные инфраструктуры, которые официальные каналы
+    # вставляют в свой сайт (случай TV8: поток мог лежать не на tv8.md,
+    # а на таком CDN, и старый белый список его отрезал)
+    "b-cdn.net", "bunnycdn.com", "cdn77.org", "keycdn.com", "mux.com",
+    "live-video.net", "jwpcdn.com", "jwplayer.com", "brightcove.com",
+    "brightcove.net", "kaltura.com", "akamaihd.net", "edgekey.net",
+    "edgesuite.net", "llnwd.net", "streamlock.net", "wowza.com",
+    "cloudflarestream.com", "videodelivery.net", "dmcdn.net",
+    "vimeocdn.com", "ttvnw.net",
 )
-PLAYER_SUFFIXES = CDN_SUFFIXES + ("youtube.com", "youtube-nocookie.com")
+PLAYER_SUFFIXES = CDN_SUFFIXES + ("youtube.com", "youtube-nocookie.com", "dailymotion.com", "vimeo.com", "twitch.tv")
+# чужие вставки, которые плеером эфира не являются
+EMBED_SKIP = ("googletagmanager", "doubleclick", "google-analytics", "facebook.", "instagram.", "twitter.", "//x.com/", "tiktok.", "recaptcha", "disqus", "yandex.metrika", "mc.yandex", "hotjar")
+PLAYER_WORDS = re.compile(r"player|live|embed|stream|hls|video|watch|efir|direct", re.I)
 VOD_MARKERS = (".mp4/", "/vod/", "/archive/", "/clips/", "/img/", "/uploads/", "/wp-content/uploads/")
 
 def host_ok(url, domains):
@@ -77,6 +89,8 @@ def fetch(url, timeout=12):
 def clean_text(html):
     text = (html or "").replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/")
     text = text.replace("\\u0026", "&").replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
+    # прочие unicode-экраны в конфигах плееров: \u003a\u002f\u002f и т.п.
+    text = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), text)
     # адреса потоков в коде плееров часто закодированы: https%3A%2F%2F...m3u8
     if "%2f" in text.lower() and "m3u8" in text.lower():
         text += "\n" + unquote(text)
@@ -130,7 +144,10 @@ def script_urls(html, base, domains, limit=20):
         u = urljoin(base, src)
         if any(s in u.lower() for s in SCRIPT_SKIP):
             continue
-        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)) and u not in out:
+        # скрипт плеера на незнакомом CDN тоже читаем, если по адресу видно,
+        # что это плеер/эфир, а не аналитика или реклама
+        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)
+                or (PLAYER_WORDS.search(urlparse(u).path) and not any(x in u.lower() for x in EMBED_SKIP))) and u not in out:
             out.append(u)
     out.sort(key=lambda u: 0 if re.search(r"player|live|stream|config|hls|video|tv", u, re.I) else 1)
     return out[:limit]
@@ -141,9 +158,13 @@ def iframe_urls(html, base, domains, limit=6):
     out = []
     for src in IFRAME.findall(clean_text(html)):
         u = urljoin(base, src)
-        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)) and u not in out:
-            if "googletagmanager" in u or "doubleclick" in u:
-                continue
+        if any(x in u.lower() for x in EMBED_SKIP):
+            continue
+        # iframe-плеер на незнакомом хосте: берём, если адрес похож на
+        # плеер/эфир (player/live/embed/stream...), поток внутри всё равно
+        # пройдёт проверку домена канала или известного CDN и проверку без токена
+        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)
+                or PLAYER_WORDS.search(urlparse(u).path + "?" + urlparse(u).query)) and u not in out:
             out.append(u)
     return out[:limit]
 
@@ -160,9 +181,10 @@ def live_link_urls(html, base, domains, limit=4):
             out.append(u)
     return out[:limit]
 
-JSON_URL = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?""", re.I)
+JSON_URL = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?|(?:https?:)?//[^\s"'<>\\]+?/api/[^\s"'<>\\]*|(?<=["'(=])/api/[^\s"'<>\\]*""", re.I)
 def json_urls(html, base, domains, limit=6):
-    """JSON-конфиги плеера из кода официального сайта: в них часто адрес потока."""
+    """JSON-конфиги и API-адреса плеера из кода официального сайта
+    (в т.ч. /api/live без .json): в них часто адрес потока."""
     out = []
     for src in JSON_URL.findall(clean_text(html)):
         u = urljoin(base, src.rstrip(").,;"))
