@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-30 18:13 UTC",
+ "updated": "2026-12-30 18:57 UTC",
  "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 72,
- "with_stream": 5,
+ "with_stream": 11,
  "channels": [
   {
    "name": "GRT (TV Gagauzia)",
@@ -24,7 +24,9 @@
    "watch": "https://trm.md/ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://trm.md/: HTTPError"
+   ]
   },
   {
    "name": "Agro TV Moldova",
@@ -33,8 +35,14 @@
    "ads": "мало рекламы",
    "site": "https://agrotv.md/",
    "watch": "https://agrotv.md/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
+   "streams": [
+    {
+     "url": "https://live.agrotv.md/hls/agrotv/index.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
    "errors": []
   },
   {
@@ -46,7 +54,10 @@
    "watch": "https://trm.md/ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://trm.md/ro/live: HTTPError",
+    "https://trm.md/: HTTPError"
+   ]
   },
   {
    "name": "N4",
@@ -105,8 +116,14 @@
    "ads": "средне",
    "site": "https://voceabasarabiei.md/",
    "watch": "https://voceabasarabiei.md/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
+   "streams": [
+    {
+     "url": "https://media.voceabasarabiei.md/vocea/bitrate_1080p.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
    "errors": []
   },
   {
@@ -166,8 +183,14 @@
    "name": "Jurnal TV",
    "site": "https://www.jurnaltv.md/",
    "watch": "https://www.jurnaltv.md/live",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
+   "streams": [
+    {
+     "url": "https://live.cdn.jurnaltv.md/JurnalTV_HD/index.m3u8?token=e23df628d07d6422f7bfc65739f01daa49fb4072",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
    "errors": [
     "https://www.jurnaltv.md/live: HTTPError"
    ]
@@ -316,9 +339,7 @@
    "watch": "https://www.b1tv.ro/",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.b1tv.ro/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -329,7 +350,10 @@
    "watch": "https://www.digi24.ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": []
+   "errors": [
+    "https://www.digi24.ro/live: URLError",
+    "https://www.digi24.ro/: URLError"
+   ]
   },
   {
    "ads": "средне",
@@ -408,7 +432,7 @@
     {
      "url": "https://stream2.kanald.ro/kanald/master.m3u8",
      "alive": true,
-     "new": true
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -423,10 +447,7 @@
    "watch": "https://www.protv.ro/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://www.protv.ro/live: HTTPError",
-    "https://www.protv.ro/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "ads": "много рекламы",
@@ -435,8 +456,14 @@
    "name": "Antena 1",
    "site": "https://a1.ro/",
    "watch": "https://antenaplay.ro/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
+   "streams": [
+    {
+     "url": "https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
    "errors": []
   },
   {
@@ -481,11 +508,20 @@
    "ads": "мало рекламы",
    "site": "https://bash.news/",
    "watch": "https://bash.news/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://bash.news/: URLError"
-   ]
+   "streams": [
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8",
+     "alive": true,
+     "new": true
+    },
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "errors": []
   },
   {
    "name": "ЛенТВ24",
@@ -551,8 +587,14 @@
    "ads": "мало рекламы",
    "site": "https://spastv.ru/",
    "watch": "https://spastv.ru/",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
+   "streams": [
+    {
+     "url": "https://tvspas.mediacdn.ru/cdn/spas/playlist.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
    "errors": []
   },
   {
@@ -676,7 +718,7 @@
     {
      "url": "https://www.m24.ru/trans/air/pl.m3u8?e=1798668000&s=wNz0f1nH9VnHNRb1mnlxhA",
      "alive": true,
-     "new": true
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -840,9 +882,7 @@
    "watch": "https://tv3.ru/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "errors": [
-    "https://tv3.ru/live: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Муз-ТВ",
