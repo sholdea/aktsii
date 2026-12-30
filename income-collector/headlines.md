@@ -1,5 +1,12 @@
-# Заголовки после фильтра · 2026-12-30T14:46:59.936122+00:00
+# Заголовки после фильтра · 2026-12-30T14:53:02.899279+00:00
 
-- [Ab 2027 fördert der Staat das Aktiensparen - so funktioniert es](https://www.tagesschau.de/wirtschaft/verbraucher/altersvorsortedepot-rente-aktienmarkt-100.html) · tagesschau Wirtschaft · балл 1
-- [Jetzt handeln! Angriffe auf Starface-Telefonanlagen](https://www.heise.de/news/Jetzt-handeln-Angriffe-auf-Starface-Telefonanlagen-11570389.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag) · heise · балл 1
-- [Hell, günstig & mit Netflix: 36 Full-HD-Beamer im Test – das sind die 10 besten](https://www.heise.de/bestenlisten/testsieger/hell-guenstig-und-mit-netflix-36-full-hd-beamer-im-test-das-sind-die-10-besten/qpx0dvs?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag) · heise · балл 1
+- [Verbraucherzentrale mahnt Meta wegen KI-Agent Muse und fehlendem Impressum ab](https://www.heise.de/news/Verbraucherzentrale-mahnt-Meta-wegen-KI-Agent-Muse-und-fehlendem-Impressum-ab-11572642.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag) · heise (Europe) · балл 3
+- [Investors turn selective on Japan tech supply chain in volatile AI trading](https://asia.nikkei.com/business/markets/investors-turn-selective-on-japan-tech-supply-chain-in-volatile-ai-trading) · Nikkei Asia (Asia) · балл 3
+- [Keep the labels and sell it straight away - how to make money from unwanted Christmas presents](https://www.bbc.co.uk/news/articles/c35y19vlx8vpo?at_medium=RSS&at_campaign=rss) · BBC Business (Europe) · балл 2
+- [Should I dip into my 401(k) to pay my credit-card debt? What happens if I lose my job?](https://www.marketwatch.com/story/should-i-dip-into-my-401-k-to-pay-my-credit-card-debt-what-happens-if-i-lose-my-job-7b7c7327?mod=mw_rss_topstories) · MarketWatch Top Stories (USA) · балл 2
+- [6 stocks that look attractive because they are beaten down by tax-loss selling](https://www.marketwatch.com/story/6-stocks-that-look-attractive-because-they-are-beaten-down-by-tax-loss-selling-4012b457?mod=mw_rss_topstories) · MarketWatch Top Stories (USA) · балл 2
+- [The Saver’s Match starts in 2027. Here's who can get up to $1,000 for retirement](https://www.cnbc.com/2026/12/29/savers-match-2027-eligibility.html) · CNBC Top News (USA) · балл 2
+- [Chinese tennis star Zheng Qinwen hits an ace with investment in US$1b AI start-up](https://www.scmp.com/business/china-business/article/3379641/chinese-tennis-star-zheng-qinwen-hits-ace-investment-us1b-ai-start) · SCMP Business (Asia) · балл 2
+- [China’s pension-themed FOFs face a wave of liquidations amid record fund closures](https://www.scmp.com/business/banking-finance/article/3379559/chinas-pension-themed-fofs-face-wave-liquidations-amid-record-fund-closures) · SCMP Business (Asia) · балл 2
+- [Hong Kong stocks deepen losses as US strike on Cuba compounds AI chip-curb jitters](https://www.scmp.com/business/china-business/article/3379508/us-chip-restrictions-beijing-sink-hong-kong-stocks-and-upend-china-market-rebound) · SCMP Business (Asia) · балл 2
+- [US stock markets are moving towards around-the-clock trading. Is that a good thing?](https://theconversation.com/us-stock-markets-are-moving-towards-around-the-clock-trading-is-that-a-good-thing-298446) · The Conversation AU Business (Australia) · балл 2
