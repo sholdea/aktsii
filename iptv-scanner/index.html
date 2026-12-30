@@ -29,8 +29,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <div id="list"></div>
 <details><summary>▶ Описание: как устроен сканер и workflow</summary>
 <div class="card">
-<p>Робот <code>scan.py</code> обходит только официальные сайты каналов из белого списка <code>sources.json</code> и ищет адреса потоков только на доменах самих каналов. Пиратские пакеты, чужие сайты и украденные адреса не собираются: в Германии это против закона.</p>
-<p>Честно: не каждый канал отдаёт поток наружу, часть закрыта по правам для Германии (геоблок). Тогда кнопка ведёт смотреть на официальный сайт канала — это законный путь. Плейлист .m3u содержит только потоки, найденные на официальных сайтах и ответившие роботу.</p>
+<p>Робот <code>scan.py</code> обходит только официальные сайты каналов из белого списка <code>sources.json</code> и ищет адреса потоков в коде этих сайтов: страницы эфира, скрипты, официальные iframe-плееры, относительные адреса и CDN, которые сам канал вставил в свой сайт. Пиратские пакеты, чужие сайты и украденные адреса не собираются: в Германии это против закона. Дубликатов каналов и адресов потоков нет: один адрес — один раз.</p>
+<p>Честно: не каждый канал отдаёт поток наружу, часть закрыта по правам для Германии (геоблок). Тогда кнопка ведёт смотреть на официальный сайт канала — это законный путь. Плейлист .m3u содержит только потоки, найденные на официальных сайтах и ответившие роботу. Мёртвые потоки сканер удаляет сам при каждом скане, а новые помечает галочкой 🆕 new.</p>
 <p>Звёздочка ★ — избранное в твоём браузере, робот её не видит.</p>
 <p>Один твой шаг дома: создать workflow, чтобы робот запускался сам каждый день.</p>
 <p><a href="https://github.com/sholdea/aktsii/new/main/.github/workflows">Создать файл workflow</a>, имя файла: <code>iptv-scanner.yml</code></p>
@@ -70,7 +70,7 @@ function render(){
  let lastCountry="";
  $("list").innerHTML=rows.length?rows.map(x=>{
   const head=x.country!==lastCountry?`<h2>${esc(x.country)}</h2>`:""; lastCountry=x.country;
-  const st=(x.streams||[]).map(s=>`<div>${s.alive?"🟢 поток отвечает":"⚪ поток найден, робот не достучался"}: <a href="${esc(s.url)}">${esc(s.url)}</a></div>`).join("");
+  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(s.url)}">${esc(s.url)}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
   <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>
   <div class="muted">${esc(x.status)}</div>${st}

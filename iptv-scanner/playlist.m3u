@@ -1,4 +1,14 @@
 #EXTM3U
+#EXTINF:-1 group-title="Россия · Культура",БСТ
+https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Культура",БСТ
+https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Культура",ТНВ
+https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
+#EXTINF:-1 group-title="Россия · Культура",ТНВ
+https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8
+#EXTINF:-1 group-title="Россия · Познавательные",Москва 24
+https://www.m24.ru/trans/air/pl.m3u8?e=1798660800&s=B8Bw8vj6OFItLQZTULuMAg
 #EXTINF:-1 group-title="Россия · Кино и сериалы",Звезда
 https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
 #EXTINF:-1 group-title="Россия · Кино и сериалы",НТВ

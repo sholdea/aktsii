@@ -38,5 +38,24 @@ check("vod mp4 excluded", scan.extract_streams("https://cdn.tvzvezda.ru/v.mp4/in
 check("script urls official only", scan.script_urls('<script src="/app.js"></script><script src="https://evil.example/x.js"></script>', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/app.js"])
 check("grouped by country", "lastCountry" in page and "<h2>" in page)
 check("filters", all(x in page for x in ["countrySel", "catSel", "adsSel", "search"]))
+check("channels>=70 expanded", len(src["channels"]) >= 70)
+keys = [(c["country"], c["name"].strip().lower()) for c in src["channels"]]
+check("no duplicate channels", len(keys) == len(set(keys)))
+check("relative stream", scan.extract_streams('src="/live/index.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live/index.m3u8"])
+check("protocol-relative cdn in official code", scan.extract_streams('source=//live-otronline.cdnvideo.ru/otr/playlist.m3u8', "https://otr-online.ru/online/", ["otr-online.ru"]) == ["https://live-otronline.cdnvideo.ru/otr/playlist.m3u8"])
+check("unknown external rejected", scan.extract_streams('https://pirate.example/free.m3u8 https://unknown-cdn.example/x.m3u8', "https://otr-online.ru/", ["otr-online.ru"]) == [])
+check("iframe official player only", scan.iframe_urls('<iframe src="https://player.mediavitrina.ru/x/player.html"></iframe><iframe src="https://evil.example/x"></iframe><iframe src="https://www.googletagmanager.com/ns.html"></iframe>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/x/player.html"])
+dup = scan.dedup_global([
+    {"name": "A", "status": "поток найден на официальном сайте", "streams": [{"url": "https://cdn.example.ru/a.m3u8?utm_source=x", "alive": True}]},
+    {"name": "B", "status": "поток найден на официальном сайте", "streams": [{"url": "http://cdn.example.ru/a.m3u8", "alive": True}]},
+])
+check("global dedup no duplicate addresses", len(dup[0]["streams"]) == 1 and dup[1]["streams"] == [])
+dead = scan.scan_channel(ch, fetch_fn=lambda u: (200, html), check_fn=lambda u: False)
+check("dead streams removed by scanner", dead["streams"] == [] and dead["status"] == "смотреть на официальном сайте")
+marked = scan.mark_new([{"streams": [{"url": "https://a.ru/old.m3u8"}, {"url": "https://a.ru/new.m3u8"}]}], {scan.normalize_stream("https://a.ru/old.m3u8")})
+check("new badge marking", marked[0]["streams"][0]["new"] is False and marked[0]["streams"][1]["new"] is True)
+check("player source extracted", scan.extract_streams('https://playercdn.cdnvideo.ru/player.html?account=x&source=//live.cdnvideo.ru/otr/playlist.m3u8', "https://otr-online.ru/", ["otr-online.ru"]) == ["https://live.cdnvideo.ru/otr/playlist.m3u8"])
+check("vod clip excluded", scan.extract_streams("https://www.m24.ru/b/c/2470624.m3u8", "https://www.m24.ru/live", ["m24.ru"]) == [])
+check("new badge on page", "🆕 new" in page)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

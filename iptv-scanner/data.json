@@ -1,9 +1,20 @@
 {
- "updated": "2026-12-30 17:42 UTC",
- "note": "Только официальные бесплатные каналы. Потоки ищутся только на официальных сайтах каналов; пиратские адреса не собираются. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
- "count": 25,
- "with_stream": 2,
+ "updated": "2026-12-30 18:00 UTC",
+ "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
+ "count": 72,
+ "with_stream": 5,
  "channels": [
+  {
+   "name": "GRT (TV Gagauzia)",
+   "country": "Молдова",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://grt.md/",
+   "watch": "https://grt.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
   {
    "ads": "мало рекламы",
    "category": "Культура",
@@ -16,12 +27,34 @@
    "errors": []
   },
   {
+   "name": "Agro TV Moldova",
+   "country": "Молдова",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://agrotv.md/",
+   "watch": "https://agrotv.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
    "ads": "мало рекламы",
    "category": "Развлекательные",
    "country": "Молдова",
    "name": "Moldova 2",
    "site": "https://trm.md/",
    "watch": "https://trm.md/ro/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "N4",
+   "country": "Молдова",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://n4.md/",
+   "watch": "https://n4.md/live",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": []
@@ -41,12 +74,48 @@
    ]
   },
   {
+   "name": "Realitatea TV Moldova",
+   "country": "Молдова",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://realitateatv.md/",
+   "watch": "https://realitateatv.md/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://realitateatv.md/live: RemoteDisconnected",
+    "https://realitateatv.md/: RemoteDisconnected"
+   ]
+  },
+  {
    "ads": "средне",
    "category": "Познавательные",
    "country": "Молдова",
    "name": "TV8",
    "site": "https://tv8.md/",
    "watch": "https://tv8.md/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Vocea Basarabiei TV",
+   "country": "Молдова",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://voceabasarabiei.md/",
+   "watch": "https://voceabasarabiei.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Canal 3",
+   "country": "Молдова",
+   "category": "Кино и сериалы",
+   "ads": "средне",
+   "site": "https://canal3.md/",
+   "watch": "https://canal3.md/",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": []
@@ -65,6 +134,30 @@
    ]
   },
   {
+   "name": "Canal 2",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://canal2.md/",
+   "watch": "https://canal2.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://canal2.md/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "Exclusiv TV",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://exclusivtv.md/",
+   "watch": "https://exclusivtv.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
    "ads": "средне",
    "category": "Развлекательные",
    "country": "Молдова",
@@ -76,6 +169,41 @@
    "errors": [
     "https://www.jurnaltv.md/live: HTTPError"
    ]
+  },
+  {
+   "name": "Prime TV Moldova",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://prime.md/",
+   "watch": "https://prime.md/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://prime.md/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "Pro TV Chișinău",
+   "country": "Молдова",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://protv.md/",
+   "watch": "https://protv.md/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Speranța TV",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://www.sperantatv.ro/",
+   "watch": "https://www.sperantatv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
   },
   {
    "ads": "мало рекламы",
@@ -102,6 +230,17 @@
    "errors": [
     "https://www.tvr.ro/: URLError"
    ]
+  },
+  {
+   "name": "Trinitas TV",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://www.trinitas.tv/",
+   "watch": "https://www.trinitas.tv/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
   },
   {
    "ads": "мало рекламы",
@@ -143,6 +282,43 @@
    ]
   },
   {
+   "name": "Etno TV",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "средне",
+   "site": "https://etnotv.ro/",
+   "watch": "https://etnotv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Favorit TV",
+   "country": "Румыния",
+   "category": "Культура",
+   "ads": "средне",
+   "site": "https://favorittv.ro/",
+   "watch": "https://favorittv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://favorittv.ro/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "B1 TV",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.b1tv.ro/",
+   "watch": "https://www.b1tv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.b1tv.ro/: URLError"
+   ]
+  },
+  {
    "ads": "средне",
    "category": "Познавательные",
    "country": "Румыния",
@@ -168,6 +344,80 @@
    "errors": [
     "https://euronews.ro/live: URLError",
     "https://euronews.ro/: URLError"
+   ]
+  },
+  {
+   "name": "Realitatea Plus",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.realitatea.net/",
+   "watch": "https://www.realitatea.net/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.realitatea.net/: URLError"
+   ]
+  },
+  {
+   "name": "România TV",
+   "country": "Румыния",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.romaniatv.net/",
+   "watch": "https://www.romaniatv.net/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.romaniatv.net/: URLError"
+   ]
+  },
+  {
+   "name": "Magic TV",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://magictv.ro/",
+   "watch": "https://magictv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Național TV",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://www.nationaltv.ro/",
+   "watch": "https://www.nationaltv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.nationaltv.ro/: URLError"
+   ]
+  },
+  {
+   "name": "Rock TV",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://rocktv.ro/",
+   "watch": "https://rocktv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Kanal D România",
+   "country": "Румыния",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://www.kanald.ro/",
+   "watch": "https://www.kanald.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.kanald.ro/: URLError"
    ]
   },
   {
@@ -198,6 +448,91 @@
    ]
   },
   {
+   "name": "Antena Stars",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://antenastars.ro/",
+   "watch": "https://antenastars.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://antenastars.ro/: URLError"
+   ]
+  },
+  {
+   "name": "Happy Channel",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://happychannel.ro/",
+   "watch": "https://happychannel.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://happychannel.ro/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "Prima TV",
+   "country": "Румыния",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://primatv.ro/",
+   "watch": "https://primatv.ro/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://primatv.ro/: URLError"
+   ]
+  },
+  {
+   "name": "БСТ",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://bash.news/",
+   "watch": "https://bash.news/",
+   "streams": [
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8",
+     "alive": true,
+     "new": true
+    },
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "ЛенТВ24",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://lentv24.ru/",
+   "watch": "https://lentv24.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "ОТВ Екатеринбург",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://otvonline.ru/",
+   "watch": "https://otvonline.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://otvonline.ru/: RemoteDisconnected"
+   ]
+  },
+  {
    "ads": "мало рекламы",
    "category": "Культура",
    "country": "Россия",
@@ -220,6 +555,113 @@
    "errors": []
   },
   {
+   "name": "Санкт-Петербург",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://topspb.tv/",
+   "watch": "https://topspb.tv/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Спас",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://spastv.ru/",
+   "watch": "https://spastv.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "ТНВ",
+   "country": "Россия",
+   "category": "Культура",
+   "ads": "мало рекламы",
+   "site": "https://tnv.ru/",
+   "watch": "https://tnv.ru/",
+   "streams": [
+    {
+     "url": "https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8",
+     "alive": true,
+     "new": true
+    },
+    {
+     "url": "https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Россия 24",
+   "country": "Россия",
+   "category": "Познавательные",
+   "ads": "мало рекламы",
+   "site": "https://www.vesti.ru/",
+   "watch": "https://smotrim.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Карусель",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://www.karusel-tv.ru/",
+   "watch": "https://www.karusel-tv.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://www.karusel-tv.ru/live: HTTPError"
+   ]
+  },
+  {
+   "name": "Россия 1",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "мало рекламы",
+   "site": "https://russia.tv/",
+   "watch": "https://smotrim.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://russia.tv/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "360",
+   "country": "Россия",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://tv360.ru/",
+   "watch": "https://tv360.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://tv360.ru/: RemoteDisconnected"
+   ]
+  },
+  {
+   "name": "Доктор",
+   "country": "Россия",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://doctortv.ru/",
+   "watch": "https://doctortv.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://doctortv.ru/: TimeoutError"
+   ]
+  },
+  {
    "ads": "средне",
    "category": "Познавательные",
    "country": "Россия",
@@ -232,6 +674,36 @@
     "https://liveplanet.ru/tv: RemoteDisconnected",
     "https://liveplanet.ru/: RemoteDisconnected"
    ]
+  },
+  {
+   "name": "История",
+   "country": "Россия",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://historytv.ru/",
+   "watch": "https://historytv.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://historytv.ru/: TimeoutError"
+   ]
+  },
+  {
+   "name": "Москва 24",
+   "country": "Россия",
+   "category": "Познавательные",
+   "ads": "средне",
+   "site": "https://www.m24.ru/",
+   "watch": "https://www.m24.ru/live",
+   "streams": [
+    {
+     "url": "https://www.m24.ru/trans/air/pl.m3u8?e=1798660800&s=B8Bw8vj6OFItLQZTULuMAg",
+     "alive": true,
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "errors": []
   },
   {
    "ads": "средне",
@@ -267,7 +739,8 @@
    "streams": [
     {
      "url": "https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8",
-     "alive": true
+     "alive": true,
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -280,6 +753,30 @@
    "name": "ТВ Центр",
    "site": "https://www.tvc.ru/",
    "watch": "https://www.tvc.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "2x2",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://2x2tv.ru/",
+   "watch": "https://2x2tv.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://2x2tv.ru/live: HTTPError"
+   ]
+  },
+  {
+   "name": "RU.TV",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "средне",
+   "site": "https://ru.tv/",
+   "watch": "https://ru.tv/",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": []
@@ -299,6 +796,19 @@
    ]
   },
   {
+   "name": "Домашний",
+   "country": "Россия",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://domashniy.ru/",
+   "watch": "https://domashniy.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://domashniy.ru/: HTTPError"
+   ]
+  },
+  {
    "ads": "много рекламы",
    "category": "Кино и сериалы",
    "country": "Россия",
@@ -308,10 +818,59 @@
    "streams": [
     {
      "url": "https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4",
-     "alive": true
+     "alive": true,
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "РЕН ТВ",
+   "country": "Россия",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://ren.tv/",
+   "watch": "https://ren.tv/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://ren.tv/live: HTTPError"
+   ]
+  },
+  {
+   "name": "СТС",
+   "country": "Россия",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://ctc.ru/",
+   "watch": "https://ctc.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://ctc.ru/: HTTPError"
+   ]
+  },
+  {
+   "name": "ТВ3",
+   "country": "Россия",
+   "category": "Кино и сериалы",
+   "ads": "много рекламы",
+   "site": "https://tv3.ru/",
+   "watch": "https://tv3.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Муз-ТВ",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://muz-tv.ru/",
+   "watch": "https://muz-tv.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
    "errors": []
   },
   {
@@ -324,6 +883,41 @@
    "streams": [],
    "status": "смотреть на официальном сайте",
    "errors": []
+  },
+  {
+   "name": "Пятница!",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://friday.ru/",
+   "watch": "https://friday.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "ТНТ",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://tnt-online.ru/",
+   "watch": "https://tnt-online.ru/live",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": []
+  },
+  {
+   "name": "Че",
+   "country": "Россия",
+   "category": "Развлекательные",
+   "ads": "много рекламы",
+   "site": "https://chetv.ru/",
+   "watch": "https://chetv.ru/",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "errors": [
+    "https://chetv.ru/: HTTPError"
+   ]
   }
  ]
 }
