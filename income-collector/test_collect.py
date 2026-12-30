@@ -28,7 +28,7 @@ assert len(items) == 1 and items[0]["link"].endswith("/1"), items
 assert items[0]["region"] == "Europe"
 # Источники: все четыре региона на месте, адреса не пустые и без дублей.
 sources = json.loads((Path(__file__).resolve().parent / "sources.json").read_text(encoding="utf-8"))
-assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub", "Russia", "Romania", "Moldova"}, sources
+assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub", "Russia", "Romania", "Moldova", "Belarus"}, sources
 assert len(sources) >= 16
 assert len({s.get("url") or s.get("query") for s in sources}) == len(sources)
 assert all(s.get("url", "https://").startswith("https://") for s in sources)
@@ -156,3 +156,20 @@ assert all(i["title_ru"] == i["title"] for i in _tm), _tm
 assert any(s.get("type") == "topicmd" for s in sources)
 assert "https://www.topicmd.com/forum.php?redirected=true" in html
 print("Topic.md forum themes PASS")
+
+# Беларусь: только применимые в ЕС идеи и только на русском
+assert any(s["region"] == "Belarus" and "dev.by" in s.get("url", "") for s in sources)
+assert any(s["region"] == "Belarus" and "probusiness.io" in s.get("url", "") for s in sources)
+assert any(s["region"] == "Belarus" and "onliner.by" in s.get("url", "") for s in sources)
+_by = parse_feed("<rss><channel>"
+ "<item><title>Пассивный доход: приложение для малого бизнеса и автоматизация</title><link>https://example.com/by</link></item>"
+ "<item><title>Парк высоких технологий: льготы и пассивный доход</title><link>https://example.com/by2</link></item>"
+ "<item><title>Обход санкций и денежные переводы: заработок онлайн</title><link>https://example.com/by3</link></item>"
+ "<item><title>Пасіўны даход: прыкладанне для малога бізнесу</title><link>https://example.com/by4</link></item>"
+ "<item><title>Passive income app automation</title><link>https://example.com/by5</link></item>"
+ "<item><title>Инвестиции и дивиденды в белорусских рублях</title><link>https://example.com/by6</link></item>"
+ "</channel></rss>", "Беларусь тест", "Belarus")
+assert len(_by) == 1 and _by[0]["applies_de"] and _by[0]["region"] == "Belarus", _by
+assert _by[0]["title_ru"] == _by[0]["title"], _by
+assert "Беларусь" in html and "только идеи на русском" in html
+print("Belarus EU-applicable Russian-only PASS")

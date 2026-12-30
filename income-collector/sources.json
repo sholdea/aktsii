@@ -207,5 +207,20 @@
   "region": "Moldova",
   "type": "topicmd",
   "url": "https://www.topicmd.com/forum.php?action=viewforum&forumid=35"
+ },
+ {
+  "name": "Беларусь: dev.by ИТ и бизнес",
+  "region": "Belarus",
+  "url": "https://dev.by/rss"
+ },
+ {
+  "name": "Беларусь: Про бизнес",
+  "region": "Belarus",
+  "url": "https://probusiness.io/rss/all.rss"
+ },
+ {
+  "name": "Беларусь: Onliner Деньги",
+  "region": "Belarus",
+  "url": "https://money.onliner.by/feed"
  }
 ]

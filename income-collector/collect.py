@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сборщик заголовков о заработке/инвестициях без Muse.
 
-Читает публичные RSS Европы, США, Азии, Австралии, России, Румынии и Молдовы, форумы (Hacker News, Reddit)
+Читает публичные RSS Европы, США, Азии, Австралии, России, Румынии, Молдовы и Беларуси, форумы (Hacker News, Reddit)
 и GitHub (только заголовки и лицензия, код не копируется), строго фильтрует
 мусор по словам, пишет короткий список income-collector/data.json и
 headlines.md. Анализ и выбор — человек/Muse по короткому списку,
@@ -70,7 +70,7 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "smartphone", "iphone", "fußball", "football", "wetter", "weather",
             "insider trading", "fraud", "scam", "betrug", "steal",
             "binary options", "бинарные опционы", "opțiuni binare", "forex signals",
-            # Россия/Румыния/Молдова: только идеи, применимые в ЕС/Германии.
+            # Россия/Румыния/Молдова/Беларусь: только идеи, применимые в ЕС/Германии.
             # Местные льготы, санкции и переводы отсекаются целиком.
             "маткапитал", "материнский капитал", "пособие", "пособия", "льгота",
             "льготы", "льготная ипотека", "санкции", "санкций", "санкционная",
@@ -82,7 +82,13 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "alocație", "pensie", "impozit", "taxe și impozite",
             # Молдова: местные гранты/льготы/переводы — мимо, только EU-идеи.
             "granturi", "grant de stat", "ajutor social", "compensații",
-            "remitențe", "transferuri bănești", "program de stat", "oda"]
+            "remitențe", "transferuri bănești", "program de stat", "oda",
+            # Беларусь: местные режимы/льготы/переводы — мимо, только EU-идеи на русском.
+            "парк высоких технологий", "пвт", "единый налог",
+            "налог на профессиональный доход", "самозанятость в беларуси",
+            "льготы для бизнеса в беларуси", "поддержка бизнеса в беларуси",
+            "белорусские рубли", "белорусских рублей", "базовая величина",
+            "нацбанк беларуси", "национальный банк беларуси"]
 MIN_SCORE = 2
 MAX_ITEMS = 30
 
@@ -211,6 +217,11 @@ def detect_lang(title):
         return "de"
     return "en"
 
+def is_russian_title(title):
+    """Беларусь: только идеи на русском; белорусский (і/ў) не показываем."""
+    t = title.lower()
+    return bool(re.search(r"[а-яё]", t)) and not re.search(r"[іїўґ]", t)
+
 def _fetch(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'income-collector/1.0'})
     with urllib.request.urlopen(req, timeout=10) as r:
@@ -270,7 +281,9 @@ def parse_feed(xml_text, source, region=""):
     items = []
     def add(title, link):
         s = score(title)
-        if region in ("Russia", "Romania", "Moldova") and not applies_de(title, region):
+        if region in ("Russia", "Romania", "Moldova", "Belarus") and not applies_de(title, region):
+            return
+        if region == "Belarus" and not is_russian_title(title):
             return
         if title and s >= MIN_SCORE:
             items.append({"title": title, "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title), "link": link, "source": source,
@@ -351,7 +364,9 @@ def parse_github(json_text, source, region="GitHub"):
             continue
         title = (r.get("full_name", "") + " — " + (r.get("description") or "")).strip(" —")
         s = score(title)
-        if region in ("Russia", "Romania", "Moldova") and not applies_de(title, region):
+        if region in ("Russia", "Romania", "Moldova", "Belarus") and not applies_de(title, region):
+            return
+        if region == "Belarus" and not is_russian_title(title):
             return
         if title and s >= MIN_SCORE:
             items.append({"title": title, "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title),
