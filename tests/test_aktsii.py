@@ -58,13 +58,16 @@ check('UCITS5 сумма 100%', sum(utargets)==100)
 for tk in ['SXR8','SXRV','ZPRR','SXRU','PPFB']:
     check(f'UCITS5 {tk} в ETF_SYM', f'{tk}:"{tk}.DE"' in s.split('const ETF_SYM=')[1].split('};')[0])
     check(f'UCITS5 {tk} в symMap/SYM', s.count(f'{tk}:"{tk}.DE"')>=3, f"count={s.count(chr(34))}")
-check('UCITS5 цвет линии на графике', 'ucits5:"#ef4444"' in s)
-# Цвета линий вкладки Портфели: Компании зелёные, фиолетового/фуксии нет (похожи на красный), Рост оранжевый, S&P 500 серый как был
-chart_colors={'base':'#3b82f6','companies':'#4ade80','ucits5':'#ef4444','careful':'#06b6d4','balanced':'#eab308','growth':'#f97316'}
+check('UCITS5 белый на тёмной теме', 'ucits5:"#ffffff"' in s)
+check('UCITS5 чёрный на светлой теме', 'id==="ucits5"&&PREFS.theme==="light"?"#000000"' in s)
+check('смена темы перерисовывает Портфели', 'if(tab==="port")render()' in s)
+check('таблица и графики берут цвет через portfolioColor', s.count('portfolioColor(')>=7, f"count={s.count('portfolioColor(')}")
+# Цвета линий вкладки Портфели вариант 1, но UCITS белый/чёрный по теме: Компании зелёные, S&P 500 серый как был
+chart_colors={'base':'#3b82f6','companies':'#4ade80','ucits5':'#ffffff','careful':'#06b6d4','balanced':'#eab308','growth':'#f97316'}
 check('единая карта цветов портфелей один раз', s.count('const PORTFOLIO_COLORS=')==1)
 for pid,col in chart_colors.items():
     check(f'цвет {pid} задан в единой карте', s.count(f'{pid}:"{col}"')==1, f"count={s.count(pid+chr(58)+chr(34)+col+chr(34))}")
-check('таблица и оба графика используют единую карту', s.count('PORTFOLIO_COLORS')>=5, f"count={s.count('PORTFOLIO_COLORS')}")
+check('единая карта только в определении и portfolioColor', s.count('PORTFOLIO_COLORS')==2, f"count={s.count('PORTFOLIO_COLORS')}")
 check('Компании снова зелёные', chart_colors['companies']=='#4ade80' and 'companies:"#a78bfa"' not in s)
 check('цвета портфелей без дублей', len(set(chart_colors.values()))==len(chart_colors))
 import colorsys
