@@ -28,10 +28,13 @@ assert len(items) == 1 and items[0]["link"].endswith("/1"), items
 assert items[0]["region"] == "Europe"
 # Источники: все четыре региона на месте, адреса не пустые и без дублей.
 sources = json.loads((Path(__file__).resolve().parent / "sources.json").read_text(encoding="utf-8"))
-assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia"}, sources
+assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub"}, sources
 assert len(sources) >= 16
-assert len({s["url"] for s in sources}) == len(sources)
-assert all(s["url"].startswith("https://") for s in sources)
+assert len({s.get("url") or s.get("query") for s in sources}) == len(sources)
+assert all(s.get("url", "https://").startswith("https://") for s in sources)
+assert any(s.get("type") == "github" for s in sources)
+assert any("reddit.com" in s.get("url", "") for s in sources)
+assert any(s.get("type") == "hn" for s in sources)
 # Словарный перевод на русский без ИИ: фразы, слова, незнакомое не трогаем.
 assert translate_ru("Passive income with an index fund") == "Пассивный доход с индексный фонд"
 assert translate_ru("ETF Sparplan für Anfänger") == "ETF план накоплений для начинающих"
@@ -79,3 +82,29 @@ assert "\nload();" in html
 # Кнопки «Состояние приложений» нет: страница роботов в сборщике лишняя.
 assert "Состояние приложений" not in html and "../status/" not in html
 print("PASS income-collector")
+
+# Форумы и GitHub: лицензии-фильтр, только заголовки
+from collect import parse_github, ALLOWED_LICENSES
+gh = parse_github(json.dumps({"items": [
+  {"full_name": "a/passive-income-tool", "description": "Passive income AI agent automation",
+   "html_url": "https://github.com/a/passive-income-tool",
+   "license": {"spdx_id": "MIT"}, "stargazers_count": 100},
+  {"full_name": "b/gpl-thing", "description": "Passive income AI agent",
+   "html_url": "https://github.com/b/gpl-thing",
+   "license": {"spdx_id": "GPL-3.0"}, "stargazers_count": 999},
+  {"full_name": "c/no-license", "description": "Passive income side hustle",
+   "html_url": "https://github.com/c/no-license",
+   "license": None, "stargazers_count": 50},
+]}), "GitHub: passive-income")
+assert len(gh) == 1 and gh[0]["license"] == "MIT" and gh[0]["region"] == "GitHub", gh
+assert "GPL-3.0" not in ALLOWED_LICENSES and "MIT" in ALLOWED_LICENSES
+assert "форумы" in html.lower() and "лицензи" in html.lower()
+print("forums+github OK")
+
+from collect import parse_hn
+_hn = parse_hn(json.dumps({"hits": [
+  {"title": "My passive income side hustle", "url": "https://example.com/a", "objectID": "1"},
+  {"title": "Guaranteed casino signals", "url": "https://example.com/b", "objectID": "2"}]}),
+  "Форум Hacker News")
+assert len(_hn) == 1 and _hn[0]["region"] == "Forums", _hn
+print("hn OK")

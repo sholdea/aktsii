@@ -1,1 +1,158 @@
-[{"name":"Finanztip","region":"Europe","url":"https://www.finanztip.de/feed/"},{"name":"tagesschau Wirtschaft","region":"Europe","url":"https://www.tagesschau.de/wirtschaft/index~rss2.xml"},{"name":"heise","region":"Europe","url":"https://www.heise.de/rss/heise-atom.xml"},{"name":"BBC Business","region":"Europe","url":"https://feeds.bbci.co.uk/news/business/rss.xml"},{"name":"Guardian Business","region":"Europe","url":"https://www.theguardian.com/uk/business/rss"},{"name":"DW Business","region":"Europe","url":"https://rss.dw.com/rdf/rss-en-bus"},{"name":"ECB Press","region":"Europe","url":"https://www.ecb.europa.eu/rss/press.html"},{"name":"NPR Business","region":"USA","url":"https://feeds.npr.org/1006/rss.xml"},{"name":"MarketWatch Top Stories","region":"USA","url":"https://feeds.content.dowjones.io/public/rss/mw_topstories"},{"name":"CNBC Top News","region":"USA","url":"https://www.cnbc.com/id/100003114/device/rss/rss.html"},{"name":"Federal Reserve","region":"USA","url":"https://www.federalreserve.gov/feeds/press_all.xml"},{"name":"SEC Press Releases","region":"USA","url":"https://www.sec.gov/news/pressreleases.rss"},{"name":"Japan Times Business","region":"Asia","url":"https://www.japantimes.co.jp/business/feed/"},{"name":"SCMP Business","region":"Asia","url":"https://www.scmp.com/rss/92/feed"},{"name":"Nikkei Asia","region":"Asia","url":"https://asia.nikkei.com/rss/feed/nar"},{"name":"Channel NewsAsia Business","region":"Asia","url":"https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511"},{"name":"ABC News Australia","region":"Australia","url":"https://www.abc.net.au/news/feed/51120/rss.xml"},{"name":"Guardian Australia Business","region":"Australia","url":"https://www.theguardian.com/au/business/rss"},{"name":"The Conversation AU Business","region":"Australia","url":"https://theconversation.com/au/business/articles.atom"},{"name":"RBA Media Releases","region":"Australia","url":"https://www.rba.gov.au/rss/rss-cb-media-releases.xml"}]
+[
+ {
+  "name": "Finanztip",
+  "region": "Europe",
+  "url": "https://www.finanztip.de/feed/"
+ },
+ {
+  "name": "tagesschau Wirtschaft",
+  "region": "Europe",
+  "url": "https://www.tagesschau.de/wirtschaft/index~rss2.xml"
+ },
+ {
+  "name": "heise",
+  "region": "Europe",
+  "url": "https://www.heise.de/rss/heise-atom.xml"
+ },
+ {
+  "name": "BBC Business",
+  "region": "Europe",
+  "url": "https://feeds.bbci.co.uk/news/business/rss.xml"
+ },
+ {
+  "name": "Guardian Business",
+  "region": "Europe",
+  "url": "https://www.theguardian.com/uk/business/rss"
+ },
+ {
+  "name": "DW Business",
+  "region": "Europe",
+  "url": "https://rss.dw.com/rdf/rss-en-bus"
+ },
+ {
+  "name": "ECB Press",
+  "region": "Europe",
+  "url": "https://www.ecb.europa.eu/rss/press.html"
+ },
+ {
+  "name": "NPR Business",
+  "region": "USA",
+  "url": "https://feeds.npr.org/1006/rss.xml"
+ },
+ {
+  "name": "MarketWatch Top Stories",
+  "region": "USA",
+  "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+ },
+ {
+  "name": "CNBC Top News",
+  "region": "USA",
+  "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+ },
+ {
+  "name": "Federal Reserve",
+  "region": "USA",
+  "url": "https://www.federalreserve.gov/feeds/press_all.xml"
+ },
+ {
+  "name": "SEC Press Releases",
+  "region": "USA",
+  "url": "https://www.sec.gov/news/pressreleases.rss"
+ },
+ {
+  "name": "Japan Times Business",
+  "region": "Asia",
+  "url": "https://www.japantimes.co.jp/business/feed/"
+ },
+ {
+  "name": "SCMP Business",
+  "region": "Asia",
+  "url": "https://www.scmp.com/rss/92/feed"
+ },
+ {
+  "name": "Nikkei Asia",
+  "region": "Asia",
+  "url": "https://asia.nikkei.com/rss/feed/nar"
+ },
+ {
+  "name": "Channel NewsAsia Business",
+  "region": "Asia",
+  "url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511"
+ },
+ {
+  "name": "ABC News Australia",
+  "region": "Australia",
+  "url": "https://www.abc.net.au/news/feed/51120/rss.xml"
+ },
+ {
+  "name": "Guardian Australia Business",
+  "region": "Australia",
+  "url": "https://www.theguardian.com/au/business/rss"
+ },
+ {
+  "name": "The Conversation AU Business",
+  "region": "Australia",
+  "url": "https://theconversation.com/au/business/articles.atom"
+ },
+ {
+  "name": "RBA Media Releases",
+  "region": "Australia",
+  "url": "https://www.rba.gov.au/rss/rss-cb-media-releases.xml"
+ },
+ {
+  "name": "Форум Hacker News: passive income",
+  "region": "Forums",
+  "type": "hn",
+  "query": "passive income"
+ },
+ {
+  "name": "Форум Hacker News: side hustle",
+  "region": "Forums",
+  "type": "hn",
+  "query": "side hustle"
+ },
+ {
+  "name": "Форум Reddit r/passive_income",
+  "region": "Forums",
+  "url": "https://old.reddit.com/r/passive_income/.rss"
+ },
+ {
+  "name": "Форум Reddit r/sidehustle",
+  "region": "Forums",
+  "url": "https://old.reddit.com/r/sidehustle/.rss"
+ },
+ {
+  "name": "Форум Reddit r/Entrepreneur",
+  "region": "Forums",
+  "url": "https://old.reddit.com/r/Entrepreneur/.rss"
+ },
+ {
+  "name": "Форум Reddit r/Bogleheads",
+  "region": "Forums",
+  "url": "https://old.reddit.com/r/Bogleheads/.rss"
+ },
+ {
+  "name": "GitHub: passive-income",
+  "region": "GitHub",
+  "type": "github",
+  "query": "topic:passive-income stars:>50"
+ },
+ {
+  "name": "GitHub: side-hustle",
+  "region": "GitHub",
+  "type": "github",
+  "query": "topic:side-hustle stars:>20"
+ },
+ {
+  "name": "GitHub: ai-agent",
+  "region": "GitHub",
+  "type": "github",
+  "query": "topic:ai-agent stars:>500"
+ },
+ {
+  "name": "GitHub: etsy",
+  "region": "GitHub",
+  "type": "github",
+  "query": "topic:etsy stars:>50"
+ }
+]

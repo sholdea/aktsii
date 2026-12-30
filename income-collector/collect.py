@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Сборщик заголовков о заработке/инвестициях без Muse.
 
-Читает публичные RSS Европы, США, Азии и Австралии, строго фильтрует
+Читает публичные RSS Европы, США, Азии и Австралии, форумы (Hacker News, Reddit)
+и GitHub (только заголовки и лицензия, код не копируется), строго фильтрует
 мусор по словам, пишет короткий список income-collector/data.json и
 headlines.md. Анализ и выбор — человек/Muse по короткому списку,
 поэтому токенов мало. Доход не обещается, заголовок не доказательство.
@@ -253,11 +254,73 @@ def parse_feed(xml_text, source, region=""):
         add(title, link)
     return items
 
+
+# GitHub: только заголовки-идеи, код чужих проектов не копируется.
+# Пропускаем только разрешительные лицензии; без лицензии или с
+# копилефтом (GPL/AGPL) проект в список не попадает.
+ALLOWED_LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
+                    "ISC", "CC0-1.0", "Unlicense", "0BSD"}
+
+def parse_github(json_text, source, region="GitHub"):
+    items = []
+    try:
+        repos = json.loads(json_text).get("items", [])
+    except Exception:
+        return items
+    for r in repos:
+        lic = ((r.get("license") or {}).get("spdx_id") or "").strip()
+        if lic not in ALLOWED_LICENSES:
+            continue
+        title = (r.get("full_name", "") + " — " + (r.get("description") or "")).strip(" —")
+        s = score(title)
+        if title and s >= MIN_SCORE:
+            items.append({"title": title, "title_ru": translate_ru(title),
+                          "link": r.get("html_url", ""), "source": source,
+                          "region": region, "score": s,
+                          "applies_de": applies_de(title, region),
+                          "license": lic, "stars": r.get("stargazers_count", 0)})
+    return items
+
+
+def parse_hn(json_text, source, region="Forums"):
+    """Hacker News через публичный Algolia API: только заголовки форума."""
+    items = []
+    try:
+        hits = json.loads(json_text).get("hits", [])
+    except Exception:
+        return items
+    for h in hits:
+        title = (h.get("title") or "").strip()
+        link = h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID','')}"
+        sc = score(title)
+        if title and sc >= MIN_SCORE:
+            items.append({"title": title, "title_ru": translate_ru(title),
+                          "link": link, "source": source, "region": region,
+                          "score": sc, "applies_de": applies_de(title, region)})
+    return items
+
 def main():
     sources = json.loads((HERE / 'sources.json').read_text(encoding='utf-8'))
     all_items, errors = [], []
     for src in sources:
         try:
+            if src.get('type') == 'hn':
+                q = urllib.parse.quote(src['query'])
+                url = f"https://hn.algolia.com/api/v1/search_by_date?query={q}&tags=story&hitsPerPage=20"
+                req = urllib.request.Request(url, headers={'User-Agent': 'income-collector/1.0'})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    all_items += parse_hn(r.read().decode('utf-8', 'replace'),
+                                          src['name'], src.get('region', 'Forums'))
+                continue
+            if src.get('type') == 'github':
+                q = urllib.parse.quote(src['query'])
+                url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page=10"
+                req = urllib.request.Request(url, headers={'User-Agent': 'income-collector/1.0',
+                                                           'Accept': 'application/vnd.github+json'})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    all_items += parse_github(r.read().decode('utf-8', 'replace'),
+                                              src['name'], src.get('region', 'GitHub'))
+                continue
             req = urllib.request.Request(src['url'], headers={'User-Agent': 'income-collector/1.0'})
             with urllib.request.urlopen(req, timeout=20) as r:
                 xml_text = r.read().decode('utf-8', 'replace')
@@ -276,7 +339,7 @@ def main():
     (HERE / 'data.json').write_text(json.dumps(
         {"updated": now, "items": uniq, "errors": errors}, ensure_ascii=False, indent=1), encoding='utf-8')
     lines = [f"# Заголовки после фильтра · {now}", ""]
-    lines += [f"- {'✅ применимо из Германии' if it.get('applies_de') else '💡 идея, проверить применимость'} · {it.get('title_ru', it['title'])} · оригинал: [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
+    lines += [f"- {'✅ применимо из Германии' if it.get('applies_de') else '💡 идея, проверить применимость'} · {it.get('title_ru', it['title'])} · оригинал: [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" + (f" · лицензия {it['license']} (только заголовок, код не копируем)" if it.get('license') else '') for it in uniq]
     if errors:
         lines += ["", "Ошибки источников:"] + [f"- {e}" for e in errors]
     (HERE / 'headlines.md').write_text("\n".join(lines) + "\n", encoding='utf-8')
