@@ -81,6 +81,9 @@ assert "Обновить список" not in html
 assert "\nload();" in html
 # Кнопки «Состояние приложений» нет: страница роботов в сборщике лишняя.
 assert "Состояние приложений" not in html and "../status/" not in html
+# Кнопки «Как устроено и workflow» в шапке нет: ссылка внизу, в свёрнутом описании после списка.
+assert "Как устроено и workflow" not in html.split('id="list"')[0]
+assert html.index('id="list"') < html.index("Описание: как устроен сборщик") < html.index('href="README.md">Как устроено и workflow')
 print("PASS income-collector")
 
 # Форумы и GitHub: лицензии-фильтр, только заголовки
