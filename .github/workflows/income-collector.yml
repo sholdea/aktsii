@@ -1,18 +1,3 @@
-# Сборщик заголовков о заработке (без Muse)
-
-GitHub-робот собирает публичные RSS, фильтрует мусор по словам
-(минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär;
-плюс: ETF, Sparplan, Investieren, Automatisierung, passives Einkommen),
-пишет короткий список `data.json` + `headlines.md` (максимум 20).
-Muse смотрит только короткий список — токенов мало. Доход не обещается,
-заголовок — не доказательство.
-
-## Шаг Андрея: создать workflow (один раз)
-
-Открой https://github.com/sholdea/aktsii/new/main/.github/workflows
-Имя файла: `income-collector.yml`
-Содержимое:
-
 ```yaml
 name: Income collector
 on:
