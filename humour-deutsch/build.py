@@ -4,7 +4,7 @@ No network, no edge-tts needed: scenes and queue carry base64 mp3 in item["a"].
 Run from repo root: python3 humour-deutsch/build.py"""
 import datetime, json, os
 HERE=os.path.dirname(os.path.abspath(__file__))
-TEMPLATE = r"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Немецкий с юмором</title>
+TEMPLATE = r"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>Немецкий с юмором</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:clamp(12px,4vw,24px)}
