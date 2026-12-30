@@ -1,13 +1,19 @@
 #EXTM3U
-# Только живые потоки официальных каналов. Каналов всего: 72, с потоком для плеера: 9.
+# Только живые потоки официальных каналов. Каналов всего: 127, с потоком для плеера: 11.
 # Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.
-# Обновлено роботом: 2026-12-30 18:57 UTC
+# Обновлено роботом: 2026-12-30 19:20 UTC
+#EXTINF:-1 group-title="Молдова · Культура",TVR Moldova
+https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8
 #EXTINF:-1 group-title="Молдова · Познавательные",Agro TV Moldova
 https://live.agrotv.md/hls/agrotv/index.m3u8
 #EXTINF:-1 group-title="Молдова · Познавательные",Vocea Basarabiei TV
 https://media.voceabasarabiei.md/vocea/bitrate_1080p.m3u8
 #EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D România
 https://stream2.kanald.ro/kanald/master.m3u8
+#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D2 (поток 1)
+https://stream2.kanald.ro/iphone/knd-live_low/index.m3u8
+#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D2 (поток 2)
+https://stream1.kanald.ro/kanald2/master.m3u8
 #EXTINF:-1 group-title="Румыния · Развлекательные",Antena 1
 https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8
 #EXTINF:-1 group-title="Россия · Культура",БСТ (поток 1)
