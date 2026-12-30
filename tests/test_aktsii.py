@@ -58,13 +58,22 @@ check('UCITS5 сумма 100%', sum(utargets)==100)
 for tk in ['SXR8','SXRV','ZPRR','SXRU','PPFB']:
     check(f'UCITS5 {tk} в ETF_SYM', f'{tk}:"{tk}.DE"' in s.split('const ETF_SYM=')[1].split('};')[0])
     check(f'UCITS5 {tk} в symMap/SYM', s.count(f'{tk}:"{tk}.DE"')>=3, f"count={s.count(chr(34))}")
-check('UCITS5 цвет линии на графике', 'ucits5:"#fb923c"' in s)
-# Цвета линий вкладки Портфели: у каждого портфеля свой, дублей и почти одинаковых зелёных нет
-chart_colors={'careful':'#38bdf8','balanced':'#facc15','growth':'#f472b6','ucits5':'#fb923c','base':'#2f6fed','companies':'#4ade80'}
+check('UCITS5 цвет линии на графике', 'ucits5:"#ef4444"' in s)
+# Цвета линий вкладки Портфели: Компании зелёные, остальные максимально разнесены по оттенку, S&P 500 серый как был
+chart_colors={'base':'#6366f1','companies':'#4ade80','ucits5':'#ef4444','careful':'#06b6d4','balanced':'#eab308','growth':'#d946ef'}
+check('единая карта цветов портфелей один раз', s.count('const PORTFOLIO_COLORS=')==1)
 for pid,col in chart_colors.items():
-    check(f'цвет {pid} задан во всех местах графика', s.count(f'{pid}:"{col}"')>=2 or (pid in ('base','companies') and f'row(' in s and col in s), f"count={s.count(pid+chr(58)+chr(34)+col+chr(34))}")
+    check(f'цвет {pid} задан в единой карте', s.count(f'{pid}:"{col}"')==1, f"count={s.count(pid+chr(58)+chr(34)+col+chr(34))}")
+check('таблица, легенда и оба графика используют единую карту', s.count('PORTFOLIO_COLORS')>=6, f"count={s.count('PORTFOLIO_COLORS')}")
+check('Компании снова зелёные', chart_colors['companies']=='#4ade80' and 'companies:"#a78bfa"' not in s)
 check('цвета портфелей без дублей', len(set(chart_colors.values()))==len(chart_colors))
-check('S&P 500 серый отдельно', '#8a97ad' not in chart_colors.values())
+import colorsys
+hues=[]
+for col in chart_colors.values():
+    r,g,b=(int(col[i:i+2],16)/255 for i in (1,3,5)); hues.append(colorsys.rgb_to_hsv(r,g,b)[0]*360)
+hue_diffs=[min(abs(a-b),360-abs(a-b)) for i,a in enumerate(hues) for b in hues[i+1:]]
+check('оттенки портфелей разнесены минимум на 40 градусов', min(hue_diffs)>=40, f'hues={[round(x) for x in hues]} min={min(hue_diffs):.1f}')
+check('S&P 500 серый как был', 'const SP500_COLOR="#8a97ad"' in s and '#8a97ad' not in chart_colors.values())
 check('старый зелёный UCITS5 убран', 'ucits5:"#34d399"' not in s)
 check('UCITS5 кнопка на графике общая', 'toggleChartSel' in s and 'Показать на графике' in s)
 check('слияние истории цен для новых фондов', 'mergeMissingPH' in s and 'data/portfolio_history.json' in s)
