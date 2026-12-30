@@ -167,7 +167,7 @@ function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function paperSector(r){const c=scanInfo(r.ticker);return c&&c.sector?secName(c.sector):"—"}
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
-const ETF_SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE",AGGH:"AGGH.AS"};
+const ETF_SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE",SXRV:"SXRV.DE",ZPRR:"ZPRR.DE",SXRU:"SXRU.DE",AGGH:"AGGH.AS"};
 function etfPrice(p){const sym=ETF_SYM[String(p.ticker||"").toUpperCase().replace(/\.DE$/,"")];
  const hist=(typeof PH!=="undefined"&&PH)||(D&&D.portfolioHistory);
  if(!sym||!hist||!hist.series||!hist.series[sym])return null;
@@ -371,7 +371,7 @@ function backupCard(){const total=PF.portfolios.reduce((sum,x)=>sum+x.positions.
 let PH=null,pfRange="all",pfLoading=false,portRange="all";
 const PF_CHART_ETFS=[["VWCE","VWCE.DE",60],["PPFB","PPFB.DE",20],["XDWT","XDWT.DE",20]];
 function pfWeights(){
- const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
+ const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE",SXRV:"SXRV.DE",ZPRR:"ZPRR.DE",SXRU:"SXRU.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
  const pos=cur().positions.filter(x=>PH&&PH.series[symMap[x.ticker]||x.ticker]);
  let w=pos.map(x=>posValue(x)),src="доли по введённым суммам";
  if(w.reduce((a,b)=>a+b,0)<=0){w=pos.map(x=>x.target||0);src="целевые доли выбранного портфеля"}
@@ -479,7 +479,7 @@ function drawAccountChart(){
  const purch=(cur().purchases||[]).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
  const note=document.getElementById("acct-note");
  if(!purch.length){const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=260;c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";const x=c.getContext("2d");x.scale(dpr,dpr);x.fillStyle="#9fb0cc";x.font="16px -apple-system,system-ui,sans-serif";x.textAlign="center";x.fillText("График появится после загрузки CSV истории брокера",W/2,H/2);if(note)note.textContent="";const lg=document.getElementById("acct-legend");if(lg)lg.innerHTML="";return}
- const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
+ const symMap={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",SXR8:"SXR8.DE",SXRV:"SXRV.DE",ZPRR:"ZPRR.DE",SXRU:"SXRU.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L"};
  let dates=PH.dates.filter(d=>d>=purch[0].date);
  const daysMap={"1d":1,"1m":30,"3m":90,"6m":180,"1":365,"3":1095,"5":1825};
  if(daysMap[pfRange]){const cut=new Date(dates[dates.length-1]);cut.setDate(cut.getDate()-daysMap[pfRange]);dates=dates.filter(d=>d>=cut.toISOString().slice(0,10))}
@@ -987,6 +987,13 @@ function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Н
  <canvas id="ch" width="900" height="260"></canvas><div class="small" style="margin-top:6px">Все линии доведены до одной даты ${fmtDate(s.dates[s.dates.length-1])}: если у готового портфеля последняя известная цена раньше, линия продлена этой ценой горизонтально, а не обрывается. Даты цен готовых портфелей: до ${fmtDate(PH&&PH.dates?PH.dates[PH.dates.length-1]:"")}.</div><div class="small" style="margin-top:8px"><b>Состав портфелей на графике:</b><br>${chartSel().map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);return r?esc(r.name)+": "+r.positions.map(x=>esc(x.ticker)+" "+x.target+"%").join(" · "):""}).filter(Boolean).join("<br>")}<br>S&amp;P 500: индекс 500 крупных компаний США, для сравнения.</div><div class="small">${chartSel().map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const col={careful:"#38bdf8",balanced:"#facc15",growth:"#f472b6",ucits5:"#34d399",base:"#2f6fed",companies:"#4ade80"}[id];return r?`<span class="sw" style="background:${col}"></span>${esc(r.name)}`:""}).join(" · ")} · <span class="sw" style="background:#8a97ad"></span>S&amp;P 500</div>`}
 
 
+function mergeMissingPH(ph,file){if(!ph||!ph.series||!ph.dates||!file||!file.series||!file.dates)return ph;
+ const missing=Object.keys(file.series).filter(k=>!ph.series[k]);if(!missing.length)return ph;
+ const dates=[...new Set([...ph.dates,...file.dates])].sort();
+ const remap=(srcDates,srcVals)=>{const m={};srcDates.forEach((d,i)=>{if(srcVals[i]!=null)m[d]=srcVals[i]});return dates.map(d=>m[d]!=null?m[d]:null)};
+ const series={};Object.keys(ph.series).forEach(k=>series[k]=remap(ph.dates,ph.series[k]));
+ missing.forEach(k=>series[k]=remap(file.dates,file.series[k]));
+ return{...ph,dates:dates,series:series}}
 function readySeries(r){if(!PH||!PH.series||!PH.dates)return null;
  const SYM={VWCE:"VWCE.DE",PPFB:"PPFB.DE",XDWT:"XDWT.DE",AGGH:"AGGH.AS",VHYL:"VHYL.L",SXR8:"SXR8.DE",SXRV:"SXRV.DE",ZPRR:"ZPRR.DE",SXRU:"SXRU.DE"};
  const parts=r.positions.map(x=>({w:x.target/100,s:PH.series[SYM[x.ticker]||x.ticker],eur:/\.(DE|AS)$/.test(SYM[x.ticker]||x.ticker)})).filter(x=>x.s);
@@ -1045,7 +1052,7 @@ applyPrefs();checkImportLink();
 new MutationObserver(()=>{if(D)eurNotes()}).observe(document.getElementById("main"),{childList:true});
 fetch("calm-growth/fx.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{FXtried=true;if(f){FX=f;FXD=Object.keys(f).sort()}
  renderCur();
- return fetch("data/data.json?v="+Date.now(),{cache:"no-store"})}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+ return fetch("data/data.json?v="+Date.now(),{cache:"no-store"})}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;return fetch("data/portfolio_history.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)}).then(f=>{if(f)PH=mergeMissingPH(PH,f);render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script><script>
 // Long explanations start folded, so lists and tables are visible sooner.
 (function(){

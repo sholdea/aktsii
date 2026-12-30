@@ -50,6 +50,17 @@ m=re.search(r'id:"base".*?positions:\[(.*?)\]\}',s,re.S)
 targets=[int(x) for x in re.findall(r'target:(\d+)',m.group(1))] if m else []
 check('базовый ETF веса 40/15/15/10/10/10', targets==[40,15,15,10,10,10], f'{targets}')
 check('базовый ETF сумма 100%', sum(targets)==100)
+# UCITS пять фондов: как другие готовые портфели, на графике и в картах символов
+m=re.search(r'id:"ucits5".*?positions:\[(.*?)\]\}',s,re.S)
+utargets=[float(x) for x in re.findall(r'target:([\d.]+)',m.group(1))] if m else []
+check('UCITS5 веса 35/20/10/10/25', utargets==[35,20,10,10,25], f'{utargets}')
+check('UCITS5 сумма 100%', sum(utargets)==100)
+for tk in ['SXR8','SXRV','ZPRR','SXRU','PPFB']:
+    check(f'UCITS5 {tk} в ETF_SYM', f'{tk}:"{tk}.DE"' in s.split('const ETF_SYM=')[1].split('};')[0])
+    check(f'UCITS5 {tk} в symMap/SYM', s.count(f'{tk}:"{tk}.DE"')>=3, f"count={s.count(chr(34))}")
+check('UCITS5 цвет линии на графике', 'ucits5:"#34d399"' in s)
+check('UCITS5 кнопка на графике общая', 'toggleChartSel' in s and 'Показать на графике' in s)
+check('слияние истории цен для новых фондов', 'mergeMissingPH' in s and 'data/portfolio_history.json' in s)
 # JS синтаксис каждого script
 scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
 ok=True
