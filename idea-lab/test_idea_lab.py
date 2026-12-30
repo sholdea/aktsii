@@ -115,6 +115,16 @@ _tm = gen.parse_topicmd_signals(
 check("topicmd signals themes", len(_tm) == 3)
 check("topicmd text on page", "https://www.topicmd.com/forum.php?redirected=true" in HTML and "трейдинг" in HTML)
 
+check("belarus sources", any("dev.by" in u for _, u in gen.FORUM_FEEDS) and any("probusiness.io" in u for _, u in gen.FORUM_FEEDS) and any("onliner.by" in u for _, u in gen.FORUM_FEEDS))
+check("by eu idea ok", gen._belarus_signal_ok("Пассивный доход: приложение для малого бизнеса"))
+check("by local regime blocked", not gen._belarus_signal_ok("Парк высоких технологий: льготы и пассивный доход"))
+check("by sanctions blocked", not gen._belarus_signal_ok("Обход санкций и денежные переводы: заработок онлайн"))
+check("by belarusian lang blocked", not gen._belarus_signal_ok("Пасіўны даход: прыкладанне для малога бізнесу"))
+check("by english blocked", not gen._belarus_signal_ok("Passive income app automation"))
+_byfeed = gen.parse_forum_feed("<rss><channel><item><title>Пассивный доход: приложение для малого бизнеса</title><link>https://example.com/by</link></item><item><title>Passive income app</title><link>https://example.com/by2</link></item></channel></rss>", "Беларусь: dev.by ИТ и бизнес")
+check("by feed russian only", len(_byfeed) == 1)
+check("belarus text on page", "Беларуси (dev.by" in HTML and "только идеи на русском" in HTML)
+
 failed = [n for n, ok in checks if not ok]
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)

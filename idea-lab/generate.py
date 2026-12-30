@@ -157,7 +157,7 @@ SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
                    "cleanup", "clean up", "refactor", "complaint", "rant",
                    "giveaway", "airdrop", "forex", "trading bot", "binary options",
                    "бинарные опционы", "opțiuni binare",
-                   # Россия/Румыния/Молдова: местные льготы, санкции, переводы — мимо,
+                   # Россия/Румыния/Молдова/Беларусь: местные льготы, санкции, переводы — мимо,
                    # показываем только идеи, применимые в ЕС/Германии.
                    "маткапитал", "материнский капитал", "пособие", "пособия",
                    "льгота", "льготы", "санкции", "санкций", "денежные переводы",
@@ -166,7 +166,12 @@ SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
                    "subvenție", "subvenții", "sancțiuni", "transfer de bani",
                    "alocație", "pensie", "impozit", "granturi", "grant de stat",
                    "ajutor social", "compensații", "remitențe",
-                   "transferuri bănești", "program de stat", "oda"]
+                   "transferuri bănești", "program de stat", "oda",
+                   # Беларусь: местные режимы/льготы/переводы — мимо.
+                   "парк высоких технологий", "пвт", "единый налог",
+                   "налог на профессиональный доход", "самозанятость в беларуси",
+                   "белорусские рубли", "белорусских рублей", "базовая величина",
+                   "нацбанк беларуси", "национальный банк беларуси"]
 SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "etsy", "sell", "selling", "business", "app", "tool",
                    "automation", "ai agent", "agent", "digital product",
@@ -192,6 +197,9 @@ FORUM_FEEDS = [
     ("Румыния: HotNews Economie", "https://hotnews.ro/c/economie/feed"),
     ("Молдова: Bani.md стартапы", "https://bani.md/tag/startup-moldova/feed/"),
     ("Молдова: NewsMaker afaceri", "https://newsmaker.md/ro/tag/afaceri/feed"),
+    ("Беларусь: dev.by ИТ и бизнес", "https://dev.by/rss"),
+    ("Беларусь: Про бизнес", "https://probusiness.io/rss/all.rss"),
+    ("Беларусь: Onliner Деньги", "https://money.onliner.by/feed"),
 ]
 TOPICMD_PAGES = [
     ("Молдова: Topic.md форум Economie", "https://www.topicmd.com/forum.php?action=viewforum&forumid=8&subcat=71"),
@@ -249,6 +257,21 @@ def add_translations(signals, fetch=None):
         it["title_ru"], it["translation"] = translate_signal(it["title"], fetch=fetch)
     return signals
 
+BELARUS_EU_IDEAS = ["пассивный доход", "подработка", "заработать онлайн",
+                    "онлайн-бизнес", "малый бизнес", "цифровой продукт",
+                    "приложение для", "автоматизация", "фриланс",
+                    "удалённая работа", "продажи онлайн", "заработок онлайн",
+                    "искусственный интеллект"]
+
+def _belarus_signal_ok(title):
+    """Беларусь: только применимые в ЕС идеи и только на русском."""
+    t = title.lower()
+    if not re.search(r"[а-яё]", t) or re.search(r"[іїўґ]", t):
+        return False
+    if any(n in t for n in SIGNAL_NEGATIVE):
+        return False
+    return any(p in t for p in BELARUS_EU_IDEAS)
+
 def parse_forum_feed(xml_text, source):
     out = []
     try:
@@ -265,7 +288,8 @@ def parse_forum_feed(xml_text, source):
                 title = child.text.strip()
             elif tag == 'link':
                 link = (child.text or child.get('href') or '').strip()
-        if _signal_ok(title):
+        ok = _belarus_signal_ok(title) if source.startswith("Беларусь:") else _signal_ok(title)
+        if ok:
             out.append({"title": title, "link": link, "source": source, "kind": "forum"})
     return out[:5]
 
