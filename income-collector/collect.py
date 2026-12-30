@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сборщик заголовков о заработке/инвестициях без Muse.
 
-Читает публичные RSS Европы, США, Азии и Австралии, форумы (Hacker News, Reddit)
+Читает публичные RSS Европы, США, Азии, Австралии, России и Румынии, форумы (Hacker News, Reddit)
 и GitHub (только заголовки и лицензия, код не копируется), строго фильтрует
 мусор по словам, пишет короткий список income-collector/data.json и
 headlines.md. Анализ и выбор — человек/Muse по короткому списку,
@@ -17,7 +17,10 @@ STRONG = ["etf", "sparplan", "index fund", "indexfonds", "passive income",
           "passives einkommen", "nebenverdienst", "altersvorsorgedepot",
           "side hustle", "make money", "geld verdienen", "ai agent", "etfs",
           "index investing", "dividend stocks",
-          "ki-agent", "dividend etf"]
+          "ki-agent", "dividend etf", "пассивный доход", "подработка", "заработать онлайн",
+          "онлайн-бизнес", "малый бизнес", "цифровой продукт", "приложение для",
+          "venit pasiv", "afacere online", "mică afacere", "produs digital",
+          "aplicație pentru", "venit suplimentar", "automatizare"]
 # Чужие льготы и пенсионные программы: Андрею из Германии недоступны,
 # заголовок отсекается целиком (Saver's Match, 401(k) и т.п. — не его цели).
 FOREIGN_BENEFITS = ["401(k)", "roth ira", "traditional ira", "saver's match",
@@ -34,7 +37,13 @@ DE_APPLICABLE = ["altersvorsorgedepot", "sparplan", "nebenverdienst",
           "index fund", "indexfonds", "dividend etf", "passive income",
           "passives einkommen", "side hustle", "make money",
           "geld verdienen", "ai agent", "ki-agent", "online business",
-          "small business", "freelance", "remote work"]
+          "small business", "freelance", "remote work",
+          "пассивный доход", "подработка", "заработать онлайн", "онлайн-бизнес",
+          "малый бизнес", "цифровой продукт", "приложение для", "автоматизация",
+          "фриланс", "удалённая работа", "продажи онлайн",
+          "venit pasiv", "afacere online", "mică afacere", "produs digital",
+          "aplicație pentru", "venit suplimentar", "automatizare", "freelance",
+          "muncă la distanță", "vânzări online"]
 # Средние признаки: нужно минимум два разных (по 1 баллу).
 MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
           "aktien", "stocks", "trading", "automation", "automatisierung",
@@ -43,7 +52,11 @@ MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
           "index", "portfolio", "wealth", "income", "stock", "investor",
           "investors", "fund", "funds", "bond", "bonds", "yield", "saver",
           "savers", "tax", "small business", "freelance", "remote work",
-          "online business", "startup", "startups", "entrepreneur", "ai", "ki"]
+          "online business", "startup", "startups", "entrepreneur", "ai", "ki",
+          "стартап", "приложение", "автоматизация", "инвестиции", "дивиденды",
+          "фриланс", "удалённая работа", "продажи онлайн", "маркетплейс",
+          "startup", "aplicație", "investiții", "dividende", "freelance",
+          "muncă la distanță", "vânzări online", "antreprenor", "afaceri"]
 # Мусор и обман: один минус отсекает заголовок целиком.
 NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "webinar", "coaching", "masterclass", "kurs kaufen", "millionär",
@@ -51,7 +64,17 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "guaranteed", "casino", "lotto", "wetten", "betting", "gambling",
             "horoskop", "projektor", "projector", "telefonanlage",
             "smartphone", "iphone", "fußball", "football", "wetter", "weather",
-            "insider trading", "fraud", "scam", "betrug", "steal"]
+            "insider trading", "fraud", "scam", "betrug", "steal",
+            # Россия/Румыния: только идеи, применимые в ЕС/Германии.
+            # Местные льготы, санкции и переводы отсекаются целиком.
+            "маткапитал", "материнский капитал", "пособие", "пособия", "льгота",
+            "льготы", "льготная ипотека", "санкции", "санкций", "санкционная",
+            "денежные переводы", "перевод денег", "переводы за границу", "сбп",
+            "система быстрых платежей", "обход санкций", "параллельный импорт",
+            "startup nation", "anaf", "titluri de stat tezaur", "tezaur",
+            "bonificații fiscale", "ajutor de stat", "subvenție", "subvenții",
+            "sancțiuni", "transfer de bani", "transferuri de bani",
+            "alocație", "pensie", "impozit", "taxe și impozite"]
 MIN_SCORE = 2
 MAX_ITEMS = 30
 
@@ -171,7 +194,11 @@ GERMAN_HINTS = {"der", "die", "das", "und", "für", "mit", "von", "im", "am",
                 "investieren", "anfänger", "erklärt", "wegen", "mahnt"}
 
 def detect_lang(title):
-    words = set(re.findall(r"[a-zäöüß]+", title.lower()))
+    if re.search(r"[а-яё]", title.lower()):
+        return "ru"
+    words = set(re.findall(r"[a-zäöüßăâîșț]+", title.lower()))
+    if re.search(r"[ăâîșț]", title.lower()) or len(words & {"afacere", "venit", "pentru", "online", "românia", "aplicație", "investiții"}) >= 2:
+        return "ro"
     if re.search(r"[äöüß]", title.lower()) or len(words & GERMAN_HINTS) >= 2:
         return "de"
     return "en"
@@ -194,6 +221,8 @@ def translate_title(title, fetch=None):
     """Вернуть (перевод, источник). Сервис упал — честный словарный запасной."""
     fetch = fetch or _fetch
     lang = detect_lang(title)
+    if lang == "ru":
+        return title, "original"
     q = urllib.parse.quote(title)
     attempts = [
         ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={lang}&tl=ru&dt=t&q={q}", _parse_google),
@@ -232,6 +261,8 @@ def parse_feed(xml_text, source, region=""):
     items = []
     def add(title, link):
         s = score(title)
+        if region in ("Russia", "Romania") and not applies_de(title, region):
+            return
         if title and s >= MIN_SCORE:
             items.append({"title": title, "title_ru": translate_ru(title), "link": link, "source": source,
                           "region": region, "score": s, "applies_de": applies_de(title, region)})
@@ -273,6 +304,8 @@ def parse_github(json_text, source, region="GitHub"):
             continue
         title = (r.get("full_name", "") + " — " + (r.get("description") or "")).strip(" —")
         s = score(title)
+        if region in ("Russia", "Romania") and not applies_de(title, region):
+            return
         if title and s >= MIN_SCORE:
             items.append({"title": title, "title_ru": translate_ru(title),
                           "link": r.get("html_url", ""), "source": source,

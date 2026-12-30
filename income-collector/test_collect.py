@@ -28,7 +28,7 @@ assert len(items) == 1 and items[0]["link"].endswith("/1"), items
 assert items[0]["region"] == "Europe"
 # Источники: все четыре региона на месте, адреса не пустые и без дублей.
 sources = json.loads((Path(__file__).resolve().parent / "sources.json").read_text(encoding="utf-8"))
-assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub"}, sources
+assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub", "Russia", "Romania"}, sources
 assert len(sources) >= 16
 assert len({s.get("url") or s.get("query") for s in sources}) == len(sources)
 assert all(s.get("url", "https://").startswith("https://") for s in sources)
@@ -111,3 +111,19 @@ _hn = parse_hn(json.dumps({"hits": [
   "Форум Hacker News")
 assert len(_hn) == 1 and _hn[0]["region"] == "Forums", _hn
 print("hn OK")
+
+# Россия/Румыния: только применимые в ЕС идеи, льготы/санкции/переводы мимо
+assert score("Пассивный доход: приложение для малого бизнеса") >= MIN_SCORE
+assert score("Маткапитал и пособия: пассивный доход") == -1
+assert score("Обход санкций и денежные переводы онлайн") == -1
+assert score("Venit pasiv dintr-o aplicație pentru mică afacere") >= MIN_SCORE
+assert score("Startup Nation 2027: subvenție pentru afacere online") == -1
+assert score("Sancțiuni și transfer de bani online") == -1
+_ru = parse_feed("<rss><channel><item><title>Пассивный доход: приложение для малого бизнеса</title><link>https://example.com/ru</link></item><item><title>Инвестиции и дивиденды в рублях</title><link>https://example.com/ru2</link></item></channel></rss>", "Россия тест", "Russia")
+assert len(_ru) == 1 and _ru[0]["applies_de"], _ru
+_ro = parse_feed("<rss><channel><item><title>Venit pasiv dintr-o aplicație pentru mică afacere</title><link>https://example.com/ro</link></item></channel></rss>", "Румыния тест", "Romania")
+assert len(_ro) == 1 and _ro[0]["applies_de"], _ro
+assert detect_lang("Пассивный доход онлайн") == "ru"
+assert detect_lang("Venit pasiv pentru afaceri") == "ro"
+assert translate_title("Пассивный доход онлайн") == ("Пассивный доход онлайн", "original")
+print("RU/RO EU-applicable filter PASS")

@@ -154,5 +154,30 @@
   "region": "GitHub",
   "type": "github",
   "query": "topic:etsy stars:>50"
+ },
+ {
+  "name": "Россия: vc.ru стартапы и бизнес",
+  "region": "Russia",
+  "url": "https://vc.ru/rss/all"
+ },
+ {
+  "name": "Россия: Habr",
+  "region": "Russia",
+  "url": "https://habr.com/ru/rss/all/all/"
+ },
+ {
+  "name": "Россия: РБК экономика",
+  "region": "Russia",
+  "url": "https://rssexport.rbc.ru/rbcnews/news/30/full.rss"
+ },
+ {
+  "name": "Румыния: StartupCafe",
+  "region": "Romania",
+  "url": "https://startupcafe.ro/feed"
+ },
+ {
+  "name": "Румыния: HotNews Economie",
+  "region": "Romania",
+  "url": "https://hotnews.ro/c/economie/feed"
  }
 ]
