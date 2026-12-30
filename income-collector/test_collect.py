@@ -76,4 +76,6 @@ assert "saver's match" in html.lower()
 # Кнопки «Обновить список» нет: список сам читается при открытии страницы.
 assert "Обновить список" not in html
 assert "\nload();" in html
+# Кнопки «Состояние приложений» нет: страница роботов в сборщике лишняя.
+assert "Состояние приложений" not in html and "../status/" not in html
 print("PASS income-collector")
