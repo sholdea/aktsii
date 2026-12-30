@@ -146,7 +146,7 @@ const READY_PORTFOLIOS=[
   {ticker:"MCD",name:"McDonald's",isin:"",target:8.33},
   {ticker:"LLY",name:"Eli Lilly",isin:"",target:8.37}]}
 ];
-const PORTFOLIO_COLORS={base:"#6366f1",companies:"#4ade80",ucits5:"#ef4444",careful:"#06b6d4",balanced:"#eab308",growth:"#d946ef"};
+const PORTFOLIO_COLORS={base:"#3b82f6",companies:"#4ade80",ucits5:"#ef4444",careful:"#06b6d4",balanced:"#eab308",growth:"#f97316"};
 const SP500_COLOR="#8a97ad";
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
@@ -986,7 +986,7 @@ function portfoliosCard(){const s=portSlice();if(!s)return `<div class="card">Н
  ${(chartSel().some(id=>["careful","balanced","growth","ucits5"].includes(id))&&["10","all"].includes(portRange))?`<div class="small" style="margin-top:8px">Готовые портфели начинаются только с июля 2021 года, раньше у них нет данных. Поэтому «10 лет» и «Всё» сейчас показывают одинаковый срок с ${fmtDate(s.dates[0])}. Выключи готовые портфели, и базовый ETF с компаниями покажут полную историю.</div>`:""}${["3","5","10","all"].includes(portRange)?`<div class="small" style="margin-top:8px">Просадки базового ETF, компаний и S&amp;P 500 на этом периоде посчитаны по месячным точкам, реальная просадка могла быть глубже. У готовых портфелей данные дневные, их просадки точнее.</div>`:""}<div class="small" style="margin-top:8px">Проверенные улучшения базового: тренд-фильтр вредит, контроль волатильности спокойнее, но доходность ниже. Прошлый результат не гарантирует будущий.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
 </div></div>
- <canvas id="ch" width="900" height="260"></canvas><div style="margin-top:14px"><b>График просадок</b><div class="small">0% — портфель на своём пике за выбранный период. Ниже нуля — насколько он упал от пика: например −20% значит, что 10 000 € на пике в низкой точке были около 8 000 €. Цвета линий те же, что на графике выше, период тот же: при смене периода сверху этот график меняется вместе с ним.</div></div><canvas id="ddch" width="900" height="200"></canvas><div class="small" style="margin-top:6px">Все линии доведены до одной даты ${fmtDate(s.dates[s.dates.length-1])}: если у готового портфеля последняя известная цена раньше, линия продлена этой ценой горизонтально, а не обрывается. Даты цен готовых портфелей: до ${fmtDate(PH&&PH.dates?PH.dates[PH.dates.length-1]:"")}.</div><div class="small" style="margin-top:8px"><b>Состав портфелей на графике:</b><br>${chartSel().map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);return r?esc(r.name)+": "+r.positions.map(x=>esc(x.ticker)+" "+x.target+"%").join(" · "):""}).filter(Boolean).join("<br>")}<br>S&amp;P 500: индекс 500 крупных компаний США, для сравнения.</div><div class="small">${chartSel().map(id=>{const r=READY_PORTFOLIOS.find(x=>x.id===id);const col=PORTFOLIO_COLORS[id];return r?`<span class="sw" style="background:${col}"></span>${esc(r.name)}`:""}).join(" · ")} · <span class="sw" style="background:${SP500_COLOR}"></span>S&amp;P 500</div>`}
+ <canvas id="ch" width="900" height="260"></canvas><div style="margin-top:14px"><b>График просадок</b><div class="small">0% — портфель на своём пике за выбранный период. Ниже нуля — насколько он упал от пика: например −20% значит, что 10 000 € на пике в низкой точке были около 8 000 €. Цвета линий те же, что на графике выше, период тот же: при смене периода сверху этот график меняется вместе с ним.</div></div><canvas id="ddch" width="900" height="240" style="height:240px"></canvas><div class="small" style="margin-top:6px">Все линии доведены до одной даты ${fmtDate(s.dates[s.dates.length-1])}: если у готового портфеля последняя известная цена раньше, линия продлена этой ценой горизонтально, а не обрывается. Даты цен готовых портфелей: до ${fmtDate(PH&&PH.dates?PH.dates[PH.dates.length-1]:"")}.</div>`}
 
 
 function mergeMissingPH(ph,file){if(!ph||!ph.series||!ph.dates||!file||!file.series||!file.dates)return ph;
@@ -1056,26 +1056,28 @@ function draw(){const c=$("#ch");if(!c)return;const s=portSlice();if(!s)return;
   ddSeries.push({dates:ddPts.map(p=>p.d),vals:ddPts.map(p=>p.v),col:colors[id]})}
  drawDrawdown(s,ddSeries)}
 function drawDrawdown(s,series){const c=$("#ddch");if(!c)return;
- const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=200;
+ const dpr=window.devicePixelRatio||1,W=c.clientWidth||900,H=240;
  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);
  const L=58,R=14,T=14,B=30,iw=W-L-R,ih=H-T-B;
  const dd=series.map(sr=>{let peak=-Infinity;return{dates:sr.dates,col:sr.col,vals:sr.vals.map(v=>{peak=Math.max(peak,v);return(v/peak-1)*100})}});
- let mn=0;dd.forEach(sr=>sr.vals.forEach(v=>{if(v<mn)mn=v}));
- mn=Math.floor(mn/5)*5;if(mn===0)mn=-5;
+ let rawMin=0;dd.forEach(sr=>sr.vals.forEach(v=>{if(v<rawMin)rawMin=v}));
+ const depth=Math.max(-rawMin,1);
+ const step=[0.5,1,2,2.5,5,10,20,25].find(st=>depth/st<=6)||25;
+ const mn=-(depth*1.12);
  const t0=Date.parse(s.dates[0]),t1=Date.parse(s.dates[s.dates.length-1]);
  const X=d=>L+(Date.parse(d)-t0)/Math.max(t1-t0,1)*iw,Y=v=>T+(0-v)/(0-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";x.lineWidth=1;
- for(let g=0;g<=4;g++){const v=mn*g/4,y=Y(v);
+ for(let v=0;v>=mn;v-=step){const y=Y(v);
   x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();
-  x.textAlign="right";x.fillText(fmt(v,0)+"%",L-6,y+4)}
- x.strokeStyle="#8a97ad";x.beginPath();x.moveTo(L,Y(0));x.lineTo(L+iw,Y(0));x.stroke();
+  x.textAlign="right";x.fillText((v===0?"0":fmt(v,(step%1)?1:0).replace(",0",""))+"%",L-6,y+4)}
+ x.strokeStyle="#8a97ad";x.lineWidth=1.5;x.beginPath();x.moveTo(L,Y(0));x.lineTo(L+iw,Y(0));x.stroke();x.lineWidth=1;
  x.fillStyle="#9fb0cc";x.textAlign="center";
  const spanDays=(t1-t0)/86400000;
  const fmtTick=d=>spanDays<=120?d.slice(8,10)+"."+d.slice(5,7):spanDays<=800?d.slice(5,7)+"."+d.slice(0,4):d.slice(0,4);
  [0,0.25,0.5,0.75,1].forEach(f=>{const i=Math.round(f*(s.dates.length-1));
   x.fillText(fmtTick(s.dates[i]),Math.min(Math.max(X(s.dates[i]),L+24),L+iw-24),H-8)});
- dd.forEach(sr=>{x.strokeStyle=sr.col;x.lineWidth=2.5;x.beginPath();
+ dd.forEach(sr=>{x.strokeStyle=sr.col;x.lineWidth=2.5;x.lineJoin="round";x.lineCap="round";x.beginPath();
   sr.vals.forEach((v,i)=>{const px=X(sr.dates[i]),py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()})}
 applyPrefs();checkImportLink();
 new MutationObserver(()=>{if(D)eurNotes()}).observe(document.getElementById("main"),{childList:true});

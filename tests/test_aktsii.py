@@ -59,20 +59,28 @@ for tk in ['SXR8','SXRV','ZPRR','SXRU','PPFB']:
     check(f'UCITS5 {tk} в ETF_SYM', f'{tk}:"{tk}.DE"' in s.split('const ETF_SYM=')[1].split('};')[0])
     check(f'UCITS5 {tk} в symMap/SYM', s.count(f'{tk}:"{tk}.DE"')>=3, f"count={s.count(chr(34))}")
 check('UCITS5 цвет линии на графике', 'ucits5:"#ef4444"' in s)
-# Цвета линий вкладки Портфели: Компании зелёные, остальные максимально разнесены по оттенку, S&P 500 серый как был
-chart_colors={'base':'#6366f1','companies':'#4ade80','ucits5':'#ef4444','careful':'#06b6d4','balanced':'#eab308','growth':'#d946ef'}
+# Цвета линий вкладки Портфели: Компании зелёные, фиолетового/фуксии нет (похожи на красный), Рост оранжевый, S&P 500 серый как был
+chart_colors={'base':'#3b82f6','companies':'#4ade80','ucits5':'#ef4444','careful':'#06b6d4','balanced':'#eab308','growth':'#f97316'}
 check('единая карта цветов портфелей один раз', s.count('const PORTFOLIO_COLORS=')==1)
 for pid,col in chart_colors.items():
     check(f'цвет {pid} задан в единой карте', s.count(f'{pid}:"{col}"')==1, f"count={s.count(pid+chr(58)+chr(34)+col+chr(34))}")
-check('таблица, легенда и оба графика используют единую карту', s.count('PORTFOLIO_COLORS')>=6, f"count={s.count('PORTFOLIO_COLORS')}")
+check('таблица и оба графика используют единую карту', s.count('PORTFOLIO_COLORS')>=5, f"count={s.count('PORTFOLIO_COLORS')}")
 check('Компании снова зелёные', chart_colors['companies']=='#4ade80' and 'companies:"#a78bfa"' not in s)
 check('цвета портфелей без дублей', len(set(chart_colors.values()))==len(chart_colors))
 import colorsys
-hues=[]
+hues=[];rgbs=[]
 for col in chart_colors.values():
     r,g,b=(int(col[i:i+2],16)/255 for i in (1,3,5)); hues.append(colorsys.rgb_to_hsv(r,g,b)[0]*360)
-hue_diffs=[min(abs(a-b),360-abs(a-b)) for i,a in enumerate(hues) for b in hues[i+1:]]
-check('оттенки портфелей разнесены минимум на 40 градусов', min(hue_diffs)>=40, f'hues={[round(x) for x in hues]} min={min(hue_diffs):.1f}')
+    rgbs.append(tuple(int(col[i:i+2],16) for i in (1,3,5)))
+check('фиолетового и фуксии на графике портфелей нет', not any(250<=h<=340 for h in hues), f'hues={[round(x) for x in hues]}')
+rgb_dists=[sum((a[k]-b[k])**2 for k in range(3))**0.5 for i,a in enumerate(rgbs) for b in rgbs[i+1:]]
+check('цвета портфелей различимы по RGB минимум на 60', min(rgb_dists)>=60, f'min={min(rgb_dists):.1f}')
+check('Рост оранжевый, не фиолетовый', chart_colors['growth']=='#f97316' and '#d946ef' not in s and '#6366f1' not in s)
+# График просадок: шкала по фактическому минимуму, точные подписи, выше; состав внизу удалён
+check('состав портфелей внизу удалён', 'Состав портфелей на графике:' not in s)
+check('график просадок высотой 240', 'id="ddch" width="900" height="240"' in s and 'H=240' in s)
+check('шкала просадок по фактическому минимуму', 'rawMin' in s and 'mn=Math.floor(mn/5)*5' not in s)
+check('подписи просадок точные без -0%', 'v===0?"0"' in s and 'for(let v=0;v>=mn;v-=step)' in s)
 check('S&P 500 серый как был', 'const SP500_COLOR="#8a97ad"' in s and '#8a97ad' not in chart_colors.values())
 check('старый зелёный UCITS5 убран', 'ucits5:"#34d399"' not in s)
 check('UCITS5 кнопка на графике общая', 'toggleChartSel' in s and 'Показать на графике' in s)
