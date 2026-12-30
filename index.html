@@ -442,8 +442,10 @@ function drawPaperGeneric(canvasId,pc,color){
  const X=i=>L+(hist.length>1?i/(hist.length-1):0.5)*iw,Y=v=>T+(mx-v)/(mx-mn)*ih;
  x.strokeStyle="#223254";x.fillStyle="#9fb0cc";x.font="12px -apple-system,system-ui,sans-serif";
  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(L+iw,y);x.stroke();x.textAlign="right";x.fillText(fmt(v,0)+" "+sym(),L-6,y+4)}
- const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();let started=false;hist.forEach((r,i)=>{if(r[key]==null)return;started?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]));started=true});x.stroke()};
+ const line=(key,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();let started=false;hist.forEach((r,i)=>{if(r[key]==null)return;started?x.lineTo(X(i),Y(r[key])):x.moveTo(X(i),Y(r[key]));started=true});x.stroke();
+  hist.forEach((r,i)=>{if(r[key]==null)return;x.fillStyle=col;x.beginPath();x.arc(X(i),Y(r[key]),3.5,0,7);x.fill()})};
  line("spy","#8a97ad");line("total",color);
+ if(hist.length<2){x.fillStyle="#9fb0cc";x.textAlign="center";x.fillText("Первый день проверки: линия появится после второго скана робота",L+iw/2,T+18)}
  x.textAlign="center";x.fillText(hist[0].date,L+30,H-8);x.fillText(hist[hist.length-1].date,L+iw-30,H-8)}
 function paperV2Block(pc,title,desc,canvasId){
  if(!pc)return `<div class="card"><b>${title}</b><br><span class="small">Появится после первого скана робота с новым баллом: состав заморозится в день старта и задним числом не переписывается. ${desc}</span></div>`;
