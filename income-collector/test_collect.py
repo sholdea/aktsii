@@ -73,4 +73,7 @@ assert html.count('name="robots"') == 1 and "noindex, nofollow, noarchive" in ht
 assert "Мне интересно" in html and "collector-interesting" in html
 assert "Скопировать интересные" in html and "применимо из Германии" in html
 assert "saver's match" in html.lower()
+# Кнопки «Обновить список» нет: список сам читается при открытии страницы.
+assert "Обновить список" not in html
+assert "\nload();" in html
 print("PASS income-collector")
