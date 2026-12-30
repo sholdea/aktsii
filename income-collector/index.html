@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Сборщик заголовков о заработке</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1420;color:#e8ecf4}
+main{max-width:900px;margin:0 auto;padding:16px}h1{font-size:clamp(20px,5vw,30px)}
+.card{background:#171e2e;border:1px solid #2a3550;border-radius:14px;padding:14px;margin:12px 0}
+button,a.btn{display:inline-block;background:#24304d;color:#fff;border:1px solid #3a4a73;border-radius:10px;padding:10px 14px;margin:4px 4px 4px 0;text-decoration:none;cursor:pointer;font-size:15px}
+li{margin:10px 0;line-height:1.45}a{color:#7db4ff}.muted{color:#9aa7c2}.err{color:#ffb3b3}
+@media(max-width:520px){main{padding:10px}button,a.btn{width:100%;text-align:center}}
+</style></head><body><main>
+<h1>Сборщик заголовков о заработке</h1>
+<div class="card"><p>GitHub-робот сам собирает публичные RSS по понедельникам и фильтрует мусор по словам, без Muse и без карточек одобрения. Здесь только короткий список после фильтра, максимум 20 заголовков, чтобы не тратить токены и не засорять чат.</p>
+<p>Плюс: ETF, Sparplan, Investieren, Automatisierung, passives Einkommen, KI. Минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär. Заголовок — не доказательство и не обещание дохода. Цели Андрея: Германия и развитые страны, малый вклад до 10 000 €, его участие 1%, законно, бесплатно.</p>
+<button onclick="load()">Обновить список</button>
+<a class="btn" href="headlines.md">Список текстом</a>
+<a class="btn" href="README.md">Как устроено и workflow</a>
+<a class="btn" href="../status/">Состояние приложений</a></div>
+<div class="card"><div id="meta" class="muted">Загружаю…</div><ol id="list"></ol><div id="errors" class="err"></div></div>
+<footer class="muted">Скрыто от поиска (noindex), но это не пароль: любой со ссылкой откроет. Обновление роботом по понедельникам после создания workflow Андреем.</footer>
+</main><script>
+async function load(){
+ const meta=document.getElementById('meta'),list=document.getElementById('list'),err=document.getElementById('errors');
+ try{
+  const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error(r.status);
+  const d=await r.json();
+  meta.textContent='Обновлено роботом: '+(d.updated||'нет даты')+' · заголовков: '+((d.items||[]).length);
+  list.innerHTML=(d.items||[]).map(i=>'<li><a href="'+i.link+'" target="_blank" rel="noopener">'+i.title+'</a><br><span class="muted">'+i.source+' · балл '+i.score+'</span></li>').join('')||'<li>После фильтра пусто. Это честный результат: мусора много, проверенного нового нет.</li>';
+  err.textContent=(d.errors&&d.errors.length)?('Ошибки источников: '+d.errors.join('; ')):'';
+ }catch(e){meta.textContent='Данных робота ещё нет. Создай workflow по README, робот соберёт первый список.';list.innerHTML='';}
+}
+load();
+</script></body></html>
