@@ -9,22 +9,35 @@ body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#e8edf2;
 main{max-width:900px;margin:0 auto;padding:16px}
 h1{font-size:1.5rem} .card{background:#1a2129;border:1px solid #2b3542;border-radius:12px;padding:14px;margin:12px 0}
 button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:1rem;margin:4px 4px 4px 0;cursor:pointer;min-height:48px}
-button:active{background:#1b4385} .score{color:#7ee2a0;font-weight:700}
+button:active{background:#1b4385} select{background:#0b0f13;color:#e8edf2;border:1px solid #2b3542;border-radius:10px;padding:11px;font-size:1rem;min-height:48px;margin:4px 4px 4px 0;max-width:100%} .score{color:#7ee2a0;font-weight:700}
 .muted{color:#9fb0c0;font-size:.92rem} details{margin:10px 0} summary{cursor:pointer;font-weight:600;padding:8px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;border-radius:10px;overflow:auto}
 @media(max-width:600px){button{width:100%}h1{font-size:1.25rem}}
 </style></head><body><main>
 <h1>💡 IdeaLab — генератор идей заработка</h1>
 <p>Как StrategyLab, но для идей: робот на GitHub каждый день перебирает 500 комбинаций
-«чья боль × формат продукта × канал продажи × особенность», оценивает по твоим целям и
-оставляет только лучшие. Работает без Muse и без токенов.</p>
+«чья боль × формат продукта × канал продажи × рынок страны × язык продукта × особенность»,
+оценивает по твоим целям и оставляет только лучшие. Не только Германия: Европа, США,
+Великобритания, Канада, Австралия, Япония, Сингапур, Швейцария, Нидерланды и Скандинавия.
+Работает без Muse и без токенов.</p>
 <div class="card"><b>Фильтр твоих целей:</b> старт бесплатно или почти бесплатно, вклад до 10 000 €,
 твоё участие около 1%, законно, только свои тексты и код, чужие права не нарушаются,
 настоящая боль покупателя, а не выдуманная. Идея — не доказательство спроса и не обещание дохода:
 каждую лучшую идею проверяем маленьким тестом спроса до большой работы.</div>
-<button id="btnBest">Лучшие идеи робота</button>
-<button id="btnGen">Сгенерировать сейчас в браузере</button>
-<button id="btnHow">Как устроено и workflow</button>
+<div class="card"><b>Рынок и язык продукта</b><br>
+<label>Рынок: <select id="marketSel">
+<option value="">Все развитые страны</option><option>Германия</option><option>Европа</option>
+<option>США</option><option>Великобритания</option><option>Канада</option><option>Австралия</option>
+<option>Япония</option><option>Сингапур</option><option>Швейцария</option><option>Нидерланды</option>
+<option>Скандинавия</option></select></label>
+<label>Язык: <select id="langSel">
+<option value="">Любой язык</option><option>русский</option><option>немецкий</option>
+<option>английский</option><option>украинский</option><option>арабский</option><option>китайский</option>
+</select></label>
+<p class="muted">Каждое нажатие кнопки даёт новую партию и не повторяет предыдущую партию целиком.</p></div>
+<button id="btnBest" type="button">Лучшие идеи робота</button>
+<button id="btnGen" type="button">Сгенерировать новые идеи сейчас</button>
+<button id="btnHow" type="button">Как устроено и workflow</button>
 <a href="../status/"><button type="button">Состояние приложений</button></a>
 <div class="card"><b>Отсекать плохие на старте:</b> оставить лучшие
 <input id="pct" type="range" min="5" max="100" step="5" value="30" style="width:55%;vertical-align:middle">
@@ -68,16 +81,18 @@ Gewerbe и налоги. Доход не обещается.</p></details>
 страница скрыта от поиска (noindex), это не пароль.</p>
 </main>
 <script>
-const PAINS=[["ученики экзамена DTZ B1","не знают, что говорить на Sprechen",5],["ученики немецкого A2-B1","забывают фразы без повторения вслух",4],["новички-инвесторы в Германии","не понимают, дешёвая акция или ловушка",4],["искатели работы в Германии","пропускают новые вакансии своей профессии",4],["учителя немецкого","тратят вечера на карточки и упражнения",4],["переехавшие в Германию","не понимают письма ведомств",5],["люди, изучающие английский","боятся говорить и молчат",4],["владельцы малых фирм в Германии","теряют заявки без автоответа",4],["люди с телефоном","нет простого приложения одной задачи без рекламы и подписки",4],["пожилые люди с телефоном","приложения перегружены, нужна одна большая кнопка",4]];
+const PAINS=[["ученики экзамена DTZ B1","не знают, что говорить на Sprechen",5,"de"],["ученики немецкого A2-B1","забывают фразы без повторения вслух",4,"de"],["новички-инвесторы","не понимают, дешёвая акция или ловушка",4,"global"],["искатели работы","пропускают новые вакансии своей профессии",4,"global"],["учителя языков","тратят вечера на карточки и упражнения",4,"global"],["переехавшие в Германию","не понимают письма ведомств",5,"de"],["люди, изучающие английский","боятся говорить и молчат",4,"global"],["владельцы малых фирм","теряют заявки без автоответа",4,"global"],["люди с телефоном","нет простого приложения одной задачи без рекламы и подписки",4,"global"],["пожилые люди с телефоном","приложения перегружены, нужна одна большая кнопка",4,"global"],["фрилансеры и самозанятые","путаются в счетах, сроках и напоминаниях клиентам",4,"global"],["создатели видео и уроков","долго делают субтитры и описания вручную",4,"global"],["малые продавцы онлайн","не умеют коротко и честно описать товар своими словами",4,"global"],["люди, изучающие китайский","не хватает короткой разговорной практики каждый день",3,"global"],["владельцы собак и кошек","забывают корм, прививки и визиты к ветеринару",3,"global"],["родители школьников","детям скучно учить науку",3,"global"]];
+const MARKETS=[["Германия",["de","eu","global"],["русский","немецкий","английский","украинский","арабский"],2],["Европа",["eu","global"],["английский","немецкий","русский","украинский"],2],["США",["en","global"],["английский","русский"],2],["Великобритания",["en","global"],["английский","русский","украинский"],1],["Канада",["en","global"],["английский","русский","украинский"],1],["Австралия",["en","global"],["английский","русский"],1],["Япония",["global"],["английский","русский"],1],["Сингапур",["en","global"],["английский","китайский","русский"],1],["Швейцария",["eu","global"],["немецкий","английский","русский"],1],["Нидерланды",["eu","global"],["английский","немецкий","русский"],1],["Скандинавия",["eu","global"],["английский","русский"],1]];
 const FORMATS=[["веб-приложение по ссылке",2,5],["набор карточек Anki",1,5],["PDF-шпаргалка с аудио",1,5],["YouTube-серия с паузами для повторения",3,4],["ежедневный робот-список на GitHub",2,5],["калькулятор в браузере",1,5],["аудиокурс для прогулок MP3",2,4],["шаблоны текстов для копирования",1,5],["приложение Android и iPhone, сначала веб-версия",3,5],["приложение Android, одна задача, офлайн",3,5]];
 const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
 const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-let CURRENT=[];
+let CURRENT=[],GEN_NO=0,PREV_KEYS=new Set();
 function render(ideas,note){CURRENT=ideas;
  document.getElementById("meta").textContent=note;
  document.getElementById("list").innerHTML=ideas.map(i=>
   `<div class="card"><span class="score">Балл ${i.score}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
+   Рынок: ${esc(i.market||"не указан")} · язык продукта: ${esc(i.language||"не указан")}<br>
    Канал: ${esc(i.channel)}<br>Особенность: ${esc(i.twist)}<br>
    <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>
    Ожидаемость: спрос ${i.expectation?i.expectation.demand_0_10:"—"}/10 · конкуренция ${i.expectation?i.expectation.competition_0_10:"—"}/10 · усилия ${i.expectation?i.expectation.effort_0_10:"—"}/10<br>${esc(i.test)}</span></div>`).join("");
@@ -98,18 +113,48 @@ async function loadBest(){
  }catch(e){document.getElementById("meta").textContent="Список робота ещё пуст: workflow не создан или первый запуск не прошёл. Кнопка генерации в браузере работает уже сейчас.";}
 }
 function genNow(){
- const ideas=[];
- for(let n=0;n<500;n++){
-  const p=PAINS[Math.floor(Math.random()*PAINS.length)],f=FORMATS[Math.floor(Math.random()*FORMATS.length)],
-        c=CHANNELS[Math.floor(Math.random()*CHANNELS.length)],t=TWISTS[Math.floor(Math.random()*TWISTS.length)];
-  ideas.push({title:f[0][0].toUpperCase()+f[0].slice(1)+" для: "+p[0]+" — "+p[1],channel:c[0],twist:t,
-   price_eur:[4.99,7.99,9.99,14.99,19.99][Math.floor(Math.random()*5)],start_cost_eur:c[2],
-   participation:"около 1%: публикация и проверка",score:p[2]*4+f[2]*3+c[1]*2-f[1]*2-c[2],
-   expectation:{demand_0_10:Math.min(10,p[2]*2),competition_0_10:Math.max(1,11-p[2]*2),effort_0_10:f[1]*2},test:"Проверка спроса: 1 бесплатный образец + 1 платное объявление, 60-90 дней."});
+ GEN_NO++;
+ const marketWanted=document.getElementById("marketSel").value;
+ const langWanted=document.getElementById("langSel").value;
+ const combos=[];
+ for(const p of PAINS)for(const f of FORMATS)for(const c of CHANNELS)for(const t of TWISTS)for(const m of MARKETS){
+  if(marketWanted&&m[0]!==marketWanted)continue;
+  if(!m[1].includes(p[3]))continue;
+  for(const lang of m[2]){
+   if(langWanted&&lang!==langWanted)continue;
+   combos.push([p,f,c,t,m,lang]);
+  }
  }
- const seen=new Set(),best=ideas.filter(i=>!seen.has(i.title+i.twist)&&seen.add(i.title+i.twist))
-   .sort((a,b)=>b.score-a.score).slice(0,20);
- render(best,"Сгенерировано в браузере только что: перебрано 500 комбинаций, показаны лучшие 20. Это идеи, не доказательство спроса.");
+ // Fisher-Yates with a fresh order on every click.
+ for(let i=combos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[combos[i],combos[j]]=[combos[j],combos[i]];}
+ const ideas=combos.slice(0,500).map(([p,f,c,t,m,lang])=>({
+  title:f[0][0].toUpperCase()+f[0].slice(1)+" для: "+p[0]+" — "+p[1],
+  who:p[0],format:f[0],channel:c[0],twist:t,market:m[0],language:lang,
+  price_eur:[4.99,7.99,9.99,14.99,19.99][Math.floor(Math.random()*5)],start_cost_eur:c[2],
+  participation:"около 1%: публикация и проверка",
+  score:p[2]*4+f[2]*3+c[1]*2-f[1]*2-c[2]+m[3]+Math.floor(Math.random()*4),
+  expectation:{demand_0_10:Math.min(10,p[2]*2),competition_0_10:Math.max(1,11-p[2]*2),effort_0_10:f[1]*2},
+  test:"Проверка спроса: 1 бесплатный образец + 1 платное объявление, 60-90 дней."}));
+ const key=i=>i.title+"|"+i.twist+"|"+i.market+"|"+i.language;
+ const seen=new Set(),ranked=ideas
+  .filter(i=>!seen.has(key(i))&&seen.add(key(i)))
+  .sort((a,b)=>b.score-a.score);
+ // Diversity caps + previous batch excluded first, so the visible list really changes.
+ const best=[],perPain={},perMarket={},perFormat={};
+ for(const pass of [0,1]){
+  for(const i of ranked){
+   if(best.length>=20||best.includes(i))continue;
+   if(pass===0&&PREV_KEYS.has(key(i)))continue;
+   if((perPain[i.who]||0)>=3||(perMarket[i.market]||0)>=6||(perFormat[i.format]||0)>=6)continue;
+   best.push(i);perPain[i.who]=(perPain[i.who]||0)+1;
+   perMarket[i.market]=(perMarket[i.market]||0)+1;perFormat[i.format]=(perFormat[i.format]||0)+1;
+  }
+ }
+ const fresh=best.filter(i=>!PREV_KEYS.has(key(i))).length;
+ PREV_KEYS=new Set(best.map(key));
+ const time=new Date().toLocaleTimeString("ru-RU");
+ render(best,`Новая партия №${GEN_NO} в ${time}: перебрано 500 комбинаций, показано 20, новых против прошлой партии: ${fresh}. Рынок: ${marketWanted||"все развитые страны"}, язык: ${langWanted||"любой"}. Это идеи, не доказательство спроса.`);
+ document.getElementById("list").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("pct").oninput=e=>document.getElementById("pctVal").textContent=e.target.value+"%";
 document.getElementById("btnCut").onclick=()=>{
@@ -119,7 +164,7 @@ document.getElementById("btnCut").onclick=()=>{
  render(sorted.slice(0,keep),`Отсечено на старте: оставлены лучшие ${pct}% (${keep} из ${sorted.length}), слабые скрыты.`);
 };
 document.getElementById("btnBest").onclick=loadBest;
-document.getElementById("btnGen").onclick=genNow;
+document.getElementById("btnGen").addEventListener("click",genNow);
 document.getElementById("btnHow").onclick=()=>{const d=document.getElementById("how");d.open=true;d.scrollIntoView({behavior:"smooth"});};
 loadBest();
 </script></body></html>

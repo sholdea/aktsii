@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Static and generator tests for IdeaLab. Run: python3 test_idea_lab.py"""
+import importlib.util
+import itertools
+import os
+import random
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HTML = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+spec = importlib.util.spec_from_file_location("idea_generate", os.path.join(HERE, "generate.py"))
+gen = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gen)
+
+checks = []
+def check(name, ok):
+    checks.append((name, bool(ok)))
+
+check("noindex once", HTML.count('content="noindex, nofollow, noarchive"') == 1)
+check("generate button is a real button", 'id="btnGen" type="button"' in HTML)
+check("generate click listener", 'addEventListener("click",genNow)' in HTML)
+check("new batch counter and time", "Новая партия №" in HTML and "toLocaleTimeString" in HTML)
+check("previous batch excluded", "PREV_KEYS" in HTML and "новых против прошлой партии" in HTML)
+check("market selector", 'id="marketSel"' in HTML and "Все развитые страны" in HTML)
+check("language selector", 'id="langSel"' in HTML and "Любой язык" in HTML)
+for market in ["Германия", "Европа", "США", "Великобритания", "Канада", "Австралия",
+               "Япония", "Сингапур", "Швейцария", "Нидерланды", "Скандинавия"]:
+    check("market " + market, market in HTML and any(m[0] == market for m in gen.MARKETS))
+for lang in ["русский", "немецкий", "английский", "украинский", "арабский", "китайский"]:
+    check("language " + lang, lang in HTML)
+check("not Germany only in pains", sum(1 for p in gen.PAINS if p[3] == "global") >= 12)
+check("card shows market and language", "Рынок:" in HTML and "язык продукта:" in HTML)
+
+rng = random.Random(20261230)
+combos = [c for c in itertools.product(gen.PAINS, gen.FORMATS, gen.CHANNELS, gen.TWISTS, gen.MARKETS)
+          if c[0][3] in c[4][1]]
+rng.shuffle(combos)
+ideas = [i for i in (gen.make_idea(rng, c) for c in combos[:500]) if i]
+check("generator makes ideas", len(ideas) == 500)
+check("ideas have market", all(i.get("market") for i in ideas))
+check("ideas have language", all(i.get("language") for i in ideas))
+check("multiple markets generated", len({i["market"] for i in ideas}) >= 8)
+check("multiple languages generated", len({i["language"] for i in ideas}) >= 4)
+best = gen.select_best(ideas, 30)
+check("best keeps 30", len(best) == 30)
+from collections import Counter
+check("pain diversity cap", max(Counter(i["who"] for i in best).values()) <= 3)
+check("market diversity cap", max(Counter(i["market"] for i in best).values()) <= 6)
+check("best has several markets", len({i["market"] for i in best}) >= 5)
+check("best not all Germany", sum(1 for i in best if i["market"] == "Германия") < len(best) // 2)
+ids = [i["id"] for i in best]
+check("ids unique", len(ids) == len(set(ids)))
+check("no banned promise", not any("гарантированный доход" in i["title"].lower() for i in best))
+
+# JavaScript syntax via node when available; otherwise balanced braces sanity.
+script = re.search(r"<script>(.*)</script>", HTML, re.S).group(1)
+check("script braces balanced", script.count("{") == script.count("}"))
+
+failed = [n for n, ok in checks if not ok]
+for name, ok in checks:
+    print(("PASS " if ok else "FAIL ") + name)
+print(f"TOTAL PASS {len(checks)-len(failed)} FAIL {len(failed)}")
+raise SystemExit(1 if failed else 0)

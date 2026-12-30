@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """IdeaLab: daily combinatorial idea generator. No AI, no tokens, stdlib only.
-Combines pain x format x channel x automation x twist, scores against Andrey's
+Combines pain x format x channel x market x product language x twist, scores against Andrey's
 goals (free start, <=10000 EUR, ~1% participation, legal, real pain),
 keeps only the best, deduplicated, in data.json. Idea != proof of demand."""
 import hashlib, itertools, json, os, random
@@ -12,23 +12,41 @@ KEEP = 30          # best ideas kept overall
 PER_DAY = 500      # combinations tried per run
 
 PAINS = [  # (who, pain, pain_strength 1-5)
- ("ученики экзамена DTZ B1", "не знают, что говорить на Sprechen", 5),
- ("ученики немецкого A2-B1", "забывают фразы без повторения вслух", 4),
- ("новички-инвесторы в Германии", "не понимают, дешёвая акция или ловушка", 4),
- ("искатели работы в Германии", "пропускают новые вакансии своей профессии", 4),
- ("продавцы на eBay Kleinanzeigen", "не знают честную цену вещи", 3),
- ("учителя немецкого", "тратят вечера на карточки и упражнения", 4),
- ("родители школьников", "детям скучно учить науку", 3),
- ("владельцы малых фирм в Германии", "теряют заявки без автоответа", 4),
- ("трейдеры MT4", "считают лот и риск вручную и ошибаются", 3),
- ("люди, изучающие английский", "боятся говорить и молчат", 4),
- ("переехавшие в Германию", "не понимают письма ведомств", 5),
- ("покупатели подержанной техники", "переплачивают, не зная рыночной цены", 3),
- ("люди с телефоном Android/iPhone", "нет простого приложения одной задачи без рекламы и подписки", 4),
- ("пожилые люди с телефоном", "приложения перегружены, нужна одна большая кнопка", 4),
- ("люди в Германии без немецкого", "нет приложения-помощника для писем, терминов и звонков", 5),
- ("родители и дети", "нет безопасного приложения науки без рекламы", 3),
- ("велосипедисты и любители прогулок", "нет простого приложения маршрутов и аудио без подписки", 3),
+ ("ученики экзамена DTZ B1", "не знают, что говорить на Sprechen", 5, "de"),
+ ("ученики немецкого A2-B1", "забывают фразы без повторения вслух", 4, "de"),
+ ("новички-инвесторы", "не понимают, дешёвая акция или ловушка", 4, "global"),
+ ("искатели работы", "пропускают новые вакансии своей профессии", 4, "global"),
+ ("продавцы подержанных вещей онлайн", "не знают честную цену вещи", 3, "global"),
+ ("учителя языков", "тратят вечера на карточки и упражнения", 4, "global"),
+ ("родители школьников", "детям скучно учить науку", 3, "global"),
+ ("владельцы малых фирм", "теряют заявки без автоответа", 4, "global"),
+ ("трейдеры MT4", "считают лот и риск вручную и ошибаются", 3, "global"),
+ ("люди, изучающие английский", "боятся говорить и молчат", 4, "global"),
+ ("переехавшие в Германию", "не понимают письма ведомств", 5, "de"),
+ ("покупатели подержанной техники", "переплачивают, не зная рыночной цены", 3, "global"),
+ ("люди с телефоном Android/iPhone", "нет простого приложения одной задачи без рекламы и подписки", 4, "global"),
+ ("пожилые люди с телефоном", "приложения перегружены, нужна одна большая кнопка", 4, "global"),
+ ("люди в Германии без немецкого", "нет приложения-помощника для писем, терминов и звонков", 5, "de"),
+ ("родители и дети", "нет безопасного приложения науки без рекламы", 3, "global"),
+ ("велосипедисты и любители прогулок", "нет простого приложения маршрутов и аудио без подписки", 3, "global"),
+ ("фрилансеры и самозанятые", "путаются в счетах, сроках и напоминаниях клиентам", 4, "global"),
+ ("создатели видео и уроков", "долго делают субтитры и описания вручную", 4, "global"),
+ ("малые продавцы онлайн", "не умеют коротко и честно описать товар своими словами", 4, "global"),
+ ("люди, изучающие китайский", "не хватает короткой разговорной практики каждый день", 3, "global"),
+ ("владельцы собак и кошек", "забывают корм, прививки и визиты к ветеринару", 3, "global"),
+]
+MARKETS = [  # (market, compatible pain scopes, product languages, reach bonus)
+ ("Германия", {"de", "eu", "global"}, ["русский", "немецкий", "английский", "украинский", "арабский"], 2),
+ ("Европа", {"eu", "global"}, ["английский", "немецкий", "русский", "украинский"], 2),
+ ("США", {"en", "global"}, ["английский", "русский"], 2),
+ ("Великобритания", {"en", "global"}, ["английский", "русский", "украинский"], 1),
+ ("Канада", {"en", "global"}, ["английский", "русский", "украинский"], 1),
+ ("Австралия", {"en", "global"}, ["английский", "русский"], 1),
+ ("Япония", {"global"}, ["английский", "русский"], 1),
+ ("Сингапур", {"en", "global"}, ["английский", "китайский", "русский"], 1),
+ ("Швейцария", {"eu", "global"}, ["немецкий", "английский", "русский"], 1),
+ ("Нидерланды", {"eu", "global"}, ["английский", "немецкий", "русский"], 1),
+ ("Скандинавия", {"eu", "global"}, ["английский", "русский"], 1),
 ]
 FORMATS = [  # (format, build_effort 1-5 low=cheap, automatable 1-5)
  ("веб-приложение по ссылке", 2, 5),
@@ -67,15 +85,18 @@ TWISTS = [  # uniqueness angle, own content only
 PRICES = [4.99, 7.99, 9.99, 14.99, 19.99]
 BANNED = ["казино", "ставки", "сигналы", "гарантированный доход", "пирамида", "скрапинг чужих сайтов"]
 
-def score(pain, fmt, chan):
+def score(pain, fmt, chan, market=None):
     _, strength = pain[1], pain[2]
     effort, auto = fmt[1], fmt[2]
     reach, cost = chan[1], chan[2]
-    s = strength * 4 + auto * 3 + reach * 2 - effort * 2 - cost
+    s = strength * 4 + auto * 3 + reach * 2 - effort * 2 - cost + (market[3] if market else 0)
     return s  # max ~ 20+15+10-2=43
 
 def make_idea(rng, combo):
-    pain, fmt, chan, twist = combo
+    pain, fmt, chan, twist, market = combo
+    if pain[3] not in market[1]:
+        return None
+    language = rng.choice(market[2])
     title = f"{fmt[0].capitalize()} для: {pain[0]} — {pain[1]}"
     if any(b in title.lower() for b in BANNED):
         return None
@@ -83,10 +104,10 @@ def make_idea(rng, combo):
     idea = {
         "title": title,
         "who": pain[0], "pain": pain[1], "format": fmt[0],
-        "channel": chan[0], "twist": twist, "price_eur": price,
+        "channel": chan[0], "twist": twist, "market": market[0], "language": language, "price_eur": price,
         "start_cost_eur": chan[2], "participation": "около 1%: публикация и проверка",
         "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-        "score": score(pain, fmt, chan),
+        "score": score(pain, fmt, chan, market),
         "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
         "first_seen": date.today().isoformat(),
     }
@@ -97,13 +118,36 @@ def make_idea(rng, combo):
         "effort_0_10": fmt[1] * 2,
         "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе",
     }
-    idea["id"] = hashlib.sha256((title + twist).encode()).hexdigest()[:12]
+    idea["id"] = hashlib.sha256((title + twist + market[0] + language).encode()).hexdigest()[:12]
     return idea
+
+def select_best(ideas, keep=KEEP):
+    """Best first, but cap repeats so one German pain cannot fill the list."""
+    ranked = sorted(ideas, key=lambda x: (-x["score"], x.get("market", ""), x["title"]))
+    best, per_pain, per_market, per_format = [], {}, {}, {}
+    for idea in ranked:
+        pain = idea.get("who", idea["title"])
+        market = idea.get("market", "не указан")
+        fmt = idea.get("format", "")
+        if per_pain.get(pain, 0) >= 3 or per_market.get(market, 0) >= 6 or per_format.get(fmt, 0) >= 6:
+            continue
+        best.append(idea)
+        per_pain[pain] = per_pain.get(pain, 0) + 1
+        per_market[market] = per_market.get(market, 0) + 1
+        per_format[fmt] = per_format.get(fmt, 0) + 1
+        if len(best) >= keep:
+            return best
+    for idea in ranked:  # fill only if caps were too strict for a small pool
+        if idea not in best:
+            best.append(idea)
+        if len(best) >= keep:
+            break
+    return best[:keep]
 
 def main():
     seed = int(date.today().strftime("%Y%m%d"))
     rng = random.Random(seed)
-    combos = list(itertools.product(PAINS, FORMATS, CHANNELS, TWISTS))
+    combos = [c for c in itertools.product(PAINS, FORMATS, CHANNELS, TWISTS, MARKETS) if c[0][3] in c[4][1]]
     rng.shuffle(combos)
     fresh = [i for i in (make_idea(rng, c) for c in combos[:PER_DAY]) if i]
     old = []
@@ -115,7 +159,7 @@ def main():
     by_id = {i["id"]: i for i in old}
     for i in fresh:
         by_id.setdefault(i["id"], i)
-    best = sorted(by_id.values(), key=lambda x: -x["score"])[:KEEP]
+    best = select_best(list(by_id.values()), KEEP)
     out = {"updated": date.today().isoformat(), "tried_today": PER_DAY,
            "kept": len(best), "ideas": best,
            "note": "Идея не доказательство спроса и не обещание дохода. Уникальность комбинации не гарантия отсутствия похожих продуктов: перед продажей проверить чужие права и правила площадки."}
