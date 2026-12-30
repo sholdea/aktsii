@@ -9,7 +9,7 @@
         "symbol": "ACN",
         "units": 5.9775,
         "invested_eur": 1250,
-        "last_value_eur": 1297.29
+        "last_value_eur": 1291.77
       },
       {
         "entry_usd": 27.1,
@@ -17,7 +17,7 @@
         "symbol": "CMCSA",
         "units": 39.5055,
         "invested_eur": 1000,
-        "last_value_eur": 1022.35
+        "last_value_eur": 1018.0
       },
       {
         "entry_usd": 227.47,
@@ -25,7 +25,7 @@
         "symbol": "PGR",
         "units": 4.7065,
         "invested_eur": 1000,
-        "last_value_eur": 1028.62
+        "last_value_eur": 1024.25
       },
       {
         "entry_usd": 139.44,
@@ -33,7 +33,7 @@
         "symbol": "LDOS",
         "units": 5.5665,
         "invested_eur": 725,
-        "last_value_eur": 731.68
+        "last_value_eur": 728.57
       },
       {
         "entry_usd": 48418,
@@ -41,7 +41,7 @@
         "symbol": "BTC-USD",
         "units": 0.011055,
         "invested_eur": 500,
-        "last_value_eur": 499.85
+        "last_value_eur": 497.39
       }
     ]
   },

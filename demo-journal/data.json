@@ -899,8 +899,8 @@
         },
         {
           "date": "2026-12-29",
-          "price": 48065.51,
-          "sma200": 68172.25
+          "price": 48033.08,
+          "sma200": 68172.09
         }
       ]
     },
@@ -1803,7 +1803,7 @@
         },
         {
           "date": "2026-12-29",
-          "price": 1535.71,
+          "price": 1536.23,
           "sma200": 2033.58
         }
       ]
@@ -1952,7 +1952,7 @@
     },
     {
       "benchmark": "Для сравнения те же 5 000 евро мысленно вложены в индекс S&P 500 с 24 декабря 2026 года.",
-      "currentCapital": 5099.8,
+      "currentCapital": 5079.99,
       "id": "paper-trader",
       "investedPct": 90,
       "kind": "Акции по анализу, не по формуле",
@@ -1973,12 +1973,12 @@
         },
         {
           "date": "2026-12-30",
-          "capital": 5099.8
+          "capital": 5079.99
         }
       ],
       "start": "2026-12-24",
       "startCapital": 5000,
-      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: позиции 4,579.80 евро, наличные 520 евро, капитал 5,099.80 евро, курс EUR/USD 1.0630 (29.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
+      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: позиции 4,559.99 евро, наличные 520 евро, капитал 5,079.99 евро, курс EUR/USD 1.0676 (29.12.2026). Прибыль по позициям в евро учитывает курс. Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу.",
       "trades": [
         {
           "amount": 1250,
@@ -2023,9 +2023,9 @@
           "investedEur": 1250,
           "entryUsd": 223.89,
           "priceUsd": 230.71,
-          "valueEur": 1297.29,
-          "profitEur": 47.29,
-          "profitPct": 3.78,
+          "valueEur": 1291.77,
+          "profitEur": 41.77,
+          "profitPct": 3.34,
           "priceDate": "2026-12-29"
         },
         {
@@ -2034,9 +2034,9 @@
           "investedEur": 1000,
           "entryUsd": 27.1,
           "priceUsd": 27.51,
-          "valueEur": 1022.35,
-          "profitEur": 22.35,
-          "profitPct": 2.23,
+          "valueEur": 1018.0,
+          "profitEur": 18.0,
+          "profitPct": 1.8,
           "priceDate": "2026-12-29"
         },
         {
@@ -2045,9 +2045,9 @@
           "investedEur": 1000,
           "entryUsd": 227.47,
           "priceUsd": 232.33,
-          "valueEur": 1028.62,
-          "profitEur": 28.62,
-          "profitPct": 2.86,
+          "valueEur": 1024.25,
+          "profitEur": 24.25,
+          "profitPct": 2.42,
           "priceDate": "2026-12-29"
         },
         {
@@ -2056,9 +2056,9 @@
           "investedEur": 725,
           "entryUsd": 139.44,
           "priceUsd": 139.73,
-          "valueEur": 731.68,
-          "profitEur": 6.68,
-          "profitPct": 0.92,
+          "valueEur": 728.57,
+          "profitEur": 3.57,
+          "profitPct": 0.49,
           "priceDate": "2026-12-29"
         },
         {
@@ -2066,16 +2066,16 @@
           "symbol": "BTC-USD",
           "investedEur": 500,
           "entryUsd": 48418,
-          "priceUsd": 48065.5117,
-          "valueEur": 499.85,
-          "profitEur": -0.15,
-          "profitPct": -0.03,
+          "priceUsd": 48033.0781,
+          "valueEur": 497.39,
+          "profitEur": -2.61,
+          "profitPct": -0.52,
           "priceDate": "2026-12-29"
         }
       ],
       "positionsPriceDate": "2026-12-29",
       "cashEur": 520,
-      "eurUsd": 1.063
+      "eurUsd": 1.0676
     },
     {
       "id": "sp500-momentum",
@@ -2084,13 +2084,13 @@
       "rules": "Правила зафиксированы 30.12.2026 до первого состава. Раз в месяц робот берёт 20 акций S&P 500 с самым сильным ростом за 12 месяцев и держит их долями обратно волатильности: спокойная акция получает долю больше, нервная — меньше, одна акция не больше 10%. Издержки 0,2% от суммы сделок. Старт 10 000 бумажных евро, настоящих покупок нет. Критерий заранее: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%. Не выполнится — стратегия отклоняется без подкручивания правил.",
       "start": "2026-12-30",
       "startCapital": 10000,
-      "currentCapital": 9980.0,
+      "currentCapital": 9937.56,
       "investedPct": 100,
-      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: 20 акций, капитал 9,980.00 евро, наличные 0 евро, курс EUR/USD 1.0630. Последний состав зафиксирован 30.12.2026 по закрытиям 29.12.2026, следующая ребалансировка в начале следующего месяца. Всего издержек уплачено бумажно 20.00 евро. Сигнал и бумажная сделка считаются по одному закрытию — честное упрощение, издержки 0,2% оборота вычтены.",
+      "state": "Переоценка 30.12.2026 по закрытиям 29.12.2026: 20 акций, капитал 9,937.56 евро, наличные 0 евро, курс EUR/USD 1.0676. Последний состав зафиксирован 30.12.2026 по закрытиям 29.12.2026, следующая ребалансировка в начале следующего месяца. Всего издержек уплачено бумажно 20.00 евро. Сигнал и бумажная сделка считаются по одному закрытию — честное упрощение, издержки 0,2% оборота вычтены.",
       "series": [
         {
           "date": "2026-12-30",
-          "capital": 9980.0
+          "capital": 9937.56
         }
       ],
       "trades": [
@@ -2248,9 +2248,9 @@
           "investedEur": 955.07,
           "entryUsd": 261.85,
           "priceUsd": 261.85,
-          "valueEur": 955.07,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 951.01,
+          "profitEur": -4.06,
+          "profitPct": -0.43,
           "weightPct": 9.6,
           "ret12Pct": 105.0,
           "priceDate": "2026-12-29"
@@ -2261,9 +2261,9 @@
           "investedEur": 831.13,
           "entryUsd": 42.67,
           "priceUsd": 42.67,
-          "valueEur": 831.13,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 827.59,
+          "profitEur": -3.54,
+          "profitPct": -0.43,
           "weightPct": 8.3,
           "ret12Pct": 92.0,
           "priceDate": "2026-12-29"
@@ -2274,9 +2274,9 @@
           "investedEur": 825.84,
           "entryUsd": 247.06,
           "priceUsd": 247.06,
-          "valueEur": 825.84,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 822.33,
+          "profitEur": -3.51,
+          "profitPct": -0.42,
           "weightPct": 8.3,
           "ret12Pct": 116.7,
           "priceDate": "2026-12-29"
@@ -2287,9 +2287,9 @@
           "investedEur": 796.44,
           "entryUsd": 376.57,
           "priceUsd": 376.57,
-          "valueEur": 796.44,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 793.05,
+          "profitEur": -3.39,
+          "profitPct": -0.43,
           "weightPct": 8.0,
           "ret12Pct": 130.1,
           "priceDate": "2026-12-29"
@@ -2300,9 +2300,9 @@
           "investedEur": 779.8,
           "entryUsd": 377.71,
           "priceUsd": 377.71,
-          "valueEur": 779.8,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 776.48,
+          "profitEur": -3.32,
+          "profitPct": -0.43,
           "weightPct": 7.8,
           "ret12Pct": 130.3,
           "priceDate": "2026-12-29"
@@ -2313,9 +2313,9 @@
           "investedEur": 527.88,
           "entryUsd": 507.71,
           "priceUsd": 507.71,
-          "valueEur": 527.88,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 525.64,
+          "profitEur": -2.24,
+          "profitPct": -0.42,
           "weightPct": 5.3,
           "ret12Pct": 169.4,
           "priceDate": "2026-12-29"
@@ -2326,9 +2326,9 @@
           "investedEur": 507.74,
           "entryUsd": 263.13,
           "priceUsd": 263.13,
-          "valueEur": 507.74,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 505.58,
+          "profitEur": -2.16,
+          "profitPct": -0.43,
           "weightPct": 5.1,
           "ret12Pct": 118.7,
           "priceDate": "2026-12-29"
@@ -2339,9 +2339,9 @@
           "investedEur": 456.02,
           "entryUsd": 208.01,
           "priceUsd": 208.01,
-          "valueEur": 456.02,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 454.08,
+          "profitEur": -1.94,
+          "profitPct": -0.43,
           "weightPct": 4.6,
           "ret12Pct": 155.0,
           "priceDate": "2026-12-29"
@@ -2352,9 +2352,9 @@
           "investedEur": 438.43,
           "entryUsd": 242.5,
           "priceUsd": 242.5,
-          "valueEur": 438.43,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 436.56,
+          "profitEur": -1.87,
+          "profitPct": -0.43,
           "weightPct": 4.4,
           "ret12Pct": 173.7,
           "priceDate": "2026-12-29"
@@ -2365,9 +2365,9 @@
           "investedEur": 403.65,
           "entryUsd": 49.1,
           "priceUsd": 49.1,
-          "valueEur": 403.65,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 401.93,
+          "profitEur": -1.72,
+          "profitPct": -0.43,
           "weightPct": 4.0,
           "ret12Pct": 100.5,
           "priceDate": "2026-12-29"
@@ -2378,9 +2378,9 @@
           "investedEur": 387.03,
           "entryUsd": 251.0,
           "priceUsd": 251.0,
-          "valueEur": 387.03,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 385.38,
+          "profitEur": -1.65,
+          "profitPct": -0.43,
           "weightPct": 3.9,
           "ret12Pct": 704.5,
           "priceDate": "2026-12-29"
@@ -2391,9 +2391,9 @@
           "investedEur": 386.44,
           "entryUsd": 135.64,
           "priceUsd": 135.64,
-          "valueEur": 386.44,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 384.8,
+          "profitEur": -1.64,
+          "profitPct": -0.42,
           "weightPct": 3.9,
           "ret12Pct": 102.5,
           "priceDate": "2026-12-29"
@@ -2404,9 +2404,9 @@
           "investedEur": 362.69,
           "entryUsd": 350.88,
           "priceUsd": 350.88,
-          "valueEur": 362.69,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 361.15,
+          "profitEur": -1.54,
+          "profitPct": -0.42,
           "weightPct": 3.6,
           "ret12Pct": 93.3,
           "priceDate": "2026-12-29"
@@ -2417,9 +2417,9 @@
           "investedEur": 358.64,
           "entryUsd": 602.76,
           "priceUsd": 602.76,
-          "valueEur": 358.64,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 357.12,
+          "profitEur": -1.52,
+          "profitPct": -0.42,
           "weightPct": 3.6,
           "ret12Pct": 110.6,
           "priceDate": "2026-12-29"
@@ -2430,9 +2430,9 @@
           "investedEur": 347.3,
           "entryUsd": 476.95,
           "priceUsd": 476.95,
-          "valueEur": 347.3,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 345.82,
+          "profitEur": -1.48,
+          "profitPct": -0.43,
           "weightPct": 3.5,
           "ret12Pct": 121.8,
           "priceDate": "2026-12-29"
@@ -2443,9 +2443,9 @@
           "investedEur": 346.96,
           "entryUsd": 712.35,
           "priceUsd": 712.35,
-          "valueEur": 346.96,
-          "profitEur": 0.0,
-          "profitPct": 0.0,
+          "valueEur": 345.49,
+          "profitEur": -1.47,
+          "profitPct": -0.42,
           "weightPct": 3.5,
           "ret12Pct": 150.1,
           "priceDate": "2026-12-29"
@@ -2456,9 +2456,9 @@
           "investedEur": 340.46,
           "entryUsd": 357.18,
           "priceUsd": 357.18,
-          "valueEur": 340.46,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 339.01,
+          "profitEur": -1.45,
+          "profitPct": -0.43,
           "weightPct": 3.4,
           "ret12Pct": 176.4,
           "priceDate": "2026-12-29"
@@ -2469,9 +2469,9 @@
           "investedEur": 334.61,
           "entryUsd": 159.62,
           "priceUsd": 159.62,
-          "valueEur": 334.61,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 333.18,
+          "profitEur": -1.43,
+          "profitPct": -0.43,
           "weightPct": 3.4,
           "ret12Pct": 84.9,
           "priceDate": "2026-12-29"
@@ -2482,9 +2482,9 @@
           "investedEur": 299.37,
           "entryUsd": 86.52,
           "priceUsd": 86.52,
-          "valueEur": 299.37,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 298.09,
+          "profitEur": -1.28,
+          "profitPct": -0.43,
           "weightPct": 3.0,
           "ret12Pct": 176.8,
           "priceDate": "2026-12-29"
@@ -2495,9 +2495,9 @@
           "investedEur": 294.51,
           "entryUsd": 208.51,
           "priceUsd": 208.51,
-          "valueEur": 294.51,
-          "profitEur": -0.0,
-          "profitPct": -0.0,
+          "valueEur": 293.25,
+          "profitEur": -1.26,
+          "profitPct": -0.43,
           "weightPct": 2.9,
           "ret12Pct": 131.2,
           "priceDate": "2026-12-29"
@@ -2505,8 +2505,8 @@
       ],
       "positionsPriceDate": "2026-12-29",
       "cashEur": 0.0,
-      "eurUsd": 1.063,
-      "benchmark": "Сравнение: те же 10 000 евро в индексе S&P 500 с 29.12.2026 были бы сейчас 10,000.00 евро (индекс без издержек и дивидендов). Корзина: 9,980.00 евро после издержек, просадка от максимума -0.2%. Критерий: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, иначе отклоняется без подкручивания."
+      "eurUsd": 1.0676,
+      "benchmark": "Сравнение: те же 10 000 евро в индексе S&P 500 с 29.12.2026 были бы сейчас 10,000.00 евро (индекс без издержек и дивидендов). Корзина: 9,937.56 евро после издержек, просадка от максимума -0.6%. Критерий: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, иначе отклоняется без подкручивания."
     },
     {
       "id": "proryv1755-4",
