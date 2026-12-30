@@ -66,5 +66,26 @@ check("playlist honest header counts", "Каналов всего: 3" in pl_text
 check("playlist stream numbering", "A (поток 1)" in pl_text and "A (поток 2)" in pl_text)
 check("m3u8 playlist button and robot file", 'id="btnM3u8"' in page and "playlist.m3u8" in page and "playlist.m3u8" in (Path(__file__).parent/"scan.py").read_text(encoding="utf-8"))
 check("page playlist honest label", "только живые потоки" in page and 'id="btnAll"' in page and "нет потока для плеера" in page)
+check("url-encoded stream in player code", scan.extract_streams('hls:"https%3A%2F%2Fwww.tvrplus.ro%2Flive.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live.m3u8"])
+import base64 as _b64
+_blob = _b64.b64encode(b'{"file":"https://www.tvrplus.ro/deep.m3u8"}').decode()
+check("base64 stream in player config", scan.extract_streams(f'cfg="{_blob}"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/deep.m3u8"])
+check("player file param extracted", scan.extract_streams('https://www.tvrplus.ro/player.html?file=https://www.tvrplus.ro/x.m3u8', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/x.m3u8"])
+check("data-src iframe player", scan.iframe_urls('<iframe data-src="https://player.mediavitrina.ru/x"></iframe>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/x"])
+check("live links same site only", scan.live_link_urls('<a href="/live">a</a><a href="https://evil.example/live">b</a><a href="/news">c</a>', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/live"])
+check("json config urls official player only", scan.json_urls('fetch("/player/config.json");fetch("https://evil.example/config.json")', "https://www.tvr.ro/", ["tvr.ro"]) == ["https://www.tvr.ro/player/config.json"])
+check("script player cdn kept analytics skipped", scan.script_urls('<script src="https://player.mediavitrina.ru/p.js"></script><script src="https://www.googletagmanager.com/gtm.js"></script>', "https://ren.tv/live", ["ren.tv"]) == ["https://player.mediavitrina.ru/p.js"])
+_pages = {
+    "https://www.tvr.ro/": (200, '<a href="/live">live</a>'),
+    "https://www.tvr.ro/live": (200, '<iframe src="https://player.mediavitrina.ru/p.html"></iframe>'),
+    "https://player.mediavitrina.ru/p.html": (200, '<script src="/player.js"></script>'),
+    "https://player.mediavitrina.ru/player.js": (200, 'fetch("/live/config.json")'),
+    "https://player.mediavitrina.ru/live/config.json": (200, '{"hls":"https://live.cdnvideo.ru/tvr/playlist.m3u8"}'),
+}
+_deep = scan.scan_channel({"name": "Deep", "country": "Румыния", "category": "Культура", "ads": "мало рекламы",
+    "site": "https://www.tvr.ro/", "watch": "https://www.tvr.ro/", "domains": ["tvr.ro"]},
+    fetch_fn=lambda u: _pages[u], check_fn=lambda u: True)
+check("deep scan homepage-live-iframe-script-json", [s["url"] for s in _deep["streams"]] == ["https://live.cdnvideo.ru/tvr/playlist.m3u8"])
+check("vod news hls excluded", scan.extract_streams("https://trm.md/img/pages/2022/8/22/news/hls/index.m3u8", "https://trm.md/", ["trm.md"]) == [])
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

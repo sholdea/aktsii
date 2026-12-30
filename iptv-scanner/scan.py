@@ -5,11 +5,11 @@
 адреса и адреса на CDN, которые сам канал вставил в свой сайт.
 Пиратские пакеты и чужие сайты не сканируются. Дубликатов адресов нет.
 Работает на GitHub без Muse и без токенов."""
-import json, re, urllib.request, urllib.error
+import base64, json, re, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse, urljoin, parse_qsl, urlencode
+from urllib.parse import urlparse, urljoin, parse_qsl, urlencode, unquote
 
 HERE = Path(__file__).parent
 UA = {"User-Agent": "Mozilla/5.0 (compatible; official-channel-check/1.0)"}
@@ -27,7 +27,7 @@ CDN_SUFFIXES = (
     "rutube.ru", "yandex.net", "cdn.yandex.net",
 )
 PLAYER_SUFFIXES = CDN_SUFFIXES + ("youtube.com", "youtube-nocookie.com")
-VOD_MARKERS = (".mp4/", "/vod/", "/archive/", "/clips/")
+VOD_MARKERS = (".mp4/", "/vod/", "/archive/", "/clips/", "/img/", "/uploads/", "/wp-content/uploads/")
 
 def host_ok(url, domains):
     h = (urlparse(url).hostname or "").lower()
@@ -42,13 +42,26 @@ def normalize_stream(url):
     q = [(k, v) for k, v in parse_qsl(p.query) if not k.startswith("utm_")]
     return f"https://{(p.hostname or '').lower()}{p.path}" + (("?" + urlencode(sorted(q))) if q else "")
 
-def fetch(url, timeout=10):
+def fetch(url, timeout=12):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read(600_000).decode("utf-8", "ignore")
+        return r.status, r.read(1_500_000).decode("utf-8", "ignore")
 
 def clean_text(html):
-    return (html or "").replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/").replace("&amp;", "&")
+    text = (html or "").replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/")
+    text = text.replace("\\u0026", "&").replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
+    # адреса потоков в коде плееров часто закодированы: https%3A%2F%2F...m3u8
+    if "%2f" in text.lower() and "m3u8" in text.lower():
+        text += "\n" + unquote(text)
+    # и спрятаны в base64-строках конфига плеера
+    for blob in re.findall(r"[A-Za-z0-9+/=]{40,}", text):
+        try:
+            decoded = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=False).decode("utf-8", "ignore")
+        except Exception:
+            continue
+        if ".m3u8" in decoded:
+            text += "\n" + decoded
+    return text
 
 def extract_streams(html, base, domains):
     text = clean_text(html)
@@ -56,15 +69,18 @@ def extract_streams(html, base, domains):
     for m in M3U8.findall(text):
         u = urljoin(base, m.rstrip(").,;"))
         # плеерная ссылка вида player.html?...&source=//cdn/.../playlist.m3u8:
-        # берём сам поток из source=, а не страницу плеера
-        if ".html" in u.lower() and "source=" in u:
-            inner = u.split("source=", 1)[1]
-            u = urljoin(base, inner)
+        # берём сам поток из source=/file=/url=/src=/stream=/hls=, а не страницу плеера
+        if ".html" in u.lower():
+            m_inner = re.search(r"[?&](?:source|file|url|src|stream|hls)=([^&]+)", u, re.I)
+            if m_inner:
+                u = urljoin(base, unquote(m_inner.group(1)))
         if ".html" in urlparse(u).path.lower():
             continue
         if any(v in u.lower() for v in VOD_MARKERS):  # видео по запросу, не прямой эфир
             continue
         if re.search(r"/b/c/\d+\.m3u8", u):  # клипы по запросу, не эфир
+            continue
+        if re.search(r"/20\d\d/\d{1,2}/\d{1,2}/", u):  # запись из новостной статьи по дате, не эфир
             continue
         # поток либо на домене канала, либо на CDN из кода официального сайта
         if not (host_ok(u, domains) or cdn_ok(u)):
@@ -75,17 +91,22 @@ def extract_streams(html, base, domains):
             out.append(u)
     return out[:3]
 
-SCRIPT = re.compile(r"""<script[^>]+src=["']([^"']+)["']""", re.I)
-def script_urls(html, base, domains, limit=8):
+SCRIPT = re.compile(r"""<script[^>]+(?:src|data-src)=["']([^"']+)["']""", re.I)
+SCRIPT_SKIP = ("googletagmanager", "google-analytics", "doubleclick", "yandex.metrika", "mc.yandex", "facebook.net", "hotjar", "jquery", "bootstrap")
+def script_urls(html, base, domains, limit=20):
+    """Скрипты официального сайта и официальных плееров; плеерные первыми."""
     out = []
-    for src in SCRIPT.findall(html or ""):
+    for src in SCRIPT.findall(clean_text(html)):
         u = urljoin(base, src)
-        if host_ok(u, domains) and u not in out:
+        if any(s in u.lower() for s in SCRIPT_SKIP):
+            continue
+        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)) and u not in out:
             out.append(u)
+    out.sort(key=lambda u: 0 if re.search(r"player|live|stream|config|hls|video|tv", u, re.I) else 1)
     return out[:limit]
 
-IFRAME = re.compile(r"""<iframe[^>]+src=["']([^"']+)["']""", re.I)
-def iframe_urls(html, base, domains, limit=4):
+IFRAME = re.compile(r"""<iframe[^>]+(?:src|data-src)=["']([^"']+)["']""", re.I)
+def iframe_urls(html, base, domains, limit=6):
     """Официальные плееры, встроенные каналом: свой домен или известный плеер."""
     out = []
     for src in IFRAME.findall(clean_text(html)):
@@ -96,17 +117,45 @@ def iframe_urls(html, base, domains, limit=4):
             out.append(u)
     return out[:limit]
 
+LINK = re.compile(r"""<a[^>]+href=["']([^"']+)["']""", re.I)
+LIVE_WORDS = re.compile(r"live|online|direct|efir|эфир|прям|stream|watch|tv/", re.I)
+def live_link_urls(html, base, domains, limit=4):
+    """Ссылки с главной на страницу эфира того же официального сайта."""
+    out = []
+    for href in LINK.findall(clean_text(html)):
+        u = urljoin(base, href)
+        if host_ok(u, domains) and LIVE_WORDS.search(urlparse(u).path) and u not in out and u != base:
+            if re.search(r"\.(jpg|png|gif|css|js|pdf)$", urlparse(u).path, re.I):
+                continue
+            out.append(u)
+    return out[:limit]
+
+JSON_URL = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?|(?<=["'(=])/[^\s"'<>\\]+?\.json(?:\?[^\s"'<>\\]*)?""", re.I)
+def json_urls(html, base, domains, limit=6):
+    """JSON-конфиги плеера из кода официального сайта: в них часто адрес потока."""
+    out = []
+    for src in JSON_URL.findall(clean_text(html)):
+        u = urljoin(base, src.rstrip(").,;"))
+        if (host_ok(u, domains) or host_ok(u, PLAYER_SUFFIXES)) and u not in out:
+            if re.search(r"player|live|stream|config|channel|tv|video", u, re.I):
+                out.append(u)
+    return out[:limit]
+
 def check_stream(url, timeout=10, referer=None):
-    try:
-        headers = dict(UA)
-        if referer:
-            headers["Referer"] = referer
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            head = r.read(4096).decode("utf-8", "ignore")
-            return r.status == 200 and "#EXTM3U" in head
-    except Exception:
-        return False
+    # часть CDN отдаёт поток только с Referer официального сайта, часть — без
+    for ref in ([referer, None] if referer else [None]):
+        try:
+            headers = dict(UA)
+            if ref:
+                headers["Referer"] = ref
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                head = r.read(4096).decode("utf-8", "ignore")
+                if r.status == 200 and "#EXTM3U" in head:
+                    return True
+        except Exception:
+            continue
+    return False
 
 def scan_channel(ch, fetch_fn=fetch, check_fn=check_stream):
     item = dict(ch)
@@ -121,7 +170,25 @@ def scan_channel(ch, fetch_fn=fetch, check_fn=check_stream):
                 streams.append(s)
                 keys.add(normalize_stream(s))
 
+    visited = set()
+    def scan_code(url):
+        """Код скрипта или JSON-конфига официального сайта/плеера."""
+        if url in visited:
+            return
+        visited.add(url)
+        try:
+            st, code = fetch_fn(url)
+            if st == 200:
+                add(extract_streams(code, url, ch["domains"]))
+                for ju in json_urls(code, url, ch["domains"]):
+                    scan_code(ju)
+        except Exception:
+            pass
+
     def scan_page(page, depth=0):
+        if page in visited:
+            return
+        visited.add(page)
         try:
             status, html = fetch_fn(page)
         except Exception as e:
@@ -131,21 +198,23 @@ def scan_channel(ch, fetch_fn=fetch, check_fn=check_stream):
         if status != 200:
             return
         add(extract_streams(html, page, ch["domains"]))
-        # адреса потоков часто лежат в коде скриптов официального сайта
+        # адреса потоков часто лежат в коде скриптов официального сайта и плеера
         for js in script_urls(html, page, ch["domains"]):
-            try:
-                st2, code = fetch_fn(js)
-                if st2 == 200:
-                    add(extract_streams(code, js, ch["domains"]))
-            except Exception:
-                pass
-        # и в официальных iframe-плеерах, встроенных каналом (один уровень)
-        if depth == 0:
+            scan_code(js)
+        # и в JSON-конфигах плеера, на которые ссылается код страницы
+        for ju in json_urls(html, page, ch["domains"]):
+            scan_code(ju)
+        # официальные iframe-плееры, встроенные каналом (два уровня вложенности)
+        if depth < 2:
             for frame in iframe_urls(html, page, ch["domains"]):
-                scan_page(frame, depth=1)
+                scan_page(frame, depth=depth + 1)
+        # с главной — на страницу эфира того же официального сайта
+        if depth == 0:
+            for link in live_link_urls(html, page, ch["domains"]):
+                scan_page(link, depth=1)
 
     pages = list(dict.fromkeys([ch.get("watch"), ch.get("site")] + list(ch.get("pages") or [])))
-    for page in pages[:3]:
+    for page in pages[:5]:
         if page:
             scan_page(page)
     def alive(s):
