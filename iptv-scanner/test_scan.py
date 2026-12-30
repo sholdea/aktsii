@@ -329,5 +329,6 @@ _fake = [{"name": "НТВ", "country": "Россия", "category": "Кино и 
           "streams": [{"url": "https://example.com/ntv.m3u8", "alive": True}]}]
 check("banned excluded from playlist", scan.build_playlist(_fake, variant="tv")[1] == 0
       and scan.build_playlist(_fake, variant="vlc")[1] == 0)
+check("long stream links wrap on phone", "overflow-wrap:anywhere" in page)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)
