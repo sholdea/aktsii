@@ -179,5 +179,15 @@
   "name": "Румыния: HotNews Economie",
   "region": "Romania",
   "url": "https://hotnews.ro/c/economie/feed"
+ },
+ {
+  "name": "Молдова: Bani.md стартапы",
+  "region": "Moldova",
+  "url": "https://bani.md/tag/startup-moldova/feed/"
+ },
+ {
+  "name": "Молдова: NewsMaker afaceri",
+  "region": "Moldova",
+  "url": "https://newsmaker.md/ro/tag/afaceri/feed"
  }
 ]

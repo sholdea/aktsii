@@ -28,7 +28,7 @@ assert len(items) == 1 and items[0]["link"].endswith("/1"), items
 assert items[0]["region"] == "Europe"
 # Источники: все четыре региона на месте, адреса не пустые и без дублей.
 sources = json.loads((Path(__file__).resolve().parent / "sources.json").read_text(encoding="utf-8"))
-assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub", "Russia", "Romania"}, sources
+assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia", "Forums", "GitHub", "Russia", "Romania", "Moldova"}, sources
 assert len(sources) >= 16
 assert len({s.get("url") or s.get("query") for s in sources}) == len(sources)
 assert all(s.get("url", "https://").startswith("https://") for s in sources)
@@ -127,3 +127,13 @@ assert detect_lang("Пассивный доход онлайн") == "ru"
 assert detect_lang("Venit pasiv pentru afaceri") == "ro"
 assert translate_title("Пассивный доход онлайн") == ("Пассивный доход онлайн", "original")
 print("RU/RO EU-applicable filter PASS")
+
+# Молдова: только применимые в ЕС идеи; русский/румынский не переводим
+assert any(s["region"] == "Moldova" and "bani.md" in s.get("url", "") for s in sources)
+assert any(s["region"] == "Moldova" and "newsmaker.md" in s.get("url", "") for s in sources)
+_md = parse_feed("<rss><channel><item><title>Venit pasiv dintr-o aplicație pentru mică afacere din Moldova</title><link>https://example.com/md</link></item><item><title>Granturi și ajutor social pentru afacere online</title><link>https://example.com/md2</link></item><item><title>Remitențe și transferuri bănești online</title><link>https://example.com/md3</link></item></channel></rss>", "Молдова тест", "Moldova")
+assert len(_md) == 1 and _md[0]["applies_de"] and _md[0]["region"] == "Moldova", _md
+assert _md[0]["title_ru"] == _md[0]["title"], _md
+assert translate_title("Venit pasiv pentru afaceri în Moldova") == ("Venit pasiv pentru afaceri în Moldova", "original")
+assert "Молдова" in html and "не переводит" in html
+print("Moldova EU-applicable, RU/RO no-translate PASS")

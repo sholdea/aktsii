@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сборщик заголовков о заработке/инвестициях без Muse.
 
-Читает публичные RSS Европы, США, Азии, Австралии, России и Румынии, форумы (Hacker News, Reddit)
+Читает публичные RSS Европы, США, Азии, Австралии, России, Румынии и Молдовы, форумы (Hacker News, Reddit)
 и GitHub (только заголовки и лицензия, код не копируется), строго фильтрует
 мусор по словам, пишет короткий список income-collector/data.json и
 headlines.md. Анализ и выбор — человек/Muse по короткому списку,
@@ -65,7 +65,7 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "horoskop", "projektor", "projector", "telefonanlage",
             "smartphone", "iphone", "fußball", "football", "wetter", "weather",
             "insider trading", "fraud", "scam", "betrug", "steal",
-            # Россия/Румыния: только идеи, применимые в ЕС/Германии.
+            # Россия/Румыния/Молдова: только идеи, применимые в ЕС/Германии.
             # Местные льготы, санкции и переводы отсекаются целиком.
             "маткапитал", "материнский капитал", "пособие", "пособия", "льгота",
             "льготы", "льготная ипотека", "санкции", "санкций", "санкционная",
@@ -74,7 +74,10 @@ NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
             "startup nation", "anaf", "titluri de stat tezaur", "tezaur",
             "bonificații fiscale", "ajutor de stat", "subvenție", "subvenții",
             "sancțiuni", "transfer de bani", "transferuri de bani",
-            "alocație", "pensie", "impozit", "taxe și impozite"]
+            "alocație", "pensie", "impozit", "taxe și impozite",
+            # Молдова: местные гранты/льготы/переводы — мимо, только EU-идеи.
+            "granturi", "grant de stat", "ajutor social", "compensații",
+            "remitențe", "transferuri bănești", "program de stat", "oda"]
 MIN_SCORE = 2
 MAX_ITEMS = 30
 
@@ -221,7 +224,8 @@ def translate_title(title, fetch=None):
     """Вернуть (перевод, источник). Сервис упал — честный словарный запасной."""
     fetch = fetch or _fetch
     lang = detect_lang(title)
-    if lang == "ru":
+    if lang in ("ru", "ro"):
+        # Андрей знает русский и румынский: не переводим.
         return title, "original"
     q = urllib.parse.quote(title)
     attempts = [
@@ -261,10 +265,10 @@ def parse_feed(xml_text, source, region=""):
     items = []
     def add(title, link):
         s = score(title)
-        if region in ("Russia", "Romania") and not applies_de(title, region):
+        if region in ("Russia", "Romania", "Moldova") and not applies_de(title, region):
             return
         if title and s >= MIN_SCORE:
-            items.append({"title": title, "title_ru": translate_ru(title), "link": link, "source": source,
+            items.append({"title": title, "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title), "link": link, "source": source,
                           "region": region, "score": s, "applies_de": applies_de(title, region)})
     try:
         root = ET.fromstring(xml_text)
@@ -304,10 +308,10 @@ def parse_github(json_text, source, region="GitHub"):
             continue
         title = (r.get("full_name", "") + " — " + (r.get("description") or "")).strip(" —")
         s = score(title)
-        if region in ("Russia", "Romania") and not applies_de(title, region):
+        if region in ("Russia", "Romania", "Moldova") and not applies_de(title, region):
             return
         if title and s >= MIN_SCORE:
-            items.append({"title": title, "title_ru": translate_ru(title),
+            items.append({"title": title, "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title),
                           "link": r.get("html_url", ""), "source": source,
                           "region": region, "score": s,
                           "applies_de": applies_de(title, region),
@@ -327,7 +331,7 @@ def parse_hn(json_text, source, region="Forums"):
         link = h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID','')}"
         sc = score(title)
         if title and sc >= MIN_SCORE:
-            items.append({"title": title, "title_ru": translate_ru(title),
+            items.append({"title": title, "title_ru": title if detect_lang(title) in ("ru", "ro") else translate_ru(title),
                           "link": link, "source": source, "region": region,
                           "score": sc, "applies_de": applies_de(title, region)})
     return items
