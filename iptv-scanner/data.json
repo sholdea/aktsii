@@ -2,7 +2,7 @@
  "updated": "2026-12-30 19:20 UTC",
  "note": "Только официальные бесплатные каналы. Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 127,
- "with_stream": 11,
+ "with_stream": 22,
  "channels": [
   {
    "name": "GRT (TV Gagauzia)",
@@ -632,9 +632,17 @@
    "site": "https://kisstv.ro/",
    "watch": "https://kisstv.ro/",
    "lang": "румынский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Magic TV",
@@ -644,9 +652,17 @@
    "site": "https://magictv.ro/",
    "watch": "https://magictv.ro/",
    "lang": "румынский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Național TV",
@@ -680,9 +696,17 @@
    "site": "https://rocktv.ro/",
    "watch": "https://rocktv.ro/",
    "lang": "румынский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Acasă",
@@ -852,9 +876,18 @@
    "site": "https://news.by/",
    "watch": "https://news.by/onlayn-veschanie",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:informacionnyy.smil/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep",
+     "referer": "https://news.by/onlayn-veschanie"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Беларусь 24",
@@ -864,9 +897,18 @@
    "site": "https://belarus24.by/",
    "watch": "https://belarus24.by/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep",
+     "referer": "https://belarus24.by/"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Первый информационный",
@@ -955,9 +997,17 @@
    "site": "https://ctv.by/",
    "watch": "https://ctv.by/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "БСТ",
@@ -990,9 +1040,17 @@
    "site": "https://lentv24.ru/",
    "watch": "https://lentv24.ru/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn4vDA/1799272393/dd022de9cc6c8af89409513fa0a6117a/1080p_stream.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "ОТВ Екатеринбург",
@@ -1016,9 +1074,17 @@
    "site": "https://otr-online.ru/",
    "watch": "https://otr-online.ru/online/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://bl.webcaster.pro/media/playlist/free_ada82ef24ff0e05a23e244fad61289a2/5_1585122629/240p/4f5b4f1d237b3b667f0cb1447ab4d0ea/1798710650.m3u8?sr=65&seek=1798663800&uid=3JPUO4GT-WZS1-C021-QSK1-E35O41ZXHO27&ref=https%3A%2F%2Fotr-online.ru%2F",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "ads": "мало рекламы",
@@ -1028,9 +1094,17 @@
    "site": "https://tvkultura.ru/",
    "watch": "https://tvkultura.ru/brand/show/brand_id/20898/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Санкт-Петербург",
@@ -1604,9 +1678,17 @@
    "site": "https://safina.tj/",
    "watch": "https://safina.tj/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://c42.radioboss.fm/hls/200/stream.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "Армения ТВ",
@@ -1644,9 +1726,17 @@
    "site": "https://etvpluss.err.ee/",
    "watch": "https://etvpluss.err.ee/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "errors": []
+   "streams": [
+    {
+     "url": "https://live.err.ee/live/etvpluss.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "errors": [],
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена"
   },
   {
    "name": "LTV7",
@@ -1724,5 +1814,8 @@
    "status": "смотреть на официальном сайте",
    "errors": []
   }
- ]
+ ],
+ "playlist_vlc": 25,
+ "playlist_tv": 20,
+ "playlist_universal": 20
 }

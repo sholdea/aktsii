@@ -1,32 +1,44 @@
 #EXTM3U
-# Только живые потоки официальных каналов. Каналов всего: 127, с потоком для плеера: 11.
-# Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.
+# Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 127, в этом плейлисте: 20.
+# Потоки с Referer/User-Agent и DASH .mpd здесь не лежат: они в VLC-версии playlist-vlc.m3u.
 # Обновлено роботом: 2026-12-30 19:20 UTC
-#EXTINF:-1 group-title="Молдова · Культура",TVR Moldova
+#EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" group-title="Молдова · Культура",TVR Moldova
 https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8
-#EXTINF:-1 group-title="Молдова · Познавательные",Agro TV Moldova
+#EXTINF:-1 tvg-id="moldova-agro-tv-moldova" tvg-name="Agro TV Moldova" group-title="Молдова · Познавательные",Agro TV Moldova
 https://live.agrotv.md/hls/agrotv/index.m3u8
-#EXTINF:-1 group-title="Молдова · Познавательные",Vocea Basarabiei TV
+#EXTINF:-1 tvg-id="moldova-vocea-basarabiei-tv" tvg-name="Vocea Basarabiei TV" group-title="Молдова · Познавательные",Vocea Basarabiei TV
 https://media.voceabasarabiei.md/vocea/bitrate_1080p.m3u8
-#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D România
+#EXTINF:-1 tvg-id="rumyniya-kiss-tv" tvg-name="Kiss TV" group-title="Румыния · Развлекательные",Kiss TV
+https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8
+#EXTINF:-1 tvg-id="rumyniya-magic-tv" tvg-name="Magic TV" group-title="Румыния · Развлекательные",Magic TV
+https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8
+#EXTINF:-1 tvg-id="rumyniya-rock-tv" tvg-name="Rock TV" group-title="Румыния · Развлекательные",Rock TV
+https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8
+#EXTINF:-1 tvg-id="rumyniya-kanal-d-romania" tvg-name="Kanal D România" group-title="Румыния · Кино и сериалы",Kanal D România
 https://stream2.kanald.ro/kanald/master.m3u8
-#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D2 (поток 1)
+#EXTINF:-1 tvg-id="rumyniya-kanal-d2" tvg-name="Kanal D2" group-title="Румыния · Кино и сериалы",Kanal D2
 https://stream2.kanald.ro/iphone/knd-live_low/index.m3u8
-#EXTINF:-1 group-title="Румыния · Кино и сериалы",Kanal D2 (поток 2)
-https://stream1.kanald.ro/kanald2/master.m3u8
-#EXTINF:-1 group-title="Румыния · Развлекательные",Antena 1
+#EXTINF:-1 tvg-id="rumyniya-antena-1" tvg-name="Antena 1" group-title="Румыния · Развлекательные",Antena 1
 https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8
-#EXTINF:-1 group-title="Россия · Культура",БСТ (поток 1)
+#EXTINF:-1 tvg-id="belarus-stv" tvg-name="СТВ" group-title="Беларусь · Развлекательные",СТВ
+https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="rossiya-bst" tvg-name="БСТ" group-title="Россия · Культура",БСТ
 https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
-#EXTINF:-1 group-title="Россия · Культура",БСТ (поток 2)
-https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8
-#EXTINF:-1 group-title="Россия · Культура",Спас
+#EXTINF:-1 tvg-id="rossiya-lentv24" tvg-name="ЛенТВ24" group-title="Россия · Культура",ЛенТВ24
+https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn4vDA/1799272393/dd022de9cc6c8af89409513fa0a6117a/1080p_stream.m3u8
+#EXTINF:-1 tvg-id="rossiya-otr" tvg-name="ОТР" group-title="Россия · Культура",ОТР
+https://bl.webcaster.pro/media/playlist/free_ada82ef24ff0e05a23e244fad61289a2/5_1585122629/240p/4f5b4f1d237b3b667f0cb1447ab4d0ea/1798710650.m3u8?sr=65&seek=1798663800&uid=3JPUO4GT-WZS1-C021-QSK1-E35O41ZXHO27&ref=https%3A%2F%2Fotr-online.ru%2F
+#EXTINF:-1 tvg-id="rossiya-rossiya-k-kultura" tvg-name="Россия К (Культура)" group-title="Россия · Культура",Россия К (Культура)
+https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
+#EXTINF:-1 tvg-id="rossiya-spas" tvg-name="Спас" group-title="Россия · Культура",Спас
 https://tvspas.mediacdn.ru/cdn/spas/playlist.m3u8
-#EXTINF:-1 group-title="Россия · Культура",ТНВ (поток 1)
+#EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" group-title="Россия · Культура",ТНВ
 https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
-#EXTINF:-1 group-title="Россия · Культура",ТНВ (поток 2)
-https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8
-#EXTINF:-1 group-title="Россия · Кино и сериалы",Звезда
+#EXTINF:-1 tvg-id="rossiya-zvezda" tvg-name="Звезда" group-title="Россия · Кино и сериалы",Звезда
 https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
-#EXTINF:-1 group-title="Россия · Кино и сериалы",НТВ
+#EXTINF:-1 tvg-id="rossiya-ntv" tvg-name="НТВ" group-title="Россия · Кино и сериалы",НТВ
 https://cdn2.ntv.ru/vitrina/index.m3u8?filter.tracks=v1v2v3v4
+#EXTINF:-1 tvg-id="tadzhikistan-tv-safina" tvg-name="ТВ Сафина" group-title="Таджикистан · Культура",ТВ Сафина
+https://c42.radioboss.fm/hls/200/stream.m3u8
+#EXTINF:-1 tvg-id="estoniya-etv" tvg-name="ETV+" group-title="Эстония · Культура",ETV+
+https://live.err.ee/live/etvpluss.m3u8
