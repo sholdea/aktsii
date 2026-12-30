@@ -78,7 +78,7 @@ _forum = gen.parse_forum_feed(
 check("forum signals junk filter", len(_forum) == 1 and "side hustle" in _forum[0]["title"])
 check("signals block on page", "Сигналы с форумов и GitHub" in HTML and "renderSignals" in HTML)
 check("license note on page", "разрешительной лицензией" in HTML)
-check("signal translation on page", "title_ru" in HTML and "перевод машинный" in HTML)
+check("signal translation on page", "title_ru" in HTML and "машинный перевод" in HTML)
 check("junk signals filtered", not gen._signal_ok("Complaint about Namecheap side hustle")
       and not gen._signal_ok("Bing Rewards passive income")
       and not gen._signal_ok("Random unrelated story")
@@ -98,6 +98,22 @@ check("ro benefits blocked", not gen._signal_ok("Startup Nation: subvenție pent
 check("ro sanctions blocked", not gen._signal_ok("Sancțiuni și transfer de bani online"))
 check("ru signal no translate", gen.translate_signal("Пассивный доход онлайн") == ("Пассивный доход онлайн", "original"))
 check("ru ro text on page", "применимые в Евросоюзе" in HTML)
+check("moldova sources", any("bani.md" in u for _, u in gen.FORUM_FEEDS) and any("newsmaker.md" in u for _, u in gen.FORUM_FEEDS))
+check("md eu idea ok", gen._signal_ok("Venit pasiv dintr-o aplicație pentru mică afacere din Moldova"))
+check("md grants blocked", not gen._signal_ok("Granturi și ajutor social pentru afacere online"))
+check("md remittances blocked", not gen._signal_ok("Remitențe și transferuri bănești online"))
+check("ro signal no translate", gen.translate_signal("Venit pasiv pentru afaceri în Moldova") == ("Venit pasiv pentru afaceri în Moldova", "original"))
+check("moldova text on page", "Молдовы (Bani.md, NewsMaker" in HTML and "не переводятся" in HTML)
+check("topicmd pages", len(gen.TOPICMD_PAGES) == 3 and all("topicmd.com" in u for _, u in gen.TOPICMD_PAGES))
+_tm = gen.parse_topicmd_signals(
+  '<a href="forum.php?action=viewtopic&topicid=1">Заработок онлайн и пассивный доход</a>'
+  '<a href="/forum.php?action=viewtopic&topicid=2">Inteligență artificială pentru afacere online</a>'
+  '<a href="forum.php?action=viewtopic&topicid=3">Трейдинг и инвестиции в акции</a>'
+  '<a href="forum.php?action=viewtopic&topicid=4">FIFA World football</a>'
+  '<a href="forum.php?action=viewtopic&topicid=5">Binary options trading</a>',
+  "Молдова: Topic.md форум Economie")
+check("topicmd signals themes", len(_tm) == 3)
+check("topicmd text on page", "https://www.topicmd.com/forum.php?redirected=true" in HTML and "трейдинг" in HTML)
 
 failed = [n for n, ok in checks if not ok]
 for name, ok in checks:

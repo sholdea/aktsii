@@ -155,15 +155,18 @@ SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
                    "webinar", "coaching", "scam", "fraud", "namecheap",
                    "bing rewards", "crypto", "bitcoin", "ethereum", "nft",
                    "cleanup", "clean up", "refactor", "complaint", "rant",
-                   "giveaway", "airdrop", "forex", "trading bot",
-                   # Россия/Румыния: местные льготы, санкции, переводы — мимо,
+                   "giveaway", "airdrop", "forex", "trading bot", "binary options",
+                   "бинарные опционы", "opțiuni binare",
+                   # Россия/Румыния/Молдова: местные льготы, санкции, переводы — мимо,
                    # показываем только идеи, применимые в ЕС/Германии.
                    "маткапитал", "материнский капитал", "пособие", "пособия",
                    "льгота", "льготы", "санкции", "санкций", "денежные переводы",
                    "перевод денег", "обход санкций", "параллельный импорт", "сбп",
                    "startup nation", "anaf", "tezaur", "ajutor de stat",
                    "subvenție", "subvenții", "sancțiuni", "transfer de bani",
-                   "alocație", "pensie", "impozit"]
+                   "alocație", "pensie", "impozit", "granturi", "grant de stat",
+                   "ajutor social", "compensații", "remitențe",
+                   "transferuri bănești", "program de stat", "oda"]
 SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "etsy", "sell", "selling", "business", "app", "tool",
                    "automation", "ai agent", "agent", "digital product",
@@ -173,7 +176,12 @@ SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "приложение для", "автоматизация", "фриланс",
                    "venit pasiv", "afacere online", "mică afacere",
                    "produs digital", "aplicație pentru", "venit suplimentar",
-                   "automatizare", "vânzări online"]
+                   "automatizare", "vânzări online",
+                   # Topic.md темы Андрея: заработок онлайн, ИИ, трейдинг, инвестиции
+                   "заработок онлайн", "доход онлайн", "venit online",
+                   "bani online", "искусственный интеллект",
+                   "inteligență artificială", "трейдинг", "trading",
+                   "инвестиции", "investiții", "акции", "acțiuni"]
 HN_QUERIES = ["side hustle", "passive income"]
 FORUM_FEEDS = [
     ("Форум Reddit r/Entrepreneur", "https://old.reddit.com/r/Entrepreneur/.rss"),
@@ -182,6 +190,13 @@ FORUM_FEEDS = [
     ("Россия: Habr", "https://habr.com/ru/rss/all/all/"),
     ("Румыния: StartupCafe", "https://startupcafe.ro/feed"),
     ("Румыния: HotNews Economie", "https://hotnews.ro/c/economie/feed"),
+    ("Молдова: Bani.md стартапы", "https://bani.md/tag/startup-moldova/feed/"),
+    ("Молдова: NewsMaker afaceri", "https://newsmaker.md/ro/tag/afaceri/feed"),
+]
+TOPICMD_PAGES = [
+    ("Молдова: Topic.md форум Economie", "https://www.topicmd.com/forum.php?action=viewforum&forumid=8&subcat=71"),
+    ("Молдова: Topic.md форум Internet", "https://www.topicmd.com/forum.php?action=viewforum&forumid=25"),
+    ("Молдова: Topic.md форум Proiecte personale", "https://www.topicmd.com/forum.php?action=viewforum&forumid=35"),
 ]
 GITHUB_QUERIES = ["topic:passive-income stars:>50", "topic:side-hustle stars:>20",
                   "topic:ai-agent stars:>500", "topic:etsy stars:>50"]
@@ -210,8 +225,11 @@ def translate_signal(title, fetch=None):
                 return r.read().decode("utf-8", "replace")
     if re.search(r"[а-яё]", title.lower()):
         return title, "original"
-    lang = "ro" if (re.search(r"[ăâîșț]", title.lower()) or
-                    any(w in title.lower() for w in ("venit", "afacere", "aplicație", "pentru"))) else "en"
+    if re.search(r"[ăâîșț]", title.lower()) or any(
+            w in title.lower() for w in ("venit", "afacere", "aplicație", "pentru", "moldova")):
+        # Андрей знает румынский: не переводим.
+        return title, "original"
+    lang = "en"
     q = urllib.parse.quote(title)
     attempts = [
         ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={lang}&tl=ru&dt=t&q={q}", _parse_google),
@@ -250,6 +268,26 @@ def parse_forum_feed(xml_text, source):
         if _signal_ok(title):
             out.append({"title": title, "link": link, "source": source, "kind": "forum"})
     return out[:5]
+
+def parse_topicmd_signals(html_text, source):
+    """Topic.md: RSS нет; только заголовки тем с первой страницы раздела."""
+    import html as _html
+    out, seen = [], set()
+    for href, inner in re.findall(r'<a[^>]+href=["\']([^"\']*action=viewtopic[^"\']*)["\'][^>]*>(.*?)</a>', html_text, re.S | re.I):
+        title = re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', inner))).strip()
+        link = _html.unescape(href)
+        if link.startswith('/'):
+            link = 'https://www.topicmd.com' + link
+        elif not link.startswith('http'):
+            link = 'https://www.topicmd.com/' + link.lstrip('./')
+        key = re.sub(r'\W+', '', title.lower())
+        if not title or len(title) < 8 or key in seen:
+            continue
+        seen.add(key)
+        if _signal_ok(title):
+            out.append({"title": title, "link": link, "source": source, "kind": "forum"})
+    return out[:5]
+
 
 def parse_hn_signals(json_text):
     out = []
@@ -301,6 +339,11 @@ def fetch_signals(fetch=None):
     for name, url in FORUM_FEEDS:
         try:
             signals += parse_forum_feed(fetch(url), name)
+        except Exception as e:
+            errors.append(f"{name}: {e}")
+    for name, url in TOPICMD_PAGES:
+        try:
+            signals += parse_topicmd_signals(fetch(url), name)
         except Exception as e:
             errors.append(f"{name}: {e}")
     for q in GITHUB_QUERIES:
