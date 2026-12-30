@@ -1529,6 +1529,72 @@ def portfolios_daily(days=400):
     return out
 
 
+def business_descriptions(companies, prev, ciks, batch=120):
+    """Short business facts from SEC submissions, cached in data.json.
+
+    SEC submissions has no prose business description for most filers
+    (the description field is usually empty); it does carry the official
+    industry (sicDescription) and the latest 10-K filing. We store only
+    those facts, never invented text. Cache: previous scan values are
+    carried over; at most `batch` missing/stale (>180 days) companies
+    are fetched per scan, sequentially with a pause, far under the SEC
+    fair-access ceiling of 10 requests/second. Any error keeps cache.
+    Returns (with_industry, fetched_this_scan).
+    """
+    keys = ("bizIndustry", "bizDescription", "bizSource", "bizDate",
+            "biz10kDate", "biz10kUrl")
+    cache = {}
+    for c in (prev.get("value") or []) + (prev.get("growth") or []):
+        if c.get("ticker") and c.get("bizDate"):
+            cache[c["ticker"]] = {k: c.get(k) for k in keys}
+    today = date.today()
+    todo = []
+    for c in companies:
+        old = cache.get(c.get("ticker"))
+        if old:
+            c.update(old)
+        stale = True
+        if old and old.get("bizDate"):
+            try:
+                stale = (today - date.fromisoformat(old["bizDate"])).days > 180
+            except Exception:
+                stale = True
+        if stale and ciks.get(c.get("ticker")):
+            todo.append(c)
+    todo.sort(key=lambda c: -(c.get("score") or 0))
+    fetched = 0
+    for c in todo[:batch]:
+        cik = ciks[c["ticker"]]
+        try:
+            sub = json.loads(get(
+                f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
+            desc = re.sub(r"\s+", " ", str(sub.get("description") or "")).strip()
+            c["bizIndustry"] = (sub.get("sicDescription") or "").strip() or None
+            c["bizDescription"] = desc[:600] or None
+            c["bizSource"] = "SEC submissions"
+            c["bizDate"] = today.isoformat()
+            c["biz10kDate"] = None
+            c["biz10kUrl"] = None
+            recent = (sub.get("filings") or {}).get("recent") or {}
+            for i, form in enumerate(recent.get("form") or []):
+                if form not in ("10-K", "10-K/A"):
+                    continue
+                acc = str(recent["accessionNumber"][i]).replace("-", "")
+                doc = str(recent["primaryDocument"][i]).split("/")[-1]
+                if re.fullmatch(r"\d+", acc) and re.fullmatch(
+                        r"[A-Za-z0-9._-]+", doc):
+                    c["biz10kDate"] = recent["filingDate"][i]
+                    c["biz10kUrl"] = (
+                        "https://www.sec.gov/Archives/edgar/data/"
+                        f"{cik}/{acc}/{doc}")
+                break
+            fetched += 1
+        except Exception as e:
+            print("business description error", c.get("ticker"), e)
+        time.sleep(0.15)
+    return sum(1 for c in companies if c.get("bizIndustry")), fetched
+
+
 def earnings_calendar(companies, prev):
     """Next earnings report date per company from Alpha Vantage.
 
@@ -1681,6 +1747,12 @@ def main():
         print("earnings dates:", earnings_filled, "checked:", earnings_checked)
     except Exception as e:
         print("earnings step error (kept None):", e)
+    biz_filled, biz_fetched = 0, 0
+    try:
+        biz_filled, biz_fetched = business_descriptions(out + growth, prev, ciks)
+        print("business industry:", biz_filled, "fetched:", biz_fetched)
+    except Exception as e:
+        print("business description step error (kept cache):", e)
     paper_current = prev.get("paperCurrent")
     try:
         paper_current = paper_update(
@@ -1776,6 +1848,9 @@ def main():
         "earningsCalendar": {"source": "Alpha Vantage",
                              "checked": earnings_checked,
                              "filled": earnings_filled},
+        "businessDescriptions": {"source": "SEC submissions",
+                                 "filled": biz_filled,
+                                 "fetchedLastScan": biz_fetched},
         "paperDate": (paper_current.get("updated")
                       if paper_current else "2026-12-15"),
         "portfolioHistory": prev.get("portfolioHistory"),
