@@ -1183,10 +1183,12 @@ def check3_update(companies, prev):
             "spyStart": spy, "spyNow": spy, "spyReturnPct": 0.0,
             "drawdown": round(total / 10000 - 1, 4),
             "turnover": round(len(picked) * per / 10000, 4),
+            "turnoverReplacements": 0.0,
             "costsPaid": round(cost * len(picked), 2),
             "positions": positions, "trades": [{
                 "date": today.isoformat(), "action": "buy",
                 "ticker": p["ticker"], "price": p["buyPrice"],
+                "amount": round(per,2), "cost": round(cost,2),
                 "reason": _check3_why_buy(
                     c, "купили в первый состав по правилам от "
                        "30.12.2026")}
@@ -1200,6 +1202,9 @@ def check3_update(companies, prev):
     cash = state.get("cash") or 0.0
     trades = list(state.get("trades") or [])
     turnover = state.get("turnover") or 0.0
+    turnover_rep = state.get("turnoverReplacements")
+    if turnover_rep is None:
+        turnover_rep = max(0.0, turnover - 1.0)
     costs = state.get("costsPaid") or 0.0
     # Monthly replacement check: first scan of a new month.
     if state.get("lastMonthlyCheck") != today.strftime("%Y-%m"):
@@ -1231,6 +1236,7 @@ def check3_update(companies, prev):
                     reason = _check3_why_sell(c, p, "margin")
             if reason and c.get("price"):
                 sells.append((p, c, reason))
+        sells.sort(key=lambda x: 0 if "срочно" in x[2] else 1)
         sells = sells[:CHECK3_RULES["maxReplacementsPerMonth"]]
         for p, c, reason in sells:
             proceeds = p["shares"] * c["price"]
@@ -1238,9 +1244,11 @@ def check3_update(companies, prev):
             cash += proceeds - fee
             costs += fee
             turnover += proceeds / CHECK3_RULES["startTotal"]
+            turnover_rep += proceeds / CHECK3_RULES["startTotal"]
             trades.append({"date": today.isoformat(), "action": "sell",
                            "ticker": p["ticker"], "price": c["price"],
-                           "reason": reason})
+                           "amount": round(proceeds,2),
+                           "cost": round(fee,2), "reason": reason})
             positions.remove(p)
         if sells:
             held = {p["ticker"] for p in positions}
@@ -1266,9 +1274,11 @@ def check3_update(companies, prev):
                     cash -= per
                     costs += fee
                     turnover += per / CHECK3_RULES["startTotal"]
+                    turnover_rep += per / CHECK3_RULES["startTotal"]
                     trades.append({
                         "date": today.isoformat(), "action": "buy",
                         "ticker": c["ticker"], "price": c["price"],
+                        "amount": round(per,2), "cost": round(fee,2),
                         "reason": _check3_why_buy(
                             c, "купили на замену по ежемесячной "
                                "проверке")})
@@ -1303,6 +1313,7 @@ def check3_update(companies, prev):
         "rules": CHECK3_RULES, "updated": today.isoformat(),
         "cash": round(cash, 2), "positions": positions,
         "trades": trades[-200:], "turnover": round(turnover, 4),
+        "turnoverReplacements": round(turnover_rep, 4),
         "costsPaid": round(costs, 2), "missing": missing,
         "total": round(total, 2) if not missing else None,
         "returnPct": (round((total / 10000 - 1) * 100, 2)

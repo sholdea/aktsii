@@ -33,7 +33,7 @@ function draw(hist){
  line("spy","#8e9aab");line("total","#35c759");
  x.fillStyle="#a9b7c6";x.font="12px system-ui";
  x.fillText("зелёная — Проверка №3, серая — S&P 500",30,14);
- x.fillText(hist[0].date,30,h-6);x.fillText(hist[hist.length-1].date,w-90,h-6);
+ x.fillText(fmt(mx,0)+" €",30,28);x.fillText(fmt(mn,0)+" €",30,h-28);x.fillText(hist[0].date,30,h-6);x.fillText(hist[hist.length-1].date,w-90,h-6);
 }
 function drawDD(hist){
  const cv=document.getElementById("ddchart");if(!cv||!hist||hist.length<2)return;
@@ -64,12 +64,17 @@ async function load(){
    app.innerHTML=`<div class="card"><b>Первый состав ещё не создан.</b><p class="sub">Правила зафиксированы 30.12.2026 до первой сделки. Первый состав создаст робот акций на ближайшем буднем скане по свежим данным и зафиксирует дату старта. Задним числом ничего не подделывается.${c&&c.waiting?" Причина ожидания: "+esc(c.waiting)+".":""}</p></div>`;
    return;
   }
-  const rows=c.positions.map(p=>`<tr><td class="left"><b>${esc(p.ticker)}</b><br>${esc(p.name)}</td><td class="left">${esc(p.sector)}</td><td>${esc(p.buyDate)}</td><td>${fmt(p.buyPrice)}</td><td>${fmt(p.now)}</td><td>${fmt(p.value,0)} €</td><td class="${(p.returnPct||0)>=0?"pos":"neg"}">${p.returnPct==null?"—":fmt(p.returnPct,1)+"%"}</td><td>${fmt(p.scoreNow,0)}</td><td>${pct(p.marginNow)}</td><td>${riskName(p.riskNow)}</td></tr>`).join("");
-  const trades=(c.trades||[]).slice(-30).reverse().map(t=>`<tr><td>${esc(t.date)}</td><td>${t.action==="buy"?"покупка":"продажа"}</td><td><b>${esc(t.ticker)}</b></td><td>${fmt(t.price)}</td><td class="left">${esc(t.reason)}</td></tr>`).join("");
+  const rows=c.positions.map(p=>`<tr><td class="left"><b>${esc(p.ticker)}</b><br>${esc(p.name)}</td><td class="left">${esc(p.sector)}</td><td>${esc(p.buyDate)}</td><td>${fmt(p.buyPrice)}</td><td>${fmt(p.now)}</td><td>${fmt(p.value,0)} €<br>${c.total?fmt(p.value/c.total*100,1)+"%":"—"}</td><td class="${(p.returnPct||0)>=0?"pos":"neg"}">${p.returnPct==null?"—":fmt(p.returnPct,1)+"%"}</td><td>${fmt(p.scoreNow,0)}</td><td>${pct(p.marginNow)}</td><td>${riskName(p.riskNow)}</td></tr>`).join("");
+  const trades=(c.trades||[]).slice(-30).reverse().map(t=>`<tr><td>${esc(t.date)}</td><td>${t.action==="buy"?"покупка":"продажа"}</td><td><b>${esc(t.ticker)}</b></td><td>${fmt(t.price)}</td><td>${t.amount==null?"—":fmt(t.amount,0)+" €"}${t.cost==null?"":"<br>издержки "+fmt(t.cost)+" €"}</td><td class="left">${esc(t.reason)}</td></tr>`).join("");
+  const hist=c.history||[],ddOf=k=>{let peak=-Infinity,m=0;hist.forEach(p=>{if(p[k]!=null){peak=Math.max(peak,p[k]);m=Math.min(m,p[k]/peak-1)}});return m};
+  const diff=(c.returnPct!=null&&c.spyReturnPct!=null)?c.returnPct-c.spyReturnPct:null;
+  const endDate=c.start?new Date(new Date(c.start+"T00:00:00").setFullYear(new Date(c.start+"T00:00:00").getFullYear()+1)).toISOString().slice(0,10):"—";
+  const sectors={};c.positions.forEach(p=>sectors[p.sector||"?"]=(sectors[p.sector||"?"]||0)+(p.value||0));
+  const sectorTxt=Object.entries(sectors).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+" "+(c.total?fmt(v/c.total*100,0):"—")+"%").join(" · ");
   app.innerHTML=`
   <div class="card"><div class="sub">Живой бумажный тест · старт ${esc(c.start)} · обновлено ${esc(c.updated)}</div>
   <div class="big">${fmt(c.total,0)} €</div>
-  <p class="sub">Результат <b class="${(c.returnPct||0)>=0?"pos":"neg"}">${c.returnPct==null?"—":fmt(c.returnPct,2)+"%"}</b> · S&amp;P 500 за тот же срок <b>${c.spyReturnPct==null?"—":fmt(c.spyReturnPct,2)+"%"}</b> · просадка ${pct(c.drawdown)} · оборот ${pct(c.turnover)} · издержки заплачено ${fmt(c.costsPaid)} € · наличные ${fmt(c.cash)} €</p>
+  <p class="sub">Результат <b class="${(c.returnPct||0)>=0?"pos":"neg"}">${c.returnPct==null?"—":fmt(c.returnPct,2)+"%"}</b> · S&amp;P 500 за тот же срок <b>${c.spyReturnPct==null?"—":fmt(c.spyReturnPct,2)+"%"}</b> · просадка ${pct(c.drawdown)} · оборот ${pct(c.turnover)} · издержки заплачено ${fmt(c.costsPaid)} € · наличные ${fmt(c.cash)} €</p><p class="sub">Разница с S&amp;P 500: <b class="${(diff||0)>=0?"pos":"neg"}">${diff==null?"—":fmt(diff,2)+" п.п."}</b> · самая глубокая просадка за тест ${pct(ddOf("total"))} (предел −20%) · оборот замен ${pct(c.turnoverReplacements??Math.max(0,(c.turnover||0)-1))} из лимита 120% за год, первый состав в оборот замен не считается · критерий проверяется ${endDate}, раньше выводов нет.</p><p class="sub">Секторы сейчас: ${sectorTxt}. Дивиденды и курс доллар/евро в бумажном тесте не учитываются ни у проверки, ни у S&amp;P 500: сравнение честное по ценам, но это не точный результат инвестора в евро.</p>
   <h2>График капитала с момента старта</h2>
   <canvas id="chart"></canvas>
   <p class="sub">График с момента старта. Точек пока мало — это начало экзамена, а не доказательство.</p>
@@ -77,9 +82,9 @@ async function load(){
   <canvas id="ddchart"></canvas>
   <p class="sub">На сколько ниже своего максимума: 0% значит на вершине, −20% — на пятую часть ниже пика, предел критерия. Зелёная — Проверка №3, серая — S&amp;P 500. Точек пока мало, тест молодой: по первым точкам выводов не делаем.</p></div>
   <div class="card"><h2>Позиции сейчас (${c.positions.length})</h2><div class="wrap"><table>
-  <tr><th class="left">Компания</th><th class="left">Сектор</th><th>Куплена</th><th>Цена входа $</th><th>Цена сейчас $</th><th>Стоимость</th><th>Результат</th><th>Балл</th><th>Запас</th><th>Риск</th></tr>${rows}</table></div></div>
+  <tr><th class="left">Компания</th><th class="left">Сектор</th><th>Куплена</th><th>Цена входа $</th><th>Цена сейчас $</th><th>Стоимость и доля</th><th>Результат</th><th>Балл</th><th>Запас</th><th>Риск</th></tr>${rows}</table></div></div>
   <div class="card"><h2>Журнал сделок: почему купили или продали</h2><p class="sub">Каждая покупка и продажа с причиной простым языком и цифрами на день сделки: балл, запас прочности и риск. Продажа только на ежемесячной проверке, кроме аварии.</p><div class="wrap"><table>
-  <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th class="left">Почему купили или продали</th></tr>${trades}</table></div></div>`;
+  <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th>Сумма</th><th class="left">Почему купили или продали</th></tr>${trades}</table></div></div>`;
   draw(c.history);drawDD(c.history);
  }catch(e){
   app.innerHTML=`<div class="card"><b>Не удалось прочитать данные робота.</b><p class="sub">Обнови страницу позже. Правила ниже зафиксированы 30.12.2026.</p></div>`;
