@@ -78,7 +78,11 @@ check('цвета портфелей различимы по RGB минимум 
 check('Рост оранжевый, не фиолетовый', chart_colors['growth']=='#f97316' and '#d946ef' not in s and '#6366f1' not in s)
 # График просадок: шкала по фактическому минимуму, точные подписи, выше; состав внизу удалён
 check('состав портфелей внизу удалён', 'Состав портфелей на графике:' not in s)
-check('график просадок высотой 240', 'id="ddch" width="900" height="240"' in s and 'H=240' in s)
+check('график просадок высотой 250', 'id="ddch" width="900" height="250"' in s and 'H=250' in s)
+check('просадки: запас сверху и снизу шкалы', 'const top=depth*0.12,mn=-(depth*1.18)' in s)
+check('просадки: линии обрезаны рамкой области', 'x.rect(L,T,iw,ih);x.clip()' in s and 'x.strokeRect(L,T,iw,ih)' in s)
+check('просадки: координаты зажаты в область', 'const clamp=' in s and 'Y=v=>clamp(' in s and 'X=d=>clamp(' in s)
+check('просадки: перерисовка при повороте/размере', 'addEventListener("resize"' in s and 'tab==="port"' in s)
 check('шкала просадок по фактическому минимуму', 'rawMin' in s and 'mn=Math.floor(mn/5)*5' not in s)
 check('подписи просадок точные без -0%', 'v===0?"0"' in s and 'for(let v=0;v>=mn;v-=step)' in s)
 check('S&P 500 серый как был', 'const SP500_COLOR="#8a97ad"' in s and '#8a97ad' not in chart_colors.values())
