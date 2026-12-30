@@ -58,6 +58,25 @@ check("no banned promise", not any("гарантированный доход" i
 script = re.search(r"<script>(.*)</script>", HTML, re.S).group(1)
 check("script braces balanced", script.count("{") == script.count("}"))
 
+
+# Форумы и GitHub сигналы: лицензии, фильтр мусора, блок на странице
+import json as _json
+_gh = gen.parse_github_signals(_json.dumps({"items": [
+  {"full_name": "a/tool", "description": "Passive income helper", "html_url": "https://github.com/a/tool",
+   "license": {"spdx_id": "Apache-2.0"}, "stargazers_count": 10},
+  {"full_name": "b/gpl", "description": "Passive income helper", "html_url": "https://github.com/b/gpl",
+   "license": {"spdx_id": "AGPL-3.0"}, "stargazers_count": 10},
+  {"full_name": "c/none", "description": "Side hustle helper", "html_url": "https://github.com/c/none",
+   "license": None, "stargazers_count": 10}]}))
+check("github signals license filter", len(_gh) == 1 and _gh[0]["license"] == "Apache-2.0")
+_forum = gen.parse_forum_feed(
+  "<rss><channel><item><title>My side hustle story</title><link>https://example.com/1</link></item>"
+  "<item><title>Guaranteed casino signal</title><link>https://example.com/2</link></item></channel></rss>",
+  "Форум Hacker News")
+check("forum signals junk filter", len(_forum) == 1 and "side hustle" in _forum[0]["title"])
+check("signals block on page", "Сигналы с форумов и GitHub" in HTML and "renderSignals" in HTML)
+check("license note on page", "разрешительной лицензией" in HTML)
+
 failed = [n for n, ok in checks if not ok]
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)

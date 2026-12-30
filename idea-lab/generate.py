@@ -3,7 +3,8 @@
 Combines pain x format x channel x market x product language x twist, scores against Andrey's
 goals (free start, <=10000 EUR, ~1% participation, legal, real pain),
 keeps only the best, deduplicated, in data.json. Idea != proof of demand."""
-import hashlib, itertools, json, os, random
+import hashlib, itertools, json, os, random, re, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,6 +145,112 @@ def select_best(ideas, keep=KEEP):
             break
     return best[:keep]
 
+
+# Сигналы с форумов и GitHub: только заголовки для вдохновения, без Muse.
+# Чужой код и тексты не копируются; с GitHub проходят только проекты
+# с разрешительной лицензией (MIT, Apache-2.0 и т.п.).
+ALLOWED_LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
+                    "ISC", "CC0-1.0", "Unlicense", "0BSD"}
+SIGNAL_NEGATIVE = ["casino", "betting", "get rich", "guaranteed", "signal",
+                   "webinar", "coaching", "scam", "fraud"]
+HN_QUERIES = ["side hustle", "passive income"]
+FORUM_FEEDS = [
+    ("Форум Reddit r/Entrepreneur", "https://old.reddit.com/r/Entrepreneur/.rss"),
+    ("Форум Reddit r/sidehustle", "https://old.reddit.com/r/sidehustle/.rss"),
+]
+GITHUB_QUERIES = ["topic:passive-income stars:>50", "topic:side-hustle stars:>20",
+                  "topic:ai-agent stars:>500", "topic:etsy stars:>50"]
+
+def _signal_ok(title):
+    t = title.lower()
+    return bool(title) and not any(n in t for n in SIGNAL_NEGATIVE)
+
+def parse_forum_feed(xml_text, source):
+    out = []
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return out
+    for node in root.iter():
+        if node.tag.rsplit('}', 1)[-1] not in ('item', 'entry'):
+            continue
+        title = link = ''
+        for child in node:
+            tag = child.tag.rsplit('}', 1)[-1]
+            if tag == 'title' and child.text:
+                title = child.text.strip()
+            elif tag == 'link':
+                link = (child.text or child.get('href') or '').strip()
+        if _signal_ok(title):
+            out.append({"title": title, "link": link, "source": source, "kind": "forum"})
+    return out[:5]
+
+def parse_hn_signals(json_text):
+    out = []
+    try:
+        hits = json.loads(json_text).get("hits", [])
+    except Exception:
+        return out
+    for h in hits:
+        title = (h.get("title") or "").strip()
+        if _signal_ok(title):
+            out.append({"title": title,
+                        "link": h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID','')}",
+                        "source": "Форум Hacker News", "kind": "forum"})
+    return out[:5]
+
+def parse_github_signals(json_text):
+    out = []
+    try:
+        repos = json.loads(json_text).get("items", [])
+    except Exception:
+        return out
+    for r in repos:
+        lic = ((r.get("license") or {}).get("spdx_id") or "").strip()
+        if lic not in ALLOWED_LICENSES:
+            continue
+        title = (r.get("full_name", "") + " — " + (r.get("description") or "")).strip(" —")
+        if _signal_ok(title):
+            out.append({"title": title, "link": r.get("html_url", ""),
+                        "source": "GitHub", "kind": "github", "license": lic,
+                        "stars": r.get("stargazers_count", 0)})
+    return out[:5]
+
+def fetch_signals(fetch=None):
+    """fetch(url)->text подменяется в тестах; ошибки источников не падаем."""
+    if fetch is None:
+        def fetch(url):
+            req = urllib.request.Request(url, headers={"User-Agent": "idea-lab/1.0",
+                                                       "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read().decode("utf-8", "replace")
+    signals, errors = [], []
+    for q in HN_QUERIES:
+        try:
+            url = ("https://hn.algolia.com/api/v1/search_by_date?query="
+                   + urllib.parse.quote(q) + "&tags=story&hitsPerPage=20")
+            signals += parse_hn_signals(fetch(url))
+        except Exception as e:
+            errors.append(f"Форум Hacker News: {e}")
+    for name, url in FORUM_FEEDS:
+        try:
+            signals += parse_forum_feed(fetch(url), name)
+        except Exception as e:
+            errors.append(f"{name}: {e}")
+    for q in GITHUB_QUERIES:
+        try:
+            url = ("https://api.github.com/search/repositories?q="
+                   + urllib.parse.quote(q) + "&sort=stars&order=desc&per_page=10")
+            signals += parse_github_signals(fetch(url))
+        except Exception as e:
+            errors.append(f"GitHub {q}: {e}")
+    seen, uniq = set(), []
+    for it in signals:
+        key = re.sub(r"\W+", "", it["title"].lower())
+        if key not in seen:
+            seen.add(key); uniq.append(it)
+    return uniq[:20], errors
+
 def main():
     seed = int(date.today().strftime("%Y%m%d"))
     rng = random.Random(seed)
@@ -160,7 +267,9 @@ def main():
     for i in fresh:
         by_id.setdefault(i["id"], i)
     best = select_best(list(by_id.values()), KEEP)
+    signals, signal_errors = fetch_signals()
     out = {"updated": date.today().isoformat(), "tried_today": PER_DAY,
+           "signals": signals, "signal_errors": signal_errors,
            "kept": len(best), "ideas": best,
            "note": "Идея не доказательство спроса и не обещание дохода. Уникальность комбинации не гарантия отсутствия похожих продуктов: перед продажей проверить чужие права и правила площадки."}
     json.dump(out, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
