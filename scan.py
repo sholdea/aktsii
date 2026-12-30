@@ -1120,6 +1120,37 @@ def _months_between(a, b):
         1 if b.day >= a.day else 0) - 1 if (b.year, b.month) != (
         a.year, a.month) else 0
 
+def _check3_why_buy(c, prefix):
+    risk = {"green": "🟢 низкий", "yellow": "🟡 средний"}.get(
+        check3_risk(c), check3_risk(c))
+    margin = c.get("margin")
+    margin_txt = f"{margin*100:.0f}%" if margin is not None else "—"
+    return (f"{prefix}: балл {c.get('score')}, запас прочности "
+            f"{margin_txt} (нужно больше 25%), риск {risk}, "
+            f"красных флагов нет")
+
+def _check3_why_sell(c, p, kind):
+    score, margin = c.get("score"), c.get("margin")
+    margin_txt = f"{margin*100:.0f}%" if margin is not None else "—"
+    risk = {"green": "🟢 низкий", "yellow": "🟡 средний",
+            "red": "🔴 высокий", "nodata": "⚪ нет данных"}.get(
+        check3_risk(c), check3_risk(c))
+    base = f"балл сейчас {score}, запас {margin_txt}, риск {risk}"
+    if kind == "emergency":
+        flags = "; ".join(c.get("flags") or []) or "ошибка в данных"
+        return f"продали срочно, не дожидаясь 3 месяцев: {flags}; {base}"
+    if kind == "score":
+        return (f"продали на ежемесячной проверке: балл {score} ниже "
+                f"порога 55 (при покупке был {p.get('scoreAtBuy')}); "
+                f"запас {margin_txt}, риск {risk}")
+    if kind == "red":
+        return (f"продали на ежемесячной проверке: риск 🔴 красный "
+                f"2 проверки подряд; {base}")
+    return (f"продали на ежемесячной проверке: запас прочности исчез, "
+            f"сейчас {margin_txt} (при покупке был "
+            f"{(p.get('marginAtBuy') or 0)*100:.0f}%); балл {score}, "
+            f"риск {risk}")
+
 def check3_update(companies, prev):
     today = date.today()
     by_ticker = {c["ticker"]: c for c in companies}
@@ -1156,8 +1187,10 @@ def check3_update(companies, prev):
             "positions": positions, "trades": [{
                 "date": today.isoformat(), "action": "buy",
                 "ticker": p["ticker"], "price": p["buyPrice"],
-                "reason": "первый состав по правилам от 30.12.2026"}
-                for p in positions],
+                "reason": _check3_why_buy(
+                    c, "купили в первый состав по правилам от "
+                       "30.12.2026")}
+                for p, c in zip(positions, picked)],
             "lastMonthlyCheck": today.strftime("%Y-%m"),
             "history": [{"date": today.isoformat(),
                          "total": round(total, 2), "spy": 10000.0}],
@@ -1187,15 +1220,15 @@ def check3_update(companies, prev):
                 date.fromisoformat(p["buyDate"]), today)
             reason = None
             if emergency:
-                reason = "авария: красный флаг или ошибка данных"
+                reason = _check3_why_sell(c, p, "emergency")
             elif held_months >= CHECK3_RULES["minHoldMonths"]:
                 if c.get("score") is not None and \
                         c["score"] < CHECK3_RULES["sellScoreBelow"]:
-                    reason = f"балл {c['score']} ниже 55"
+                    reason = _check3_why_sell(c, p, "score")
                 elif p["redStreak"] >= 2:
-                    reason = "риск красный 2 проверки подряд"
+                    reason = _check3_why_sell(c, p, "red")
                 elif c.get("margin") is not None and c["margin"] <= 0:
-                    reason = "запас прочности исчез"
+                    reason = _check3_why_sell(c, p, "margin")
             if reason and c.get("price"):
                 sells.append((p, c, reason))
         sells = sells[:CHECK3_RULES["maxReplacementsPerMonth"]]
@@ -1236,7 +1269,9 @@ def check3_update(companies, prev):
                     trades.append({
                         "date": today.isoformat(), "action": "buy",
                         "ticker": c["ticker"], "price": c["price"],
-                        "reason": "замена по ежемесячной проверке"})
+                        "reason": _check3_why_buy(
+                            c, "купили на замену по ежемесячной "
+                               "проверке")})
     # Daily revaluation at fresh prices.
     px = prices([p["ticker"] for p in positions] + ["SPY"])
     total, missing = cash, []

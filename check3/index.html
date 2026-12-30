@@ -78,8 +78,8 @@ async function load(){
   <p class="sub">На сколько ниже своего максимума: 0% значит на вершине, −20% — на пятую часть ниже пика, предел критерия. Зелёная — Проверка №3, серая — S&amp;P 500. Точек пока мало, тест молодой: по первым точкам выводов не делаем.</p></div>
   <div class="card"><h2>Позиции сейчас (${c.positions.length})</h2><div class="wrap"><table>
   <tr><th class="left">Компания</th><th class="left">Сектор</th><th>Куплена</th><th>Цена входа $</th><th>Цена сейчас $</th><th>Стоимость</th><th>Результат</th><th>Балл</th><th>Запас</th><th>Риск</th></tr>${rows}</table></div></div>
-  <div class="card"><h2>Журнал сделок</h2><div class="wrap"><table>
-  <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th class="left">Причина</th></tr>${trades}</table></div></div>`;
+  <div class="card"><h2>Журнал сделок: почему купили или продали</h2><p class="sub">Каждая покупка и продажа с причиной простым языком и цифрами на день сделки: балл, запас прочности и риск. Продажа только на ежемесячной проверке, кроме аварии.</p><div class="wrap"><table>
+  <tr><th>Дата</th><th>Действие</th><th>Тикер</th><th>Цена $</th><th class="left">Почему купили или продали</th></tr>${trades}</table></div></div>`;
   draw(c.history);drawDD(c.history);
  }catch(e){
   app.innerHTML=`<div class="card"><b>Не удалось прочитать данные робота.</b><p class="sub">Обнови страницу позже. Правила ниже зафиксированы 30.12.2026.</p></div>`;
