@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>Состояние приложений</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0f141b;color:#e8eef5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:900px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:8px 0}.sub{color:#a9b7c6;line-height:1.5}.card{background:#182231;border:1px solid #2a3a4f;border-radius:16px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:flex-start}.dot{width:16px;height:16px;border-radius:50%;margin-top:5px;flex:0 0 auto}.g{background:#35c759}.y{background:#ffcc00}.r{background:#ff453a}.grey{background:#8e9aab}.name{font-weight:700;font-size:18px}.name a{color:#7cc4ff;text-decoration:none}.meta{color:#b8c6d6;line-height:1.5;margin-top:4px}footer{color:#8fa2b5;font-size:13px;line-height:1.6;margin-top:24px}@media(max-width:560px){h1{font-size:24px}.card{padding:14px}}</style></head>
+<body><main><h1>Состояние приложений</h1><p class="sub">Одна страница: когда робот последний раз обновил данные. 🟢 свежее по расписанию, 🟡 задержка, 🔴 робот давно не обновлял, ⚪ вручную или дата не записана. Проверка при открытии страницы, без кэша.</p><div id="list"><p class="sub">Проверяю роботов…</p></div>
+<footer>Версия 30.12.2026 · обновление страницы вручную без точной даты · данные роботов подгружаются при открытии · noindex — скрытность от поиска, не пароль.</footer></main>
+<script>
+const apps=[
+ {name:"Акции",url:"../",data:"../data/data.json",field:"scanDate",sched:"будни утром",green:4,yellow:7},
+ {name:"Спокойный рост",url:"../calm-growth/",data:"../calm-growth/live.json",field:"updated",sched:"вт–сб утром",green:4,yellow:7},
+ {name:"Catalyst Radar №2",url:"../catalyst-radar/",data:"../catalyst-radar/radar.json",field:"updated",sched:"будни поздно вечером",green:4,yellow:7},
+ {name:"Журнал демо и Моментум-корзина",url:"../demo-journal/",data:"../demo-journal/data.json",field:"updated",sched:"ежедневно днём",green:2,yellow:4},
+ {name:"Радар вакансий",url:"../job-radar/",data:"../job-radar/jobs.json",field:"updated",sched:"ежедневно утром",green:2,yellow:4},
+ {name:"Немецкий с юмором",url:"../humour-deutsch/",data:"../humour-deutsch/scenes.json",count:true,sched:"ежедневно, очередь сцен",green:0,yellow:0},
+];
+const manual=[
+ ["Deal Hunter","../deal-hunter/","робота нет, лоты вручную, само не обновляется"],
+ ["Калькулятор риска MT4","../risk-calculator/","статичный инструмент, свежие данные не нужны"],
+ ["Sag lieber","../sag-lieber/","статичные карточки, обновление вручную"],
+ ["Daily German","../daily-german/","статичная ротация тем, обновление вручную"],
+ ["Pimsleur-Коллинс","../pimsleur-deutsch/","статичные уроки, обновление вручную"],
+ ["Шаблоны для речи","../grammar-patterns/","статичные шаблоны, обновление вручную"],
+ ["Tiny GPT","../tiny-gpt/","демо, обновление вручную"],
+ ["StrategyLab","https://sholdea.github.io/strategylab/","данные вручную, страница честно предупреждает об устаревании"],
+];
+function ageDays(v){const t=Date.parse(v);if(isNaN(t))return null;return Math.floor((Date.now()-t)/864e5)}
+function fmt(v){const d=new Date(v);return isNaN(d)?v:d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:String(v).includes("T")?"2-digit":undefined,minute:String(v).includes("T")?"2-digit":undefined})}
+async function load(){
+ let html="";
+ for(const a of apps){
+  let cls="grey",meta="Расписание: "+a.sched+". ";
+  try{
+   const r=await fetch(a.data+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok)throw 0;
+   const d=await r.json();
+   if(a.count){meta+="Сейчас сцен: "+(Array.isArray(d)?d.length:"?")+". Дата последнего обновления в данных не записана, поэтому цвет не ставлю."}
+   else{const v=d[a.field];const age=ageDays(v);meta+="Последнее обновление робота: <b>"+fmt(v)+"</b>"+(age===null?"":age===0?" (сегодня)":" ("+age+" дн. назад)")+".";
+    cls=age===null?"grey":age<=a.green?"g":age<=a.yellow?"y":"r";
+    if(cls==="r")meta+=" Робот давно не обновлял, проверь GitHub Actions.";
+    if(cls==="y")meta+=" Задержка возможна из-за выходных или GitHub.";}
+  }catch(e){cls="r";meta+="Не удалось прочитать данные робота."}
+  html+=`<div class="card"><div class="dot ${cls}"></div><div><div class="name"><a href="${a.url}">${a.name}</a></div><div class="meta">${meta}</div></div></div>`;
+ }
+ for(const [n,u,m] of manual)html+=`<div class="card"><div class="dot grey"></div><div><div class="name"><a href="${u}">${n}</a></div><div class="meta">Вручную: ${m}.</div></div></div>`;
+ document.getElementById("list").innerHTML=html;
+}
+load();
+</script></body></html>
