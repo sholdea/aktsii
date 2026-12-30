@@ -136,5 +136,8 @@ try:
     print(f"INFO data scanDate={d.get('scanDate')} growthDate={d.get('growthDate')} value={len(d.get('value',[]))} growth={len(d.get('growth',[]))}")
 except Exception as e:
     check('данные читаются', False, str(e))
+check('руководство по портфелю внизу вкладки Портфели', 'readyPortfoliosCard()+portfoliosCard()+' in s and s.find('portfoliosCard()+') < s.find('Руководство по портфелю: состав'))
+check('руководство по портфелю дизайн как Потенциал', "details class=\"card rowcompact\" ontoggle=\"document.getElementById('portfolioGuide')" in s)
+check('синей кнопки руководства по портфелю нет', 'Скрыть руководство по портфелю' not in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
