@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Тесты всех приложений Андрея. Живое НЕ меняют: только читают index.html из GitHub
-через коннектор (call-read-tool get_file_contents) и проверяют локально.
-Запуск: python3 test_all_apps.py [--only имя]
+"""Тесты всех приложений Андрея в репозитории aktsii. Ничего не меняют:
+читают index.html прямо из файлов репозитория рядом со скриптом (tests/..).
+Запуск: python3 tests/test_all_apps.py [--only имя]
+Работает везде: на компьютере Андрея, у Tinka и на GitHub (tests.yml).
+StrategyLab живёт в отдельном репозитории и здесь не проверяется.
 Ловят: пропавший noindex/title/viewport, дубли id и блоков, битый JS,
 пропавшие ключевые блоки/кнопки, отсутствие подвала с обновлением,
 speechSynthesis в языковых приложениях (правило: только естественные голоса).
 Ограничение: статические тесты, экран/звук на телефоне не заменяют.
-Большие файлы GitHub-коннектор может отдать не целиком — тогда честный FAIL fetch.
 """
-import collections, json, os, re, subprocess, sys, tempfile
+import collections, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 # имя, repo, path, ключевые маркеры (все должны быть), разрешённые дубли id
@@ -29,36 +30,23 @@ APPS = [
  ("Sag lieber","aktsii","sag-lieber/index.html",["Sag lieber"],set()),
  ("Tiny GPT","aktsii","tiny-gpt/index.html",["GPT"],set()),
  ("B1 YouTube","aktsii","b1-youtube/index.html",["B1"],set()),
- ("StrategyLab","strategylab","index.html",["StrategyLab"],set()),
+ ("Сборщик дохода","aktsii","income-collector/index.html",["Сборщик","заработ"],set()),
+ ("IdeaLab","aktsii","idea-lab/index.html",["IdeaLab","идей"],set()),
+ ("IPTV","aktsii","iptv-scanner/index.html",["IPTV","канал"],set()),
 ]
 LANG = {"Daily German","Pimsleur","Немецкий с юмором","Шаблоны для речи","Sag lieber"}
 
-LOCAL_FALLBACK = {  # живой файл >1МБ коннектор не отдаёт; локальный снимок той же публикации, размер сверяется байт-в-байт с сообщением GitHub
- "daily-german/index.html":"~/workspace/projects/freshness-footer-20261230/src/daily-german/index.html",
- "pimsleur-deutsch/index.html":"~/workspace/projects/freshness-footer-20261230/src/pimsleur-deutsch/index.html",
- "grammar-patterns/index.html":"~/workspace/projects/freshness-footer-20261230/src/grammar-patterns/index.html",
- "humour-deutsch/index.html":"~/workspace/projects/noindex-audit-20261230/aktsii/humour-deutsch/index.html",
-}
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # корень репозитория (tests/..)
+
 def fetch(repo, path):
-    args = json.dumps({"owner":"sholdea","repo":repo,"path":path})
-    r = subprocess.run(["/opt/hatch/bin/github","call-read-tool","--name","get_file_contents",
-                        "--arguments-json",args], capture_output=True, text=True, timeout=180)
-    if r.returncode != 0:
-        return None, (r.stderr or r.stdout)[:200]
+    """Читает файл приложения прямо из репозитория. repo оставлен для совместимости списка."""
+    p = os.path.join(ROOT, path)
+    if not os.path.exists(p):
+        return None, f"файла нет в репозитории: {path}"
     try:
-        d = json.loads(r.stdout)
-        for c in d["result"]["content"]:
-            if "resource" in c and "text" in c["resource"]:
-                return c["resource"]["text"], ""
-            if "text" in c and "too large" in c["text"] and path in LOCAL_FALLBACK:
-                m = re.search(r"\((\d+) bytes\)", c["text"])
-                lp = os.path.expanduser(LOCAL_FALLBACK[path])
-                if m and os.path.exists(lp) and os.path.getsize(lp) == int(m.group(1)):
-                    return open(lp, encoding="utf-8").read(), f"локальный снимок, размер совпал с живым ({m.group(1)} байт)"
-                return None, f"too large, локальный снимок не совпал по размеру: {c['text'][:120]}"
-        return None, str(d)[:200]
+        return open(p, encoding="utf-8").read(), ""
     except Exception as e:
-        return None, f"parse: {e} {r.stdout[:150]}"
+        return None, f"не читается {path}: {e}"
 
 def js_ok(s):
     scripts = [js for attrs, js in re.findall(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)
@@ -78,8 +66,8 @@ def test(app):
     res = []  # (check, ok, detail)
     s, err = fetch(repo, path)
     if s is None:
-        return name, [("fetch живого файла", False, err)], 0
-    res.append(("fetch живого файла", len(s)>500, f"{len(s)} симв. {err}"))
+        return name, [("файл в репозитории", False, err)], 0
+    res.append(("файл в репозитории", len(s)>500, f"{len(s)} симв. {err}"))
     res.append(("noindex один раз", s.count('content="noindex, nofollow, noarchive"')==1,
                 f"count={s.count('noindex')}"))
     head = s.split('</head>')[0]

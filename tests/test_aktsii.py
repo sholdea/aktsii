@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Тесты приложения акций. Живое не меняют: читают снимок index.html и data.json.
-Запуск: python3 test_aktsii.py [index.html] [data.json]
+"""Тесты приложения акций. Ничего не меняют: читают index.html и data/data.json
+прямо из репозитория (скрипт лежит в tests/, приложение — уровнем выше).
+Запуск: python3 tests/test_aktsii.py [index.html] [data.json]
 Ловит: дубли блоков/дат, пропавшие кнопки/таблицы/руководство/секторы/тикеры,
 порядок блоков внизу, базовый ETF, суммы бумажных портфелей и счётчики скана.
 """
 import json, re, subprocess, sys, tempfile, collections, os
 HERE=os.path.dirname(os.path.abspath(__file__))
-IDX=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'live_index_snapshot.html')
-DATA=sys.argv[2] if len(sys.argv)>2 else os.path.expanduser('~/workspace/projects/aktsii-github/data/data.json')
+IDX=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..','index.html')
+DATA=sys.argv[2] if len(sys.argv)>2 else os.path.join(HERE,'..','data','data.json')
 s=open(IDX,encoding='utf-8').read()
 fails=[]; passes=0
 def check(name,cond,detail=''):
