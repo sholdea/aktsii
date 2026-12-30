@@ -2,7 +2,7 @@
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect import score, parse_feed, translate_ru, translate_title, detect_lang, MIN_SCORE
+from collect import score, parse_feed, translate_ru, translate_title, detect_lang, applies_de, MIN_SCORE
 
 # Сильный признак проходит один, два средних проходят вместе.
 assert score("ETF Sparplan für Anfänger") >= MIN_SCORE
@@ -54,4 +54,23 @@ def dead(url):
     raise OSError("down")
 out, src = translate_title("ETF Sparplan für Anfänger", fetch=dead)
 assert src == "dictionary" and "план накоплений" in out, (out, src)
+# Чужие льготы отсекаются целиком: из Германии недоступны.
+assert score("The Saver's Match starts in 2027, get $1,000 for retirement") == -1
+assert score("Should I dip into my 401(k) to pay credit-card debt?") == -1
+assert score("Roth IRA dividend stocks for retirement") == -1
+assert score("Superannuation savings and pension income") == -1
+# Применимость из Германии: немецкие программы и переносимые идеи — да,
+# чужие рыночные новости — только идея, проверить.
+assert applies_de("Altersvorsorgedepot ab 2027", "Europe")
+assert applies_de("ETF Sparplan für Anfänger", "Europe")
+assert applies_de("Passive income with an AI agent", "USA")
+assert not applies_de("Hong Kong stocks deepen losses", "Asia")
+assert not applies_de("Investors turn selective on Japan tech", "Asia")
+assert items[0]["applies_de"] is True
+# Страница: кнопка «мне интересно», localStorage, бейджи, noindex один раз.
+html = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
+assert html.count('name="robots"') == 1 and "noindex, nofollow, noarchive" in html
+assert "Мне интересно" in html and "collector-interesting" in html
+assert "Скопировать интересные" in html and "применимо из Германии" in html
+assert "saver's match" in html.lower()
 print("PASS income-collector")

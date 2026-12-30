@@ -9,13 +9,18 @@ main{max-width:900px;margin:0 auto;padding:16px}h1{font-size:clamp(20px,5vw,30px
 .card{background:#171e2e;border:1px solid #2a3550;border-radius:14px;padding:14px;margin:12px 0}
 button,a.btn{display:inline-block;background:#24304d;color:#fff;border:1px solid #3a4a73;border-radius:10px;padding:10px 14px;margin:4px 4px 4px 0;text-decoration:none;cursor:pointer;font-size:15px}
 li{margin:10px 0;line-height:1.45}a{color:#7db4ff}.muted{color:#9aa7c2}.err{color:#ffb3b3}
+.badge{display:inline-block;border:1px solid #3a4a73;border-radius:999px;padding:1px 8px;font-size:12px;margin-right:6px}
+button.interest{width:auto;padding:6px 10px;font-size:14px;margin-top:6px}button.interest.on{background:#5a4a12;border-color:#a98a1f}
 @media(max-width:520px){main{padding:10px}button,a.btn{width:100%;text-align:center}}
 </style></head><body><main>
 <h1>Сборщик заголовков о заработке</h1>
 <div class="card"><p>GitHub-робот сам собирает публичные RSS Европы, США, Азии и Австралии по понедельникам и фильтрует мусор по словам, без Muse и без карточек одобрения. Здесь только короткий список после фильтра, максимум 30 заголовков, чтобы не тратить токены и не засорять чат.</p>
 <p>Заголовки переводит робот бесплатным машинным переводчиком, без токенов и без ключа. Честно: это машинный перевод, не человек — смысл понятен, но имена и термины могут ошибаться. Если сервис упадёт, робот подставит словарный перевод. Оригинал показан мелким под переводом.</p>
-<p>Фильтр строгий: сильный признак (ETF, Sparplan, passive income, Altersvorsorgedepot) проходит один, слабые слова только по два вместе, одно слабое слово не проходит. Минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär, casino, lotto. Заголовок — не доказательство и не обещание дохода. Цели Андрея: Германия и развитые страны, малый вклад до 10 000 €, его участие 1%, законно, бесплатно.</p>
+<p>Фильтр строгий: сильный признак (ETF, Sparplan, passive income, Altersvorsorgedepot) проходит один, слабые слова только по два вместе, одно слабое слово не проходит. Минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär, casino, lotto. Чужие льготы и пенсионные программы (Saver's Match, 401(k), Roth IRA, superannuation) отсекаются целиком: из Германии они недоступны. ✅ — применимо из Германии, такие заголовки робот ставит первыми. 💡 — чужая новость или идея, применимость надо проверить. Заголовок — не доказательство и не обещание дохода. Цели Андрея: Германия и развитые страны, малый вклад до 10 000 €, его участие 1%, законно, бесплатно.</p>
+<p>Кнопка «⭐ Мне интересно» у заголовка сохраняет выбор в этом браузере. Потом нажми «Скопировать интересные» и пришли список Tinka — она проанализирует только выбранное и не потратит токены на остальное.</p>
 <button onclick="load()">Обновить список</button>
+<button onclick="toggleOnly()" id="onlyBtn">Показать только интересные</button>
+<button onclick="copyInteresting()">Скопировать интересные</button>
 <a class="btn" href="headlines.md">Список текстом</a>
 <a class="btn" href="README.md">Как устроено и workflow</a>
 <a class="btn" href="../status/">Состояние приложений</a></div>
@@ -36,16 +41,42 @@ function translateRu(title){
  return text?text[0].toUpperCase()+text.slice(1):title;
 }
 
+const FOREIGN_BENEFITS=["401(k)","roth ira","traditional ira","saver's match","savers match","saver’s match","superannuation","kiwisaver","rrsp","tfsa","hsa","529 plan","social security","medicare","medicaid","child tax credit","earned income tax credit","pension credit","age pension","centrelink","cpf","first home super saver","help to buy","lifetime isa","stocks and shares isa","cash isa"];
+const DE_OK=["altersvorsorgedepot","sparplan","nebenverdienst","deutschland","germany","bundesregierung","finanzamt","freistellungsauftrag","vorabpauschale","etf","etfs","index fund","indexfonds","dividend etf","passive income","passives einkommen","side hustle","make money","geld verdienen","ai agent","ki-agent","online business","small business","freelance","remote work"];
+let ITEMS=[],ONLY=false;
+function hit(term,text){return new RegExp('(^|[^\\w])'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w])','i').test(text)}
+function isForeignBenefit(t){return FOREIGN_BENEFITS.some(x=>hit(x,t))}
+function appliesDe(i){if(typeof i.applies_de==='boolean')return i.applies_de;return DE_OK.some(x=>hit(x,i.title||''))}
+function favs(){try{return JSON.parse(localStorage.getItem('collector-interesting')||'[]')}catch(e){return[]}}
+function keyOf(i){return i.link||i.title}
+function toggleFav(k){let f=favs();f=f.includes(k)?f.filter(x=>x!==k):f.concat(k);localStorage.setItem('collector-interesting',JSON.stringify(f));render()}
+function toggleOnly(){ONLY=!ONLY;document.getElementById('onlyBtn').textContent=ONLY?'Показать все':'Показать только интересные';render()}
+async function copyInteresting(){
+ const f=favs(),sel=ITEMS.filter(i=>f.includes(keyOf(i)));
+ const text=sel.map(i=>'- '+(i.title_ru||i.title)+' · '+(i.link||'')).join('\n')||'Интересных пока нет';
+ try{await navigator.clipboard.writeText(text);alert('Скопировано интересных: '+sel.length+'. Пришли этот список Tinka.')}
+ catch(e){prompt('Скопируй список и пришли Tinka:',text)}
+}
+function render(){
+ const list=document.getElementById('list'),f=favs();
+ const shown=ITEMS.filter(i=>!isForeignBenefit(i.title||'')).filter(i=>!ONLY||f.includes(keyOf(i)))
+  .slice().sort((a,b)=>(appliesDe(b)-appliesDe(a))||(b.score-a.score));
+ list.innerHTML=shown.map(i=>{const ru=i.title_ru||translateRu(i.title),on=f.includes(keyOf(i)),ok=appliesDe(i);
+  return '<li><span class="badge">'+(ok?'✅ применимо из Германии':'💡 идея, проверить применимость')+'</span><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(ru)+'</a>'+(ru!==i.title?'<br><span class="muted">оригинал: '+esc(i.title)+'</span>':'')+'<br><span class="muted">'+esc(i.source)+(i.region?' ('+esc(i.region)+')':'')+' · балл '+i.score+'</span><br><button class="interest'+(on?' on':'')+'" onclick="toggleFav(\''+esc(keyOf(i)).replace(/'/g,"\\'")+'\')">'+(on?'⭐ Интересно — выбрано':'☆ Мне интересно')+'</button></li>'}).join('')
+  ||'<li>'+(ONLY?'Интересных пока нет. Нажми «☆ Мне интересно» у заголовка.':'После фильтра пусто. Это честный результат: мусора много, проверенного нового нет.')+'</li>';
+}
 async function load(){
- const meta=document.getElementById('meta'),list=document.getElementById('list'),err=document.getElementById('errors');
+ const meta=document.getElementById('meta'),err=document.getElementById('errors');
  try{
   const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});
   if(!r.ok) throw new Error(r.status);
   const d=await r.json();
-  meta.textContent='Обновлено роботом: '+(d.updated||'нет даты')+' · заголовков: '+((d.items||[]).length);
-  list.innerHTML=(d.items||[]).map(i=>{const ru=i.title_ru||translateRu(i.title);return '<li><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(ru)+'</a>'+(ru!==i.title?'<br><span class="muted">оригинал: '+esc(i.title)+'</span>':'')+'<br><span class="muted">'+esc(i.source)+(i.region?' ('+esc(i.region)+')':'')+' · балл '+i.score+'</span></li>'}).join('')||'<li>После фильтра пусто. Это честный результат: мусора много, проверенного нового нет.</li>';
+  ITEMS=d.items||[];
+  const hidden=ITEMS.filter(i=>isForeignBenefit(i.title||'')).length;
+  meta.textContent='Обновлено роботом: '+(d.updated||'нет даты')+' · заголовков: '+ITEMS.length+(hidden?' · чужих льгот скрыто: '+hidden:'')+' · интересных выбрано: '+favs().length;
+  render();
   err.textContent=(d.errors&&d.errors.length)?('Ошибки источников: '+d.errors.join('; ')):'';
- }catch(e){meta.textContent='Данных робота ещё нет. Создай workflow по README, робот соберёт первый список.';list.innerHTML='';}
+ }catch(e){meta.textContent='Данных робота ещё нет. Создай workflow по README, робот соберёт первый список.';document.getElementById('list').innerHTML='';}
 }
 load();
 </script></body></html>

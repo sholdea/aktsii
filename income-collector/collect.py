@@ -15,8 +15,25 @@ HERE = Path(__file__).resolve().parent
 STRONG = ["etf", "sparplan", "index fund", "indexfonds", "passive income",
           "passives einkommen", "nebenverdienst", "altersvorsorgedepot",
           "side hustle", "make money", "geld verdienen", "ai agent", "etfs",
-          "401(k)", "roth ira", "index investing", "dividend stocks",
-          "ki-agent", "dividend etf", "retirement savings", "superannuation"]
+          "index investing", "dividend stocks",
+          "ki-agent", "dividend etf"]
+# Чужие льготы и пенсионные программы: Андрею из Германии недоступны,
+# заголовок отсекается целиком (Saver's Match, 401(k) и т.п. — не его цели).
+FOREIGN_BENEFITS = ["401(k)", "roth ira", "traditional ira", "saver's match",
+          "savers match", "saver’s match", "superannuation", "kiwisaver",
+          "rrsp", "tfsa", "hsa", "529 plan", "social security", "medicare",
+          "medicaid", "child tax credit", "earned income tax credit",
+          "pension credit", "age pension", "centrelink", "cpf",
+          "first home super saver", "help to buy", "lifetime isa",
+          "stocks and shares isa", "cash isa"]
+# Применимо из Германии: немецкие программы и переносимые идеи продукта.
+DE_APPLICABLE = ["altersvorsorgedepot", "sparplan", "nebenverdienst",
+          "deutschland", "germany", "bundesregierung", "finanzamt",
+          "freistellungsauftrag", "vorabpauschale", "etf", "etfs",
+          "index fund", "indexfonds", "dividend etf", "passive income",
+          "passives einkommen", "side hustle", "make money",
+          "geld verdienen", "ai agent", "ki-agent", "online business",
+          "small business", "freelance", "remote work"]
 # Средние признаки: нужно минимум два разных (по 1 баллу).
 MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
           "aktien", "stocks", "trading", "automation", "automatisierung",
@@ -198,10 +215,17 @@ def _hit(term, text):
 
 def score(title):
     t = title.lower()
-    if any(_hit(n, t) for n in NEGATIVE):
+    if any(_hit(n, t) for n in NEGATIVE + FOREIGN_BENEFITS):
         return -1
     return (2 * sum(1 for p in STRONG if _hit(p, t))
             + sum(1 for p in MEDIUM if _hit(p, t)))
+
+def applies_de(title, region=""):
+    """True — применимо из Германии; False — чужая новость/идея, проверить."""
+    t = title.lower()
+    if any(_hit(p, t) for p in DE_APPLICABLE):
+        return True
+    return region == "Europe" and detect_lang(title) == "de"
 
 def parse_feed(xml_text, source, region=""):
     items = []
@@ -209,7 +233,7 @@ def parse_feed(xml_text, source, region=""):
         s = score(title)
         if title and s >= MIN_SCORE:
             items.append({"title": title, "title_ru": translate_ru(title), "link": link, "source": source,
-                          "region": region, "score": s})
+                          "region": region, "score": s, "applies_de": applies_de(title, region)})
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
@@ -241,7 +265,7 @@ def main():
         except Exception as e:  # источник упал — честно в отчёт, не падаем
             errors.append(f"{src['name']}: {e}")
     seen, uniq = set(), []
-    for it in sorted(all_items, key=lambda x: -x['score']):
+    for it in sorted(all_items, key=lambda x: (not x.get('applies_de'), -x['score'])):
         key = re.sub(r'\W+', '', it['title'].lower())
         if key not in seen:
             seen.add(key); uniq.append(it)
@@ -252,7 +276,7 @@ def main():
     (HERE / 'data.json').write_text(json.dumps(
         {"updated": now, "items": uniq, "errors": errors}, ensure_ascii=False, indent=1), encoding='utf-8')
     lines = [f"# Заголовки после фильтра · {now}", ""]
-    lines += [f"- {it.get('title_ru', it['title'])} · оригинал: [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
+    lines += [f"- {'✅ применимо из Германии' if it.get('applies_de') else '💡 идея, проверить применимость'} · {it.get('title_ru', it['title'])} · оригинал: [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
     if errors:
         lines += ["", "Ошибки источников:"] + [f"- {e}" for e in errors]
     (HERE / 'headlines.md').write_text("\n".join(lines) + "\n", encoding='utf-8')
