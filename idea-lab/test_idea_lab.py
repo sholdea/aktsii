@@ -19,6 +19,8 @@ def check(name, ok):
 check("noindex once", HTML.count('content="noindex, nofollow, noarchive"') == 1)
 check("generate button is a real button", 'id="btnGen" type="button"' in HTML)
 check("generate click listener", 'addEventListener("click",genNow)' in HTML)
+check("how button not in header", 'id="btnHow"' not in HTML)
+check("how details at bottom", HTML.index('<div id="list">') < HTML.index('<details id="how">'))
 check("new batch counter and time", "Новая партия №" in HTML and "toLocaleTimeString" in HTML)
 check("previous batch excluded", "PREV_KEYS" in HTML and "новых против прошлой партии" in HTML)
 check("market selector", 'id="marketSel"' in HTML and "Все развитые страны" in HTML)

@@ -37,7 +37,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <p class="muted">Каждое нажатие кнопки даёт новую партию и не повторяет предыдущую партию целиком.</p></div>
 <button id="btnBest" type="button">Лучшие идеи робота</button>
 <button id="btnGen" type="button">Сгенерировать новые идеи сейчас</button>
-<button id="btnHow" type="button">Как устроено и workflow</button>
 <a href="../status/"><button type="button">Состояние приложений</button></a>
 <div class="card"><b>Отсекать плохие на старте:</b> оставить лучшие
 <input id="pct" type="range" min="5" max="100" step="5" value="30" style="width:55%;vertical-align:middle">
@@ -165,6 +164,5 @@ document.getElementById("btnCut").onclick=()=>{
 };
 document.getElementById("btnBest").onclick=loadBest;
 document.getElementById("btnGen").addEventListener("click",genNow);
-document.getElementById("btnHow").onclick=()=>{const d=document.getElementById("how");d.open=true;d.scrollIntoView({behavior:"smooth"});};
 loadBest();
 </script></body></html>
