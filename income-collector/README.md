@@ -1,9 +1,12 @@
 # Сборщик заголовков о заработке (без Muse)
 
-GitHub-робот собирает публичные RSS, фильтрует мусор по словам
-(минус: garantiert, schnell reich, Signal, Webinar, Coaching, Millionär;
-плюс: ETF, Sparplan, Investieren, Automatisierung, passives Einkommen),
-пишет короткий список `data.json` + `headlines.md` (максимум 20).
+GitHub-робот собирает публичные RSS Европы, США, Азии и Австралии
+(20 источников в `sources.json`), строго фильтрует мусор по словам:
+сильный признак (ETF, Sparplan, passive income, Altersvorsorgedepot)
+проходит один, слабые слова только по два вместе, минус-слова
+(garantiert, schnell reich, Signal, Webinar, Coaching, Millionär,
+casino, lotto) отсекают заголовок целиком. Пишет короткий список
+`data.json` + `headlines.md` (максимум 30).
 Muse смотрит только короткий список — токенов мало. Доход не обещается,
 заголовок — не доказательство.
 

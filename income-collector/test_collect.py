@@ -1,17 +1,35 @@
 #!/usr/bin/env python3
-import sys
+import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect import score, parse_feed
+from collect import score, parse_feed, MIN_SCORE
 
-assert score("ETF Sparplan für Anfänger") >= 2
+# Сильный признак проходит один, два средних проходят вместе.
+assert score("ETF Sparplan für Anfänger") >= MIN_SCORE
+assert score("Passive income with an index fund") >= MIN_SCORE
+assert score("Investing in dividend stocks for retirement") >= MIN_SCORE
+assert score("Altersvorsorgedepot ab 2027") >= MIN_SCORE
+# Один слабый признак и мусор больше не проходят.
+assert score("Aktien steigen heute") < MIN_SCORE
+assert score("Angriffe auf Telefonanlagen in Deutschland") < MIN_SCORE
+assert score("Günstiger Projektor im Test") < MIN_SCORE
+assert score("Wetter morgen in Straubing") < MIN_SCORE
+# Обман отсекается целиком.
 assert score("Garantiert schnell reich mit Signalen") == -1
-assert score("Wetter morgen in Straubing") == 0
+assert score("Secret trick: guaranteed passive income") == -1
 xml = """<rss><channel>
 <item><title>ETF Sparplan erklärt</title><link>https://example.org/1</link></item>
 <item><title>Garantiert Millionär Webinar</title><link>https://example.org/2</link></item>
 <item><title>Regen am Wochenende</title><link>https://example.org/3</link></item>
+<item><title>Aktien im Plus</title><link>https://example.org/4</link></item>
 </channel></rss>"""
-items = parse_feed(xml, "test")
+items = parse_feed(xml, "test", "Europe")
 assert len(items) == 1 and items[0]["link"].endswith("/1"), items
+assert items[0]["region"] == "Europe"
+# Источники: все четыре региона на месте, адреса не пустые и без дублей.
+sources = json.loads((Path(__file__).resolve().parent / "sources.json").read_text(encoding="utf-8"))
+assert {s["region"] for s in sources} == {"Europe", "USA", "Asia", "Australia"}, sources
+assert len(sources) >= 16
+assert len({s["url"] for s in sources}) == len(sources)
+assert all(s["url"].startswith("https://") for s in sources)
 print("PASS income-collector")

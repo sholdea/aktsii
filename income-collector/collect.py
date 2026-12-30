@@ -1,40 +1,65 @@
 #!/usr/bin/env python3
 """Сборщик заголовков о заработке/инвестициях без Muse.
 
-Читает публичные RSS, фильтрует мусор по словам, пишет короткий список
-income-collector/data.json и headlines.md. Анализ и выбор — человек/Muse
-по короткому списку, поэтому токенов мало. Доход не обещается.
+Читает публичные RSS Европы, США, Азии и Австралии, строго фильтрует
+мусор по словам, пишет короткий список income-collector/data.json и
+headlines.md. Анализ и выбор — человек/Muse по короткому списку,
+поэтому токенов мало. Доход не обещается, заголовок не доказательство.
 """
 import json, re, sys, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-POSITIVE = ["etf", "sparplan", "investieren", "anlage", "dividende", "index",
-            "künstliche intelligenz", "automatisierung", "passives einkommen",
-            "nebenverdienst", "geld verdienen", "trading", "aktien",
-            "investment", "passive income", "automation", "ai agent"]
-NEGATIVE = ["garantiert", "schnell reich", "signal", "webinar", "coaching",
-            "kurs kaufen", "millionär", "geheim", "risiko los", "risikolos",
-            "guaranteed", "get rich", "signals", "course", "masterclass"]
-MAX_ITEMS = 20
+# Сильные признаки: одного хватает (2 балла).
+STRONG = ["etf", "sparplan", "index fund", "indexfonds", "passive income",
+          "passives einkommen", "nebenverdienst", "altersvorsorgedepot",
+          "side hustle", "make money", "geld verdienen", "ai agent", "etfs",
+          "401(k)", "roth ira", "index investing", "dividend stocks",
+          "ki-agent", "dividend etf", "retirement savings", "superannuation"]
+# Средние признаки: нужно минимум два разных (по 1 баллу).
+MEDIUM = ["investieren", "investing", "investment", "dividende", "dividend",
+          "aktien", "stocks", "trading", "automation", "automatisierung",
+          "künstliche intelligenz", "artificial intelligence", "retirement",
+          "rente", "pension", "savings", "sparen", "zinsen", "interest rate",
+          "index", "portfolio", "wealth", "income", "stock", "investor",
+          "investors", "fund", "funds", "bond", "bonds", "yield", "saver",
+          "savers", "tax", "small business", "freelance", "remote work",
+          "online business", "startup", "startups", "entrepreneur", "ai", "ki"]
+# Мусор и обман: один минус отсекает заголовок целиком.
+NEGATIVE = ["garantiert", "schnell reich", "get rich", "signal", "signals",
+            "webinar", "coaching", "masterclass", "kurs kaufen", "millionär",
+            "millionaire", "geheim", "secret trick", "risikolos", "risk-free",
+            "guaranteed", "casino", "lotto", "wetten", "betting", "gambling",
+            "horoskop", "projektor", "projector", "telefonanlage",
+            "smartphone", "iphone", "fußball", "football", "wetter", "weather",
+            "insider trading", "fraud", "scam", "betrug", "steal"]
+MIN_SCORE = 2
+MAX_ITEMS = 30
+
+def _hit(term, text):
+    # Границы слова: "anlage" внутри "Telefonanlagen" больше не срабатывает.
+    return re.search(r'(?<!\w)' + re.escape(term) + r'(?!\w)', text) is not None
 
 def score(title):
     t = title.lower()
-    if any(n in t for n in NEGATIVE):
+    if any(_hit(n, t) for n in NEGATIVE):
         return -1
-    return sum(1 for p in POSITIVE if p in t)
+    return (2 * sum(1 for p in STRONG if _hit(p, t))
+            + sum(1 for p in MEDIUM if _hit(p, t)))
 
-def parse_feed(xml_text, source):
+def parse_feed(xml_text, source, region=""):
     items = []
+    def add(title, link):
+        s = score(title)
+        if title and s >= MIN_SCORE:
+            items.append({"title": title, "link": link, "source": source,
+                          "region": region, "score": s})
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
         for title, link in re.findall(r'<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>\s*<link>(.*?)</link>', xml_text, re.S):
-            title = re.sub(r'<[^>]+>', '', title).strip()
-            s = score(title)
-            if title and s > 0:
-                items.append({"title": title, "link": link.strip(), "source": source, "score": s})
+            add(re.sub(r'<[^>]+>', '', title).strip(), link.strip())
         return items
     for node in root.iter():
         if node.tag.rsplit('}', 1)[-1] not in ('item', 'entry'):
@@ -46,9 +71,7 @@ def parse_feed(xml_text, source):
                 title = child.text.strip()
             elif tag == 'link':
                 link = (child.text or child.get('href') or '').strip()
-        s = score(title)
-        if title and s > 0:
-            items.append({"title": title, "link": link, "source": source, "score": s})
+        add(title, link)
     return items
 
 def main():
@@ -59,7 +82,7 @@ def main():
             req = urllib.request.Request(src['url'], headers={'User-Agent': 'income-collector/1.0'})
             with urllib.request.urlopen(req, timeout=20) as r:
                 xml_text = r.read().decode('utf-8', 'replace')
-            all_items += parse_feed(xml_text, src['name'])
+            all_items += parse_feed(xml_text, src['name'], src.get('region', ''))
         except Exception as e:  # источник упал — честно в отчёт, не падаем
             errors.append(f"{src['name']}: {e}")
     seen, uniq = set(), []
@@ -72,7 +95,7 @@ def main():
     (HERE / 'data.json').write_text(json.dumps(
         {"updated": now, "items": uniq, "errors": errors}, ensure_ascii=False, indent=1), encoding='utf-8')
     lines = [f"# Заголовки после фильтра · {now}", ""]
-    lines += [f"- [{it['title']}]({it['link']}) · {it['source']} · балл {it['score']}" for it in uniq]
+    lines += [f"- [{it['title']}]({it['link']}) · {it['source']} ({it['region']}) · балл {it['score']}" for it in uniq]
     if errors:
         lines += ["", "Ошибки источников:"] + [f"- {e}" for e in errors]
     (HERE / 'headlines.md').write_text("\n".join(lines) + "\n", encoding='utf-8')
