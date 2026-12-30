@@ -87,5 +87,28 @@ _deep = scan.scan_channel({"name": "Deep", "country": "Румыния", "categor
     fetch_fn=lambda u: _pages[u], check_fn=lambda u: True)
 check("deep scan homepage-live-iframe-script-json", [s["url"] for s in _deep["streams"]] == ["https://live.cdnvideo.ru/tvr/playlist.m3u8"])
 check("vod news hls excluded", scan.extract_streams("https://trm.md/img/pages/2022/8/22/news/hls/index.m3u8", "https://trm.md/", ["trm.md"]) == [])
+# workflow добавляет только data.json и playlist.m3u: робот сам ставит
+# playlist.m3u8 в коммит, иначе git pull --rebase падает с кодом 128
+_calls = []
+check("stage outputs on github actions", scan.stage_outputs(env={"GITHUB_ACTIONS": "true"}, runner=lambda *a, **k: _calls.append((a, k))) is True
+      and _calls and _calls[0][0][0][-3:] == ["data.json", "playlist.m3u", "playlist.m3u8"] and _calls[0][1].get("check") is True)
+_calls.clear()
+check("no staging locally", scan.stage_outputs(env={}, runner=lambda *a, **k: _calls.append((a, k))) is False and _calls == [])
+import subprocess as _sp, tempfile as _tf
+with _tf.TemporaryDirectory() as _td:
+    _repo = Path(_td); _sub = _repo / "iptv-scanner"; _sub.mkdir()
+    for _f in scan.OUTPUT_FILES: (_sub / _f).write_text("old\n", encoding="utf-8")
+    _sp.run(["git", "-C", str(_repo), "init", "-q"], check=True)
+    _sp.run(["git", "-C", str(_repo), "add", "-A"], check=True)
+    _sp.run(["git", "-C", str(_repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init"], check=True)
+    for _f in scan.OUTPUT_FILES: (_sub / _f).write_text("new\n", encoding="utf-8")
+    _old_here = scan.HERE; scan.HERE = _sub
+    try: scan.stage_outputs(env={"GITHUB_ACTIONS": "true"})
+    finally: scan.HERE = _old_here
+    # шаг workflow как есть: add только двух файлов, commit, pull --rebase
+    _sp.run(["git", "-C", str(_repo), "add", "iptv-scanner/data.json", "iptv-scanner/playlist.m3u"], check=True)
+    _sp.run(["git", "-C", str(_repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "daily"], check=True)
+    _porcelain = _sp.run(["git", "-C", str(_repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+    check("workflow git step clean after staging", _porcelain == "")
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

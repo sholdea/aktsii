@@ -5,7 +5,7 @@
 адреса и адреса на CDN, которые сам канал вставил в свой сайт.
 Пиратские пакеты и чужие сайты не сканируются. Дубликатов адресов нет.
 Работает на GitHub без Muse и без токенов."""
-import base64, json, re, urllib.request, urllib.error
+import base64, json, os, re, subprocess, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -280,6 +280,21 @@ def build_playlist(items, updated=""):
     return "\n".join(lines) + "\n", n
 
 
+OUTPUT_FILES = ("data.json", "playlist.m3u", "playlist.m3u8")
+
+def stage_outputs(env=None, runner=subprocess.run):
+    """На GitHub робот сам ставит все свои файлы в коммит.
+
+    Workflow добавляет только data.json и playlist.m3u; переписанный
+    playlist.m3u8 оставался незакоммиченным, и следующий шаг workflow
+    `git pull --rebase` падал с кодом 128 (unstaged changes).
+    Локально ничего не трогаем."""
+    env = os.environ if env is None else env
+    if env.get("GITHUB_ACTIONS") != "true":
+        return False
+    runner(["git", "-C", str(HERE), "add", "--", *OUTPUT_FILES], check=True)
+    return True
+
 def main():
     src = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
     # каналы без дубликатов: страна + название один раз
@@ -303,6 +318,7 @@ def main():
     text, n = build_playlist(items, data["updated"])
     (HERE / "playlist.m3u").write_text(text, encoding="utf-8")
     (HERE / "playlist.m3u8").write_text(text, encoding="utf-8")
+    stage_outputs()
     print(f"channels={len(items)} with_stream={data['with_stream']} playlist={n}")
 
 if __name__ == "__main__":
