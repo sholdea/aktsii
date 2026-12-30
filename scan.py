@@ -1529,6 +1529,57 @@ def portfolios_daily(days=400):
     return out
 
 
+def earnings_calendar(companies, prev):
+    """Next earnings report date per company from Alpha Vantage.
+
+    One request per scan (EARNINGS_CALENDAR, 3 months, whole market).
+    The key comes only from the environment (GitHub Actions secret
+    ALPHA_VANTAGE_API_KEY); it is never written into public code or
+    data.json. No key or any error -> keep previous dates, never break
+    the scan. Returns (checked_date_iso_or_None, filled_count).
+    """
+    prev_dates = {}
+    for c in (prev.get("value") or []) + (prev.get("growth") or []):
+        if c.get("ticker") and c.get("earningsDate"):
+            prev_dates[c["ticker"]] = c["earningsDate"]
+    prev_meta = prev.get("earningsCalendar") or {}
+    key = os.environ.get("ALPHA_VANTAGE_API_KEY", "").strip()
+    dates, checked = {}, None
+    if key:
+        try:
+            url = ("https://www.alphavantage.co/query?"
+                   "function=EARNINGS_CALENDAR&horizon=3month&apikey=" + key)
+            text = get(url, timeout=60)
+            rows = list(csv.DictReader(io.StringIO(text)))
+            for r in rows:
+                sym = (r.get("symbol") or "").strip().upper()
+                rep = (r.get("reportDate") or "").strip()
+                if not sym or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", rep):
+                    continue
+                # Alpha Vantage uses BRK.B style; our tickers use BRK-B.
+                for variant in (sym, sym.replace(".", "-")):
+                    old = dates.get(variant)
+                    if old is None or rep < old:
+                        dates[variant] = rep
+            if dates:
+                checked = date.today().isoformat()
+            else:
+                print("earnings calendar: empty/invalid response, kept previous")
+        except Exception as e:
+            print("earnings calendar error (kept previous):", type(e).__name__)
+    else:
+        print("earnings calendar: ALPHA_VANTAGE_API_KEY not set, kept previous")
+    filled = 0
+    today = date.today().isoformat()
+    for c in companies:
+        d = dates.get(c.get("ticker")) or prev_dates.get(c.get("ticker"))
+        # A past report date is stale news, not a warning: drop it.
+        c["earningsDate"] = d if d and d >= today else None
+        if c["earningsDate"]:
+            filled += 1
+    return (checked or prev_meta.get("checked")), filled
+
+
 def main():
     companies = sp500()
     if LIMIT: companies = companies[:LIMIT]
@@ -1624,6 +1675,12 @@ def main():
                         c[k] = old_g[c["ticker"]].get(k)
     except Exception as e:
         print("extras error:", e)
+    earnings_checked, earnings_filled = None, 0
+    try:
+        earnings_checked, earnings_filled = earnings_calendar(out + growth, prev)
+        print("earnings dates:", earnings_filled, "checked:", earnings_checked)
+    except Exception as e:
+        print("earnings step error (kept None):", e)
     paper_current = prev.get("paperCurrent")
     try:
         paper_current = paper_update(
@@ -1716,6 +1773,9 @@ def main():
         "paperGrowthV2": paper_growth_v2,
         "paperGrowthV2Current": paper_growth_v2_current,
         "check3": check3,
+        "earningsCalendar": {"source": "Alpha Vantage",
+                             "checked": earnings_checked,
+                             "filled": earnings_filled},
         "paperDate": (paper_current.get("updated")
                       if paper_current else "2026-12-15"),
         "portfolioHistory": prev.get("portfolioHistory"),
