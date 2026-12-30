@@ -58,7 +58,14 @@ check('UCITS5 сумма 100%', sum(utargets)==100)
 for tk in ['SXR8','SXRV','ZPRR','SXRU','PPFB']:
     check(f'UCITS5 {tk} в ETF_SYM', f'{tk}:"{tk}.DE"' in s.split('const ETF_SYM=')[1].split('};')[0])
     check(f'UCITS5 {tk} в symMap/SYM', s.count(f'{tk}:"{tk}.DE"')>=3, f"count={s.count(chr(34))}")
-check('UCITS5 цвет линии на графике', 'ucits5:"#34d399"' in s)
+check('UCITS5 цвет линии на графике', 'ucits5:"#fb923c"' in s)
+# Цвета линий вкладки Портфели: у каждого портфеля свой, дублей и почти одинаковых зелёных нет
+chart_colors={'careful':'#38bdf8','balanced':'#facc15','growth':'#f472b6','ucits5':'#fb923c','base':'#2f6fed','companies':'#4ade80'}
+for pid,col in chart_colors.items():
+    check(f'цвет {pid} задан во всех местах графика', s.count(f'{pid}:"{col}"')>=2 or (pid in ('base','companies') and f'row(' in s and col in s), f"count={s.count(pid+chr(58)+chr(34)+col+chr(34))}")
+check('цвета портфелей без дублей', len(set(chart_colors.values()))==len(chart_colors))
+check('S&P 500 серый отдельно', '#8a97ad' not in chart_colors.values())
+check('старый зелёный UCITS5 убран', 'ucits5:"#34d399"' not in s)
 check('UCITS5 кнопка на графике общая', 'toggleChartSel' in s and 'Показать на графике' in s)
 check('слияние истории цен для новых фондов', 'mergeMissingPH' in s and 'data/portfolio_history.json' in s)
 # JS синтаксис каждого script
