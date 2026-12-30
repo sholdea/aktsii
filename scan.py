@@ -3,7 +3,7 @@
 Writes data/data.json consumed by index.html. No API keys needed.
 SEC fair-access: identify with a contact email, stay under 10 req/s.
 """
-import json, math, os, re, statistics, sys, time, urllib.request, csv, io
+import json, math, os, re, statistics, subprocess, sys, time, urllib.request, csv, io
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
@@ -1646,6 +1646,22 @@ def earnings_calendar(companies, prev):
     return (checked or prev_meta.get("checked")), filled
 
 
+def stage_outputs():
+    """На GitHub скан сам ставит ВСЕ свои файлы в коммит.
+
+    Скан пишет не только data/data.json, но и data/portfolio_history.json.
+    Workflow добавлял только data.json, второй файл оставался грязным,
+    и git pull --rebase падал с exit 128 (скан 30.12.2026 не опубликовался).
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    here = os.path.dirname(os.path.abspath(__file__))
+    files = [f for f in ("data/data.json", "data/portfolio_history.json")
+             if os.path.exists(os.path.join(here, f))]
+    subprocess.run(["git", "-C", here, "add", "--", *files], check=True)
+    print("staged for commit:", ", ".join(files))
+
+
 def main():
     companies = sp500()
     if LIMIT: companies = companies[:LIMIT]
@@ -1885,11 +1901,13 @@ def main():
         with open(path, "w") as f:
             json.dump(prev, f, ensure_ascii=False)
         print("kept previous good scan in", path)
+        stage_outputs()
         return
     with open(path, "w") as f:
         json.dump(data, f, ensure_ascii=False)
     print("wrote", path, len(out), "companies, growth", len(growth),
           "paper total", (paper_current or {}).get("total"))
+    stage_outputs()
 
 if __name__ == "__main__":
     main()
