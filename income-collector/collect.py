@@ -6,7 +6,7 @@
 headlines.md. Анализ и выбор — человек/Muse по короткому списку,
 поэтому токенов мало. Доход не обещается, заголовок не доказательство.
 """
-import json, re, sys, urllib.request, xml.etree.ElementTree as ET
+import json, re, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -144,6 +144,54 @@ def translate_ru(title):
     return text[:1].upper() + text[1:] if text else title
 
 
+# Бесплатный машинный перевод заголовков без токенов и без ключа.
+# Цепочка: Google Translate (публичный gtx) -> MyMemory -> словарь выше.
+# Переводятся только финальные заголовки после фильтра (<=30), не весь поток.
+# Честно: это машинный перевод, оригинал всегда рядом на странице.
+GERMAN_HINTS = {"der", "die", "das", "und", "für", "mit", "von", "im", "am",
+                "aktien", "sparen", "sparplan", "rente", "zinsen", "geld",
+                "investieren", "anfänger", "erklärt", "wegen", "mahnt"}
+
+def detect_lang(title):
+    words = set(re.findall(r"[a-zäöüß]+", title.lower()))
+    if re.search(r"[äöüß]", title.lower()) or len(words & GERMAN_HINTS) >= 2:
+        return "de"
+    return "en"
+
+def _fetch(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'income-collector/1.0'})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.read().decode('utf-8', 'replace')
+
+def _parse_google(text):
+    data = json.loads(text)
+    parts = [seg[0] for seg in data[0] if seg and seg[0]]
+    return "".join(parts).strip()
+
+def _parse_mymemory(text):
+    data = json.loads(text)
+    return (data.get("responseData") or {}).get("translatedText", "").strip()
+
+def translate_title(title, fetch=None):
+    """Вернуть (перевод, источник). Сервис упал — честный словарный запасной."""
+    fetch = fetch or _fetch
+    lang = detect_lang(title)
+    q = urllib.parse.quote(title)
+    attempts = [
+        ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={lang}&tl=ru&dt=t&q={q}", _parse_google),
+        ("mymemory", f"https://api.mymemory.translated.net/get?q={q}&langpair={lang}|ru", _parse_mymemory),
+    ]
+    for name, url, parse in attempts:
+        try:
+            out = parse(fetch(url))
+            # Сервис вернул оригинал или мусор — не считаем переводом.
+            if out and out.lower() != title.lower() and re.search(r"[а-яё]", out, re.I):
+                return out, name
+        except Exception:
+            continue
+    return translate_ru(title), "dictionary"
+
+
 def _hit(term, text):
     # Границы слова: "anlage" внутри "Telefonanlagen" больше не срабатывает.
     return re.search(r'(?<!\w)' + re.escape(term) + r'(?!\w)', text) is not None
@@ -198,6 +246,8 @@ def main():
         if key not in seen:
             seen.add(key); uniq.append(it)
     uniq = uniq[:MAX_ITEMS]
+    for it in uniq:  # машинный перевод только финального списка
+        it["title_ru"], it["translation"] = translate_title(it["title"])
     now = datetime.now(timezone.utc).isoformat()
     (HERE / 'data.json').write_text(json.dumps(
         {"updated": now, "items": uniq, "errors": errors}, ensure_ascii=False, indent=1), encoding='utf-8')

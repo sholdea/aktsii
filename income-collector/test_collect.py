@@ -2,7 +2,7 @@
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect import score, parse_feed, translate_ru, MIN_SCORE
+from collect import score, parse_feed, translate_ru, translate_title, detect_lang, MIN_SCORE
 
 # Сильный признак проходит один, два средних проходят вместе.
 assert score("ETF Sparplan für Anfänger") >= MIN_SCORE
@@ -38,4 +38,20 @@ assert translate_ru("ETF Sparplan für Anfänger") == "ETF план накопл
 assert "инвесторы" in translate_ru("Investors turn selective").lower()
 assert "Meta" in translate_ru("Verbraucherzentrale mahnt Meta wegen KI-Agent Muse ab")
 assert items[0]["title_ru"] and "план накоплений" in items[0]["title_ru"]
+# Бесплатный машинный переводчик: сервис, второй сервис, словарный запасной.
+assert detect_lang("ETF Sparplan für Anfänger") == "de"
+assert detect_lang("Investors turn selective") == "en"
+out, src = translate_title("Investors turn selective",
+    fetch=lambda url: '[[["Инвесторы стали осторожнее","Investors turn selective",null,null,3]]]')
+assert (out, src) == ("Инвесторы стали осторожнее", "google"), (out, src)
+def flaky(url):
+    if "googleapis" in url:
+        raise OSError("down")
+    return '{"responseData":{"translatedText":"Инвесторы стали осторожнее"}}'
+out, src = translate_title("Investors turn selective", fetch=flaky)
+assert (out, src) == ("Инвесторы стали осторожнее", "mymemory"), (out, src)
+def dead(url):
+    raise OSError("down")
+out, src = translate_title("ETF Sparplan für Anfänger", fetch=dead)
+assert src == "dictionary" and "план накоплений" in out, (out, src)
 print("PASS income-collector")
