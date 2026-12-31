@@ -174,7 +174,7 @@ function portfolioColor(id){return id==="ucits5"&&PREFS.theme==="light"?"#000000
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
 function numPF(v,d){const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:(d||0)}
-function cleanPF(x,i){x.id=/^[A-Za-z0-9_-]{1,40}$/.test(x.id||"")?x.id:("pf"+i);x.name=String(x.name||"Основной");x.positions=Array.isArray(x.positions)?x.positions:[];x.purchases=Array.isArray(x.purchases)?x.purchases:[];
+function cleanPF(x,i){x.id=/^[A-Za-z0-9_-]{1,40}$/.test(x.id||"")?x.id:("pf"+i);x.name=String(x.name||"Основной");x.positions=(Array.isArray(x.positions)?x.positions:[]).filter(q=>q&&typeof q==="object");x.purchases=(Array.isArray(x.purchases)?x.purchases:[]).filter(q=>q&&typeof q==="object");
  x.positions.forEach(q=>{if(!q)return;q.ticker=String(q.ticker||"").replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15);q.amount=numPF(q.amount);q.qty=numPF(q.qty);q.priceEur=numPF(q.priceEur);q.target=numPF(q.target);if(q.name!=null)q.name=String(q.name);if(q.isin!=null)q.isin=String(q.isin).replace(/[^A-Za-z0-9]/g,"").slice(0,12)});
  x.purchases.forEach(q=>{if(!q)return;q.ticker=String(q.ticker||"").replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15);q.amount=numPF(q.amount);q.date=/^\d{4}-\d{2}-\d{2}$/.test(q.date||"")?q.date:"";q.type=q.type==="sell"?"sell":"buy"});
  x.period=["month","quarter","half","year","threshold"].includes(x.period)?x.period:"half";x.buyAmount=numPF(x.buyAmount,500);if(x.buyAmount<0)x.buyAmount=500;

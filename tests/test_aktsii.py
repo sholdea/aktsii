@@ -165,5 +165,6 @@ check('цитаты разового дохода в карточке', 'oneOffE
 check('вывод для новичка в карточке', 'beginnerVerdict' in s and 'Не покупай без глубокой проверки' in s)
 check('перспектива бизнеса в карточке', 'prospectOf' in s and 'Качество прошлого бизнеса' in s and 'не прогноз спроса' in s)
 check('качество прошлого по доле и данным', 'данных мало для оценки прошлого' in s and 'денег больше, чем долга' in s)
+check('пустые позиции отфильтрованы', 'filter(q=>q&&typeof q==="object")' in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
