@@ -428,6 +428,8 @@ def score_company(c):
     if pe is not None and 0 < pe < 4:
         flags.append(f"P/E необычно низкий ({pe:.1f}): "
                      "проверь отчёт, возможна разовая прибыль")
+    if c.get("oneOffNote"):
+        flags.append("похоже на разовый доход: " + c["oneOffNote"])
     c["flags"] = flags
     c["verdict"] = ("недостаточно данных" if c["score"] is None else
                     "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60
@@ -452,6 +454,27 @@ DCF_SECTORS = {
     "Industrials": (0.05, 0.09, 0.02),
 }
 DCF_DEFAULT = (0.05, 0.09, 0.025)
+
+
+def one_off_note(ni, opinc, prev_ni, rev, prev_rev, fcf, fcf_hist, pretax):
+    """Признаки разового дохода по числам отчёта SEC. Не доказательство:
+    робот показывает причину, человек сверяет с отчётом."""
+    notes = []
+    if ni and opinc is not None and opinc > 0 and ni > 1.5 * opinc:
+        notes.append(f"чистая прибыль в {ni/opinc:.1f} раза выше операционной")
+    if ni and pretax is not None and pretax > 0 and ni > pretax:
+        notes.append("чистая прибыль выше прибыли до налога (налоговая льгота?)")
+    if (ni and prev_ni and prev_ni > 0 and ni > 2 * prev_ni
+            and rev and prev_rev and prev_rev > 0 and rev / prev_rev - 1 < 0.2):
+        notes.append(f"прибыль выросла в {ni/prev_ni:.1f} раза при росте выручки "
+                     f"{(rev/prev_rev-1)*100:.0f}%")
+    prior_fcf = sorted(v for v in (fcf_hist or []) if v and v > 0)
+    if fcf and len(prior_fcf) >= 3:
+        med = prior_fcf[len(prior_fcf)//2]
+        if med > 0 and fcf > 2.5 * med:
+            notes.append(f"свободный денежный поток в {fcf/med:.1f} раза выше "
+                         "обычного за прошлые годы")
+    return "; ".join(notes) or None
 
 def fill_metrics(c, facts):
     """Fill valuation metrics from one fiscal year (the anchor period)."""
@@ -561,6 +584,14 @@ def fill_metrics(c, facts):
         facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "Revenues", "SalesRevenueNet"])
     c["qNiGrowth"] = quarterly_yoy(facts, ["NetIncomeLoss", "ProfitLoss"])
+    pretax_all = A(["IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
+                    "ExtraordinaryItemsAndNoncontrollingInterest",
+                    "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
+                    "MinorityInterestAndIncomeLossFromEquityMethodInvestments"])
+    fcf_now = (ocf - capex) if ocf is not None else None
+    prior_fcf_vals = [fcf_hist[e] for e in sorted(fcf_hist)[:-1]]
+    c["oneOffNote"] = one_off_note(ni, opinc, prev_ni, rev, prev_rev,
+                                   fcf_now, prior_fcf_vals, pretax_all)
     # ROIC approx: operating profit after 21% tax / invested capital
     # (equity + debt - cash). Unlike ROE it cannot be inflated by debt.
     invested = (equity or 0) + debt - cash
