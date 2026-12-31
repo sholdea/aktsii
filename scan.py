@@ -1632,6 +1632,69 @@ def business_descriptions(companies, prev, ciks, batch=120):
     return sum(1 for c in companies if c.get("bizIndustry")), fetched
 
 
+
+_ONE_OFF_PHRASES = [
+    ("gain on sale", "прибыль от продажи актива"),
+    ("gain on disposal", "прибыль от выбытия актива"),
+    ("one-time gain", "разовая прибыль"),
+    ("one-off gain", "разовая прибыль"),
+    ("non-recurring gain", "неповторяющаяся прибыль"),
+    ("nonrecurring gain", "неповторяющаяся прибыль"),
+    ("income tax benefit", "налоговая льгота"),
+    ("valuation allowance release", "освобождение налогового резерва"),
+    ("discontinued operations", "прекращённая деятельность"),
+    ("insurance recovery", "страховое возмещение"),
+    ("litigation settlement", "судебное урегулирование"),
+    ("bargain purchase gain", "прибыль от выгодной покупки"),
+]
+
+def one_off_text_check(companies, prev, batch=20):
+    """Read the 10-K text only for companies flagged by numbers.
+
+    Keyword evidence, not AI judgement: find phrases that usually mark
+    one-off income and store a short quote. Cache by 10-K URL so the
+    same report is never downloaded twice. At most `batch` reports
+    per scan, SEC fair access respected with pauses."""
+    cache = {}
+    for c in (prev.get("value") or []) + (prev.get("growth") or []):
+        if c.get("ticker") and c.get("oneOffCheckedUrl"):
+            cache[c["ticker"]] = (c.get("oneOffCheckedUrl"),
+                                  c.get("oneOffEvidence"))
+    todo = []
+    for c in companies:
+        suspicious = (c.get("oneOffNote")
+                      or (c.get("fcfYield") is not None and c["fcfYield"] > 0.25)
+                      or (c.get("pe") is not None and 0 < c["pe"] < 4))
+        if not suspicious or not c.get("biz10kUrl"):
+            continue
+        old = cache.get(c.get("ticker"))
+        if old and old[0] == c["biz10kUrl"]:
+            c["oneOffCheckedUrl"], c["oneOffEvidence"] = old
+        else:
+            todo.append(c)
+    fetched = 0
+    for c in todo[:batch]:
+        try:
+            html = get(c["biz10kUrl"], timeout=60)
+            text = re.sub(r"<[^>]+>", " ", html)
+            text = re.sub(r"\s+", " ", text)
+            low = text.lower()
+            found = []
+            for phrase, label in _ONE_OFF_PHRASES:
+                i = low.find(phrase)
+                if i >= 0:
+                    quote = text[max(0, i - 110):i + 160].strip()
+                    found.append(f"{label}: «…{quote}…»")
+                if len(found) >= 3:
+                    break
+            c["oneOffEvidence"] = found or None
+            c["oneOffCheckedUrl"] = c["biz10kUrl"]
+            fetched += 1
+        except Exception as e:
+            print("one-off text error", c.get("ticker"), e)
+        time.sleep(0.2)
+    return fetched
+
 def earnings_calendar(companies, prev):
     """Next earnings report date per company from Alpha Vantage.
 
@@ -1804,6 +1867,7 @@ def main():
     try:
         biz_filled, biz_fetched = business_descriptions(out + growth, prev, ciks)
         print("business industry:", biz_filled, "fetched:", biz_fetched)
+        print("one-off text checked:", one_off_text_check(out + growth, prev))
     except Exception as e:
         print("business description step error (kept cache):", e)
     paper_current = prev.get("paperCurrent")

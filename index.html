@@ -1306,7 +1306,8 @@ function openTicker(t){
  ${cell("Оборот в день",c.turnover==null?"—":fmt(c.turnover/1e6,1)+" млн "+sym(),"ликвидность: легко ли купить и продать")}
  ${cell("Инсайдеры за 6 мес",insiderCell(c.insiderBuyers6m,c),"директора и топ-менеджеры, Form 4 SEC; прочерк значит не проверяли или данных нет")}
  ${cell("Следующий отчёт",esc(earn)+earnWarn,"источник даты Alpha Vantage")}
- ${cell("Флаги",flagCell(c.flags),"предупреждения модели, смотри руководство")}
+ ${cell("Флаги",flagCell(c.flags,c),"предупреждения модели, смотри руководство")}
+  ${c.oneOffEvidence&&c.oneOffEvidence.length?`<p class="warn">⚠ Робот прочитал текст годового отчёта 10-K и нашёл признаки разового дохода:<br>${c.oneOffEvidence.map(e=>esc(e)).join("<br>")}<br><span class="small">Цитаты на английском из отчёта SEC, робот ищет ключевые фразы, а не понимает текст как человек. Проверь сумму в отчёте перед покупкой.</span></p>`:""}
  </div>
  <h3>Чем зарабатывает</h3>
  ${c.bizDescription?`<p>Описание из SEC submissions (оригинал на английском, приложение не переписывает его своими словами): «${esc(c.bizDescription)}»</p>`:""}
