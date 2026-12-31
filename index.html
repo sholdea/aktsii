@@ -1339,6 +1339,7 @@ function openTicker(t){
  ${cell("Инсайдеры за 6 мес",insiderCell(c.insiderBuyers6m,c),"директора и топ-менеджеры, Form 4 SEC; прочерк значит не проверяли или данных нет")}
  ${cell("Следующий отчёт",esc(earn)+earnWarn,"источник даты Alpha Vantage")}
  ${cell("Флаги",flagCell(c.flags,c),"предупреждения модели, смотри руководство")}
+ ${c.dataCompleteness!=null?cell("Полнота данных",c.dataCompleteness+" из "+c.dataFields,"сколько показателей робот нашёл для балла; мало данных — баллу доверяй меньше"):""}
   ${c.oneOffNote&&c.oneOffEvidence&&c.oneOffEvidence.length?`<p class="warn">⚠ Робот прочитал текст годового отчёта 10-K и нашёл упоминания, похожие на разовый доход:<br>${c.oneOffEvidence.map(e=>esc(e)).join("<br>")}<br><span class="small">Цитаты на английском из отчёта SEC, робот ищет ключевые фразы, а не понимает текст как человек. Проверь сумму в отчёте перед покупкой.</span></p>`:""}
  </div>
  <h3>Чем зарабатывает</h3>
