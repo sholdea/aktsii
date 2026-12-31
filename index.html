@@ -84,8 +84,10 @@ let tab="value",sortKey="score",sortDir=-1,query="",showAllRows=false,cheapOnly=
 const moneyM=v=>v==null?"—":(v>=0?"+":"−")+fmt(Math.abs(v)/1e6,1)+" млн "+sym();
 const fairRange=(v,c)=>c.fairLow&&c.fairHigh?fmt(c.fairLow,0)+"–"+fmt(c.fairHigh,0)+" "+sym():(v?fmt(v,0)+" "+sym():"—");
 const flagLevel=f=>/ловушка стоимости|долг есть, а операционной прибыли нет|ошибка в данных/.test(f)?["flagbad","🔴 очень плохо"]:/ROE высокий при большом долге|сильное размытие|прибыль нестабильна/.test(f)?["flagmid","🩷 средне"]:["flaglow","🟡 незначительно"];
-const flagCell=v=>v&&v.length?v.map(f=>{const l=flagLevel(f);return `<span class="${l[0]}" title="${l[1]}">⚠ ${esc(f)}</span>`}).join("; "):'<span style="color:var(--muted)">нет флагов</span>';
-const riskOf=c=>{const fl=c.flags||[];const red=fl.some(f=>flagLevel(f)[0]==="flagbad");const mid=fl.some(f=>flagLevel(f)[0]!=="flaglow");const debt=c.netDebtEbitda,dd=c.drawdown1y,vol=c.volatility;
+const suspiciousFlags=c=>{const out=[];if(!c)return out;if(c.fcfYield!=null&&c.fcfYield>0.25)out.push("FCF доходность необычно высокая ("+pct(c.fcfYield)+"): проверь отчёт, возможен разовый доход");if(c.pe!=null&&c.pe>0&&c.pe<4)out.push("P/E необычно низкий ("+fmt(c.pe,1)+"): проверь отчёт, возможна разовая прибыль");return out};
+const allFlags=c=>{const base=c&&c.flags||[];return[...base,...suspiciousFlags(c).filter(f=>!base.some(b=>b.slice(0,18)===f.slice(0,18)))]};
+const flagCell=(v,c)=>{const all=c?allFlags(c):(v||[]);return all.length?all.map(f=>{const l=flagLevel(f);return `<span class="${l[0]}" title="${l[1]}">⚠ ${esc(f)}</span>`}).join("; "):'<span style="color:var(--muted)">нет флагов</span>'};
+const riskOf=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="flagbad");const mid=fl.some(f=>flagLevel(f)[0]!=="flaglow");const debt=c.netDebtEbitda,dd=c.drawdown1y,vol=c.volatility;
  if(red||(debt!=null&&debt>4)||(dd!=null&&dd<=-0.4))return[3,"🔴 высокий"];
  if(fl.length||(debt!=null&&debt>3)||(dd!=null&&dd<=-0.25)||(vol!=null&&vol>=0.35))return[2,"🟡 средний"];
  if(debt==null&&dd==null&&vol==null)return[0,"⚪ нет данных"];

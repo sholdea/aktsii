@@ -160,5 +160,6 @@ check('ID готовых портфелей через jsArg', "toggleChartSel(d
 check('поиск и черновик конструктора экранированы', 'value="${esc(query)}"' in s and 'sum:numPF(v.sum,10000)' in s)
 check('дата последней копии проверяется', 'p.lastBackupAt=/^\\d{4}-\\d{2}-\\d{2}$/.test(p.lastBackupAt' in s and 'p.lastBackupAt=p.lastBackupAt||null' not in s)
 check('fmtDate не возвращает сырой текст', 'p.every(x=>/^\\d+$/.test(x))' in s)
+check('предупреждение о необычных цифрах в приложении', 'suspiciousFlags' in s and 'FCF доходность необычно высокая' in s and 'P/E необычно низкий' in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)

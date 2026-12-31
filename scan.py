@@ -422,6 +422,12 @@ def score_company(c):
                      f"{c['niPositiveYears']} из 5 лет")
     if c.get("qNiGrowth") is not None and c["qNiGrowth"] < -0.3:
         flags.append("прибыль последнего квартала резко вниз")
+    if fcfy is not None and fcfy > 0.25:
+        flags.append(f"FCF доходность необычно высокая ({fcfy*100:.0f}%): "
+                     "проверь отчёт, возможен разовый доход")
+    if pe is not None and 0 < pe < 4:
+        flags.append(f"P/E необычно низкий ({pe:.1f}): "
+                     "проверь отчёт, возможна разовая прибыль")
     c["flags"] = flags
     c["verdict"] = ("недостаточно данных" if c["score"] is None else
                     "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60
