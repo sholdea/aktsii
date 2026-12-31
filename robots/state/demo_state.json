@@ -9,7 +9,7 @@
         "symbol": "ACN",
         "units": 5.9775,
         "invested_eur": 1250,
-        "last_value_eur": 1291.77
+        "last_value_eur": 1300.46
       },
       {
         "entry_usd": 27.1,
@@ -17,7 +17,7 @@
         "symbol": "CMCSA",
         "units": 39.5055,
         "invested_eur": 1000,
-        "last_value_eur": 1018.0
+        "last_value_eur": 1017.25
       },
       {
         "entry_usd": 227.47,
@@ -25,7 +25,7 @@
         "symbol": "PGR",
         "units": 4.7065,
         "invested_eur": 1000,
-        "last_value_eur": 1024.25
+        "last_value_eur": 1026.16
       },
       {
         "entry_usd": 139.44,
@@ -33,7 +33,7 @@
         "symbol": "LDOS",
         "units": 5.5665,
         "invested_eur": 725,
-        "last_value_eur": 728.57
+        "last_value_eur": 744.43
       },
       {
         "entry_usd": 48418,
@@ -41,13 +41,13 @@
         "symbol": "BTC-USD",
         "units": 0.011055,
         "invested_eur": 500,
-        "last_value_eur": 497.39
+        "last_value_eur": 519.38
       }
     ]
   },
   "proryv": {
     "closed": [],
-    "last_check": "2026-12-29",
+    "last_check": "2026-12-30",
     "open": []
   },
   "ritm": {
@@ -282,7 +282,7 @@
     ],
     "benchmark_start_spx": 7393.39990234375,
     "benchmark_start_date": "2026-12-29",
-    "peak_capital": 10000.0,
+    "peak_capital": 10046.579787475319,
     "costs_eur_total": 20.0,
     "rebalances": [
       {
