@@ -26,14 +26,14 @@ jobs:
           import json, subprocess, datetime, os
           today = datetime.datetime.now(datetime.timezone.utc).date()
           checks = [
-              ("iptv-scanner/data.json", "updated", "iptv-scanner.yml"),
-              ("idea-lab/data.json", "updated", "idea-lab.yml"),
-              ("job-radar/jobs.json", "updated", "job-radar.yml"),
-              ("demo-journal/data.json", "updated", "demo-journal.yml"),
-              ("calm-growth/live.json", "updated", "calm-growth.yml"),
-              ("data/data.json", "scanDate", "daily.yml"),
+              ("iptv-scanner/data.json", "updated", "iptv-scanner.yml", 1),
+              ("idea-lab/data.json", "updated", "idea-lab.yml", 1),
+              ("job-radar/jobs.json", "updated", "job-radar.yml", 1),
+              ("demo-journal/data.json", "updated", "demo-journal.yml", 1),
+              ("calm-growth/live.json", "updated", "calm-growth.yml", 2),
+              ("data/data.json", "scanDate", "daily.yml", 2),
           ]
-          for path, key, wf in checks:
+          for path, key, wf, limit in checks:
               try:
                   d = json.load(open(path))
                   raw = str(d.get(key, ""))[:10]
@@ -42,8 +42,8 @@ jobs:
                   print(path, "cannot read date", e)
                   continue
               age = (today - day).days
-              print(path, raw, "age days", age)
-              if age >= 2:
+              print(path, raw, "age days", age, "limit", limit)
+              if age >= limit and not (limit == 1 and age == 1 and datetime.datetime.now(datetime.timezone.utc).hour < 12):
                   print("dispatch", wf)
                   subprocess.run(["gh", "workflow", "run", wf, "--repo", os.environ["REPO"]], check=False)
           PY
