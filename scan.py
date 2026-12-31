@@ -363,6 +363,10 @@ def score_company(c):
         implied_pe = c["price"] / c["eps"]
         pe_mismatch = implied_pe > 1.8 * pe or implied_pe < 0.55 * pe
     c["peMismatch"] = pe_mismatch
+    _fields = ["pe","pb","fcfYield","roe","roic","margin","netDebtEbitda",
+               "revGrowth","epsGrowth","momentum6m","eps"]
+    c["dataCompleteness"] = sum(1 for f in _fields if c.get(f) is not None)
+    c["dataFields"] = len(_fields)
     value = []
     if pe and pe > 0 and not pe_mismatch: value.append(clamp(100 - (pe-8)*3))
     if c.get("peVsSector") is not None and not pe_mismatch:
@@ -603,8 +607,10 @@ def fill_metrics(c, facts):
         facts, ["PaymentsToAcquirePropertyPlantAndEquipment",
                 "PaymentsToAcquireProductiveAssets",
                 "PaymentsToAcquireOtherPropertyPlantAndEquipment"])
-    fcf_hist = {e: ocf_hist[e] - capex_hist.get(e, 0)
-                for e in ocf_hist if e in capex_hist}
+    oilgas_hist = annual_series(
+        facts, ["PaymentsToAcquireOilAndGasPropertyAndEquipment"])
+    fcf_hist = {e: ocf_hist[e] - capex_hist.get(e, 0) - oilgas_hist.get(e, 0)
+                for e in ocf_hist if e in capex_hist or e in oilgas_hist}
     c["niCagr5"] = cagr(ni_hist)
     c["revCagr5"] = cagr(rev_hist)
     c["fcfCagr5"] = cagr(fcf_hist)
@@ -654,7 +660,10 @@ def fill_metrics(c, facts):
     # --- DCF with sector assumptions and honesty guards ---
     sector = c.get("sector") or ""
     assumptions = DCF_SECTORS.get(sector, DCF_DEFAULT)
-    fcf = (ocf - capex) if ocf is not None and capex is not None else None
+    fcf_year = (ocf - capex) if ocf is not None and capex is not None else None
+    hist_vals = sorted(fcf_hist[e] for e in sorted(fcf_hist)[-5:])
+    fcf = (hist_vals[len(hist_vals)//2] if len(hist_vals) >= 3 else fcf_year)
+    c["fcfMedianYears"] = len(hist_vals) if len(hist_vals) >= 3 else None
     if assumptions is None:
         c["dcfNote"] = ("DCF по FCF неприменим для сектора «" + sector +
                         "»: справедливая цена не считается")
@@ -694,7 +703,7 @@ def fill_metrics(c, facts):
             c["dcfNote"] = (f"DCF диапазон: рост FCF {max(g-0.02,-0.02):.0%}"
                             f"..{g+0.02:.0%}/год 5 лет, дисконт {disc:.0%}, "
                             f"терминальный {term:.1%} (допущения сектора); "
-                            "запас прочности от осторожной границы")
+                            f"запас прочности от осторожной границы; поток — медиана за {c.get('fcfMedianYears') or 1} лет")
         else:
             c["dcfNote"] = "DCF даёт неположительную цену: не показан"
     # EPS from the report can predate a stock split; profit per current
