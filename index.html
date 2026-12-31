@@ -93,15 +93,15 @@ const riskOf=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="fl
  if(debt==null&&dd==null&&vol==null)return[0,"⚪ нет данных"];
  return[1,"🟢 низкий"]};
 const prospectOf=c=>{const good=[],bad=[];let pts=0,n=0;
-const add=(cond,ok,txt)=>{if(cond==null)return;n++;if(ok){pts++;good.push(txt)}else bad.push(txt)};
-add(c.revCagr5,c.revCagr5>0.08,"выручка росла "+pct(c.revCagr5)+" в год за 5 лет");
-add(c.niCagr5,c.niCagr5>0.08,"прибыль росла "+pct(c.niCagr5)+" в год за 5 лет");
-add(c.roic,c.roic>0.12,"отдача на капитал ROIC "+pct(c.roic));
-add(c.fcfPositiveYears,c.fcfPositiveYears>=4,"денежный поток в плюсе "+c.fcfPositiveYears+" из 5 лет");
-add(c.shareChange5y,c.shareChange5y<=0.05,"число акций не размывает владельца сильно");
-add(c.netDebtEbitda,c.netDebtEbitda<3,"долг умеренный: "+fmt(c.netDebtEbitda,1)+" годовой прибыли");
+const add=(cond,ok,goodTxt,badTxt)=>{if(cond==null)return;n++;if(ok){pts++;good.push(goodTxt)}else bad.push(badTxt)};
+add(c.revCagr5,c.revCagr5>0.08,"выручка росла "+pct(c.revCagr5)+" в год за 5 лет","выручка росла слабо: "+pct(c.revCagr5)+" в год за 5 лет");
+add(c.niCagr5,c.niCagr5>0.08,"прибыль росла "+pct(c.niCagr5)+" в год за 5 лет","прибыль росла слабо: "+pct(c.niCagr5)+" в год за 5 лет");
+add(c.roic,c.roic>0.12,"отдача на капитал ROIC "+pct(c.roic),"отдача на капитал низкая: ROIC "+pct(c.roic));
+add(c.fcfPositiveYears,c.fcfPositiveYears>=4,"денежный поток в плюсе "+c.fcfPositiveYears+" из 5 лет","денежный поток в плюсе только "+c.fcfPositiveYears+" из 5 лет");
+add(c.shareChange5y,c.shareChange5y<=0.05,"число акций не размывает владельца сильно","акций стало заметно больше, доля владельца размывается");
+add(c.netDebtEbitda,c.netDebtEbitda<3,"долг умеренный: "+fmt(c.netDebtEbitda,1)+" годовой прибыли","долг большой: "+fmt(c.netDebtEbitda,1)+" годовой прибыли");
 if(!n)return null;
-const label=pts>=5?"сильная по прошлым данным":pts>=3?"средняя по прошлым данным":"слабая по прошлым данным";
+const label=pts>=5?"прошлое выглядит качественно":pts>=3?"прошлое среднее":"прошлое слабое";
 return{label,pts,n,good,bad}};
 const beginnerVerdict=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="flagbad");const risk=riskOf(c)[0];
 if(red||risk===3)return["🔴 Новичку: не покупай эту компанию. Робот нашёл серьёзные слабые места, смотри флаги ниже.","flagbad"];
@@ -1305,7 +1305,7 @@ function openTicker(t){
  <p>Балл <b>${c.score==null?"не поставлен, недостаточно данных":fmt(c.score,0)+" из 100"}</b>: качество ${fmt(c.qualityScore,0)}, дешевизна ${fmt(c.valueScore,0)}, импульс ${fmt(c.momentumScore,0)}. Балл — сводная оценка, не обещание роста и не совет покупать.</p>
  <p>Риск <b>${r[1]}</b>${riskWhy.length?": "+esc(riskWhy.join("; ")):" — красных флагов нет, долг и падение умеренные"}. Риск показывает уже видные слабые места, падение не предсказывает.</p>
  ${(()=>{const v=beginnerVerdict(c);return `<p class="${v[1]}"><b>${v[0]}</b></p>`})()}
-  ${(()=>{const p=prospectOf(c);if(!p)return "";return `<p><b>Перспектива бизнеса: ${p.label} (${p.pts} из ${p.n}).</b> Робот смотрит прошлое: рост выручки и прибыли, отдачу на капитал, денежный поток, размытие и долг. Это не прогноз спроса: будущий спрос и конкурентов робот не знает.<br>${p.good.length?"✅ "+p.good.map(esc).join("; ")+"<br>":""}${p.bad.length?"⚠ не хватает: "+p.bad.map(esc).join("; "):""}</p>`})()}
+  ${(()=>{const p=prospectOf(c);if(!p)return "";return `<p><b>Качество прошлого бизнеса: ${p.label} (${p.pts} из ${p.n}).</b> Это описание прошлых лет, а не перспектива и не прогноз спроса: будущее и конкурентов робот не знает.<br>${p.good.length?"✅ "+p.good.map(esc).join("; ")+"<br>":""}${p.bad.length?"⚠ не хватает: "+p.bad.map(esc).join("; "):""}</p>`})()}
   <div class="tgrid">
  ${cell("Цена",fmt(c.price)+" "+sym(),"день: "+(c.changePct==null?"—":fmt(c.changePct,1)+"%"))}
  ${cell("Справедливый диапазон модели",fairRange(c.fairValue,c),"запас прочности от осторожной границы: "+pct(c.margin)+(c.margin>0.25?" 💎 дешёвая по модели":""))}
