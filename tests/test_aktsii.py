@@ -162,5 +162,6 @@ check('дата последней копии проверяется', 'p.lastBa
 check('fmtDate не возвращает сырой текст', 'p.every(x=>/^\\d+$/.test(x))' in s)
 check('предупреждение о необычных цифрах в приложении', 'suspiciousFlags' in s and 'FCF доходность необычно высокая' in s and 'P/E необычно низкий' in s)
 check('цитаты разового дохода в карточке', 'oneOffEvidence' in s and 'Робот прочитал текст годового отчёта 10-K' in s)
+check('вывод для новичка в карточке', 'beginnerVerdict' in s and 'Новичку: не покупай' in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)

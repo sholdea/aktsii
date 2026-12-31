@@ -92,6 +92,11 @@ const riskOf=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="fl
  if(fl.length||(debt!=null&&debt>3)||(dd!=null&&dd<=-0.25)||(vol!=null&&vol>=0.35))return[2,"🟡 средний"];
  if(debt==null&&dd==null&&vol==null)return[0,"⚪ нет данных"];
  return[1,"🟢 низкий"]};
+const beginnerVerdict=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="flagbad");const risk=riskOf(c)[0];
+if(red||risk===3)return["🔴 Новичку: не покупай эту компанию. Робот нашёл серьёзные слабые места, смотри флаги ниже.","flagbad"];
+if(fl.length||risk===2)return["🟡 Новичку: осторожно. Есть предупреждения, прочитай флаги ниже, прежде чем думать о покупке.","flagmid"];
+if(risk===0)return["⚪ Новичку: данных мало, робот не смог проверить компанию полностью. Не покупай вслепую.",""];
+return["🟢 Новичку: серьёзных предупреждений робот не нашёл. Это не совет покупать: сначала пойми, чем компания зарабатывает.",""]};
 const riskCell=(v,c)=>{const r=riskOf(c);return `<span title="Риск по флагам, долгу и падению за год: смотри руководство">${r[1]}</span>`};
 const earningsCell=v=>{if(!v)return "—";const t=Date.parse(v),days=Math.ceil((t-Date.now())/86400000);const d=fmtDate(v);return days>=0&&days<=7?`<span class="warn" title="Отчёт в ближайшие 7 дней: цена может резко измениться">⚠ ${d}</span>`:d};
 const earningsNote=()=>{const m=(D&&D.earningsCalendar)||{};return `<div class="small" style="margin-top:6px">Столбец «Отчёт» — дата следующего отчёта компании, источник Alpha Vantage${m.checked?", календарь проверен роботом "+fmtDate(m.checked):", календарь ещё не проверен роботом"}. ⚠ значит отчёт в ближайшие 7 дней: цена может резко измениться, покупать прямо перед новостями рискованно. Прочерк «—» значит даты в календаре нет, а не что отчёта не будет.</div>`};
@@ -1288,7 +1293,8 @@ function openTicker(t){
  <h3>Главное простыми словами</h3>
  <p>Балл <b>${c.score==null?"не поставлен, недостаточно данных":fmt(c.score,0)+" из 100"}</b>: качество ${fmt(c.qualityScore,0)}, дешевизна ${fmt(c.valueScore,0)}, импульс ${fmt(c.momentumScore,0)}. Балл — сводная оценка, не обещание роста и не совет покупать.</p>
  <p>Риск <b>${r[1]}</b>${riskWhy.length?": "+esc(riskWhy.join("; ")):" — красных флагов нет, долг и падение умеренные"}. Риск показывает уже видные слабые места, падение не предсказывает.</p>
- <div class="tgrid">
+ ${(()=>{const v=beginnerVerdict(c);return `<p class="${v[1]}"><b>${v[0]}</b></p>`})()}
+  <div class="tgrid">
  ${cell("Цена",fmt(c.price)+" "+sym(),"день: "+(c.changePct==null?"—":fmt(c.changePct,1)+"%"))}
  ${cell("Справедливый диапазон модели",fairRange(c.fairValue,c),"запас прочности от осторожной границы: "+pct(c.margin)+(c.margin>0.25?" 💎 дешёвая по модели":""))}
  ${cell("P/E",""+fmt(c.pe,1),"сколько годовых прибылей стоит акция; к сектору: "+(c.peVsSector==null?"—":(c.peVsSector>0?"+":"")+pct(c.peVsSector)))}
