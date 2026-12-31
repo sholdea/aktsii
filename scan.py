@@ -342,9 +342,14 @@ def clamp(x, lo=0, hi=100):
     return max(lo, min(hi, x))
 
 
+def oneoff_suspected(c):
+    return bool(c.get("oneOffNote")
+                or (c.get("fcfYield") is not None and c["fcfYield"] > 0.25)
+                or (c.get("pe") is not None and 0 < c["pe"] < 4))
+
 def apply_oneoff_penalty(c):
     """Suspected one-off income: score down, never 'high potential'."""
-    if c.get("oneOffNote") and c.get("score") is not None:
+    if oneoff_suspected(c) and c.get("score") is not None:
         c["score"] = round(min(c["score"] - 10, 64), 1)
     return c
 
@@ -810,7 +815,7 @@ def growth_scan(prev_growth, ciks):
         c["strengthScore"] = c["qualityScore"]
         c["verdict"] = ("недостаточно данных" if c["score"] is None else
                         "высокий потенциал по модели"
-                        if c["score"] >= 65 and not c.get("oneOffNote")
+                        if c["score"] >= 65 and not oneoff_suspected(c)
                         else "нейтрально по модели")
         if (c.get("revGrowth") or 0) > 0.8:
             c["risks"] = ["Выручка выросла очень резко: возможен разовый "
@@ -918,7 +923,7 @@ def growth_discovery(prev_growth, ciks, exclude):
         c["score"]=round(statistics.mean(allparts),1) if c.get("price") and c.get("marketCap") and c["valueScore"] is not None and len(allparts)>=2 else None
         apply_oneoff_penalty(c)
         c["strengthScore"]=c["qualityScore"]
-        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 and not c.get("oneOffNote") else "нейтрально по модели")
+        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 and not oneoff_suspected(c) else "нейтрально по модели")
         c["discovered"]=date.today().isoformat()
         c["addedDate"]=date.today().isoformat()
         if (c["score"] or 0)>=60:
