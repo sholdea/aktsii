@@ -82,6 +82,10 @@ def test(app):
         res.append((f"блок/кнопка: {m}", m.lower() in s.lower(), ""))
     low = s.lower()
     res.append(("подвал: версия/обновление", ("обновлен" in low or "версия" in low or "следующее обновление" in low), ""))
+    # Безопасность (аудит 31.12.2026): esc() внутри onclick не защищает — браузер
+    # расшифровывает &#39; обратно в команде. Строковые аргументы только через jsArg.
+    bad_onclick=[o for o in re.findall(r'onclick="[^"]*"',s) if "('${" in o and "decodeURIComponent" not in o]
+    res.append(("нет сырого строкового аргумента в onclick", not bad_onclick, f"{bad_onclick[:3]}"))
     if name in LANG:
         res.append(("нет speechSynthesis (естественные голоса)", "speechSynthesis" not in s, ""))
     return name, res, len(s)

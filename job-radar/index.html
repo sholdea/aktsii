@@ -633,6 +633,7 @@ function fmtRobotDate(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d
 function renderFreshFooter(){const el=$('freshfooter');if(!el)return;const next={ru:'Следующее обновление робота: ежедневно около 06:15 по Берлину зимой.',en:'Next robot update: daily at about 06:15 Berlin time in winter.',de:'Nächstes Roboter-Update: täglich gegen 06:15 Uhr Berliner Zeit im Winter.'}[lang];if(robotData&&robotData.updated){el.textContent=({ru:'Данные робота обновлены: ',en:'Robot data updated: ',de:'Roboterdaten aktualisiert: '}[lang])+fmtRobotDate(robotData.updated)+'. '+next;}else if(robotError){el.textContent=({ru:'Данные робота сейчас недоступны — ниже встроенный список: пример, устарело (вакансии опубликованы не позже 21.12.2026). ',en:'Robot data is currently unavailable — the built-in list below is an example and outdated (postings no later than 21.12.2026). ',de:'Roboterdaten sind derzeit nicht verfügbar — die eingebaute Liste unten ist ein Beispiel und veraltet (Stellen spätestens vom 21.12.2026). '}[lang])+next;}else{el.textContent=({ru:'Загружаю свежие данные робота… ',en:'Loading fresh robot data… ',de:'Frische Roboterdaten werden geladen… '}[lang])+next;}}
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function jsArg(s){return encodeURIComponent(String(s??'')).replace(/'/g,'%27')}
 function fmt(n){return n?Math.round(n).toLocaleString('de-DE')+' €':''}
 function ageDays(j){return Math.max(0,Math.floor((Date.now()-new Date(j.published))/864e5))}
 function workmode(j){const p=(j.ml.perks||[]).join(' ');return p.includes('Home Office')?'hybrid':'onsite'}
@@ -683,7 +684,7 @@ function render(){
  <p>${j.ml.skills.map(p=>`<span class=chip>🛠 ${esc(skillText(p))}</span>`).join('')}</p>
  <ul>${j.ml.why.map(w=>`<li class="${w.includes('⚠️')?'warn':''}">${esc(whyText(w))}</li>`).join('')}</ul>
  <a href='${esc(j.url)}' target=_blank>${t.open}</a>
- <button onclick="letter(${i})">${t.letter}</button><button onclick="applied(${i})">${t.applied}</button><button onclick="hideJob('${esc(j.ref)}')">${t.hide}</button>
+ <button onclick="letter(${i})">${t.letter}</button><button onclick="applied(${i})">${t.applied}</button><button onclick="hideJob(decodeURIComponent('${jsArg(j.ref)}'))">${t.hide}</button>
  <div id=letter${i}></div></article>`}).join(''):`<p>${t.none}</p>`;
  const q=encodeURIComponent($('profession').value||'Job'), c=encodeURIComponent($('wo').value);
  $('manual').innerHTML=`<p>${t.manual}

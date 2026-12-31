@@ -156,5 +156,6 @@ check('числовые поля импорта только числа', 'funct
 check('суммы и количество позиций числа', 'q.amount=numPF(q.amount)' in s and 'q.qty=numPF(q.qty)' in s and 'q.priceEur=numPF(q.priceEur)' in s)
 check('старый формат копии тоже чистится', 'cleanPF({id:"main"' in s and s.count('cleanPF(')>=3)
 check('период и тип сделки из списка', 'includes(x.period)?x.period:"half"' in s and 'q.type=q.type==="sell"?"sell":"buy"' in s)
+check('ID готовых портфелей через jsArg', "toggleChartSel(decodeURIComponent('${jsArg(r.id)}'))" in s and "chooseReady(decodeURIComponent('${jsArg(r.id)}'))" in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
