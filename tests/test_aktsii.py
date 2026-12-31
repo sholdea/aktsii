@@ -144,5 +144,12 @@ check('нет дубля заголовка руководства по акци
 check('руководства одним блоком без ontoggle-хака', "ontoggle=\"document.getElementById('portfolioGuide')" not in s and "ontoggle=\"document.getElementById('potentialGuide')" not in s)
 check('содержимое руководства по портфелю внутри details', 'По экспертам и книгам: Грэм' in s and s.find('Руководство по портфелю: состав') < s.find('Главная мысль книг одной фразой') < s.find('Главная мысль книг одной фразой')+20000)
 check('синей кнопки руководства по портфелю нет', 'Скрыть руководство по портфелю' not in s)
+
+# Безопасность импорта: чужая ссылка/копия не должна внедрять код через тикер или ID портфеля
+check('jsArg кодирует апостроф', 'const jsArg=' in s and 'replace(/\'/g,"%27")' in s)
+check('тикер-кнопка без сырого onclick', "openTicker(decodeURIComponent('${jsArg(s)}'))" in s and "openTicker('${esc(s)" not in s)
+check('ID портфеля без сырого onclick', "switchPF(decodeURIComponent('${jsArg(x.id)}'))" in s and "switchPF('${x.id}')" not in s)
+check('ID портфеля проверяется при загрузке', '/^[A-Za-z0-9_-]{1,40}$/.test(x.id' in s)
+check('тикеры чистятся при загрузке', s.count('replace(/[^A-Za-z0-9.\\-]/g,"")')>=2)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
