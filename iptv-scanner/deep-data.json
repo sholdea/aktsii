@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-30 21:48 UTC",
+ "updated": "2026-12-31 11:28 UTC",
  "note": "Кандидаты глубокого еженедельного скана браузером: только официальные бесплатные каналы, токены не сохраняются, DRM/403 отбрасываются. Живые кандидаты вливаются в data.json и плейлисты, мёртвые при перепроверке удаляются.",
- "count": 11,
+ "count": 9,
  "channels": {
   "Россия|россия к (культура)": {
    "name": "Россия К (Культура)",
@@ -14,7 +14,7 @@
    },
    "source_page": "https://tvkultura.ru/brand/show/brand_id/20898/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 1089,
@@ -22,26 +22,6 @@
     "rejected": {
      "not_http": 4
     },
-    "dead": {}
-   }
-  },
-  "Россия|отр": {
-   "name": "ОТР",
-   "country": "Россия",
-   "stream": {
-    "url": "https://bl.webcaster.pro/media/playlist/free_ada82ef24ff0e05a23e244fad61289a2/5_1585122629/240p/4f5b4f1d237b3b667f0cb1447ab4d0ea/1798710650.m3u8?sr=65&seek=1798663800&uid=3JPUO4GT-WZS1-C021-QSK1-E35O41ZXHO27&ref=https%3A%2F%2Fotr-online.ru%2F",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://otr-online.ru/online/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 322,
-    "accepted": 2,
-    "rejected": {},
     "dead": {}
    }
   },
@@ -56,7 +36,7 @@
    },
    "source_page": "https://magictv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 181,
@@ -78,7 +58,7 @@
    },
    "source_page": "https://rocktv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 180,
@@ -100,7 +80,7 @@
    },
    "source_page": "https://lentv24.ru/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 241,
@@ -125,7 +105,7 @@
    },
    "source_page": "https://belarus24.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 416,
@@ -146,7 +126,7 @@
    },
    "source_page": "https://news.by/onlayn-veschanie",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 386,
@@ -168,7 +148,7 @@
    },
    "source_page": "https://ctv.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 332,
@@ -188,7 +168,7 @@
    },
    "source_page": "https://safina.tj/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 149,
@@ -196,26 +176,6 @@
     "rejected": {
      "not_http": 4
     },
-    "dead": {}
-   }
-  },
-  "Эстония|etv+": {
-   "name": "ETV+",
-   "country": "Эстония",
-   "stream": {
-    "url": "https://live.err.ee/live/etvpluss.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://etvpluss.err.ee/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 339,
-    "accepted": 5,
-    "rejected": {},
     "dead": {}
    }
   },
@@ -230,7 +190,7 @@
    },
    "source_page": "https://kisstv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-30 21:48 UTC",
+   "last_checked": "2026-12-31 11:28 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 188,
