@@ -341,6 +341,13 @@ def sector_medians(companies):
 def clamp(x, lo=0, hi=100):
     return max(lo, min(hi, x))
 
+
+def apply_oneoff_penalty(c):
+    """Suspected one-off income: score down, never 'high potential'."""
+    if c.get("oneOffNote") and c.get("score") is not None:
+        c["score"] = round(min(c["score"] - 10, 64), 1)
+    return c
+
 def score_company(c):
     pe, pb, fcfy, roe, margin = c.get("pe"), c.get("pb"), c.get("fcfYield"), c.get("roe"), c.get("margin")
     debt = c.get("netDebtEbitda")
@@ -398,6 +405,7 @@ def score_company(c):
         c["score"] = round(statistics.mean(parts), 1)
     else:
         c["score"] = None
+    apply_oneoff_penalty(c)
     # --- trap flags, shown in the table and priced into the score ---
     flags = []
     if c.get("dataIssue"):
@@ -798,10 +806,12 @@ def growth_scan(prev_growth, ciks):
                       if c.get("price") and c.get("marketCap")
                       and c["valueScore"] is not None
                       and len(parts) >= 2 else None)
+        apply_oneoff_penalty(c)
         c["strengthScore"] = c["qualityScore"]
         c["verdict"] = ("недостаточно данных" if c["score"] is None else
                         "высокий потенциал по модели"
-                        if c["score"] >= 65 else "нейтрально по модели")
+                        if c["score"] >= 65 and not c.get("oneOffNote")
+                        else "нейтрально по модели")
         if (c.get("revGrowth") or 0) > 0.8:
             c["risks"] = ["Выручка выросла очень резко: возможен разовый "
                           "доход или низкая база прошлого года"]
@@ -906,8 +916,9 @@ def growth_discovery(prev_growth, ciks, exclude):
         c["growthScore"]=round(statistics.mean(parts),1) if parts else None
         allparts=[x for x in (c["growthScore"],c["qualityScore"],c["valueScore"],c["momentumScore"]) if x is not None]
         c["score"]=round(statistics.mean(allparts),1) if c.get("price") and c.get("marketCap") and c["valueScore"] is not None and len(allparts)>=2 else None
+        apply_oneoff_penalty(c)
         c["strengthScore"]=c["qualityScore"]
-        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 else "нейтрально по модели")
+        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 and not c.get("oneOffNote") else "нейтрально по модели")
         c["discovered"]=date.today().isoformat()
         c["addedDate"]=date.today().isoformat()
         if (c["score"] or 0)>=60:
