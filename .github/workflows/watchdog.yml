@@ -24,7 +24,9 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, subprocess, datetime, os
-          today = datetime.datetime.now(datetime.timezone.utc).date()
+          now = datetime.datetime.now(datetime.timezone.utc)
+          today = now.date()
+          weekend = today.weekday() >= 5
           checks = [
               ("iptv-scanner/data.json", "updated", "iptv-scanner.yml", 1),
               ("idea-lab/data.json", "updated", "idea-lab.yml", 1),
@@ -34,6 +36,9 @@ jobs:
               ("data/data.json", "scanDate", "daily.yml", 2),
           ]
           for path, key, wf, limit in checks:
+              if limit == 2 and weekend:
+                  print(wf, "weekend, skip")
+                  continue
               try:
                   d = json.load(open(path))
                   raw = str(d.get(key, ""))[:10]
@@ -43,7 +48,7 @@ jobs:
                   continue
               age = (today - day).days
               print(path, raw, "age days", age, "limit", limit)
-              if age >= limit and not (limit == 1 and age == 1 and datetime.datetime.now(datetime.timezone.utc).hour < 12):
+              if age >= limit and not (limit == 1 and age == 1 and now.hour < 12):
                   print("dispatch", wf)
                   subprocess.run(["gh", "workflow", "run", wf, "--repo", os.environ["REPO"]], check=False)
           PY
