@@ -197,7 +197,7 @@ function savePFName(){const i=$("#pf-name");const name=i?i.value.trim():"";if(!n
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
  PF.portfolios=PF.portfolios.filter(x=>x.id!==c.id);PF.active=PF.portfolios[0].id;editIdx=-1;savePF();render()}
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;const safeUrl=u=>{try{const x=new URL(String(u||""));return(x.protocol==="http:"||x.protocol==="https:")?x.href:""}catch(e){return""}};","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const safeUrl=u=>{try{const x=new URL(String(u||""));return(x.protocol==="http:"||x.protocol==="https:")?x.href:""}catch(e){return""}};
 const jsArg=s=>encodeURIComponent(String(s==null?"":s)).replace(/'/g,"%27");
 function paperSector(r){const c=scanInfo(r.ticker);return c&&c.sector?secName(c.sector):"—"}
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
