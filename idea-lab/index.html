@@ -86,6 +86,7 @@ const FORMATS=[["веб-приложение по ссылке",2,5],["набо�
 const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
 const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 let CURRENT=[],GEN_NO=0,PREV_KEYS=new Set();
 function render(ideas,note){CURRENT=ideas;
  document.getElementById("meta").textContent=note;
@@ -106,7 +107,7 @@ function drawChart(ideas){
   x.fillText(i.score,n*bw+6,222-bh);x.fillText(n+1,n*bw+6,250);});
 }
 function renderSignals(signals){const el=document.getElementById("signalList");if(!el)return;
- el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+i.stars:''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
+ el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+i.stars:''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
 async function loadBest(){
  try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
   document.getElementById("upd").textContent=d.updated;

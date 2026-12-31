@@ -24,6 +24,7 @@ h1{font-size:22px}h2{font-size:17px;margin:0 0 8px}.big{font-size:30px;font-weig
 <details class="mut"><summary>Архив экзамена №1, остановлен, для проверки</summary><p>Экзамен №1 не удалён: журнал сохранён для честной проверки. <a href="history.html">Открыть архив №1</a>. По окончании экзамена №2 его тоже не удаляем: при провале критерия будет пометка «отклонена», журнал сохранится.</p></details>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 const num=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n))+' €';
 const day=d=>d.split('-').reverse().join('.');
@@ -32,7 +33,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const card=(t,h)=>'<div class="card"><h2>'+t+'</h2>'+h+'</div>';
 function row(s){const t=s.trade,l=/^https:\/\//.test(s.link||'')?s.link:'';
  return '<div class="row"><b>'+esc(s.ticker)+'</b> · '+esc(s.type)+' · '+day(s.date)+(s.date<='2026-12-28'?' · теневое наблюдение до правил № 2':'')+(t?' · <b class="'+cls(t.result)+'">'+eur(t.result)+'</b>'+(t.closed?' ('+esc(t.exit)+')':' (открыта)'):' · ждёт открытия')+
- '<div class="mut">+'+num(s.rise,1)+'%, объём '+num(s.volx,1)+'×'+(t?', вход '+num(t.entry)+' $':'')+(s.buyout?', объявлен выкуп':'')+((s.chase||s.rise>=60)?', догоняние +60% — входа нет':'')+(s.strong===false?', только наблюдение':'')+(s.headline?'<br>'+(l?'<a href="'+esc(l)+'">'+esc(s.headline)+'</a>':esc(s.headline)):'')+'</div></div>'}
+ '<div class="mut">+'+num(s.rise,1)+'%, объём '+num(s.volx,1)+'×'+(t?', вход '+num(t.entry)+' $':'')+(s.buyout?', объявлен выкуп':'')+((s.chase||s.rise>=60)?', догоняние +60% — входа нет':'')+(s.strong===false?', только наблюдение':'')+(s.headline?'<br>'+(l?'<a href="'+esc(safeUrl(l))+'">'+esc(s.headline)+'</a>':esc(s.headline)):'')+'</div></div>'}
 function verdict(s){if(s.taken)return '<b class="g">Вход</b> — сильная причина, место было';
  if(s.buyout)return '<b class="r">Отсечён</b> — объявлен выкуп, потолок цены';
  if(s.chase||s.rise>=60)return '<b class="r">Отсечён</b> — догоняние +60% за 5 дней';

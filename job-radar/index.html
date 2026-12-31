@@ -633,6 +633,7 @@ function fmtRobotDate(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d
 function renderFreshFooter(){const el=$('freshfooter');if(!el)return;const next={ru:'Следующее обновление робота: ежедневно около 06:15 по Берлину зимой.',en:'Next robot update: daily at about 06:15 Berlin time in winter.',de:'Nächstes Roboter-Update: täglich gegen 06:15 Uhr Berliner Zeit im Winter.'}[lang];if(robotData&&robotData.updated){el.textContent=({ru:'Данные робота обновлены: ',en:'Robot data updated: ',de:'Roboterdaten aktualisiert: '}[lang])+fmtRobotDate(robotData.updated)+'. '+next;}else if(robotError){el.textContent=({ru:'Данные робота сейчас недоступны — ниже встроенный список: пример, устарело (вакансии опубликованы не позже 21.12.2026). ',en:'Robot data is currently unavailable — the built-in list below is an example and outdated (postings no later than 21.12.2026). ',de:'Roboterdaten sind derzeit nicht verfügbar — die eingebaute Liste unten ist ein Beispiel und veraltet (Stellen spätestens vom 21.12.2026). '}[lang])+next;}else{el.textContent=({ru:'Загружаю свежие данные робота… ',en:'Loading fresh robot data… ',de:'Frische Roboterdaten werden geladen… '}[lang])+next;}}
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 function jsArg(s){return encodeURIComponent(String(s??'')).replace(/'/g,'%27')}
 function fmt(n){return n?Math.round(n).toLocaleString('de-DE')+' €':''}
 function ageDays(j){return Math.max(0,Math.floor((Date.now()-new Date(j.published))/864e5))}
@@ -683,7 +684,7 @@ function render(){
  <p>${j.ml.perks.map(p=>`<span class=chip>🎁 ${esc(perkText(p))}</span>`).join('')}</p>
  <p>${j.ml.skills.map(p=>`<span class=chip>🛠 ${esc(skillText(p))}</span>`).join('')}</p>
  <ul>${j.ml.why.map(w=>`<li class="${w.includes('⚠️')?'warn':''}">${esc(whyText(w))}</li>`).join('')}</ul>
- <a href='${esc(j.url)}' target=_blank>${t.open}</a>
+ <a href='${esc(safeUrl(j.url))}' target=_blank>${t.open}</a>
  <button onclick="letter(${i})">${t.letter}</button><button onclick="applied(${i})">${t.applied}</button><button onclick="hideJob(decodeURIComponent('${jsArg(j.ref)}'))">${t.hide}</button>
  <div id=letter${i}></div></article>`}).join(''):`<p>${t.none}</p>`;
  const q=encodeURIComponent($('profession').value||'Job'), c=encodeURIComponent($('wo').value);
@@ -706,17 +707,17 @@ function render(){
  const kwTokens=kwWords.flatMap(w=>w.split(/[-\/\s]+/)).filter(x=>x.length>2);
  const empMatch=j=>kwTokens.some(w=>(j.title+' '+j.firma).toLowerCase().includes(w));
  const empJobs=(window.empScanJobs&&window.empScanJobs.length?window.empScanJobs:EMP_JOBS).filter(j=>(!window.empCityFilter||j.base_city==window.empCityFilter)&&j.km<=(window.empCityFilter?20:radius)).sort((a,b)=>(empMatch(b)-empMatch(a))||String(b.found).localeCompare(String(a.found)));
- $('empjobs').innerHTML=empJobs.length?empJobs.map(j=>`<article><b>${esc(j.title)}</b>${empMatch(j)?` <span class=chip>⭐ ${t.empMatch}</span>`:''}<p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km} · ${t.foundOn}: ${esc(j.found)}</p><a href='${esc(j.url)}' target=_blank>${t.open}</a></article>`).join(''):`<p>${t.empnone}</p>`;
+ $('empjobs').innerHTML=empJobs.length?empJobs.map(j=>`<article><b>${esc(j.title)}</b>${empMatch(j)?` <span class=chip>⭐ ${t.empMatch}</span>`:''}<p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km} · ${t.foundOn}: ${esc(j.found)}</p><a href='${esc(safeUrl(j.url))}' target=_blank>${t.open}</a></article>`).join(''):`<p>${t.empnone}</p>`;
  renderRelated(t);
  const companies=[...EMPLOYERS.filter(near),...own];
  const _en=$('empcitynote');if(_en)_en.textContent=window.empCityFilter?('Показаны заводы: '+window.empCityFilter+', радиус 20 км, компаний: '+companies.length+'. Профессия берётся из поиска на первой вкладке; совпадения робота помечены ⭐.'):'Выберите город кнопкой выше: Straubing или Regensburg, радиус 20 км.';
- $('employers').innerHTML=companies.length?companies.map(e=>`<article><b>${esc(e.name)}</b><p>${esc(e.ort||'')} ${e.km!=null?'· '+e.km+' '+t.km:''} · ${esc(e['field_'+lang]||e.field_ru||'')}</p><a href='${esc(e.karriere)}' target=_blank>${t.empopen}</a></article>`).join(''):`<p>${t.empnone2}</p>`;
+ $('employers').innerHTML=companies.length?companies.map(e=>`<article><b>${esc(e.name)}</b><p>${esc(e.ort||'')} ${e.km!=null?'· '+e.km+' '+t.km:''} · ${esc(e['field_'+lang]||e.field_ru||'')}</p><a href='${esc(safeUrl(e.karriere))}' target=_blank>${t.empopen}</a></article>`).join(''):`<p>${t.empnone2}</p>`;
  $('helpsteps').innerHTML=t.helpsteps.map(x=>`<li>${esc(x)}</li>`).join('');
 }
 function renderRelated(t){
  const city=($('wo').value||'').trim().toLowerCase();
  const seen=new Set();const all=[...(robotData?relatedFromScanner:(liveMode=='blocked'?RELATED_JOBS:[]))].filter(j=>{if(seen.has(j.ref))return false;seen.add(j.ref);return !city||city=='regensburg'||String(j.ort||'').toLowerCase()==city;});
- $('relatedjobs').innerHTML=all.length?`<h3>${t.relatedTitle}</h3><p>${t.relatedText}</p>`+all.map(j=>`<article><span class=score>${j.score!=null?j.score+'/100':t.scoreNA}</span> <b>${esc(j.title)}</b> <span class=chip>⚠️ ${t.relatedBadge}</span><p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km}${j.contract=='permanent'?' · '+t.permanent:''}</p><p>${t.salary}: ${j.salary?fmt(j.salary[0])+' – '+fmt(j.salary[1]):t.notstated}</p><p>${j.published?t.publishedOn+': '+esc(j.published)+' · ':''}${j.reported?t.reportedOn+': '+esc(j.reported):''}</p><a href='${esc(j.url||('https://www.arbeitsagentur.de/jobsuche/jobdetail/'+j.ref))}' target=_blank>${t.open}</a></article>`).join(''):'';
+ $('relatedjobs').innerHTML=all.length?`<h3>${t.relatedTitle}</h3><p>${t.relatedText}</p>`+all.map(j=>`<article><span class=score>${j.score!=null?j.score+'/100':t.scoreNA}</span> <b>${esc(j.title)}</b> <span class=chip>⚠️ ${t.relatedBadge}</span><p>${esc(j.firma)} · ${esc(j.ort)} · ${j.km} ${t.km}${j.contract=='permanent'?' · '+t.permanent:''}</p><p>${t.salary}: ${j.salary?fmt(j.salary[0])+' – '+fmt(j.salary[1]):t.notstated}</p><p>${j.published?t.publishedOn+': '+esc(j.published)+' · ':''}${j.reported?t.reportedOn+': '+esc(j.reported):''}</p><a href="${esc(safeUrl(j.url||('https://www.arbeitsagentur.de/jobsuche/jobdetail/'+encodeURIComponent(j.ref))))}" target=_blank>${t.open}</a></article>`).join(''):'';
 }
 function togglePerk(p){wantedPerks.has(p)?wantedPerks.delete(p):wantedPerks.add(p);localStorage.setItem('jobradar-perks',JSON.stringify([...wantedPerks]));render();}
 function hideJob(ref){const h=JSON.parse(localStorage.getItem('jobradar-hidden')||'[]');h.push(ref);localStorage.setItem('jobradar-hidden',JSON.stringify(h));render();}

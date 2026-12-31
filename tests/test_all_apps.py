@@ -86,6 +86,9 @@ def test(app):
     # расшифровывает &#39; обратно в команде. Строковые аргументы только через jsArg.
     bad_onclick=[o for o in re.findall(r'onclick="[^"]*"',s) if "('${" in o and "decodeURIComponent" not in o]
     res.append(("нет сырого строкового аргумента в onclick", not bad_onclick, f"{bad_onclick[:3]}"))
+    if name in {"Catalyst Radar","Сборщик дохода","IdeaLab","IPTV","Радар вакансий"}:
+        bad_href=[h for h in re.findall(r'href=[^>]*esc\([^>]*',s) if "safeUrl" not in h]
+        res.append(("внешние ссылки только http/https (safeUrl)", not bad_href and "function safeUrl" in s, f"{bad_href[:3]}"))
     if name in LANG:
         res.append(("нет speechSynthesis (естественные голоса)", "speechSynthesis" not in s, ""))
     return name, res, len(s)

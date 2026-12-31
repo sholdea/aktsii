@@ -69,6 +69,7 @@ let channels=[],favOnly=false;
 const favs=new Set(JSON.parse(localStorage.getItem("iptvFavs")||"[]"));
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 function cleanStreamUrl(u){try{const url=new URL(u);[...url.searchParams.keys()].forEach(k=>{const n=k.toLowerCase();if(/token|signature|secret/.test(n)||["e","s","sig","sign","hash","key","auth","session","sid","exp","expires","expire","expiry","hdnea","hdntl"].includes(n))url.searchParams.delete(k)});return url.toString()}catch(e){return u}}
 function render(){
  const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,l=$("langSel").value,q=$("search").value.toLowerCase();
@@ -76,11 +77,11 @@ function render(){
  let lastCountry="";
  $("list").innerHTML=rows.length?rows.map(x=>{
   const head=x.country!==lastCountry?`<h2>${esc(x.country)}</h2>`:""; lastCountry=x.country;
-  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(cleanStreamUrl(s.url))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
+  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(safeUrl(cleanStreamUrl(s.url)))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
   <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>${x.lang?`<span class="tag">${esc(x.lang)}</span>`:""}
   <div class="muted">${esc(x.status)}${x.reason&&!(x.streams||[]).length?` — ${esc(x.reason)}`:""}</div>${st}
-  <div><a href="${esc(x.watch)}" target="_blank" rel="noopener">Смотреть на официальном сайте</a> · <a href="${esc(x.site)}" target="_blank" rel="noopener">Сайт канала</a></div></div>`}).join("")
+  <div><a href="${esc(safeUrl(x.watch))}" target="_blank" rel="noopener">Смотреть на официальном сайте</a> · <a href="${esc(safeUrl(x.site))}" target="_blank" rel="noopener">Сайт канала</a></div></div>`}).join("")
   :'<div class="card">По этим фильтрам каналов нет. Сбрось фильтр или поиск.</div>';
  document.querySelectorAll(".star").forEach(b=>b.onclick=()=>{const n=b.dataset.name;favs.has(n)?favs.delete(n):favs.add(n);localStorage.setItem("iptvFavs",JSON.stringify([...favs]));render()});
 }
