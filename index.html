@@ -1175,7 +1175,7 @@ applyPrefs();checkImportLink();
 new MutationObserver(()=>{if(D)eurNotes()}).observe(document.getElementById("main"),{childList:true});
 fetch("calm-growth/fx.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{FXtried=true;if(f){FX=f;FXD=Object.keys(f).sort()}
  renderCur();
- return fetch("data/data.json?v="+Date.now(),{cache:"no-store"})}).then(r=>r.json()).then(d=>{D=d;convertData();if(d.portfolioHistory)PH=d.portfolioHistory;return fetch("data/portfolio_history.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)}).then(f=>{if(f)PH=mergeMissingPH(PH,f);render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
+ return fetch("data/data.json?v="+Date.now(),{cache:"no-store"})}).then(r=>r.json()).then(d=>{D=d;convertData();if(![...(d.companies||[]),...(d.growth||[])].some(isCheap))cheapOnly=false;if(d.portfolioHistory)PH=d.portfolioHistory;return fetch("data/portfolio_history.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)}).then(f=>{if(f)PH=mergeMissingPH(PH,f);render()}).catch(e=>{document.getElementById("main").innerHTML="<div class=card>Не удалось загрузить данные. Проверь интернет и обнови страницу.</div>"});
 </script><script>
 // Long explanations start folded, so lists and tables are visible sooner.
 (function(){
