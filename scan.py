@@ -428,6 +428,11 @@ def score_company(c):
     if pe is not None and 0 < pe < 4:
         flags.append(f"P/E необычно низкий ({pe:.1f}): "
                      "проверь отчёт, возможна разовая прибыль")
+    if pe and pe > 0 and c.get("eps") and c.get("price") and c["eps"] > 0:
+        implied_pe = c["price"] / c["eps"]
+        if implied_pe > 1.8 * pe or implied_pe < 0.55 * pe:
+            flags.append(f"P/E не сходится с прибылью на акцию "
+                         f"({pe:.1f} против {implied_pe:.1f}): проверь отчёт")
     if c.get("netIncome") is not None and c["netIncome"] < 0:
         flags.append("компания убыточна за год: чистая прибыль отрицательная")
     if c.get("oneOffNote"):
@@ -669,8 +674,17 @@ def fill_metrics(c, facts):
                             "запас прочности от осторожной границы")
         else:
             c["dcfNote"] = "DCF даёт неположительную цену: не показан"
-    if eps and equity and shares and eps > 0 and equity > 0:
-        c["graham"] = math.sqrt(22.5 * eps * equity / shares)
+    # EPS from the report can predate a stock split; profit per current
+    # share (ni/shares) is split-proof, reported EPS is only a fallback.
+    # min() guards both ways: split makes reported EPS too high,
+    # minority interest makes ni/shares too high. Loss -> no Graham.
+    eps_adj = None
+    if ni and ni > 0 and shares:
+        eps_adj = ni / shares
+        if eps and eps > 0:
+            eps_adj = min(eps_adj, eps)
+    if eps_adj and equity and shares and eps_adj > 0 and equity > 0:
+        c["graham"] = math.sqrt(22.5 * eps_adj * equity / shares)
     return c
 
 def fetch_facts(cik):
