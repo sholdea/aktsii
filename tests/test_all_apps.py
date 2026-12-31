@@ -24,7 +24,7 @@ APPS = [
  ("Радар вакансий","aktsii","job-radar/index.html",["ваканс","Найти"],set()),
  ("Deal Hunter","aktsii","deal-hunter/index.html",["прибыл"],{"modeCount"}),  # modeCount в 3 ветках шаблона, на экране одна
  ("Daily German","aktsii","daily-german/index.html",["Deutsch"],set()),
- ("Pimsleur","aktsii","pimsleur-deutsch/index.html",["Pimsleur"],set()),
+ ("Слушай и повторяй","aktsii","slushay-i-povtoryay/index.html",["Слушай и повторяй"],set()),
  ("Немецкий с юмором","aktsii","humour-deutsch/index.html",["юмор"],set()),
  ("Шаблоны для речи","aktsii","grammar-patterns/index.html",["Шаблоны","Deutsch"],{"pause"}),  # pause в renderExample/renderSwap, экраны по одному
  ("Sag lieber","aktsii","sag-lieber/index.html",["Sag lieber"],set()),
