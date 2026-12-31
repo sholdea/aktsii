@@ -74,4 +74,4 @@ function calc(){
 }
 try{$('cur').value=localStorage.getItem('risk_cur')==='$'?'$':'€'}catch(e){}
 document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{try{localStorage.setItem('risk_cur',$('cur').value)}catch(e){}calc()}));calc();
-</script></body></html>
+</script><div style="max-width:900px;margin:16px auto;padding:12px;opacity:.75;font-size:14px">⚠ Калькулятор считает размер лота по твоему риску. Это не совет торговать и не обещание прибыли: торговля на форексе может потерять весь депозит.</div></body></html>
