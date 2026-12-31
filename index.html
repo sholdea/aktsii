@@ -26,7 +26,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal;position:sticky
 th{cursor:pointer;color:var(--muted)}
 .pos{color:#22c55e}.neg{color:#ef4444}
 .card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0;line-height:1.5}
-.card.rowcompact{padding:7px 12px;margin:7px 0;line-height:1.35}.card.rowcompact summary{padding:2px 0!important;cursor:pointer}.card.rowcompact button{min-height:34px}
+.card.rowcompact{padding:7px 12px;margin:7px 0;line-height:1.35}.card.rowcompact summary{padding:2px 0!important;cursor:pointer}.card.rowcompact button{min-height:44px}
 .warn{color:#d97706}canvas{width:100%;height:260px;background:var(--canvas);border-radius:12px}
 .small{font-size:12px;color:var(--muted)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 10px;margin:10px 0;align-items:start}
@@ -107,11 +107,11 @@ const beginnerVerdict=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)
 if(red||risk===3)return["🔴 Новичку: робот нашёл серьёзные слабые места. Не покупай без глубокой проверки, смотри флаги ниже.","flagbad"];
 if(fl.length||risk===2)return["🟡 Новичку: осторожно. Есть предупреждения, прочитай флаги ниже, прежде чем думать о покупке.","flagmid"];
 if(risk===0)return["⚪ Новичку: данных мало, робот не смог проверить компанию полностью. Не покупай вслепую.",""];
-return["🟢 Новичку: серьёзных предупреждений робот не нашёл. Это не совет покупать: сначала пойми, чем компания зарабатывает.",""]};
+return["⚪ Новичку: серьёзных предупреждений робот не нашёл, но это не значит безопасно и не совет покупать. Сначала пойми, чем компания зарабатывает.",""]};
 const riskCell=(v,c)=>{const r=riskOf(c);return `<span title="Риск по флагам, долгу и падению за год: смотри руководство">${r[1]}</span>`};
 const earningsCell=v=>{if(!v)return "—";const t=Date.parse(v),days=Math.ceil((t-Date.now())/86400000);const d=fmtDate(v);return days>=0&&days<=7?`<span class="warn" title="Отчёт в ближайшие 7 дней: цена может резко измениться">⚠ ${d}</span>`:d};
 const earningsNote=()=>{const m=(D&&D.earningsCalendar)||{};return `<div class="small" style="margin-top:6px">Столбец «Отчёт» — дата следующего отчёта компании, источник Alpha Vantage${m.checked?", календарь проверен роботом "+fmtDate(m.checked):", календарь ещё не проверен роботом"}. ⚠ значит отчёт в ближайшие 7 дней: цена может резко измениться, покупать прямо перед новостями рискованно. Прочерк «—» значит даты в календаре нет, а не что отчёта не будет.</div>`};
-const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0&&!c.peMismatch;
+const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0&&!c.peMismatch&&riskOf(c)[0]<3;
 const isNew=c=>c.addedDate&&(Date.now()-Date.parse(c.addedDate))<45*86400000;
 const PREF_KEY="aktsii-prefs-v1";
 let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
