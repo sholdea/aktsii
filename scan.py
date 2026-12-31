@@ -428,11 +428,13 @@ def score_company(c):
     if pe is not None and 0 < pe < 4:
         flags.append(f"P/E необычно низкий ({pe:.1f}): "
                      "проверь отчёт, возможна разовая прибыль")
+    if c.get("netIncome") is not None and c["netIncome"] < 0:
+        flags.append("компания убыточна за год: чистая прибыль отрицательная")
     if c.get("oneOffNote"):
         flags.append("похоже на разовый доход: " + c["oneOffNote"])
     c["flags"] = flags
     c["verdict"] = ("недостаточно данных" if c["score"] is None else
-                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60
+                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60 and (c.get("netIncome") or 0) > 0
                     else "нейтрально по модели")
     return c
 
@@ -507,7 +509,9 @@ def fill_metrics(c, facts):
     debt = (debt_long or 0) + (debt_short or 0)
     cash = A(["CashAndCashEquivalentsAtCarryingValue"], flow=False) or 0
     ocf = A(["NetCashProvidedByUsedInOperatingActivities"])
-    capex = A(["PaymentsToAcquirePropertyPlantAndEquipment"]) or 0
+    capex = A(["PaymentsToAcquirePropertyPlantAndEquipment",
+                      "PaymentsToAcquireProductiveAssets",
+                      "PaymentsToAcquireOtherPropertyPlantAndEquipment"])
     div = A(["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
     eps = A(["EarningsPerShareDiluted"], unit="USD/shares")
     opinc = A(["OperatingIncomeLoss"])
@@ -536,7 +540,7 @@ def fill_metrics(c, facts):
             c["roe"] = ni / equity
     if rev and mc:
         c["ps"] = mc / rev
-    if ocf is not None and mc:
+    if ocf is not None and capex is not None and mc:
         c["fcfYield"] = (ocf - capex) / mc
     if div and mc:
         c["divYield"] = div / mc
@@ -551,6 +555,7 @@ def fill_metrics(c, facts):
         if debt_known:
             c["netDebtEbitda"] = (debt - cash) / opinc
     c["eps"] = eps
+    c["netIncome"] = ni
     prev_rev = prior_flow(
         facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "Revenues", "SalesRevenueNet"], anchor)
@@ -567,7 +572,9 @@ def fill_metrics(c, facts):
     ocf_hist = annual_series(
         facts, ["NetCashProvidedByUsedInOperatingActivities"])
     capex_hist = annual_series(
-        facts, ["PaymentsToAcquirePropertyPlantAndEquipment"])
+        facts, ["PaymentsToAcquirePropertyPlantAndEquipment",
+                "PaymentsToAcquireProductiveAssets",
+                "PaymentsToAcquireOtherPropertyPlantAndEquipment"])
     fcf_hist = {e: ocf_hist[e] - capex_hist.get(e, 0)
                 for e in ocf_hist if e in capex_hist}
     c["niCagr5"] = cagr(ni_hist)
@@ -588,7 +595,7 @@ def fill_metrics(c, facts):
                     "ExtraordinaryItemsNoncontrollingInterest",
                     "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
                     "MinorityInterestAndIncomeLossFromEquityMethodInvestments"])
-    fcf_now = (ocf - capex) if ocf is not None else None
+    fcf_now = (ocf - capex) if ocf is not None and capex is not None else None
     prior_fcf_vals = [fcf_hist[e] for e in sorted(fcf_hist)[:-1]]
     c["oneOffNote"] = one_off_note(ni, opinc, prev_ni, rev, prev_rev,
                                    fcf_now, prior_fcf_vals, pretax_all)
@@ -619,7 +626,7 @@ def fill_metrics(c, facts):
     # --- DCF with sector assumptions and honesty guards ---
     sector = c.get("sector") or ""
     assumptions = DCF_SECTORS.get(sector, DCF_DEFAULT)
-    fcf = (ocf - capex) if ocf is not None else None
+    fcf = (ocf - capex) if ocf is not None and capex is not None else None
     if assumptions is None:
         c["dcfNote"] = ("DCF по FCF неприменим для сектора «" + sector +
                         "»: справедливая цена не считается")
@@ -1115,7 +1122,7 @@ CHECK3_RULES = {
 }
 _RED_FLAG = re.compile(
     r"ловушка стоимости|долг есть, а операционной прибыли нет|"
-    r"ошибка в данных")
+    r"ошибка в данных|компания убыточна")
 
 def check3_risk(c):
     """Same formula as the «Риск» column in index.html."""
@@ -1952,7 +1959,8 @@ def main():
         "totals": {"count": len(out),
                    "cheap": sum(1 for c in out
                                 if c.get("score") is not None
-                                and (c.get("margin") or 0) > 0.25),
+                                and (c.get("margin") or 0) > 0.25
+                                and (c.get("netIncome") or 0) > 0),
                    "medianPe": round(statistics.median(pes), 1) if pes else None},
         "value": out,
         "growth": growth,

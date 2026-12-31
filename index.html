@@ -83,7 +83,7 @@ const cls=x=>x==null?"":(x>=0?"pos":"neg");
 let tab="value",sortKey="score",sortDir=-1,query="",showAllRows=false,cheapOnly=true;
 const moneyM=v=>v==null?"—":(v>=0?"+":"−")+fmt(Math.abs(v)/1e6,1)+" млн "+sym();
 const fairRange=(v,c)=>c.fairLow&&c.fairHigh?fmt(c.fairLow,0)+"–"+fmt(c.fairHigh,0)+" "+sym():(v?fmt(v,0)+" "+sym():"—");
-const flagLevel=f=>/ловушка стоимости|долг есть, а операционной прибыли нет|ошибка в данных/.test(f)?["flagbad","🔴 очень плохо"]:/ROE высокий при большом долге|сильное размытие|прибыль нестабильна/.test(f)?["flagmid","🩷 средне"]:["flaglow","🟡 незначительно"];
+const flagLevel=f=>/ловушка стоимости|долг есть, а операционной прибыли нет|ошибка в данных|компания убыточна/.test(f)?["flagbad","🔴 очень плохо"]:/ROE высокий при большом долге|сильное размытие|прибыль нестабильна/.test(f)?["flagmid","🩷 средне"]:["flaglow","🟡 незначительно"];
 const suspiciousFlags=c=>{const out=[];if(!c)return out;if(c.fcfYield!=null&&c.fcfYield>0.25)out.push("FCF доходность необычно высокая ("+pct(c.fcfYield)+"): проверь отчёт, возможен разовый доход");if(c.pe!=null&&c.pe>0&&c.pe<4)out.push("P/E необычно низкий ("+fmt(c.pe,1)+"): проверь отчёт, возможна разовая прибыль");return out};
 const allFlags=c=>{const base=c&&c.flags||[];return[...base,...suspiciousFlags(c).filter(f=>!base.some(b=>b.slice(0,18)===f.slice(0,18)))]};
 const flagCell=(v,c)=>{const all=c?allFlags(c):(v||[]);return all.length?all.map(f=>{const l=flagLevel(f);return `<span class="${l[0]}" title="${l[1]}">⚠ ${esc(f)}</span>`}).join("; "):'<span style="color:var(--muted)">нет флагов</span>'};
@@ -111,7 +111,7 @@ return["🟢 Новичку: серьёзных предупреждений р�
 const riskCell=(v,c)=>{const r=riskOf(c);return `<span title="Риск по флагам, долгу и падению за год: смотри руководство">${r[1]}</span>`};
 const earningsCell=v=>{if(!v)return "—";const t=Date.parse(v),days=Math.ceil((t-Date.now())/86400000);const d=fmtDate(v);return days>=0&&days<=7?`<span class="warn" title="Отчёт в ближайшие 7 дней: цена может резко измениться">⚠ ${d}</span>`:d};
 const earningsNote=()=>{const m=(D&&D.earningsCalendar)||{};return `<div class="small" style="margin-top:6px">Столбец «Отчёт» — дата следующего отчёта компании, источник Alpha Vantage${m.checked?", календарь проверен роботом "+fmtDate(m.checked):", календарь ещё не проверен роботом"}. ⚠ значит отчёт в ближайшие 7 дней: цена может резко измениться, покупать прямо перед новостями рискованно. Прочерк «—» значит даты в календаре нет, а не что отчёта не будет.</div>`};
-const isCheap=c=>c.score!=null&&(c.margin||0)>0.25;
+const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0;
 const isNew=c=>c.addedDate&&(Date.now()-Date.parse(c.addedDate))<45*86400000;
 const PREF_KEY="aktsii-prefs-v1";
 let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
