@@ -89,6 +89,8 @@ def test(app):
     if name in {"Catalyst Radar","Сборщик дохода","IdeaLab","IPTV","Радар вакансий"}:
         bad_href=[h for h in re.findall(r'href=[^>]*esc\([^>]*',s) if "safeUrl" not in h]
         res.append(("внешние ссылки только http/https (safeUrl)", not bad_href and "function safeUrl" in s, f"{bad_href[:3]}"))
+    if name=="Состояние":
+        res.append(("fmt не возвращает сырую дату", "isNaN(d)?'дата неизвестна'" in s and "isNaN(d)?v:" not in s, ""))
     if name in LANG:
         res.append(("нет speechSynthesis (естественные голоса)", "speechSynthesis" not in s, ""))
     return name, res, len(s)
