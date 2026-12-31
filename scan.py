@@ -344,13 +344,20 @@ def clamp(x, lo=0, hi=100):
 def score_company(c):
     pe, pb, fcfy, roe, margin = c.get("pe"), c.get("pb"), c.get("fcfYield"), c.get("roe"), c.get("margin")
     debt = c.get("netDebtEbitda")
+    # P/E that disagrees with price/EPS (minority interest, split):
+    # numbers are not trustworthy for cheapness points.
+    pe_mismatch = False
+    if pe and pe > 0 and c.get("eps") and c.get("price") and c["eps"] > 0:
+        implied_pe = c["price"] / c["eps"]
+        pe_mismatch = implied_pe > 1.8 * pe or implied_pe < 0.55 * pe
+    c["peMismatch"] = pe_mismatch
     value = []
-    if pe and pe > 0: value.append(clamp(100 - (pe-8)*3))
-    if c.get("peVsSector") is not None:
+    if pe and pe > 0 and not pe_mismatch: value.append(clamp(100 - (pe-8)*3))
+    if c.get("peVsSector") is not None and not pe_mismatch:
         value.append(clamp(50 - c["peVsSector"] * 70))
     if pb and pb > 0: value.append(clamp(100 - (pb-1)*18))
-    if fcfy is not None: value.append(clamp(30 + fcfy*500))
-    if margin is not None: value.append(clamp(50 + margin*60))
+    if fcfy is not None and not pe_mismatch: value.append(clamp(30 + fcfy*500))
+    if margin is not None and not pe_mismatch: value.append(clamp(50 + margin*60))
     quality = []
     if roe is not None:
         roe_score = clamp(35 + roe*160)
@@ -439,7 +446,7 @@ def score_company(c):
         flags.append("похоже на разовый доход: " + c["oneOffNote"])
     c["flags"] = flags
     c["verdict"] = ("недостаточно данных" if c["score"] is None else
-                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60 and (c.get("netIncome") or 0) > 0
+                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60 and (c.get("netIncome") or 0) > 0 and not c.get("peMismatch")
                     else "нейтрально по модели")
     return c
 
@@ -1974,7 +1981,8 @@ def main():
                    "cheap": sum(1 for c in out
                                 if c.get("score") is not None
                                 and (c.get("margin") or 0) > 0.25
-                                and (c.get("netIncome") or 0) > 0),
+                                and (c.get("netIncome") or 0) > 0
+                                and not c.get("peMismatch")),
                    "medianPe": round(statistics.median(pes), 1) if pes else None},
         "value": out,
         "growth": growth,
