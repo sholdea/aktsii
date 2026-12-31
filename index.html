@@ -99,12 +99,12 @@ add(c.niCagr5,c.niCagr5>0.08,"прибыль росла "+pct(c.niCagr5)+" в г
 add(c.roic,c.roic>0.12,"отдача на капитал ROIC "+pct(c.roic),"отдача на капитал низкая: ROIC "+pct(c.roic));
 add(c.fcfPositiveYears,c.fcfPositiveYears>=4,"денежный поток в плюсе "+c.fcfPositiveYears+" из 5 лет","денежный поток в плюсе только "+c.fcfPositiveYears+" из 5 лет");
 add(c.shareChange5y,c.shareChange5y<=0.05,"число акций не размывает владельца сильно","акций стало заметно больше, доля владельца размывается");
-add(c.netDebtEbitda,c.netDebtEbitda<3,"долг умеренный: "+fmt(c.netDebtEbitda,1)+" годовой прибыли","долг большой: "+fmt(c.netDebtEbitda,1)+" годовой прибыли");
+add(c.netDebtEbitda,c.netDebtEbitda<3,c.netDebtEbitda<0?"денег больше, чем долга":"долг умеренный: "+fmt(c.netDebtEbitda,1)+" годовой прибыли","долг большой: "+fmt(c.netDebtEbitda,1)+" годовой прибыли");
 if(!n)return null;
-const label=pts>=5?"прошлое выглядит качественно":pts>=3?"прошлое среднее":"прошлое слабое";
+const label=n<4?"данных мало для оценки прошлого":pts/n>=0.8?"прошлое выглядит качественно":pts/n>=0.5?"прошлое среднее":"прошлое слабое";
 return{label,pts,n,good,bad}};
 const beginnerVerdict=c=>{const fl=allFlags(c);const red=fl.some(f=>flagLevel(f)[0]==="flagbad");const risk=riskOf(c)[0];
-if(red||risk===3)return["🔴 Новичку: не покупай эту компанию. Робот нашёл серьёзные слабые места, смотри флаги ниже.","flagbad"];
+if(red||risk===3)return["🔴 Новичку: робот нашёл серьёзные слабые места. Не покупай без глубокой проверки, смотри флаги ниже.","flagbad"];
 if(fl.length||risk===2)return["🟡 Новичку: осторожно. Есть предупреждения, прочитай флаги ниже, прежде чем думать о покупке.","flagmid"];
 if(risk===0)return["⚪ Новичку: данных мало, робот не смог проверить компанию полностью. Не покупай вслепую.",""];
 return["🟢 Новичку: серьёзных предупреждений робот не нашёл. Это не совет покупать: сначала пойми, чем компания зарабатывает.",""]};
