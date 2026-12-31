@@ -164,7 +164,7 @@ function cleanPF(x,i){x.id=/^[A-Za-z0-9_-]{1,40}$/.test(x.id||"")?x.id:("pf"+i);
  x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.tax.used=numPF(x.tax.used);x.tax.year=Math.round(numPF(x.tax.year,new Date().getFullYear()));if(x.tax.limit!=null)x.tax.limit=numPF(x.tax.limit);x.tax.married=!!x.tax.married;if(x.tax.country!=null)x.tax.country=String(x.tax.country).replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase();
  x.startDate=/^\d{4}-\d{2}-\d{2}$/.test(x.startDate||"")?x.startDate:"2026-12-23";return x}
 function loadPF(){try{const p=JSON.parse(localStorage.getItem(PF_KEY));
- if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>cleanPF(x,i));if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=p.lastBackupAt||null;return seedMainEtfs(p)}
+ if(p&&Array.isArray(p.portfolios)&&p.portfolios.length){p.portfolios.forEach((x,i)=>cleanPF(x,i));if(!p.portfolios.some(x=>x.id===p.active))p.active=p.portfolios[0].id;p.lastBackupAt=/^\d{4}-\d{2}-\d{2}$/.test(p.lastBackupAt||"")?p.lastBackupAt:null;return seedMainEtfs(p)}
  if(p&&Array.isArray(p.positions))return seedMainEtfs({portfolios:[cleanPF({id:"main",name:"Основной",positions:p.positions,purchases:Array.isArray(p.purchases)?p.purchases:[],period:p.period||"half",startDate:"2026-12-23"},0)],active:"main"})}catch(e){}
  return {portfolios:[{id:"main",name:"Осторожный",positions:READY_PORTFOLIOS[0].positions.map(x=>({...x,amount:0,qty:0,priceEur:0})),purchases:[],period:"half",buyAmount:500,goal:{amount:0,year:0},tax:{used:0,year:new Date().getFullYear()},startDate:new Date().toISOString().slice(0,10)}],active:"main"}}
 function savePF(){try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}}
@@ -774,7 +774,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
  <div class="card"><div class="small">Цели: ${anyTarget?"заданные тобой":"равные доли, потому что целевые доли не заданы"}. Столбец «К цели» показывает, сколько докупить или продать, чтобы доля вернулась к целевой, без учёта комиссий и налогов.</div></div>`;
  h+=warningsCard()+investorCheckCard()+purchasesCard()+settingsCard()+backupCard();
  return h}
-function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
+function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3&&p.every(x=>/^\d+$/.test(x))?p[2]+"."+p[1]+"."+p[0]:"дата неизвестна"}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
  const t=Date.parse(D.scanDate||"");if(!isNaN(t)&&(Date.now()-t)>5*86400000)return `<div class="alert"><b>⚠ Данные скана от ${fmtDate(D.scanDate)}:</b> свежий скан пока не опубликован, цены и рейтинг могут устареть.</div>`;return ""}
 function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';showAllRows=false;cheapOnly=true;sortKey='score';sortDir=-1;query='';render()">${t[1]}</button>`).join("")}
