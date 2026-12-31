@@ -14,11 +14,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 # имя, repo, path, ключевые маркеры (все должны быть), разрешённые дубли id
 APPS = [
- ("Акции","aktsii","index.html",["Руководство по выбору акций","Потенциал","tickerbtn"],{"sectorsSlot","potentialGuide"}),
+ ("Акции","aktsii","index.html",["Руководство по выбору акций","Потенциал","tickerbtn","howBtn"],{"sectorsSlot","potentialGuide"}),
  ("Спокойный рост","aktsii","calm-growth/index.html",["Спокойный рост","S&P"],set()),
  ("Catalyst Radar","aktsii","catalyst-radar/index.html",["Catalyst","S&amp;P"],set()),
  ("Проверка №3","aktsii","check3/index.html",["Проверка №3","S&P"],set()),
- ("Журнал демо","aktsii","demo-journal/index.html",["Моментум","бумажн"],set()),
+ ("Журнал демо","aktsii","demo-journal/index.html",["Моментум","бумажн","SP500_COLOR","benchmarkSeries"],set()),
  ("Калькулятор риска MT4","aktsii","risk-calculator/index.html",["риск","лот"],set()),
  ("Состояние","aktsii","status/index.html",["Состояние приложений","робот"],set()),
  ("Радар вакансий","aktsii","job-radar/index.html",["ваканс","Найти"],set()),
@@ -31,7 +31,7 @@ APPS = [
  ("Tiny GPT","aktsii","tiny-gpt/index.html",["GPT"],set()),
  ("B1 YouTube","aktsii","b1-youtube/index.html",["B1"],set()),
  ("Сборщик дохода","aktsii","income-collector/index.html",["Сборщик","заработ"],set()),
- ("IdeaLab","aktsii","idea-lab/index.html",["IdeaLab","идей"],set()),
+ ("IdeaLab","aktsii","idea-lab/index.html",["IdeaLab","идей","Сохранённые / не удалять","idealab-saved-v1"],set()),
  ("IPTV","aktsii","iptv-scanner/index.html",["IPTV","канал"],set()),
 ]
 LANG = {"Daily German","Pimsleur","Немецкий с юмором","Шаблоны для речи","Sag lieber"}

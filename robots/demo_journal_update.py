@@ -78,6 +78,7 @@ def update_crypto(data, btc, eth, today):
     if START_CRYPTO not in idx:
         raise RuntimeError("BTC history does not cover the 24.12.2026 start")
     cap = {k: 1000.0 for k in ("momentum-basket", "trend-volatility", "momentum-25")}
+    cap_by_day = {}  # run-date -> capital, recomputed from closes every run
     prev_w = {k: {} for k in cap}
     # return day t is earned with the weight signalled at close t-1
     for t in range(idx[START_CRYPTO] + 1, len(btc)):
@@ -93,12 +94,20 @@ def update_crypto(data, btc, eth, today):
                 if weight:
                     cap[sid] *= 1 + weight * (rows[t]["close"] / rows[t - 1]["close"] - 1)
             prev_w[sid] = w[sid]
+        # point dated like a robot run that day: value at close t, shown t+1.
+        # Backfills days the robot missed (GitHub schedule delays) from the
+        # same frozen rules and closes; nothing is invented.
+        cap_by_day[btc[t]["date"] + timedelta(days=1)] = dict(cap)
     last_i = max(i for i, r in enumerate(btc) if r["date"] < today)
     w_now = crypto_weights(btc, eth, last_i)
     for s in data["strategies"]:
         if s["id"] not in cap:
             continue
         invested = sum(w_now[s["id"]].values())
+        have = {p["date"] for p in s.get("series", [])}
+        for day in sorted(cap_by_day):  # only holes: published points stay
+            if day <= today and day.isoformat() not in have:
+                upsert_point(s, day, cap_by_day[day][s["id"]])
         upsert_point(s, today, cap[s["id"]])
         s["investedPct"] = round(invested * 100)
         s["state"] = (f"Проверка {today:%d.%m.%Y} по закрытиям "
@@ -511,7 +520,12 @@ def update_momentum(data, state, today, fetch):
         price_date = max(price_dates)
         st["peak_capital"] = max(st.get("peak_capital", 10000.0), total)
         drawdown = total / st["peak_capital"] - 1
-        bench = 10000.0 * spx_bar["close"] / st["benchmark_start_spx"]
+        fx_base = last_completed(
+            [r for r in fetch("EURUSD=X")
+             if r["date"] <= d(st["benchmark_start_date"])],
+            d(st["benchmark_start_date"]) + timedelta(days=1))["close"]
+        bench = (10000.0 * spx_bar["close"] / st["benchmark_start_spx"]
+                 * fx_base / eurusd)  # in EUR, like the basket capital
         upsert_point(s, today, total)
         bench_pts = [p for p in s.get("benchmarkSeries", []) if p["date"] != today.isoformat()]
         bench_pts.append({"date": today.isoformat(), "capital": round(bench, 2)})
@@ -523,7 +537,8 @@ def update_momentum(data, state, today, fetch):
         s["eurUsd"] = round(eurusd, 4)
         s["benchmark"] = (
             f"Сравнение: те же 10 000 евро в индексе S&P 500 с {d(st['benchmark_start_date']):%d.%m.%Y} "
-            f"были бы сейчас {bench:,.2f} евро (индекс без издержек и дивидендов). "
+            f"были бы сейчас {bench:,.2f} евро (серая линия на обоих графиках, "
+            f"в евро с учётом курса, индекс без издержек и дивидендов). "
             f"Корзина: {total:,.2f} евро после издержек, просадка от максимума {drawdown*100:.1f}%. "
             f"Критерий: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, "
             f"иначе отклоняется без подкручивания.")
@@ -545,6 +560,78 @@ def update_momentum(data, state, today, fetch):
                       "Цифры в карточке — от предыдущего успешного обновления, "
                       "свежими их не считай. Остальные стратегии обновлены.")
         print("momentum update failed:", e, file=sys.stderr)
+
+
+def update_benchmarks(data, state, today, fetch):
+    """Grey S&P 500 comparison line for EVERY strategy, both charts.
+
+    Same start capital as the strategy, invested in the index at its start
+    close, valued in EUR (index is USD, capital is EUR) at each completed
+    close, point dated next day like the strategy series. Rebuilt from
+    index history on every run, so a missed robot day leaves no hole and
+    the paper trader finally gets the line its text always promised.
+    Comparison only: no exam rule, composition or criterion changes."""
+    spx = [r for r in fetch("^GSPC") if r["date"] < today]
+    fx = [r for r in fetch("EURUSD=X") if r["date"] < today]
+    if not spx or not fx:
+        raise RuntimeError("no completed S&P 500 / EURUSD bars for benchmark")
+
+    def last_on_or_before(rows, day):
+        done = [r for r in rows if r["date"] <= day]
+        return done[-1] if done else None
+
+    mom = state.get("momentum_stocks") or {}
+    for s in data["strategies"]:
+        start = d(s["start"])
+        base_day = start
+        if s["id"] == "sp500-momentum" and mom.get("benchmark_start_date"):
+            base_day = d(mom["benchmark_start_date"])
+        # first close on/after the start: a Saturday start cannot buy at
+        # Thursday's close, so the base is Monday's close, named in text
+        after = [r for r in spx if r["date"] >= base_day]
+        base_spx = after[0] if after and (after[0]["date"] - base_day).days <= 7 else None
+        if s["id"] == "sp500-momentum" and mom.get("benchmark_start_date"):
+            base_spx = last_on_or_before(spx, base_day)  # recorded start close
+        base_fx = last_on_or_before(fx, base_spx["date"]) if base_spx else None
+        # momentum basket: use the exact start close recorded at its start,
+        # so the grey line and the benchmark text can never disagree
+        base_spx_close = (mom.get("benchmark_start_spx")
+                          if s["id"] == "sp500-momentum" else None) \
+            or (base_spx["close"] if base_spx else None)
+        if base_spx_close is None or base_fx is None:
+            continue  # history does not cover the start: no invented line
+        pts = {start.isoformat(): round(float(s["startCapital"]), 2)}
+        for r in spx:
+            if r["date"] <= base_spx["date"]:
+                continue
+            fx_bar = last_on_or_before(fx, r["date"])
+            if fx_bar is None:
+                continue
+            day = r["date"] + timedelta(days=1)
+            if day > today:
+                continue
+            pts[day.isoformat()] = round(
+                float(s["startCapital"]) * r["close"] / base_spx_close
+                * base_fx["close"] / fx_bar["close"], 2)
+        # final point dated today: last index close + last EUR/USD close,
+        # so the line end and the "были бы сейчас" text always agree,
+        # including on weekends when FX moved after the index close
+        pts[today.isoformat()] = round(
+            float(s["startCapital"]) * spx[-1]["close"] / base_spx_close
+            * base_fx["close"] / fx[-1]["close"], 2)
+        s["benchmarkSeries"] = [{"date": k, "capital": pts[k]}
+                                for k in sorted(pts)]
+        last = s["benchmarkSeries"][-1]["capital"]
+        if s["id"] != "sp500-momentum":  # momentum writes its own criterion text
+            s["benchmark"] = (
+                f"Сравнение: те же {float(s['startCapital']):,.0f} евро в индексе "
+                f"S&P 500 с {start:%d.%m.%Y} (база — закрытие индекса "
+                f"{base_spx['date']:%d.%m.%Y}) были бы сейчас {last:,.2f} евро "
+                f"(серая линия на обоих графиках, в евро с учётом курса, без "
+                f"дивидендов и издержек). Стратегия: "
+                f"{float(s.get('currentCapital') or 0):,.2f} евро.")
+    data["benchmarkUpdated"] = today.isoformat()
+    data.pop("benchmarkError", None)
 
 
 def main():
@@ -575,6 +662,11 @@ def main():
         update_formula(data, state, "ritm", today, fetch)
     update_paper(data, state, today, fetch)  # daily revaluation, incl. weekends
     update_momentum(data, state, today, fetch)  # daily value, monthly rebalance
+    try:
+        update_benchmarks(data, state, today, fetch)  # grey S&P 500, both charts
+    except Exception as e:  # noqa: BLE001 - comparison line must not kill data
+        print("benchmark update failed, old grey line kept:", e, file=sys.stderr)
+        data["benchmarkError"] = f"{today.isoformat()}: {e}"
     data["updated"] = today.isoformat()
     pathlib.Path(args.data).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     pathlib.Path(args.state).write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n")

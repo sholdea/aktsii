@@ -5,7 +5,7 @@
 body.light{--bg:#f4f6fb;--card:#ffffff;--line:#d7deeb;--btn:#eef2fa;--btnline:#b9c7e2;--text:#16203a;--muted:#55678a;--canvas:#ffffff}
 body.big{--fs:19px}
 *{box-sizing:border-box}input[type=file]{width:100%;max-width:100%;display:block;margin:8px 0 0}.card{overflow-wrap:break-word}body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);font-size:var(--fs)}
-header{padding:16px;background:var(--card)}h1{font-size:20px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px}
+header{padding:16px;background:var(--card)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.headrow h1{flex:1 1 auto;min-width:0;overflow-wrap:break-word}#howBtn{margin-left:auto;flex:0 0 auto;white-space:nowrap;min-height:44px}
 nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}
 button{background:var(--btn);color:var(--text);border:1px solid var(--btnline);border-radius:10px;padding:9px 13px;font-size:14px;min-height:40px;cursor:pointer}
 button.on{background:#2f6fed;color:#fff}
@@ -46,9 +46,9 @@ body.light .okbox{background:#dcfce7;color:#166534}
 .sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px;box-shadow:0 0 0 1px rgba(128,140,160,.45)}
 .prefs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 footer.fresh{padding:0 16px 28px;color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:break-word}
-@media(max-width:700px){footer.fresh{padding:0 10px 24px}main{padding:0 10px 32px}table{font-size:12px}th,td{padding:6px 5px}button{padding:9px 10px}.card{padding:12px}}
+@media(max-width:700px){footer.fresh{padding:0 10px 24px}main{padding:0 10px 32px}table{font-size:12px}th,td{padding:6px 5px}button{padding:9px 10px}.card{padding:12px}header{padding:12px 10px}h1{font-size:18px}#howBtn{padding:9px 10px}}
 </style></head><body>
-<header><h1>📈 Поиск недооценённых акций</h1><div class="sub">Независимая версия на GitHub. Данные обновляет ежедневный робот GitHub: отчёты SEC и цены. Дата последнего скана видна в разделах.</div><div class="prefs" id="prefs"></div></header>
+<header><div class="headrow"><h1>📈 Поиск недооценённых акций</h1><button id="howBtn" type="button" onclick="tab='about';showAllRows=false;cheapOnly=true;sortKey='score';sortDir=-1;query='';render()">Как читать</button></div><div class="prefs" id="prefs"></div></header>
 <nav id="nav"></nav><main id="main"></main><footer class="fresh" id="freshFooter">Обновлено: загружаю дату скана робота… Следующее обновление: ближайший будний день около 07:30 по Берлину зимой. Страница скрыта от поиска (noindex), но это не пароль: любой со ссылкой откроет.</footer>
 <script>
 let D=null;
@@ -120,7 +120,7 @@ function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="ligh
 function renderCur(){const el=document.getElementById("curBtns");if(!el)return;el.innerHTML=FX?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" onclick="setCur(decodeURIComponent('${jsArg(c)}'))">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):(FXtried?"<span class=\"small\">Курс евро не загрузился: суммы в долларах.</span>":"")}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}applyPrefs();if(tab==="port")render();else if(tab==="mine")drawPFChart()}
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
-const tabs=[["value","Рейтинг S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["europe","Европа"],["about","Как читать"]];
+const tabs=[["value","Рейтинг S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["europe","Европа"]];
 const PF_KEY="aktsii-my-portfolio-v1",PF_SEED_KEY="aktsii-my-portfolio-seed-main-etf-v1";
 const READY_PORTFOLIOS=[
  {id:"careful",name:"🛡 Осторожный",desc:"Меньше просадка, больше защиты.",positions:[
@@ -795,7 +795,7 @@ function myPortfolio(){const pos=cur().positions,total=pos.reduce((s,p)=>s+posVa
 function fmtDate(d){if(!d)return "дата неизвестна";const p=String(d).slice(0,10).split("-");return p.length===3&&p.every(x=>/^\d+$/.test(x))?p[2]+"."+p[1]+"."+p[0]:"дата неизвестна"}
 function scanAgeWarn(){if(!D)return "";if(D.scanWarning)return `<div class="alert"><b>⚠ ${esc(D.scanWarning)}</b></div>`;
  const t=Date.parse(D.scanDate||"");if(!isNaN(t)&&(Date.now()-t)>5*86400000)return `<div class="alert"><b>⚠ Данные скана от ${fmtDate(D.scanDate)}:</b> свежий скан пока не опубликован, цены и рейтинг могут устареть.</div>`;return ""}
-function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';showAllRows=false;cheapOnly=true;sortKey='score';sortDir=-1;query='';render()">${t[1]}</button>`).join("")}
+function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';showAllRows=false;cheapOnly=true;sortKey='score';sortDir=-1;query='';render()">${t[1]}</button>`).join("");const hb=$("#howBtn");if(hb)hb.classList.toggle("on",tab==="about")}
 function table(rows,cols,opts){
  opts=opts||{};
  let r=rows.filter(c=>!query||(c.ticker+" "+c.name+" "+(c.sector||"")).toLowerCase().includes(query));

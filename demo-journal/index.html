@@ -51,6 +51,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 .own-chart h4{margin:0 0 2px;font-size:16px}
 .own-chart .note{color:var(--muted);margin:0 0 8px;font-size:14px}
 .own-chart svg{width:100%;height:auto;display:block}
+.stale{background:#3a2a12;border:1px solid #b45309;color:#fde68a;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.positions-table{min-width:680px}.positions-title{margin:16px 0 4px;font-size:17px}.positions-note{color:var(--muted);font-size:14px;margin:0}
 @media(max-width:560px){h1{font-size:25px}table{font-size:14px}.trades-table th:nth-child(4),.trades-table td:nth-child(4){display:none}}
 </style>
@@ -61,6 +62,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <h1>Честный журнал демо-стратегий</h1>
 <p class="lead">Каждая бумажная сделка видна. Убытки не прячем.</p>
 </header>
+<div id="staleWarn"></div>
 
 <section class="honest">
 <p><b>Что это такое.</b> Несколько торговых стратегий проверяются на бумажных деньгах, то есть по-настоящему ничего не покупается. Каждая покупка и продажа записывается сюда с датой и ценой, включая убыточные.</p>
@@ -118,7 +120,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <li><b>Капитал сейчас</b> — сколько от этих бумажных денег осталось бы сегодня со всеми покупками, продажами и комиссиями.</li>
 <li><b>Прибыль или убыток</b> — разница в евро и процентах. Минус показывается так же честно, как плюс.</li>
 <li><b>Наличные</b> — стратегия сейчас вне рынка и ждёт сигнала. Это нормальное состояние, а не поломка.</li>
-<li><b>Свой график у каждой стратегии</b> — капитал в евро от старта, серый пунктир — стартовые деньги. Линия выше пунктира — плюс, ниже — минус. Под ним просадка: насколько капитал падал от своей самой высокой точки.</li>
+<li><b>Свой график у каждой стратегии</b> — капитал в евро от старта цветной линией, <b>серая линия — те же деньги в индексе S&amp;P 500</b> для сравнения, пунктир — стартовые деньги. Линия выше пунктира — плюс, ниже — минус. Под ним просадка тем же цветом стратегии и серая просадка S&amp;P 500: насколько капитал падал от своей самой высокой точки.</li>
 <li><b>Полоса в рынке</b> — какая часть капитала сейчас вложена, а какая лежит в наличных.</li>
 <li><b>Сделок пока нет</b> — стратегия ещё ни разу не входила в рынок с запуска.</li>
 </ul>
@@ -2683,7 +2685,8 @@ try {
   }
 } catch (e) { /* офлайн-копия: остаются встроенные данные */ }
 const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
-const fmtDate = iso => { const [y,m,d] = iso.split('-'); return d + '.' + m + '.' + y; };
+const fmtDate = iso => { const p = String(iso||'').slice(0,10).split('-'); return p.length===3&&p.every(x=>/^\d+$/.test(x)) ? p[2]+'.'+p[1]+'.'+p[0] : 'дата неизвестна'; };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('updated').textContent = fmtDate(data.updated);
 // Расписание честно вычисляется от сегодняшней даты по Берлину, а не зашито текстом.
 function berlinNow(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day,h:+p.hour%24,min:+p.minute}}
@@ -2695,7 +2698,12 @@ function nextCheck(weekdays){const n=berlinNow();let dt=new Date(Date.UTC(n.y,n.
 const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 function checkLabel(c){if(!c)return'дата уточняется';const dt=new Date(c.iso+'T00:00:00Z');return (c.today?'сегодня, ':c.tomorrow?'завтра, ':'')+WD[dt.getUTCDay()]+' '+fmtDate(c.iso)}
 (function(){const closes=[...new Set(data.strategies.map(s=>s.positionsPriceDate).filter(Boolean))].sort();
- document.getElementById('closeDates').textContent=closes.length?('Цены закрытия позиций: '+closes.map(fmtDate).join(', ')+'.'):'Дата цен закрытия указана в карточках стратегий.';
+ const cryptoLast=['btc','eth'].map(k=>{const p=(data.prices&&data.prices[k]&&data.prices[k].points)||[];return p.length?p[p.length-1].date:null}).filter(Boolean).sort();
+ document.getElementById('closeDates').textContent=(closes.length?('Цены закрытия позиций: '+closes.map(fmtDate).join(', ')+'. '):'Дата цен закрытия указана в карточках стратегий. ')
+  +(cryptoLast.length?('Цены биткоина и эфира на графиках — закрытия по '+fmtDate(cryptoLast[cryptoLast.length-1])+' включительно: робот берёт только завершённые дневные закрытия, поэтому цена всегда вчерашняя, а не текущая минута. '):'');
+ const n=berlinNow(),todayIso=isoOf(new Date(Date.UTC(n.y,n.m-1,n.d)));
+ const ageDays=Math.round((Date.parse(todayIso)-Date.parse(data.updated))/864e5);
+ if(ageDays>1)document.getElementById('staleWarn').innerHTML='<div class="stale"><b>⚠ Робот задержался:</b> данные журнала от '+fmtDate(data.updated)+', сегодня '+fmtDate(todayIso)+'. Цены и графики ниже — не свежие, свежими их не считай. Робот должен запускаться каждый день около 12:44 по Берлину зимой и брать последние завершённые закрытия; сторож на GitHub перезапускает его, если данные устарели.</div>';
  const nr=nextCheck([0,1,2,3,4,5,6]);
  document.getElementById('nextRun').textContent='Следующий запуск робота: '+checkLabel(nr)+', около 12:44 по Берлину зимой.';})();
 function scheduleNote(s){
@@ -2703,7 +2711,9 @@ function scheduleNote(s){
  if(s.id==='proryv1755-4')return '<p class="state"><b>Расписание:</b> проверка по будням, ближайшая — '+checkLabel(nextCheck([1,2,3,4,5]))+'.</p>';
  if(s.id==='sp500-momentum')return '<p class="state"><b>Расписание:</b> переоценка каждый день роботом журнала, состав пересобирается раз в месяц в начале месяца. Критерий зафиксирован до старта: через 12 месяцев лучше S&P 500 после издержек и просадка не глубже −20%, иначе отклоняется без подкручивания.</p>';
  return '';}
-const COLORS = ['#4fd1c5','#f6ad55','#63b3ed','#b794f4','#68d391'];
+const COLORS = ['#4fd1c5','#f6ad55','#63b3ed','#b794f4','#68d391','#f472b6','#facc15'];
+const SP500_COLOR = '#9aa7b4'; // S&P 500 всегда серый, на обоих графиках
+const STRATEGY_COLORS = {'momentum-basket':'#4fd1c5','trend-volatility':'#f6ad55','momentum-25':'#63b3ed','ritm':'#b794f4','paper-trader':'#68d391','sp500-momentum':'#f472b6','proryv1755-4':'#facc15'};
 function lineChart(el, seriesList, yFmt, height) {
   const W = 800, H = height || 320, P = {l:56,r:14,t:14,b:34};
   let vals = [], dates = [];
@@ -2801,27 +2811,37 @@ data.strategies.forEach((s, idx) => {
     '<p class="state"><b>Сейчас:</b> ' + s.state + '</p>' +
     (s.benchmark ? '<p class="state">' + s.benchmark + '</p>' : '') +
     '<div class="own-chart"><h4>Капитал этой стратегии, евро</h4>' +
-    '<p class="note">Цветная линия — капитал от старта. Серый пунктир — стартовые ' + fmt(s.startCapital) + ' €: линия выше пунктира — плюс, ниже — минус.' + (s.benchmarkSeries ? ' Оранжевый пунктир — те же деньги в индексе S&P 500 для сравнения.' : '') + '</p>' +
+    '<p class="note">Цветная линия — капитал этой стратегии от старта. <b>Серая линия — те же деньги в индексе S&P 500</b> для сравнения (в евро, с учётом курса, без дивидендов и издержек). Пунктир — стартовые ' + fmt(s.startCapital) + ' €: линия выше пунктира — плюс, ниже — минус.' + ((s.benchmarkSeries && s.benchmarkSeries.length) ? '' : ' Серая линия S&P 500 появится после следующего запуска робота: он соберёт её из истории индекса, выдумывать линию страница не будет.') + '</p>' +
+    '<div class="legend" id="legend-cap-' + idx + '"></div>' +
     '<div id="chart-cap-' + idx + '"></div></div>' +
     '<div class="own-chart"><h4>Просадка этой стратегии</h4>' +
-    '<p class="note">Насколько капитал падал от своей самой высокой точки, в процентах. Линия на нуле — капитал на максимуме.</p>' +
+    '<p class="note">Насколько капитал падал от своей самой высокой точки, в процентах. Цвет линии — тот же, что на графике капитала выше. Серая линия — просадка S&P 500 за тот же срок. Линия на нуле — капитал на максимуме.</p>' +
+    '<div class="legend" id="legend-dd-' + idx + '"></div>' +
     '<div id="chart-dd-' + idx + '"></div></div>' +
     positionsHtml + tradesHtml;
   root.appendChild(card);
-  const color = COLORS[idx % COLORS.length];
+  const color = STRATEGY_COLORS[s.id] || COLORS[idx % COLORS.length];
   const pts = (s.series && s.series.length) ? s.series : [{date:s.start, capital:s.startCapital}];
+  const bench = (s.benchmarkSeries && s.benchmarkSeries.length) ? s.benchmarkSeries : null;
   const capSeries = [
-    {color:'#8fa3b5', dash:true, width:1.8, points:pts.map(p=>({date:p.date, v:s.startCapital}))},
-    {color:color, points:pts.map(p=>({date:p.date, v:p.capital}))}
+    {color:'#5b6b7c', dash:true, width:1.6, points:pts.map(p=>({date:p.date, v:s.startCapital}))}
   ];
-  if (s.benchmarkSeries && s.benchmarkSeries.length) capSeries.push(
-    {color:'#f6ad55', dash:true, width:2, points:s.benchmarkSeries.map(p=>({date:p.date, v:p.capital}))});
+  if (bench) capSeries.push({color:SP500_COLOR, width:2.5, points:bench.map(p=>({date:p.date, v:p.capital}))});
+  capSeries.push({color:color, points:pts.map(p=>({date:p.date, v:p.capital}))});
   lineChart(document.getElementById('chart-cap-' + idx), capSeries,
     v=>fmt(Math.round(v)) + ' €', 240);
-  let peak = -Infinity;
-  lineChart(document.getElementById('chart-dd-' + idx), [
-    {color:'#f87171', points:pts.map(p=>{ peak=Math.max(peak,p.capital); return {date:p.date, v:(p.capital/peak-1)*100}; })}
-  ], v=>v.toFixed(1).replace('.',',') + '%', 180);
+  legend(document.getElementById('legend-cap-' + idx),
+    [{color:color,label:esc(s.name)}].concat(bench?[{color:SP500_COLOR,label:'S&P 500 (серый)'}]:[])
+      .concat([{color:'#5b6b7c',label:'стартовые '+fmt(s.startCapital)+' €'}]));
+  const ddOf = list => { let peak = s.startCapital; // просадка от стартовых денег, не от первой точки
+    return list.map(p=>{ peak=Math.max(peak,p.capital); return {date:p.date, v:(p.capital/peak-1)*100}; }); };
+  const ddSeries = [];
+  if (bench) ddSeries.push({color:SP500_COLOR, width:2.5, points:ddOf(bench)});
+  ddSeries.push({color:color, points:ddOf(pts)});
+  lineChart(document.getElementById('chart-dd-' + idx), ddSeries,
+    v=>v.toFixed(1).replace('.',',') + '%', 180);
+  legend(document.getElementById('legend-dd-' + idx),
+    [{color:color,label:'просадка: '+esc(s.name)}].concat(bench?[{color:SP500_COLOR,label:'просадка S&P 500 (серый)'}]:[]));
 });
 })();
 </script>

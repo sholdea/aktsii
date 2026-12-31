@@ -12,6 +12,9 @@ button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:12px 16
 button:active{background:#1b4385} select{background:#0b0f13;color:#e8edf2;border:1px solid #2b3542;border-radius:10px;padding:11px;font-size:1rem;min-height:48px;margin:4px 4px 4px 0;max-width:100%} .score{color:#7ee2a0;font-weight:700}
 .muted{color:#9fb0c0;font-size:.92rem} details{margin:10px 0} summary{cursor:pointer;font-weight:600;padding:8px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;border-radius:10px;overflow:auto}
+.starbtn{background:#243140;color:#e8edf2;border:1px solid #3a4a5c}
+.starbtn.on{background:#5a4512;border-color:#b98a1c;color:#ffe08a}
+.savedcard{border-color:#b98a1c}
 @media(max-width:600px){button{width:100%}h1{font-size:1.25rem}}
 </style></head><body><main>
 <h1>💡 IdeaLab — генератор идей заработка</h1>
@@ -37,6 +40,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <p class="muted">Каждое нажатие кнопки даёт новую партию и не повторяет предыдущую партию целиком.</p></div>
 <button id="btnBest" type="button">Лучшие идеи робота</button>
 <button id="btnGen" type="button">Сгенерировать новые идеи сейчас</button>
+<button id="btnSaved" type="button">⭐ Сохранённые / не удалять (0)</button>
 <a href="../status/"><button type="button">Состояние приложений</button></a>
 <div class="card"><b>Отсекать плохие на старте:</b> оставить лучшие
 <input id="pct" type="range" min="5" max="100" step="5" value="30" style="width:55%;vertical-align:middle">
@@ -47,6 +51,11 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 Эксперт: график балла стоящий, видно разрыв между лучшими и остальными и где отсекать. Ожидаемость спрос/конкуренция — оценка генератора, не данные рынка, верить как цифрам нельзя, только для сортировки.<br>
 Пользователь: график нужен простой, один, с подписью; много графиков перегружает телефон. Поэтому здесь один график балла, остальное цифрами в карточке.<br>
 <span class="muted">Вердикт: график оставляем один, ожидаемость честно подписана оценкой, решение — только тест спроса.</span></div>
+<div class="card savedcard" id="savedCard" hidden><b>⭐ Сохранённые идеи — не удалять</b>
+<p class="muted">Нажимай «☆ Мне интересно» под идеей, и она останется здесь для перечитывания, даже когда робот завтра покажет другой список: копия идеи хранится в этом браузере на этом устройстве. Честно: робот на GitHub звёздочки в твоём браузере <b>не видит</b> и сам учесть их не может. Чтобы Tinka и робот имели их в виду, нажми «Скопировать список для Tinka» и пришли список в чат. Если очистить данные браузера, сохранённое пропадёт — скопированный список будет запасной копией.</p>
+<button id="btnCopySaved" type="button">Скопировать список для Tinka</button>
+<p class="muted" id="copyStatus"></p><div id="savedList"></div></div>
+<p class="muted" id="saveStatus" role="alert"></p>
 <p class="muted" id="meta">Загрузка списка робота…</p>
 <div class="card"><b>График: балл лучших идей</b><br><canvas id="chart" width="860" height="260" style="width:100%;height:auto"></canvas><p class="muted">Ожидаемость каждой идеи: спрос, конкуренция и усилия 0–10 под карточкой. Это оценка генератора, не обещание продаж. Приложения Android/iPhone: сначала бесплатная веб-версия, магазины только после доказательства спроса (Google Play 25 $ один раз, App Store 99 $/год).</p></div><div id="list"></div><div class="card" id="signals"><b>Сигналы с форумов и GitHub</b><p class="muted">Робот собирает только заголовки с форумов Hacker News/Reddit, GitHub, а также из России (vc.ru, Habr), Румынии (StartupCafe, HotNews) Молдовы (Bani.md, NewsMaker, форум TopicMd https://www.topicmd.com/forum.php?redirected=true — только заголовки тем про заработок онлайн, ИИ, трейдинг и инвестиции) и Беларуси (dev.by, Про бизнес, Onliner Деньги — только идеи на русском) для вдохновения. Из России, Румынии, Молдовы и Беларуси показываются только идеи, применимые в Евросоюзе и Германии; местные льготы, санкции и переводы отсекаются. Чужой код и тексты не копируются; с GitHub показаны только проекты с разрешительной лицензией (MIT, Apache-2.0 и т.п.). Заголовок не доказательство спроса. Русские и румынские заголовки не переводятся, Андрей эти языки знает; остальные — машинный перевод, оригинал мелким под ним.</p><div id="signalList">Загрузка сигналов робота…</div></div>
 <details id="how"><summary>Как устроено и workflow (один твой шаг)</summary>
@@ -88,16 +97,63 @@ const TWISTS=["только собственные тексты и пример�
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 let CURRENT=[],GEN_NO=0,PREV_KEYS=new Set();
-function render(ideas,note){CURRENT=ideas;
- document.getElementById("meta").textContent=note;
- document.getElementById("list").innerHTML=ideas.map(i=>
-  `<div class="card"><span class="score">Балл ${i.score}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
+const SAVED_KEY="idealab-saved-v1";
+function ideaKey(i){return String(i.id||[i.title,i.twist,i.market,i.language].join("|"))}
+function loadSaved(){try{const a=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");
+ if(!Array.isArray(a))return[];const seen=new Set();
+ return a.filter(x=>x&&typeof x==="object"&&typeof x.title==="string"&&!seen.has(ideaKey(x))&&seen.add(ideaKey(x)))}catch(e){return[]}}
+let SAVED=loadSaved();
+function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify(SAVED));
+  document.getElementById("saveStatus").textContent="";return true}
+ catch(e){document.getElementById("saveStatus").textContent="⚠ Не удалось сохранить в этом браузере (нет места или запрещена запись): звёздочка НЕ сохранена. Скопируй список для Tinka как запасную копию.";return false}}
+function isSaved(i){const k=ideaKey(i);return SAVED.some(x=>ideaKey(x)===k)}
+function starBtn(i,idx){const on=isSaved(i);
+ return `<br><button type="button" class="starbtn${on?" on":""}" data-star-idx="${idx}" aria-pressed="${on}">${on?"⭐ Сохранено — не удалять":"☆ Мне интересно"}</button>`}
+function ideaCard(i,extra){return `<div class="card"><span class="score">Балл ${esc(i.score)}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
    Рынок: ${esc(i.market||"не указан")} · язык продукта: ${esc(i.language||"не указан")}<br>
    Канал: ${esc(i.channel)}<br>Особенность: ${esc(i.twist)}<br>
    <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>
-   Ожидаемость: спрос ${i.expectation?i.expectation.demand_0_10:"—"}/10 · конкуренция ${i.expectation?i.expectation.competition_0_10:"—"}/10 · усилия ${i.expectation?i.expectation.effort_0_10:"—"}/10<br>${esc(i.test)}</span></div>`).join("");
+   Ожидаемость: спрос ${i.expectation?esc(i.expectation.demand_0_10):"—"}/10 · конкуренция ${i.expectation?esc(i.expectation.competition_0_10):"—"}/10 · усилия ${i.expectation?esc(i.expectation.effort_0_10):"—"}/10<br>${esc(i.test)}</span>${extra||""}</div>`}
+function renderSaved(){
+ document.getElementById("btnSaved").textContent=`⭐ Сохранённые / не удалять (${SAVED.length})`;
+ const el=document.getElementById("savedList");
+ el.innerHTML=SAVED.length?SAVED.map((i,n)=>ideaCard(i,
+  `<br><span class="muted">Сохранено: ${esc(i.savedAt||"дата неизвестна")}. Робот эту копию не удалит: она лежит в твоём браузере.</span><br><button type="button" class="starbtn" data-unsave-idx="${n}">Убрать из сохранённых</button>`)).join("")
+  :'<p class="muted">Пока пусто. Нажми «☆ Мне интересно» под любой идеей ниже, и она останется здесь.</p>';
+}
+function toggleSave(idx){const i=CURRENT[idx];if(!i)return;const prev=SAVED;
+ if(isSaved(i)){SAVED=SAVED.filter(x=>ideaKey(x)!==ideaKey(i))}
+ else{SAVED=[{...i,savedAt:new Date().toISOString().slice(0,10)},...SAVED]}
+ if(!persistSaved())SAVED=prev; // не врём «сохранено», если запись не прошла
+ renderSaved();render(CURRENT,document.getElementById("meta").textContent);}
+function render(ideas,note){CURRENT=ideas;
+ document.getElementById("meta").textContent=note;
+ document.getElementById("list").innerHTML=ideas.map((i,idx)=>ideaCard(i,starBtn(i,idx))).join("");
  drawChart(ideas);
 }
+document.getElementById("list").addEventListener("click",e=>{
+ const b=e.target.closest("[data-star-idx]");if(b)toggleSave(+b.dataset.starIdx);});
+document.getElementById("savedList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-unsave-idx]");if(!b)return;
+ const prev=SAVED;SAVED=[...SAVED];SAVED.splice(+b.dataset.unsaveIdx,1);
+ if(!persistSaved())SAVED=prev;renderSaved();
+ if(CURRENT.length)render(CURRENT,document.getElementById("meta").textContent);});
+document.getElementById("btnSaved").onclick=()=>{
+ const c=document.getElementById("savedCard");c.hidden=!c.hidden;renderSaved();
+ if(!c.hidden)c.scrollIntoView({behavior:"smooth",block:"start"});};
+document.getElementById("btnCopySaved").onclick=async()=>{
+ const st=document.getElementById("copyStatus");
+ if(!SAVED.length){st.textContent="Сначала отметь звёздочкой хотя бы одну идею.";return}
+ const text="Tinka, вот идеи из IdeaLab, которые мне интересны. Имей их в виду и не удаляй из рассмотрения:\n\n"+
+  SAVED.map((i,n)=>`${n+1}. ${i.title}\n   Рынок: ${i.market||"не указан"} · язык: ${i.language||"не указан"} · канал: ${i.channel||""}\n   Особенность: ${i.twist||""} · балл ${i.score} · цена ${i.price_eur} €`).join("\n\n");
+ try{await navigator.clipboard.writeText(text);
+  st.textContent="Список скопирован. Вставь его в чат Tinka — только тогда робот и Tinka смогут учесть твои звёздочки.";}
+ catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();try{if(!document.execCommand("copy"))throw new Error("copy failed");
+   st.textContent="Список скопирован. Вставь его в чат Tinka."}
+  catch(e2){st.textContent="Копирование не сработало в этом браузере. Открой сохранённые идеи и пришли названия в чат вручную."}
+  ta.remove();}};
+renderSaved();
 function drawChart(ideas){
  const c=document.getElementById("chart");if(!c)return;const x=c.getContext("2d");
  x.clearRect(0,0,c.width,c.height);const top=ideas.slice(0,15),max=Math.max(...top.map(i=>i.score),1);
@@ -107,7 +163,7 @@ function drawChart(ideas){
   x.fillText(i.score,n*bw+6,222-bh);x.fillText(n+1,n*bw+6,250);});
 }
 function renderSignals(signals){const el=document.getElementById("signalList");if(!el)return;
- el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+i.stars:''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
+ el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+esc(i.stars):''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
 async function loadBest(){
  try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
   document.getElementById("upd").textContent=d.updated;
