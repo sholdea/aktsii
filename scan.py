@@ -537,6 +537,9 @@ def fill_metrics(c, facts):
     capex = A(["PaymentsToAcquirePropertyPlantAndEquipment",
                       "PaymentsToAcquireProductiveAssets",
                       "PaymentsToAcquireOtherPropertyPlantAndEquipment"])
+    oilgas = A(["PaymentsToAcquireOilAndGasPropertyAndEquipment"])
+    if oilgas is not None:
+        capex = (capex or 0) + oilgas
     div = A(["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"])
     eps = A(["EarningsPerShareDiluted"], unit="USD/shares")
     opinc = A(["OperatingIncomeLoss"])
@@ -814,7 +817,7 @@ def growth_scan(prev_growth, ciks):
         apply_oneoff_penalty(c)
         c["strengthScore"] = c["qualityScore"]
         c["verdict"] = ("недостаточно данных" if c["score"] is None else
-                        "высокий потенциал по модели"
+                        "высокий балл роста по модели"
                         if c["score"] >= 65 and not oneoff_suspected(c)
                         else "нейтрально по модели")
         if (c.get("revGrowth") or 0) > 0.8:
@@ -923,7 +926,7 @@ def growth_discovery(prev_growth, ciks, exclude):
         c["score"]=round(statistics.mean(allparts),1) if c.get("price") and c.get("marketCap") and c["valueScore"] is not None and len(allparts)>=2 else None
         apply_oneoff_penalty(c)
         c["strengthScore"]=c["qualityScore"]
-        c["verdict"]=("высокий потенциал по модели" if (c["score"] or 0)>=65 and not oneoff_suspected(c) else "нейтрально по модели")
+        c["verdict"]=("высокий балл роста по модели" if (c["score"] or 0)>=65 and not oneoff_suspected(c) else "нейтрально по модели")
         c["discovered"]=date.today().isoformat()
         c["addedDate"]=date.today().isoformat()
         if (c["score"] or 0)>=60:

@@ -111,7 +111,7 @@ return["⚪ Новичку: серьёзных предупреждений ро
 const riskCell=(v,c)=>{const r=riskOf(c);return `<span title="Риск по флагам, долгу и падению за год: смотри руководство">${r[1]}</span>`};
 const earningsCell=v=>{if(!v)return "—";const t=Date.parse(v),days=Math.ceil((t-Date.now())/86400000);const d=fmtDate(v);return days>=0&&days<=7?`<span class="warn" title="Отчёт в ближайшие 7 дней: цена может резко измениться">⚠ ${d}</span>`:d};
 const earningsNote=()=>{const m=(D&&D.earningsCalendar)||{};return `<div class="small" style="margin-top:6px">Столбец «Отчёт» — дата следующего отчёта компании, источник Alpha Vantage${m.checked?", календарь проверен роботом "+fmtDate(m.checked):", календарь ещё не проверен роботом"}. ⚠ значит отчёт в ближайшие 7 дней: цена может резко измениться, покупать прямо перед новостями рискованно. Прочерк «—» значит даты в календаре нет, а не что отчёта не будет.</div>`};
-const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0&&!c.peMismatch&&riskOf(c)[0]<3;
+const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0&&!c.peMismatch&&riskOf(c)[0]<3&&!c.oneOffNote&&!(c.flags||[]).some(f=>/ловушка стоимости/i.test(f));
 const isNew=c=>c.addedDate&&(Date.now()-Date.parse(c.addedDate))<45*86400000;
 const PREF_KEY="aktsii-prefs-v1";
 let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
@@ -173,10 +173,10 @@ function myPortfolioColor(){return PREFS.theme==="light"?MY_PORTFOLIO_COLOR_LIGH
 function portfolioColor(id){return id==="ucits5"&&PREFS.theme==="light"?"#000000":PORTFOLIO_COLORS[id]}
 let PF=loadPF(),editIdx=-1;savePF();
 function seedMainEtfs(p){return p}
-function numPF(v,d){const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:(d||0)}
+function numPF(v,d){const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?Math.max(-1e12,Math.min(1e12,n)):(d||0)}
 function cleanPF(x,i){x.id=/^[A-Za-z0-9_-]{1,40}$/.test(x.id||"")?x.id:("pf"+i);x.name=String(x.name||"Основной");x.positions=(Array.isArray(x.positions)?x.positions:[]).filter(q=>q&&typeof q==="object");x.purchases=(Array.isArray(x.purchases)?x.purchases:[]).filter(q=>q&&typeof q==="object");
  x.positions.forEach(q=>{if(!q)return;q.ticker=String(q.ticker||"").replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15);q.amount=numPF(q.amount);q.qty=numPF(q.qty);q.priceEur=numPF(q.priceEur);q.target=numPF(q.target);if(q.name!=null)q.name=String(q.name);if(q.isin!=null)q.isin=String(q.isin).replace(/[^A-Za-z0-9]/g,"").slice(0,12)});
- x.purchases.forEach(q=>{if(!q)return;q.ticker=String(q.ticker||"").replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15);q.amount=numPF(q.amount);q.date=/^\d{4}-\d{2}-\d{2}$/.test(q.date||"")?q.date:"";q.type=q.type==="sell"?"sell":"buy"});
+ x.purchases.forEach(q=>{if(!q)return;q.ticker=String(q.ticker||"").replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15);q.amount=numPF(q.amount);q.date=/^\d{4}-\d{2}-\d{2}$/.test(q.date||"")&&!isNaN(Date.parse(q.date))?q.date:"";q.type=q.type==="sell"?"sell":"buy"});
  x.period=["month","quarter","half","year","threshold"].includes(x.period)?x.period:"half";x.buyAmount=numPF(x.buyAmount,500);if(x.buyAmount<0)x.buyAmount=500;
  x.goal=x.goal&&typeof x.goal==="object"?x.goal:{amount:0,year:0};x.goal.amount=numPF(x.goal.amount);x.goal.year=Math.round(numPF(x.goal.year));
  x.tax=x.tax&&typeof x.tax==="object"?x.tax:{used:0,year:new Date().getFullYear()};x.tax.used=numPF(x.tax.used);x.tax.year=Math.round(numPF(x.tax.year,new Date().getFullYear()));if(x.tax.limit!=null)x.tax.limit=numPF(x.tax.limit);x.tax.married=!!x.tax.married;if(x.tax.country!=null)x.tax.country=String(x.tax.country).replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase();
@@ -197,7 +197,7 @@ function savePFName(){const i=$("#pf-name");const name=i?i.value.trim():"";if(!n
 function deletePF(){const c=cur();if(PF.portfolios.length<2){alert("Нельзя удалить единственный портфель.");return}
  if(!confirm("Удалить портфель «"+c.name+"» и все его позиции?"))return;
  PF.portfolios=PF.portfolios.filter(x=>x.id!==c.id);PF.active=PF.portfolios[0].id;editIdx=-1;savePF();render()}
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;const safeUrl=u=>{try{const x=new URL(String(u||""));return(x.protocol==="http:"||x.protocol==="https:")?x.href:""}catch(e){return""}};","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const jsArg=s=>encodeURIComponent(String(s==null?"":s)).replace(/'/g,"%27");
 function paperSector(r){const c=scanInfo(r.ticker);return c&&c.sector?secName(c.sector):"—"}
 function scanInfo(t){const u=String(t||"").toUpperCase().replace(/\.DE$/,"");return(D.value||[]).find(c=>c.ticker===u)||(D.growth||[]).find(c=>c.ticker===u)||null}
@@ -1339,12 +1339,12 @@ function openTicker(t){
  ${cell("Инсайдеры за 6 мес",insiderCell(c.insiderBuyers6m,c),"директора и топ-менеджеры, Form 4 SEC; прочерк значит не проверяли или данных нет")}
  ${cell("Следующий отчёт",esc(earn)+earnWarn,"источник даты Alpha Vantage")}
  ${cell("Флаги",flagCell(c.flags,c),"предупреждения модели, смотри руководство")}
-  ${c.oneOffEvidence&&c.oneOffEvidence.length?`<p class="warn">⚠ Робот прочитал текст годового отчёта 10-K и нашёл упоминания, похожие на разовый доход:<br>${c.oneOffEvidence.map(e=>esc(e)).join("<br>")}<br><span class="small">Цитаты на английском из отчёта SEC, робот ищет ключевые фразы, а не понимает текст как человек. Проверь сумму в отчёте перед покупкой.</span></p>`:""}
+  ${c.oneOffNote&&c.oneOffEvidence&&c.oneOffEvidence.length?`<p class="warn">⚠ Робот прочитал текст годового отчёта 10-K и нашёл упоминания, похожие на разовый доход:<br>${c.oneOffEvidence.map(e=>esc(e)).join("<br>")}<br><span class="small">Цитаты на английском из отчёта SEC, робот ищет ключевые фразы, а не понимает текст как человек. Проверь сумму в отчёте перед покупкой.</span></p>`:""}
  </div>
  <h3>Чем зарабатывает</h3>
  ${c.bizDescription?`<p>Описание из SEC submissions (оригинал на английском, приложение не переписывает его своими словами): «${esc(c.bizDescription)}»</p>`:""}
  ${c.bizIndustry?`<p>Отрасль по SEC: <b>${esc(SIC_RU[c.bizIndustry]||c.bizIndustry)}</b>${SIC_RU[c.bizIndustry]?" (оригинал SEC: "+esc(c.bizIndustry)+")":" (оригинал на английском, русского перевода в словаре приложения пока нет)"}. Источник: ${esc(c.bizSource||"SEC submissions")}, проверено ${fmtDate(c.bizDate)}. Это отрасль, а не полное описание бизнеса: чем именно компания зарабатывает, читай в годовом отчёте 10-K ниже. Правило Баффетта: не понимаешь бизнес — не покупай, какой бы балл ни был.</p>`:`<p>— описания бизнеса в данных скана пока нет, робот добавляет отрасль SEC порциями и не выдумывает текст. Сектор выше и официальный отчёт ниже — первоисточник. Правило Баффетта: не понимаешь, чем компания зарабатывает, не покупай, какой бы балл ни был.</p>`}
- ${c.biz10kUrl?`<p><a href="${esc(c.biz10kUrl)}" target="_blank" rel="noopener">Последний годовой отчёт 10-K в SEC${c.biz10kDate?", подан "+fmtDate(c.biz10kDate):""} (на английском)</a> — там раздел Business: чем компания зарабатывает, из первых рук.</p>`:""}
+ ${c.biz10kUrl?`<p><a href="${esc(safeUrl(c.biz10kUrl))}" target="_blank" rel="noopener">Последний годовой отчёт 10-K в SEC${c.biz10kDate?", подан "+fmtDate(c.biz10kDate):""} (на английском)</a> — там раздел Business: чем компания зарабатывает, из первых рук.</p>`:""}
  <h3>Первоисточник</h3>
  <p><a href="${secUrl}" target="_blank" rel="noopener">Годовые отчёты 10-K в SEC по тикеру ${esc(c.ticker)} (на английском)</a>. Там бизнес, риски, долг и финансы из первых рук; карточка выше — краткое объяснение по-русски, а не замена отчёта.</p>
  <p class="small">Прочерк «—» значит числа нет, а не ноль и не плохо. Много прочерков — баллу доверять меньше.</p>`;
