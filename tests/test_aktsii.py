@@ -153,7 +153,7 @@ check('ID портфеля проверяется при загрузке', '/^[
 check('тикеры чистятся при загрузке', s.count('replace(/[^A-Za-z0-9.\\-]/g,"")')>=2)
 
 check('числовые поля импорта только числа', 'function numPF(' in s and 'x.goal.amount=numPF(x.goal.amount)' in s and 'x.tax.used=numPF(x.tax.used)' in s)
-check('суммы и количество позиций числа', 'q.amount=numPF(q.amount)' in s and 'q.qty=numPF(q.qty)' in s and 'q.priceEur=numPF(q.priceEur)' in s)
+check('суммы и количество позиций числа', 'q.amount=Math.max(0,numPF(q.amount))' in s and 'q.qty=Math.max(0,numPF(q.qty))' in s and 'q.priceEur=numPF(q.priceEur)' in s)
 check('старый формат копии тоже чистится', 'cleanPF({id:"main"' in s and s.count('cleanPF(')>=3)
 check('период и тип сделки из списка', 'includes(x.period)?x.period:"half"' in s and 'q.type=q.type==="sell"?"sell":"buy"' in s)
 check('ID готовых портфелей через jsArg', "toggleChartSel(decodeURIComponent('${jsArg(r.id)}'))" in s and "chooseReady(decodeURIComponent('${jsArg(r.id)}'))" in s)
