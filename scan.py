@@ -514,7 +514,7 @@ def fill_metrics(c, facts):
     if opinc is None:
         # Some companies report no operating line: pretax income + interest.
         pretax = A(["IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
-                    "ExtraordinaryItemsAndNoncontrollingInterest",
+                    "ExtraordinaryItemsNoncontrollingInterest",
                     "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
                     "MinorityInterestAndIncomeLossFromEquityMethodInvestments"])
         interest = A(["InterestExpense", "InterestExpenseNonoperating",
@@ -585,7 +585,7 @@ def fill_metrics(c, facts):
                 "Revenues", "SalesRevenueNet"])
     c["qNiGrowth"] = quarterly_yoy(facts, ["NetIncomeLoss", "ProfitLoss"])
     pretax_all = A(["IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
-                    "ExtraordinaryItemsAndNoncontrollingInterest",
+                    "ExtraordinaryItemsNoncontrollingInterest",
                     "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
                     "MinorityInterestAndIncomeLossFromEquityMethodInvestments"])
     fcf_now = (ocf - capex) if ocf is not None else None
@@ -1681,10 +1681,23 @@ def one_off_text_check(companies, prev, batch=20):
             low = text.lower()
             found = []
             for phrase, label in _ONE_OFF_PHRASES:
-                i = low.find(phrase)
-                if i >= 0:
+                start = 0
+                while True:
+                    i = low.find(phrase, start)
+                    if i < 0:
+                        break
                     quote = text[max(0, i - 110):i + 160].strip()
-                    found.append(f"{label}: «…{quote}…»")
+                    qlow = quote.lower()
+                    before = low[max(0, i - 80):i]
+                    negated = bool(re.search(
+                        r"\b(no|not|never|none|without|did not|does not|"
+                        r"has not|have not|were no|was no|no such)\b[^.]{0,60}$",
+                        before))
+                    toc = "...." in quote or "table of contents" in qlow
+                    if not negated and not toc:
+                        found.append(f"{label}: «…{quote}…»")
+                        break
+                    start = i + len(phrase)
                 if len(found) >= 3:
                     break
             c["oneOffEvidence"] = found or None
