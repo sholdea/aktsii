@@ -151,5 +151,10 @@ check('тикер-кнопка без сырого onclick', "openTicker(decodeU
 check('ID портфеля без сырого onclick', "switchPF(decodeURIComponent('${jsArg(x.id)}'))" in s and "switchPF('${x.id}')" not in s)
 check('ID портфеля проверяется при загрузке', '/^[A-Za-z0-9_-]{1,40}$/.test(x.id' in s)
 check('тикеры чистятся при загрузке', s.count('replace(/[^A-Za-z0-9.\\-]/g,"")')>=2)
+
+check('числовые поля импорта только числа', 'function numPF(' in s and 'x.goal.amount=numPF(x.goal.amount)' in s and 'x.tax.used=numPF(x.tax.used)' in s)
+check('суммы и количество позиций числа', 'q.amount=numPF(q.amount)' in s and 'q.qty=numPF(q.qty)' in s and 'q.priceEur=numPF(q.priceEur)' in s)
+check('старый формат копии тоже чистится', 'cleanPF({id:"main"' in s and s.count('cleanPF(')>=3)
+check('период и тип сделки из списка', 'includes(x.period)?x.period:"half"' in s and 'q.type=q.type==="sell"?"sell":"buy"' in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
