@@ -99,7 +99,7 @@ const PREF_KEY="aktsii-prefs-v1";
 let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
 function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="light");document.body.classList.toggle("big",!!PREFS.big);
  const el=document.getElementById("prefs");if(el){el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><button class="${PREFS.big?"on":""}" onclick="PREFS.big=!PREFS.big;savePrefs()">Крупный шрифт</button><span id="curBtns" style="display:contents"></span>`;renderCur()}}
-function renderCur(){const el=document.getElementById("curBtns");if(!el)return;el.innerHTML=FX?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" onclick="setCur('${c}')">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):(FXtried?"<span class=\"small\">Курс евро не загрузился: суммы в долларах.</span>":"")}
+function renderCur(){const el=document.getElementById("curBtns");if(!el)return;el.innerHTML=FX?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" onclick="setCur(decodeURIComponent('${jsArg(c)}'))">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):(FXtried?"<span class=\"small\">Курс евро не загрузился: суммы в долларах.</span>":"")}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}applyPrefs();if(tab==="port")render();else if(tab==="mine")drawPFChart()}
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
 const tabs=[["value","Рейтинг S&P 500"],["growth","Потенциал"],["port","Портфели"],["mine","Мой портфель"],["paper","Проверка"],["about","Как читать"]];

@@ -672,7 +672,7 @@ function render(){
  const opts={fdate:['d1','d7','d14','d30','dany'],femployment:['eany','efull','epart','epermanent','efixed'],fworkmode:['wany','wremote','whybrid','wonsite'],fexperience:['xany','xentry','xmid','xsenior'],fjoblang:['lany','len','lde'],sort:['sscore','sdate','sdistance','ssalary']};
  for(const id in opts)[...$(id).options].forEach((o,n)=>o.textContent=t[opts[id][n]]);
  document.querySelectorAll('.lang button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
- $('perkchips').innerHTML=PERKS.map(p=>`<button class="chip perk ${wantedPerks.has(p)?'on':''}" onclick="togglePerk('${p}')">${esc(perkText(p))}</button>`).join('');
+ $('perkchips').innerHTML=PERKS.map(p=>`<button class="chip perk ${wantedPerks.has(p)?'on':''}" onclick="togglePerk(decodeURIComponent('${jsArg(p)}'))">${esc(perkText(p))}</button>`).join('');
  $('profnote').textContent=$('country').value=='DE'?t.profNoteDE:t.profNoteOther;
  renderLiveStatus();renderFreshFooter();
  const list=(liveMode=='searching'||liveMode=='notscanned')?[]:filtered();
