@@ -790,7 +790,7 @@ function table(rows,cols,opts){
  const btns=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
  ${opts.cheap?`<button class="${cheapOnly?"on":""}" onclick="cheapOnly=!cheapOnly;sortKey='score';sortDir=-1;render()">✓ Только дешёвые по модели</button><button class="${cheapOnly&&sortKey==='score'?"on":""}" onclick="cheapOnly=true;sortKey='score';sortDir=-1;render()">По баллу</button><button class="${cheapOnly&&sortKey==='margin'?"on":""}" onclick="cheapOnly=true;sortKey='margin';sortDir=-1;render()">Идеи по потенциалу</button><button class="${!cheapOnly&&showAllRows?"on":""}" onclick="cheapOnly=false;showAllRows=true;sortKey='score';sortDir=-1;render()">Показать все ${rows.length}</button>`:""}
  ${!opts.cheap&&r.length>300?`<button onclick="showAllRows=!showAllRows;render()">${showAllRows?"Показать первые 300":"Показать все "+r.length}</button>`:""}</div>`;
- return `<input placeholder="Поиск: тикер, компания, сектор" value="${query}" oninput="query=this.value.toLowerCase();renderTableOnly()" style="max-width:100%">
+ return `<input placeholder="Поиск: тикер, компания, сектор" value="${esc(query)}" oninput="query=this.value.toLowerCase();renderTableOnly()" style="max-width:100%">
  ${btns}
  <div class="small">Показано ${shown.length} из ${r.length}${cheapOnly?" (только дешёвые по модели)":""}. ${r.length>300&&!showAllRows?"Первые 300 по текущей сортировке, остальные — кнопкой «Показать все». ":""}Нажми на заголовок столбца для сортировки.${opts.cheap&&cheapOnly?(sortKey==="margin"?" «Идеи по потенциалу»: дешёвые идут по запасу прочности, но самый большой запас часто у слабой компании-ловушки, поэтому это список идей для изучения, а не порядок покупки; рядом смотри «Риск», флаги и балл.":" Дешёвые по умолчанию идут по баллу: балл учитывает качество, дешевизну и импульс вместе, поэтому наверху реже оказываются ловушки. Кнопка «Идеи по потенциалу» покажет тот же список по запасу прочности."):""}</div>
  <div class="tablewrap"><table><tr>${head}</tr>${body}</table></div>`}
@@ -1194,7 +1194,7 @@ const secName=v=>{const x=SECTORS.find(a=>a[0]===(SEC_ALIAS[v]||v));return x?x[1
 (function(){
  const KEY="aktsii_draft",main=document.getElementById("main");
  let st={sum:10000,etf:80,list:[]};
- try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.list))st=v}catch(e){}
+ try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.list)){st={sum:numPF(v.sum,10000),etf:Math.min(100,Math.max(0,numPF(v.etf,80))),list:v.list.map(t=>String(t).replace(/[^A-Za-z0-9.\-]/g,"").slice(0,15)).filter(Boolean)}}}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const guide=`<details class="card rowcompact"><summary><b>Секторы и виды диверсификации простыми словами</b></summary>
  <p>Диверсификация значит не ставить всё на одно. Точного числа видов нет, основных шесть: классы активов (акции, облигации, золото), секторы, страны, размер компаний, валюта, время покупки (частями).</p>

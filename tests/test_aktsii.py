@@ -157,5 +157,6 @@ check('суммы и количество позиций числа', 'q.amount=
 check('старый формат копии тоже чистится', 'cleanPF({id:"main"' in s and s.count('cleanPF(')>=3)
 check('период и тип сделки из списка', 'includes(x.period)?x.period:"half"' in s and 'q.type=q.type==="sell"?"sell":"buy"' in s)
 check('ID готовых портфелей через jsArg', "toggleChartSel(decodeURIComponent('${jsArg(r.id)}'))" in s and "chooseReady(decodeURIComponent('${jsArg(r.id)}'))" in s)
+check('поиск и черновик конструктора экранированы', 'value="${esc(query)}"' in s and 'sum:numPF(v.sum,10000)' in s)
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
