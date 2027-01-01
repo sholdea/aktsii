@@ -52,7 +52,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 .own-chart .note{color:var(--muted);margin:0 0 8px;font-size:14px}
 .own-chart svg{width:100%;height:auto;display:block}
 .stale{background:#3a2a12;border:1px solid #b45309;color:#fde68a;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.positions-table{min-width:680px}.positions-title{margin:16px 0 4px;font-size:17px}.positions-note{color:var(--muted);font-size:14px;margin:0}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.positions-table{min-width:880px}.trades-details{margin-top:14px}.trades-details summary{cursor:pointer;font-weight:700;padding:12px 14px;border:1px solid #2c3a48;border-radius:10px;background:#141c25;min-height:44px}.trades-details .positions-note{margin:10px 0}.recon{margin:10px 0;line-height:1.55}.positions-title{margin:16px 0 4px;font-size:17px}.positions-note{color:var(--muted);font-size:14px;margin:0}
 @media(max-width:560px){h1{font-size:25px}table{font-size:14px}.trades-table th:nth-child(4),.trades-table td:nth-child(4){display:none}}
 </style>
 </head>
@@ -2838,7 +2838,7 @@ try {
     if (fresh && fresh.updated && fresh.updated >= data.updated) data = fresh;
   }
 } catch (e) { /* офлайн-копия: остаются встроенные данные */ }
-const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+const fmt = n => Number.isFinite(+n) ? (+n).toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '—';
 const fmtDate = iso => { const p = String(iso||'').slice(0,10).split('-'); return p.length===3&&p.every(x=>/^\d+$/.test(x)) ? p[2]+'.'+p[1]+'.'+p[0] : 'дата неизвестна'; };
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('updated').textContent = fmtDate(data.updated);
@@ -2920,38 +2920,69 @@ data.strategies.forEach((s, idx) => {
   } else {
     const shownTrades = s.trades.slice(-40);
     const rows = shownTrades.map(t =>
-      '<tr><td>' + fmtDate(t.date) + '</td><td>' + t.side + '</td><td>' + t.instrument +
-      '</td><td class="num">' + t.price + '</td><td class="num">' + fmt(t.amount) + ' €</td></tr>').join('');
-    tradesHtml = (s.trades.length>40?'<p class="empty">Показаны последние 40 сделок из '+s.trades.length+'.</p>':'') + '<table class="trades-table"><thead><tr><th>Дата</th><th>Сделка</th><th>Инструмент</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table>';
+       '<tr><td>' + fmtDate(t.date) + '</td><td>' + esc(t.side) + '</td><td>' + esc(t.instrument) +
+      '</td><td class="num">' + esc(t.price) + '</td><td class="num">' + fmt(t.amount) + ' €</td></tr>').join('');
+    const hasSales = s.trades.some(t=>/продаж/i.test(t.side||''));
+    tradesHtml = '<details class="trades-details"><summary>Журнал сделок (история покупок и продаж) — ' + s.trades.length + '</summary>' +
+      '<p class="positions-note">Чем журнал отличается от таблицы позиций выше: позиции — что стратегия держит сейчас и сколько это стоит; журнал — каждая покупка и продажа по датам. Проданная позиция уйдёт из таблицы позиций, но останется здесь.' +
+      (hasSales ? '' : ' Продаж пока не было, поэтому журнал сейчас повторяет те же покупки, что и позиции, — это не вторые деньги и не вторая корзина.') + '</p>' +
+      (s.trades.length>40?'<p class="empty">Показаны последние 40 сделок из '+s.trades.length+'.</p>':'') +
+      '<div class="table-wrap"><table class="trades-table"><thead><tr><th>Дата</th><th>Сделка</th><th>Инструмент</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
   }
   let positionsHtml = '';
   if (s.positions && s.positions.length) {
     const fmtUsd = v => fmt(v) + ' $';
+    const fmtQty = v => (v>=100 ? v.toLocaleString('ru-RU',{maximumFractionDigits:1})
+      : v.toLocaleString('ru-RU',{maximumFractionDigits:4}));
+    let multiBuy = false;
+    const buyDate = pos => {
+      const buys = s.trades.filter(t=>t.instrument===pos.name && /покуп/i.test(t.side||''));
+      if (buys.length > 1) multiBuy = true;
+      return buys.length ? fmtDate(buys[buys.length-1].date) + (buys.length>1 ? ' *' : '') : '—';
+    };
+    const basket = s.positions[0] && s.positions[0].weightPct!==undefined;
     const rows = s.positions.map(pos => {
       const pc = pos.profitEur > 0 ? 'plus' : (pos.profitEur < 0 ? 'minus' : '');
       const ps = pos.profitEur > 0 ? '+' : '';
-      const extra = (pos.weightPct!==undefined) ? '<td class="num">' + String(pos.weightPct).replace('.', ',') + '%</td><td class="num">+' + String(pos.ret12Pct).replace('.', ',') + '%</td>' : '';
-      return '<tr><td>' + pos.name + '</td>' + extra + '<td class="num">' + fmt(pos.investedEur) + ' €</td>' +
+      const qtyRaw = (s.eurUsd > 0 && pos.priceUsd > 0) ? pos.valueEur * s.eurUsd / pos.priceUsd : null;
+      const qty = (qtyRaw !== null && Number.isFinite(qtyRaw) && qtyRaw > 0) ? qtyRaw : null;
+      const extra = basket ? '<td class="num">' + String(pos.weightPct).replace('.', ',') + '%</td><td class="num">+' + String(pos.ret12Pct).replace('.', ',') + '%</td>' : '';
+      return '<tr><td>' + buyDate(pos) + '</td><td>' + esc(pos.name) + '</td>' +
+        '<td class="num">' + (qty===null ? '—' : fmtQty(qty)) + '</td>' + extra +
+        '<td class="num">' + fmt(pos.investedEur) + ' €</td>' +
         '<td class="num">' + fmtUsd(pos.entryUsd) + '</td><td class="num">' + fmtUsd(pos.priceUsd) + '</td>' +
         '<td class="num">' + fmt(pos.valueEur) + ' €</td>' +
         '<td class="num ' + pc + '">' + ps + fmt(pos.profitEur) + ' € (' + ps + String(pos.profitPct).replace('.', ',') + '%)</td></tr>';
     }).join('');
-    positionsHtml = '<h4 class="positions-title">Позиции сейчас</h4>' +
-      '<p class="positions-note">Цены закрытия от ' + fmtDate(s.positionsPriceDate) +
-      ', наличные ' + fmt(s.cashEur) + ' €, курс EUR/USD ' + String(s.eurUsd).replace('.', ',') +
-      '. Прибыль в евро учитывает курс. Робот переоценивает каждый день.</p>' +
-      '<div class="table-wrap"><table class="positions-table"><thead><tr><th>Позиция</th>' +
-      ((s.positions[0] && s.positions[0].weightPct!==undefined) ? '<th class="num">Доля в корзине</th><th class="num">Рост за 12 мес. до отбора</th>' : '') +
+    const invested = s.positions.reduce((a,pos)=>a+pos.investedEur,0);
+    const value = s.positions.reduce((a,pos)=>a+pos.valueEur,0);
+    const cash = s.cashEur || 0;
+    const noSales = !s.trades.some(t=>/продаж/i.test(t.side||''));
+    const rest = s.startCapital - invested - cash;
+    const recon = '<p class="recon"><b>Сверка в евро:</b> ' +
+      (noSales ? 'старт ' + fmt(s.startCapital) + ' € = вложено ' + fmt(invested) + ' € + наличные ' + fmt(cash) + ' €' +
+        (rest >= 0.01 ? ' + издержки и округления ' + fmt(rest) + ' €'
+          : rest <= -0.01 ? ' − ' + fmt(-rest) + ' € (вложено и наличные больше старта: прибыль или дивиденды уже внутри)' : '') + '. ' : '') +
+      'Сейчас позиции стоят ' + fmt(value) + ' €, наличные ' + fmt(cash) + ' €, вместе капитал ' + fmt(value + cash) + ' €' +
+      ' (в карточке выше: ' + fmt(s.currentCapital) + ' €; разница в копейках — округления). Прибыль по позициям в евро учитывает и курс EUR/USD ' +
+      String(s.eurUsd).replace('.', ',') + ': акция в долларах может не измениться, а в евро результат сдвинется от курса.</p>';
+    positionsHtml = '<h4 class="positions-title">Позиции: что держим и когда купили</h4>' +
+      '<p class="positions-note">Одна главная таблица вместо двух похожих: здесь и дата покупки, и цена закрытия от ' + fmtDate(s.positionsPriceDate) +
+      ' (это вчерашнее закрытие биржи, а не цена текущей минуты), и стоимость, и прибыль. Наличные ' + fmt(cash) + ' €. Робот переоценивает каждый день.' + (multiBuy ? ' Дата со звёздочкой *: покупок было несколько, показана последняя.' : '') +
+      (basket ? ' Столбец «Рост за год до покупки» — причина отбора акций в корзину, а не прибыль: все эти акции уже сильно выросли до покупки, и именно поэтому попали в корзину. Прибыль стратегии — только столбец «Прибыль» и капитал выше.' : '') + '</p>' +
+      recon +
+      '<div class="table-wrap"><table class="positions-table"><thead><tr><th>Куплено</th><th>Позиция</th><th class="num">Количество</th>' +
+      (basket ? '<th class="num">Доля в корзине</th><th class="num">Рост за год до покупки</th>' : '') +
       '<th class="num">Вложено</th>' +
-      '<th class="num">Цена покупки</th><th class="num">Цена сейчас</th><th class="num">Стоимость</th>' +
+      '<th class="num">Цена покупки</th><th class="num">Цена закрытия ' + fmtDate(s.positionsPriceDate) + '</th><th class="num">Стоимость</th>' +
       '<th class="num">Прибыль</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   const card = document.createElement('section');
   card.className = 'card';
   card.innerHTML =
-    '<h3>' + s.name + '</h3>' +
-    '<p class="kind">' + s.kind + '</p>' +
-    '<p class="rules">' + s.rules + '</p>' +
+    '<h3>' + esc(s.name) + '</h3>' +
+    '<p class="kind">' + esc(s.kind) + '</p>' +
+    '<p class="rules">' + esc(s.rules) + '</p>' +
     scheduleNote(s) +
     '<div class="grid">' +
       '<div class="cell"><small>Старт проверки</small><b>' + fmtDate(s.start) + '</b></div>' +
@@ -2962,8 +2993,8 @@ data.strategies.forEach((s, idx) => {
     '</div>' +
     '<div class="bar"><i style="width:' + (s.investedPct||0) + '%"></i></div>' +
     '<p class="bar-label">В рынке ' + (s.investedPct||0) + '%, в наличных ' + (100-(s.investedPct||0)) + '%</p>' +
-    '<p class="state"><b>Сейчас:</b> ' + s.state + '</p>' +
-    (s.benchmark ? '<p class="state">' + s.benchmark + '</p>' : '') +
+    '<p class="state"><b>Сейчас:</b> ' + esc(s.state) + '</p>' +
+    (s.benchmark ? '<p class="state">' + esc(s.benchmark) + '</p>' : '') +
     '<div class="own-chart"><h4>Капитал этой стратегии, евро</h4>' +
     '<p class="note">Цветная линия — капитал этой стратегии от старта. <b>Серая линия — те же деньги в индексе S&P 500</b> для сравнения (в евро, с учётом курса, без дивидендов и издержек). Пунктир — стартовые ' + fmt(s.startCapital) + ' €: линия выше пунктира — плюс, ниже — минус.' + ((s.benchmarkSeries && s.benchmarkSeries.length) ? '' : ' Серая линия S&P 500 появится после следующего запуска робота: он соберёт её из истории индекса, выдумывать линию страница не будет.') + '</p>' +
     '<div class="legend" id="legend-cap-' + idx + '"></div>' +
