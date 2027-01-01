@@ -1,10 +1,13 @@
 name: Media list daily
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "37 3 * * *"
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: aktsii-robots
+  cancel-in-progress: false
 jobs:
   media-list:
     runs-on: ubuntu-latest
