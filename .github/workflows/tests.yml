@@ -2,6 +2,8 @@ name: Tests
 
 on:
   push:
+  schedule:
+    - cron: "0 16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,4 +18,11 @@ jobs:
       - name: Тесты всех приложений
         run: python3 tests/test_all_apps.py
       - name: Тесты акций
+        if: always()
         run: python3 tests/test_aktsii.py
+      - name: Тесты расчётов
+        if: always()
+        run: python3 tests/test_calc.py
+      - name: Тесты роботов
+        if: always()
+        run: python3 tests/test_robots.py
