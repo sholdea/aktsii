@@ -15,10 +15,10 @@ from concurrent.futures import ThreadPoolExecutor
 # имя, repo, path, ключевые маркеры (все должны быть), разрешённые дубли id
 APPS = [
  ("Акции","aktsii","index.html",["Руководство по выбору акций","Потенциал","tickerbtn","howBtn"],{"sectorsSlot","potentialGuide"}),
- ("Спокойный рост","aktsii","calm-growth/index.html",["Спокойный рост","S&P"],set()),
+ ("Спокойный рост","aktsii","calm-growth/index.html",["Спокойный рост","S&P","Что такое ядро простыми словами","Синяя — ядро без моментума"],set()),
  ("Catalyst Radar","aktsii","catalyst-radar/index.html",["Catalyst","S&amp;P"],set()),
  ("Проверка №3","aktsii","check3/index.html",["Проверка №3","S&P"],set()),
- ("Журнал демо","aktsii","demo-journal/index.html",["Моментум","бумажн","SP500_COLOR","benchmarkSeries"],set()),
+ ("Журнал демо","aktsii","demo-journal/index.html",["Моментум","бумажн","SP500_COLOR","benchmarkSeries","Журнал сделок (история покупок и продаж)","Позиции: что держим и когда купили","Сверка в евро"],set()),
  ("Калькулятор риска MT4","aktsii","risk-calculator/index.html",["риск","лот"],set()),
  ("Состояние","aktsii","status/index.html",["Состояние приложений","робот"],set()),
  ("Радар вакансий","aktsii","job-radar/index.html",["ваканс","Найти"],set()),
@@ -32,7 +32,7 @@ APPS = [
  ("B1 YouTube","aktsii","b1-youtube/index.html",["B1"],set()),
  ("Сборщик дохода","aktsii","income-collector/index.html",["Сборщик","заработ"],set()),
  ("IdeaLab","aktsii","idea-lab/index.html",["IdeaLab","идей","Сохранённые / не удалять","idealab-saved-v1"],set()),
- ("IPTV","aktsii","iptv-scanner/index.html",["IPTV","канал"],set()),
+ ("Медиатека","aktsii","media-list/index.html",["Медиатека","канал","safeUrl"],set()),
 ]
 LANG = {"Daily German","Pimsleur","Немецкий с юмором","Шаблоны для речи","Sag lieber"}
 
@@ -86,7 +86,7 @@ def test(app):
     # расшифровывает &#39; обратно в команде. Строковые аргументы только через jsArg.
     bad_onclick=[o for o in re.findall(r'onclick="[^"]*"',s) if "('${" in o and "decodeURIComponent" not in o]
     res.append(("нет сырого строкового аргумента в onclick", not bad_onclick, f"{bad_onclick[:3]}"))
-    if name in {"Catalyst Radar","Сборщик дохода","IdeaLab","IPTV","Радар вакансий"}:
+    if name in {"Catalyst Radar","Сборщик дохода","IdeaLab","Медиатека","Радар вакансий"}:
         bad_href=[h for h in re.findall(r'href=[^>]*esc\([^>]*',s) if "safeUrl" not in h]
         res.append(("внешние ссылки только http/https (safeUrl)", not bad_href and "function safeUrl" in s, f"{bad_href[:3]}"))
     if name=="Состояние":
