@@ -2,7 +2,7 @@ name: Watchdog stale robots
 
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,14 @@ jobs:
           now = datetime.datetime.now(datetime.timezone.utc)
           today = now.date()
           weekend = today.weekday() >= 5
+          # (data file, date key, workflow, age limit days)
+          # Media transition: until media-list/data.json exists, the old
+          # iptv-scanner robot is still the live one and is checked instead.
+          import os as _os
+          media = _os.path.exists("media-list/data.json")
           checks = [
-              ("media-list/data.json", "updated", "media-list.yml", 1),
+              ("media-list/data.json" if media else "iptv-scanner/data.json",
+               "updated", "media-list.yml" if media else "iptv-scanner.yml", 1),
               ("idea-lab/data.json", "updated", "idea-lab.yml", 1),
               ("job-radar/jobs.json", "updated", "job-radar.yml", 1),
               ("demo-journal/data.json", "updated", "demo-journal.yml", 1),
@@ -36,7 +42,24 @@ jobs:
               ("data/data.json", "scanDate", "daily.yml", 2),
               ("catalyst-radar/radar.json", "updated", "catalyst-radar.yml", 2),
               ("income-collector/data.json", "updated", "income-collector.yml", 9),
+              ("media-list/deep-data.json" if media else "iptv-scanner/deep-data.json",
+               "updated", "media-deep.yml" if media else "iptv-deep.yml", 9),
           ]
+          def dispatch(wf):
+              # Duplicate guard: never dispatch while a run is queued/running
+              # (humour is not idempotent: extra run = extra scenes).
+              try:
+                  r = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['REPO']}/actions/workflows/{wf}/runs?per_page=5",
+                       "--jq", "[.workflow_runs[].status] | join(\",\")"],
+                      capture_output=True, text=True, check=False)
+                  if "queued" in r.stdout or "in_progress" in r.stdout:
+                      print(wf, "already queued/running, skip dispatch")
+                      return
+              except Exception as e:
+                  print(wf, "duplicate check failed", e)
+              print("dispatch", wf)
+              subprocess.run(["gh", "workflow", "run", wf, "--repo", os.environ["REPO"]], check=False)
           for path, key, wf, limit in checks:
               if limit == 2 and weekend:
                   print(wf, "weekend, skip")
@@ -46,11 +69,26 @@ jobs:
                   raw = str(d.get(key, ""))[:10]
                   day = datetime.date.fromisoformat(raw)
               except Exception as e:
-                  print(path, "cannot read date", e)
+                  print(path, "cannot read date, treating as stale", e)
+                  dispatch(wf)
                   continue
               age = (today - day).days
               print(path, raw, "age days", age, "limit", limit)
               if age >= limit and not (limit == 1 and age == 1 and now.hour < 12):
-                  print("dispatch", wf)
-                  subprocess.run(["gh", "workflow", "run", wf, "--repo", os.environ["REPO"]], check=False)
+                  dispatch(wf)
+          # Humour has no date inside scenes.json: use the last commit date
+          # of the file. Queue empty = no commit; dispatch is then a no-op.
+          try:
+              out = subprocess.run(
+                  ["gh", "api", f"repos/{os.environ['REPO']}/commits?path=humour-deutsch/scenes.json&per_page=1",
+                   "--jq", ".[0].commit.committer.date"],
+                  capture_output=True, text=True, check=False)
+              raw = out.stdout.strip()[:10]
+              day = datetime.date.fromisoformat(raw)
+              age = (today - day).days
+              print("humour-deutsch/scenes.json last commit", raw, "age days", age)
+              if age >= 2:
+                  dispatch("humour-queue.yml")
+          except Exception as e:
+              print("humour check failed", e)
           PY
