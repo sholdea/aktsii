@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 11:28 UTC",
+ "updated": "2027-01-01 11:41 UTC",
  "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 118,
  "with_stream": 18,
@@ -130,7 +130,7 @@
     "pages_failed": 0,
     "scripts": 20,
     "iframes": 1,
-    "json_configs": 12,
+    "json_configs": 11,
     "candidates": 1,
     "accepted": 1,
     "rejected_ad": 0,
@@ -321,8 +321,8 @@
    "debug": {
     "pages_ok": 3,
     "pages_failed": 0,
-    "scripts": 92,
-    "iframes": 0,
+    "scripts": 62,
+    "iframes": 1,
     "json_configs": 3,
     "candidates": 0,
     "accepted": 0,
@@ -359,7 +359,7 @@
    "debug": {
     "pages_ok": 5,
     "pages_failed": 0,
-    "scripts": 146,
+    "scripts": 147,
     "iframes": 0,
     "json_configs": 3,
     "candidates": 2,
@@ -742,9 +742,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 3,
+    "pages_ok": 4,
     "pages_failed": 0,
-    "scripts": 9,
+    "scripts": 12,
     "iframes": 0,
     "json_configs": 10,
     "candidates": 0,
@@ -1163,9 +1163,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "поток найден, но сервер отвечает 403 внешнему плееру: геоблок по правам или защита от чужих плееров, не обходим",
    "debug": {
-    "pages_ok": 11,
+    "pages_ok": 10,
     "pages_failed": 0,
-    "scripts": 53,
+    "scripts": 50,
     "iframes": 0,
     "json_configs": 1,
     "candidates": 1,
@@ -1286,15 +1286,16 @@
    "site": "https://medikatv.ro/",
    "watch": "https://medikatv.ro/",
    "lang": "румынский",
+   "logo": "https://www.medikatv.ro/wp-content/uploads/2019/06/cropped-M-32x32.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 4,
+    "pages_failed": 0,
+    "scripts": 58,
     "iframes": 0,
-    "json_configs": 0,
+    "json_configs": 2,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -1306,9 +1307,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://medikatv.ro/: TimeoutError"
-   ]
+   "errors": []
   },
   {
    "name": "Prima History",
@@ -1388,9 +1387,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 3,
+    "pages_ok": 5,
     "pages_failed": 0,
-    "scripts": 4,
+    "scripts": 6,
     "iframes": 1,
     "json_configs": 1,
     "candidates": 0,
@@ -1419,13 +1418,13 @@
    "status": "смотреть на официальном сайте",
    "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
-    "pages_ok": 8,
+    "pages_ok": 6,
     "pages_failed": 0,
-    "scripts": 11,
-    "iframes": 4,
+    "scripts": 9,
+    "iframes": 3,
     "json_configs": 1,
-    "candidates": 4,
-    "accepted": 2,
+    "candidates": 2,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
@@ -1806,7 +1805,7 @@
    "status": "поток найден на официальном сайте",
    "reason": "поток найден в коде официального сайта и отвечает плееру",
    "debug": {
-    "pages_ok": 2,
+    "pages_ok": 3,
     "pages_failed": 0,
     "scripts": 2,
     "iframes": 0,
@@ -2117,7 +2116,7 @@
     "pages_failed": 0,
     "scripts": 37,
     "iframes": 0,
-    "json_configs": 1,
+    "json_configs": 2,
     "candidates": 1,
     "accepted": 1,
     "rejected_ad": 0,
@@ -2606,7 +2605,7 @@
      "url": "https://planeta.mediacdn.ru/cdn/tnvplanet/playlist.m3u8",
      "alive": true,
      "format": "hls",
-     "new": true
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -2643,25 +2642,23 @@
    "logo": "https://www.karusel-tv.ru/images/logo/2022-winter/placeholder.jpg?e707273a07",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "найденные адреса потока не отвечают плееру без токена",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 7,
-    "pages_failed": 0,
-    "scripts": 19,
+    "pages_ok": 6,
+    "pages_failed": 1,
+    "scripts": 18,
     "iframes": 5,
-    "json_configs": 21,
-    "candidates": 3,
-    "accepted": 1,
+    "json_configs": 20,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 1,
+    "checked": 0,
     "alive": 0,
-    "dead": {
-     "http_404": 1
-    }
+    "dead": {}
    },
    "errors": []
   },
@@ -3063,11 +3060,11 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 1,
-    "pages_failed": 1,
-    "scripts": 1,
+    "pages_ok": 2,
+    "pages_failed": 0,
+    "scripts": 2,
     "iframes": 0,
-    "json_configs": 1,
+    "json_configs": 3,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -3079,9 +3076,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://tv3.ru/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Муз-ТВ",
@@ -3094,25 +3089,23 @@
    "logo": "https://muz-tv.ru/static/img/coverfb.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "найденные адреса потока не отвечают плееру без токена",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 15,
+    "pages_ok": 8,
     "pages_failed": 0,
-    "scripts": 116,
-    "iframes": 8,
+    "scripts": 104,
+    "iframes": 1,
     "json_configs": 19,
-    "candidates": 3,
-    "accepted": 1,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 1,
+    "checked": 0,
     "alive": 0,
-    "dead": {
-     "http_404": 1
-    }
+    "dead": {}
    },
    "errors": []
   },
@@ -3316,7 +3309,7 @@
    "logo": "https://astanatv.kz/build/static/ogimage.jpg",
    "streams": [
     {
-     "url": "https://live.arnextech.kz/live/1798738029-E9ggd_9_BjNvqXveadQEjw/astana/llhls.m3u8?v=2",
+     "url": "https://live.arnextech.kz/live/1798825230-gSe6iIUMVSljN3UkXIilJg/astana/llhls.m3u8?v=2",
      "alive": true,
      "format": "hls",
      "new": true
@@ -3572,11 +3565,11 @@
    "lang": "русский",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 1,
+    "pages_failed": 0,
+    "scripts": 3,
     "iframes": 0,
     "json_configs": 0,
     "candidates": 0,
@@ -3590,9 +3583,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://my5.uz/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "ТВ Сафина",
@@ -3800,7 +3791,7 @@
    "site": "https://www.lrt.lt/",
    "watch": "https://www.lrt.lt/",
    "lang": "русский",
-   "logo": "https://www.lrt.lt/images/lrt_lt_logo_fb.jpg?v264",
+   "logo": "https://www.lrt.lt/images/lrt_lt_logo_fb.jpg?v268",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "reason": "найденные адреса потока не отвечают плееру без токена",

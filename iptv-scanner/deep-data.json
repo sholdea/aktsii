@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 11:28 UTC",
+ "updated": "2027-01-01 11:41 UTC",
  "note": "Кандидаты глубокого еженедельного скана браузером: только официальные бесплатные каналы, токены не сохраняются, DRM/403 отбрасываются. Живые кандидаты вливаются в data.json и плейлисты, мёртвые при перепроверке удаляются.",
  "count": 9,
  "channels": {
@@ -14,7 +14,7 @@
    },
    "source_page": "https://tvkultura.ru/brand/show/brand_id/20898/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 1089,
@@ -36,7 +36,7 @@
    },
    "source_page": "https://magictv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 181,
@@ -58,7 +58,7 @@
    },
    "source_page": "https://rocktv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 180,
@@ -80,7 +80,7 @@
    },
    "source_page": "https://lentv24.ru/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 241,
@@ -105,7 +105,7 @@
    },
    "source_page": "https://belarus24.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 416,
@@ -126,7 +126,7 @@
    },
    "source_page": "https://news.by/onlayn-veschanie",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 386,
@@ -148,7 +148,7 @@
    },
    "source_page": "https://ctv.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 332,
@@ -168,7 +168,7 @@
    },
    "source_page": "https://safina.tj/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 149,
@@ -190,7 +190,7 @@
    },
    "source_page": "https://kisstv.ro/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2026-12-31 11:28 UTC",
+   "last_checked": "2027-01-01 11:41 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 188,

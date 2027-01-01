@@ -1,7 +1,7 @@
 #EXTM3U
 # Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 118, в этом плейлисте: 16.
 # Потоки с Referer/User-Agent и DASH .mpd здесь не лежат: они в VLC-версии playlist-vlc.m3u.
-# Обновлено роботом: 2026-12-31 11:28 UTC
+# Обновлено роботом: 2027-01-01 11:41 UTC
 #EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" tvg-logo="https://tvrmoldova.md/media/favicon/apple-touch-icon.png" group-title="Молдова · Культура",TVR Moldova
 https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="moldova-agro-tv-moldova" tvg-name="Agro TV Moldova" tvg-logo="https://agrotv.md/placeholder-agrotv.jpg" group-title="Молдова · Познавательные",Agro TV Moldova
@@ -31,6 +31,6 @@ https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
 #EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ
 https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
 #EXTINF:-1 tvg-id="kazahstan-astana-tv" tvg-name="Astana TV" tvg-logo="https://astanatv.kz/build/static/ogimage.jpg" group-title="Казахстан · Развлекательные",Astana TV
-https://live.arnextech.kz/live/1798738029-E9ggd_9_BjNvqXveadQEjw/astana/llhls.m3u8?v=2
+https://live.arnextech.kz/live/1798825230-gSe6iIUMVSljN3UkXIilJg/astana/llhls.m3u8?v=2
 #EXTINF:-1 tvg-id="tadzhikistan-tv-safina" tvg-name="ТВ Сафина" tvg-logo="https://safina.tj/wp-content/uploads/2021/05/tvs_logo_3d_icon-150x150.png" group-title="Таджикистан · Культура",ТВ Сафина
 https://c42.radioboss.fm/hls/200/stream.m3u8
