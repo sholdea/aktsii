@@ -10,8 +10,6 @@ on:
       - Humour queue robot
       - IdeaLab daily
       - Income collector
-      - IPTV scanner daily
-      - IPTV deep scan weekly
       - Media list daily
       - Media list deep scan weekly
       - Watchdog stale robots
@@ -40,16 +38,63 @@ jobs:
     steps:
       - name: Retry failed run up to 2 times
         run: |
-          wait_for_run() {
-            while true; do
-              status=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.status + "/" + (.conclusion // "-")')
-              echo "Run state: $status"
-              case "$status" in
-                completed/success) return 0 ;;
-                completed/*) return 1 ;;
-                *) sleep 60 ;;
-              esac
+          set -euo pipefail
+
+          to_epoch() {
+            date -u -d "$1" +%s 2>/dev/null || echo 0
+          }
+
+          ORIGINAL_EPOCH=$(to_epoch "$ORIGINAL_CREATED")
+
+          get_run_json() {
+            gh api "repos/$REPO/actions/runs/$RUN"
+          }
+
+          wait_until_queued_or_running() {
+            local prev_attempt="$1"
+            local i
+            for i in $(seq 1 24); do
+              local json status run_attempt
+              json=$(get_run_json)
+              status=$(jq -r '.status' <<<"$json")
+              run_attempt=$(jq -r '.run_attempt' <<<"$json")
+
+              if [ "$run_attempt" -gt "$prev_attempt" ] || [ "$status" = "queued" ] || [ "$status" = "in_progress" ]; then
+                echo "Rerun started: attempt=$run_attempt, status=$status"
+                return 0
+              fi
+              sleep 5
             done
+            return 1
+          }
+
+          wait_for_run_completion() {
+            local expected_attempt="$1"
+            local attempts=0
+            local max_attempts=300
+
+            while [ "$attempts" -lt "$max_attempts" ]; do
+              local json status conclusion run_attempt
+              json=$(get_run_json)
+              status=$(jq -r '.status' <<<"$json")
+              conclusion=$(jq -r '.conclusion // "-"' <<<"$json")
+              run_attempt=$(jq -r '.run_attempt' <<<"$json")
+
+              echo "Run state: attempt=$run_attempt (expected>=$expected_attempt) $status/$conclusion"
+
+              if [ "$run_attempt" -ge "$expected_attempt" ] && [ "$status" = "completed" ]; then
+                if [ "$conclusion" = "success" ]; then
+                  return 0
+                fi
+                return 1
+              fi
+
+              sleep 60
+              attempts=$((attempts + 1))
+            done
+
+            echo "Timed out waiting for run $RUN to finish."
+            return 1
           }
 
           for n in 1 2; do
@@ -57,40 +102,69 @@ jobs:
             sleep 1800
 
             newer_success=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // empty')
-            if [ -n "$newer_success" ] && [ "$newer_success" \> "$ORIGINAL_CREATED" ]; then
-              echo "A newer successful run exists ($newer_success), retry is not needed."
-              exit 0
+            if [ -n "$newer_success" ]; then
+              newer_epoch=$(to_epoch "$newer_success")
+              if [ "$newer_epoch" -gt "$ORIGINAL_EPOCH" ]; then
+                echo "A newer successful run exists ($newer_success), retry is not needed."
+                exit 0
+              fi
             fi
 
-            status=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.status + "/" + (.conclusion // "-")')
-            echo "Retry $n, run state: $status"
+            json=$(get_run_json)
+            status=$(jq -r '.status' <<<"$json")
+            conclusion=$(jq -r '.conclusion // "-"' <<<"$json")
+            current_attempt=$(jq -r '.run_attempt' <<<"$json")
+            state="$status/$conclusion"
 
-            if [ "$status" = "completed/success" ]; then
-              echo "Run already succeeded, retry is not needed."
-              exit 0
-            fi
+            echo "Retry $n, run state: $state (attempt=$current_attempt)"
 
-            if [ "$status" != "completed/failure" ]; then
-              echo "Run is already in progress, waiting for it..."
-              wait_for_run && exit 0
-              continue
-            fi
+            case "$state" in
+              completed/success)
+                echo "Run already succeeded, retry is not needed."
+                exit 0
+                ;;
+              completed/failure|completed/timed_out)
+                ;;
+              *)
+                echo "Run is not in a retryable completed state ($state), waiting..."
+                if wait_for_run_completion "$current_attempt"; then
+                  echo "Run succeeded while waiting."
+                  exit 0
+                fi
+                json=$(get_run_json)
+                status=$(jq -r '.status' <<<"$json")
+                conclusion=$(jq -r '.conclusion // "-"' <<<"$json")
+                current_attempt=$(jq -r '.run_attempt' <<<"$json")
+                if [ "$status" != "completed" ] || { [ "$conclusion" != "failure" ] && [ "$conclusion" != "timed_out" ]; }; then
+                  echo "Run finished with $status/$conclusion, skipping rerun."
+                  continue
+                fi
+                ;;
+            esac
 
+            echo "Triggering rerun for run $RUN (attempt $n)..."
             if ! gh run rerun "$RUN" --failed --repo "$REPO"; then
-              echo "Rerun was rejected, waiting for current state..."
-              sleep 30
-              wait_for_run && exit 0
+              echo "Rerun was rejected, checking current state..."
+              sleep 15
+              json=$(get_run_json)
+              status=$(jq -r '.status' <<<"$json")
+              conclusion=$(jq -r '.conclusion // "-"' <<<"$json")
+              if [ "$status" = "completed" ] && [ "$conclusion" = "success" ]; then
+                echo "Run already succeeded."
+                exit 0
+              fi
               continue
             fi
 
-            sleep 30
-            if wait_for_run; then
+            target_attempt=$((current_attempt + 1))
+            wait_until_queued_or_running "$current_attempt" || true
+
+            if wait_for_run_completion "$target_attempt"; then
               echo "Retry $n succeeded."
               exit 0
             fi
 
-            echo "Retry $n failed."
+            echo "Retry $n did not succeed."
           done
 
-          echo "All retries failed."
-          exit 1
+          echo "All retries failed; original robot failure remains reported."
