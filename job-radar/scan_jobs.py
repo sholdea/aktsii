@@ -8,7 +8,7 @@ import json, pathlib, time, urllib.parse, urllib.request, datetime
 
 BASE = pathlib.Path(__file__).parent
 API = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs"
-# Andrey 26.12.2026: only these two searches, radius 30 km, not older than 3 months.
+# Only these two searches, radius 30 km, not older than 3 months.
 SEARCHES = [("Straubing", "Produktionsmitarbeiter"), ("Regensburg", "SPS-Programmierer")]
 # Related professions, shown in a separate labelled block, never mixed into the main list.
 # Same radius / max age. Manually reported vacancies (e.g. older than 3 months) stay in the
@@ -79,15 +79,25 @@ def main():
     print(json.dumps(per, ensure_ascii=False))
 
 
-# --- Employer-site scan (Andrey 30.12.2026): factories within 20 km of
+# --- Employer-site scan: factories within 20 km of
 # Straubing and Regensburg, list in employers.json. The robot fetches each
 # career page politely, respects robots.txt, and records keyword hits plus
 # job-looking links. It never invents vacancies: no link found = no vacancy.
+import html as _html
 import os, re, subprocess
 from urllib import robotparser
 EMP_KEYWORDS = ["produktionsmitarbeiter", "sps-programmierer", "sps programmierer",
                 "elektriker", "elektroniker", "mechatroniker", "industriemechaniker",
                 "maschinenbediener", "anlagenfahrer", "schweißer", "cnc"]
+
+def clean_job_url(base, href):
+    """Ссылка из HTML работодателя: &amp; в разметке — это обычный & в адресе.
+    Без раскодирования вакансия открывается с буквальным &amp; и не работает.
+    Возвращаем только http/https, остальное — пустую строку."""
+    href = _html.unescape(str(href or "")).strip()
+    full = urllib.parse.urljoin(base, href)
+    full = _html.unescape(full)
+    return full if urllib.parse.urlparse(full).scheme in ("http", "https") else ""
 
 def _fetch(url, timeout=10):
     req = urllib.request.Request(url, headers={"User-Agent": "job-radar-robot/1.0 (+https://sholdea.github.io/aktsii/job-radar/)"})
@@ -124,8 +134,9 @@ def scan_employers():
             item["hits"] = [k for k in EMP_KEYWORDS if k in low]
             seen = set()
             for href, text in re.findall(r'href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
-                title = re.sub(r"<[^>]+>", " ", text); title = " ".join(title.split())
-                full = urllib.parse.urljoin(url, href)
+                title = _html.unescape(re.sub(r"<[^>]+>", " ", text)); title = " ".join(title.split())
+                full = clean_job_url(url, href)
+                if not full: continue
                 if full in seen or len(title) < 8: continue
                 if re.search(r"(job|stelle|karriere|vacanc|bewerb)", full, re.I) and \
                    any(k.split()[0] in title.lower() for k in EMP_KEYWORDS):

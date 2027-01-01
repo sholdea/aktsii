@@ -45,7 +45,9 @@ let playlistUrl="https://sholdea.github.io/aktsii/media-list/playlist.m3u";
 const favs=new Set(JSON.parse(localStorage.getItem("mediaFavs")||localStorage.getItem("iptvFavs")||"[]"));
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
+function safeUrl(u){try{let v=String(u||'').trim();
+ for(let i=0;i<3;i++){const w=v.replace(/&amp;/gi,'&').replace(/&#0*38;/g,'&').replace(/&#x0*26;/gi,'&');if(w===v)break;v=w;}
+ const x=new URL(v,location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 function cleanStreamUrl(u){try{const url=new URL(u);[...url.searchParams.keys()].forEach(k=>{const n=k.toLowerCase();if(/token|signature|secret/.test(n)||["e","s","sig","sign","hash","key","auth","session","sid","exp","expires","expire","expiry","hdnea","hdntl"].includes(n))url.searchParams.delete(k)});return url.toString()}catch(e){return u}}
 function render(){
  const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,l=$("langSel").value,q=$("search").value.toLowerCase();

@@ -24,7 +24,9 @@ h1{font-size:22px}h2{font-size:17px;margin:0 0 8px}.big{font-size:30px;font-weig
 <details class="mut"><summary>Архив экзамена №1, остановлен, для проверки</summary><p>Экзамен №1 не удалён: журнал сохранён для честной проверки. <a href="history.html">Открыть архив №1</a>. По окончании экзамена №2 его тоже не удаляем: при провале критерия будет пометка «отклонена», журнал сохранится.</p></details>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
+function safeUrl(u){try{let v=String(u||'').trim();
+ for(let i=0;i<3;i++){const w=v.replace(/&amp;/gi,'&').replace(/&#0*38;/g,'&').replace(/&#x0*26;/gi,'&');if(w===v)break;v=w;}
+ const x=new URL(v,location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 const num=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n))+' €';
 const day=d=>d.split('-').reverse().join('.');
