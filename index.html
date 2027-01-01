@@ -3,7 +3,6 @@
 <title>Поиск недооценённых акций</title>
 <style>:root{--bg:#0f1420;--card:#16203a;--line:#223254;--btn:#1d2a47;--btnline:#33507f;--text:#e8ecf4;--muted:#9fb0cc;--canvas:#101a30;--fs:16px}
 body.light{--bg:#f4f6fb;--card:#ffffff;--line:#d7deeb;--btn:#eef2fa;--btnline:#b9c7e2;--text:#16203a;--muted:#55678a;--canvas:#ffffff}
-body.big{--fs:19px}
 *{box-sizing:border-box}input[type=file]{width:100%;max-width:100%;display:block;margin:8px 0 0}.card{overflow-wrap:break-word}body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);font-size:var(--fs)}
 header{padding:16px;background:var(--card)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.headrow h1{flex:1 1 auto;min-width:0;overflow-wrap:break-word}#howBtn{margin-left:auto;flex:0 0 auto;white-space:nowrap;min-height:44px}
 nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}
@@ -114,9 +113,9 @@ const earningsNote=()=>{const m=(D&&D.earningsCalendar)||{};return `<div class="
 const isCheap=c=>c.score!=null&&(c.margin||0)>0.25&&c.netIncome>0&&!c.peMismatch&&riskOf(c)[0]<3&&!c.oneOffNote&&!(c.flags||[]).some(f=>/ловушка стоимости/i.test(f));
 const isNew=c=>c.addedDate&&(Date.now()-Date.parse(c.addedDate))<45*86400000;
 const PREF_KEY="aktsii-prefs-v1";
-let PREFS={theme:"dark",big:false};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
-function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="light");document.body.classList.toggle("big",!!PREFS.big);
- const el=document.getElementById("prefs");if(el){el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><button class="${PREFS.big?"on":""}" onclick="PREFS.big=!PREFS.big;savePrefs()">Крупный шрифт</button><span id="curBtns" style="display:contents"></span>`;renderCur()}}
+let PREFS={theme:"dark"};try{PREFS={...PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch(e){}
+function applyPrefs(){document.body.classList.toggle("light",PREFS.theme==="light");
+ const el=document.getElementById("prefs");if(el){el.innerHTML=`<button onclick="PREFS.theme=PREFS.theme==='light'?'dark':'light';savePrefs()">${PREFS.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button><span id="curBtns" style="display:contents"></span>`;renderCur()}}
 function renderCur(){const el=document.getElementById("curBtns");if(!el)return;el.innerHTML=FX?["EUR","USD"].map(c=>`<button class="${c===CUR?"on":""}" onclick="setCur(decodeURIComponent('${jsArg(c)}'))">${c==="EUR"?"€ Евро":"$ Доллар"}</button>`).join(""):(FXtried?"<span class=\"small\">Курс евро не загрузился: суммы в долларах.</span>":"")}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}applyPrefs();if(tab==="port")render();else if(tab==="mine")drawPFChart()}
 let pfForm=null,tradeIdx=-1,tradeType="buy",restoreOpen=false;
