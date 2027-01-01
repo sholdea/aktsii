@@ -28,8 +28,9 @@ const manual=[
  ["Состояние приложений (эта страница)","./","список всех страниц, данные роботов подгружаются при открытии"],
  ["StrategyLab","https://sholdea.github.io/strategylab/","отдельный репозиторий, данные вручную, страница честно предупреждает об устаревании"],
 ];
-function ageDays(v){const t=Date.parse(v);if(isNaN(t))return null;return Math.floor((Date.now()-t)/864e5)}
-function fmt(v){const d=new Date(v);return isNaN(d)?'дата неизвестна':d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:String(v).includes("T")?"2-digit":undefined,minute:String(v).includes("T")?"2-digit":undefined})}
+const iso=v=>String(v).replace(/^(\S+) (\d\d:\d\d) UTC$/,"$1T$2Z");
+function ageDays(v){const t=Date.parse(iso(v));if(isNaN(t))return null;return Math.floor((Date.now()-t)/864e5)}
+function fmt(v){v=iso(v);const d=new Date(v);return isNaN(d)?'дата неизвестна':d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:v.includes("T")?"2-digit":undefined,minute:v.includes("T")?"2-digit":undefined})}
 async function load(){
  let html="";
  for(const a of apps){
