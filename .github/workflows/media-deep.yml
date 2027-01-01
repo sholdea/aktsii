@@ -1,0 +1,60 @@
+name: Media list deep scan weekly
+
+on:
+  schedule:
+    - cron: "43 1 * * 0"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Сколько каналов сканировать (0 = все без потока)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media-deep-scan
+  cancel-in-progress: false
+
+jobs:
+  media-deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright==1.49.1
+          playwright install --with-deps chromium
+
+      - name: Deep scan official channels without stream
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if [ -z "$LIMIT" ]; then LIMIT=0; fi
+          python media-list/deep_scan.py --dir media-list --concurrency 4 --budget-minutes 50 --limit "$LIMIT"
+
+      - name: Commit deep scan results
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git add media-list/deep-data.json media-list/data.json media-list/playlist.m3u media-list/playlist.m3u8 media-list/playlist-tv.m3u media-list/playlist-vlc.m3u
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Media deep scan: browser-found official streams"
+            git pull --rebase
+            git push
+          fi
