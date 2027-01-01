@@ -10,8 +10,8 @@ on:
       - Humour queue robot
       - IdeaLab daily
       - Income collector
-      - IPTV scanner daily
-      - IPTV deep scan weekly
+      - Media list daily
+      - Media deep scan weekly
       - Job Radar robot
     types: [completed]
 

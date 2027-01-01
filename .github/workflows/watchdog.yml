@@ -28,7 +28,7 @@ jobs:
           today = now.date()
           weekend = today.weekday() >= 5
           checks = [
-              ("iptv-scanner/data.json", "updated", "iptv-scanner.yml", 1),
+              ("media-list/data.json", "updated", "media-list.yml", 1),
               ("idea-lab/data.json", "updated", "idea-lab.yml", 1),
               ("job-radar/jobs.json", "updated", "job-radar.yml", 1),
               ("demo-journal/data.json", "updated", "demo-journal.yml", 1),
