@@ -1,4 +1,5 @@
 name: Retry failed robots
+
 on:
   workflow_run:
     workflows:
@@ -13,23 +14,79 @@ on:
       - IPTV deep scan weekly
       - Job Radar robot
     types: [completed]
+
 permissions:
   actions: write
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
 jobs:
   retry:
     if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       RUN: ${{ github.event.workflow_run.id }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      ORIGINAL_CREATED: ${{ github.event.workflow_run.created_at }}
     steps:
-      - run: |
+      - name: Retry failed run up to 2 times
+        run: |
+          wait_for_run() {
+            while true; do
+              status=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.status + "/" + (.conclusion // "-")')
+              echo "Run state: $status"
+              case "$status" in
+                completed/success) return 0 ;;
+                completed/*) return 1 ;;
+                *) sleep 60 ;;
+              esac
+            done
+          }
+
           for n in 1 2; do
+            echo "Waiting 30 minutes before retry $n..."
             sleep 1800
-            gh run rerun "$RUN" --failed --repo "$REPO"
+
+            newer_success=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // empty')
+            if [ -n "$newer_success" ] && [ "$newer_success" \> "$ORIGINAL_CREATED" ]; then
+              echo "A newer successful run exists ($newer_success), retry is not needed."
+              exit 0
+            fi
+
+            status=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.status + "/" + (.conclusion // "-")')
+            echo "Retry $n, run state: $status"
+
+            if [ "$status" = "completed/success" ]; then
+              echo "Run already succeeded, retry is not needed."
+              exit 0
+            fi
+
+            if [ "$status" != "completed/failure" ]; then
+              echo "Run is already in progress, waiting for it..."
+              wait_for_run && exit 0
+              continue
+            fi
+
+            if ! gh run rerun "$RUN" --failed --repo "$REPO"; then
+              echo "Rerun was rejected, waiting for current state..."
+              sleep 30
+              wait_for_run && exit 0
+              continue
+            fi
+
             sleep 30
-            gh run watch "$RUN" --repo "$REPO" --exit-status && exit 0
+            if wait_for_run; then
+              echo "Retry $n succeeded."
+              exit 0
+            fi
+
+            echo "Retry $n failed."
           done
+
+          echo "All retries failed."
           exit 1
