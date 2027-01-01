@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>Состояние приложений</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#0f141b;color:#e8eef5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:900px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:8px 0}.sub{color:#a9b7c6;line-height:1.5}.card{background:#182231;border:1px solid #2a3a4f;border-radius:16px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:flex-start}.dot{width:16px;height:16px;border-radius:50%;margin-top:5px;flex:0 0 auto}.g{background:#35c759}.y{background:#ffcc00}.r{background:#ff453a}.grey{background:#8e9aab}.name{font-weight:700;font-size:18px}.name a{color:#7cc4ff;text-decoration:none}.meta{color:#b8c6d6;line-height:1.5;margin-top:4px}footer{color:#8fa2b5;font-size:13px;line-height:1.6;margin-top:24px}@media(max-width:560px){h1{font-size:24px}.card{padding:14px}}</style></head>
-<body><main><h1>Состояние приложений</h1><p class="sub">Одна страница: когда робот последний раз обновил данные. 🟢 свежее по расписанию, 🟡 задержка, 🔴 робот давно не обновлял, ⚪ вручную или дата не записана. Проверка при открытии страницы, без кэша.</p><div id="list"><p class="sub">Проверяю роботов…</p></div>
-<footer>Версия 30.12.2026 · обновление страницы вручную без точной даты · данные роботов подгружаются при открытии · noindex — скрытность от поиска, не пароль.</footer></main>
+<style>*{box-sizing:border-box}body{margin:0;background:#0f141b;color:#e8eef5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:900px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:8px 0}.sub{color:#a9b7c6;line-height:1.5}.card{position:relative;background:#182231;border:1px solid #2a3a4f;border-radius:16px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:flex-start}.dot{width:16px;height:16px;border-radius:50%;margin-top:5px;flex:0 0 auto}.g{background:#35c759}.y{background:#ffcc00}.r{background:#ff453a}.grey{background:#8e9aab}.name{font-weight:700;font-size:18px}.name a{color:#7cc4ff;text-decoration:none}.name a::after{content:"";position:absolute;inset:0}.meta{color:#b8c6d6;line-height:1.5;margin-top:4px}footer{color:#8fa2b5;font-size:13px;line-height:1.6;margin-top:24px}@media(max-width:560px){h1{font-size:24px}.card{padding:14px}}</style></head>
+<body><main><h1>Состояние приложений</h1><p class="sub">Все страницы в одном списке: нажми на название — страница откроется. Рядом видно, когда робот последний раз обновил данные. 🟢 свежее по расписанию, 🟡 задержка, 🔴 робот давно не обновлял, ⚪ вручную или дата не записана. Проверка при открытии страницы, без кэша.</p><div id="list"><p class="sub">Проверяю роботов…</p></div>
+<footer>Версия 01.01.2027 · список сверен со всеми папками приложений · обновление страницы вручную · данные роботов подгружаются при открытии · noindex — скрытность от поиска, не пароль.</footer></main>
 <script>
 const apps=[
  {name:"Акции",url:"../",data:"../data/data.json",field:"scanDate",sched:"будни утром",green:4,yellow:7},
@@ -10,17 +10,23 @@ const apps=[
  {name:"Проверка №3 с заменами",url:"../check3/",data:"../data/data.json",field:"check3.updated",sched:"будни утром, замены раз в месяц",green:4,yellow:7},
  {name:"Журнал демо и Моментум-корзина",url:"../demo-journal/",data:"../demo-journal/data.json",field:"updated",sched:"ежедневно днём",green:2,yellow:4},
  {name:"Радар вакансий",url:"../job-radar/",data:"../job-radar/jobs.json",field:"updated",sched:"ежедневно утром",green:2,yellow:4},
+ {name:"Сайты работодателей (скан радара)",url:"../job-radar/",data:"../job-radar/employers_scan.json",field:"updated",sched:"ежедневно утром вместе с радаром",green:2,yellow:4},
+ {name:"IdeaLab",url:"../idea-lab/",data:"../idea-lab/data.json",field:"updated",sched:"ежедневно утром",green:2,yellow:4},
+ {name:"Сборщик дохода",url:"../income-collector/",data:"../income-collector/data.json",field:"updated",sched:"по понедельникам",green:8,yellow:11},
+ {name:"Медиатека",url:"../iptv-scanner/",data:"../iptv-scanner/data.json",field:"updated",sched:"ежедневно ночью, глубокий скан в воскресенье",green:2,yellow:4},
  {name:"Немецкий с юмором",url:"../humour-deutsch/",data:"../humour-deutsch/scenes.json",count:true,sched:"ежедневно, очередь сцен",green:0,yellow:0},
 ];
 const manual=[
  ["Deal Hunter","../deal-hunter/","робота нет, лоты вручную, само не обновляется"],
  ["Калькулятор риска MT4","../risk-calculator/","статичный инструмент, свежие данные не нужны"],
- ["Sag lieber","../sag-lieber/","статичные карточки, обновление вручную"],
  ["Daily German","../daily-german/","статичная ротация тем, обновление вручную"],
  ["Слушай и повторяй","../slushay-i-povtoryay/","статичные уроки, обновление вручную"],
  ["Шаблоны для речи","../grammar-patterns/","статичные шаблоны, обновление вручную"],
+ ["Sag lieber","../sag-lieber/","статичные карточки, обновление вручную"],
  ["Tiny GPT","../tiny-gpt/","демо, обновление вручную"],
- ["StrategyLab","https://sholdea.github.io/strategylab/","данные вручную, страница честно предупреждает об устаревании"],
+ ["B1 YouTube","../b1-youtube/","страница канала, обновление вручную"],
+ ["Состояние приложений (эта страница)","./","список всех страниц, данные роботов подгружаются при открытии"],
+ ["StrategyLab","https://sholdea.github.io/strategylab/","отдельный репозиторий, данные вручную, страница честно предупреждает об устаревании"],
 ];
 function ageDays(v){const t=Date.parse(v);if(isNaN(t))return null;return Math.floor((Date.now()-t)/864e5)}
 function fmt(v){const d=new Date(v);return isNaN(d)?'дата неизвестна':d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:String(v).includes("T")?"2-digit":undefined,minute:String(v).includes("T")?"2-digit":undefined})}
