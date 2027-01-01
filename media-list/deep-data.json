@@ -1,8 +1,28 @@
 {
- "updated": "2027-01-01 15:05 UTC",
+ "updated": "2027-01-01 15:52 UTC",
  "note": "Кандидаты глубокого еженедельного скана браузером: только официальные бесплатные каналы, токены не сохраняются, DRM/403 отбрасываются. Живые кандидаты вливаются в data.json и плейлисты, мёртвые при перепроверке удаляются.",
- "count": 9,
+ "count": 5,
  "channels": {
+  "Румыния|pro tv": {
+   "name": "Pro TV",
+   "country": "Румыния",
+   "stream": {
+    "url": "https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/DuTCo53q_eisyV0KwqGrVw==,1798827561/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8",
+    "alive": true,
+    "format": "hls",
+    "source": "deep"
+   },
+   "source_page": "https://www.protv.ro/",
+   "found_at": "2027-01-01 15:52 UTC",
+   "last_checked": "2027-01-01 15:52 UTC",
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
+   "debug": {
+    "requests_seen": 391,
+    "accepted": 1,
+    "rejected": {},
+    "dead": {}
+   }
+  },
   "Россия|россия к (культура)": {
    "name": "Россия К (Культура)",
    "country": "Россия",
@@ -14,83 +34,36 @@
    },
    "source_page": "https://tvkultura.ru/brand/show/brand_id/20898/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
+   "last_checked": "2027-01-01 15:52 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
-    "requests_seen": 1089,
-    "accepted": 4,
+    "requests_seen": 1095,
+    "accepted": 1,
     "rejected": {
-     "not_http": 4
+     "not_http": 2,
+     "vod": 1
     },
     "dead": {}
    }
   },
-  "Румыния|magic tv": {
-   "name": "Magic TV",
-   "country": "Румыния",
-   "stream": {
-    "url": "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://magictv.ro/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 181,
-    "accepted": 2,
-    "rejected": {
-     "not_http": 8
-    },
-    "dead": {}
-   }
-  },
-  "Румыния|rock tv": {
-   "name": "Rock TV",
-   "country": "Румыния",
-   "stream": {
-    "url": "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://rocktv.ro/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 180,
-    "accepted": 2,
-    "rejected": {
-     "not_http": 8
-    },
-    "dead": {}
-   }
-  },
-  "Россия|лентв24": {
-   "name": "ЛенТВ24",
+  "Россия|отр": {
+   "name": "ОТР",
    "country": "Россия",
    "stream": {
-    "url": "https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn4vDA/1799272393/dd022de9cc6c8af89409513fa0a6117a/1080p_stream.m3u8",
+    "url": "https://bl.webcaster.pro/media/start/free_21f9f06a0b4c6c923865eb969ed7dcef/5_1585122629/8ae8f4c86bd9c54cad542beeff640490/1798862086.m3u8?sr=65&seek=1798815000&uid=V679ST3Z-ARR8-C9LA-FAEE-GC4ZM60LT9U7&ref=https%3A%2F%2Fotr-online.ru%2F",
     "alive": true,
     "format": "hls",
     "source": "deep"
    },
-   "source_page": "https://lentv24.ru/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
+   "source_page": "https://otr-online.ru/online/",
+   "found_at": "2027-01-01 15:52 UTC",
+   "last_checked": "2027-01-01 15:52 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
-    "requests_seen": 241,
-    "accepted": 2,
-    "rejected": {
-     "not_http": 2
-    },
-    "dead": {
-     "http_403": 1
-    }
+    "requests_seen": 306,
+    "accepted": 1,
+    "rejected": {},
+    "dead": {}
    }
   },
   "Беларусь|беларусь 24": {
@@ -105,54 +78,11 @@
    },
    "source_page": "https://belarus24.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 416,
-    "accepted": 2,
-    "rejected": {},
-    "dead": {}
-   }
-  },
-  "Беларусь|беларусь 3": {
-   "name": "Беларусь 3",
-   "country": "Беларусь",
-   "stream": {
-    "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:informacionnyy.smil/playlist.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep",
-    "referer": "https://news.by/onlayn-veschanie"
-   },
-   "source_page": "https://news.by/onlayn-veschanie",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
+   "last_checked": "2027-01-01 15:52 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 386,
-    "accepted": 15,
-    "rejected": {
-     "not_http": 60
-    },
-    "dead": {}
-   }
-  },
-  "Беларусь|ств": {
-   "name": "СТВ",
-   "country": "Беларусь",
-   "stream": {
-    "url": "https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://ctv.by/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 332,
-    "accepted": 2,
+    "accepted": 1,
     "rejected": {},
     "dead": {}
    }
@@ -161,42 +91,20 @@
    "name": "ТВ Сафина",
    "country": "Таджикистан",
    "stream": {
-    "url": "https://c42.radioboss.fm/hls/200/stream.m3u8",
+    "url": "https://stream.listopad.tj/safina/index.m3u8",
     "alive": true,
     "format": "hls",
     "source": "deep"
    },
    "source_page": "https://safina.tj/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
+   "last_checked": "2027-01-01 15:52 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
-    "requests_seen": 149,
-    "accepted": 3,
-    "rejected": {
-     "not_http": 4
-    },
-    "dead": {}
-   }
-  },
-  "Румыния|kiss tv": {
-   "name": "Kiss TV",
-   "country": "Румыния",
-   "stream": {
-    "url": "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://kisstv.ro/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:05 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 188,
+    "requests_seen": 148,
     "accepted": 2,
     "rejected": {
-     "not_http": 8
+     "not_http": 4
     },
     "dead": {}
    }

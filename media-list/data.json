@@ -2,7 +2,7 @@
  "updated": "2027-01-01 15:05 UTC",
  "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 118,
- "with_stream": 18,
+ "with_stream": 20,
  "channels": [
   {
    "name": "GRT (TV Gagauzia)",
@@ -1864,9 +1864,16 @@
    "site": "https://www.protv.ro/",
    "watch": "https://www.protv.ro/live",
    "lang": "румынский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "streams": [
+    {
+     "url": "https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/DuTCo53q_eisyV0KwqGrVw==,1798827561/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "pages_ok": 0,
     "pages_failed": 2,
@@ -2487,9 +2494,16 @@
    "watch": "https://otr-online.ru/online/",
    "lang": "русский",
    "logo": "https://cdn.otr-online.ru/public/img/apple-touch-icon.png",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "reason": "поток найден, но сервер отвечает 403 внешнему плееру: геоблок по правам или защита от чужих плееров, не обходим",
+   "streams": [
+    {
+     "url": "https://bl.webcaster.pro/media/start/free_21f9f06a0b4c6c923865eb969ed7dcef/5_1585122629/8ae8f4c86bd9c54cad542beeff640490/1798862086.m3u8?sr=65&seek=1798815000&uid=V679ST3Z-ARR8-C9LA-FAEE-GC4ZM60LT9U7&ref=https%3A%2F%2Fotr-online.ru%2F",
+     "alive": true,
+     "format": "hls",
+     "source": "deep"
+    }
+   ],
+   "status": "поток найден глубоким сканом браузера",
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "pages_ok": 3,
     "pages_failed": 0,
@@ -3913,7 +3927,7 @@
    "errors": []
   }
  ],
- "playlist_vlc": 22,
- "playlist_tv": 16,
- "playlist_universal": 16
+ "playlist_vlc": 24,
+ "playlist_tv": 18,
+ "playlist_universal": 18
 }

@@ -1,5 +1,5 @@
 #EXTM3U
-# Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 118, в этом плейлисте: 16.
+# Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 118, в этом плейлисте: 18.
 # Потоки с Referer/User-Agent и DASH .mpd здесь не лежат: они в VLC-версии playlist-vlc.m3u.
 # Обновлено роботом: 2027-01-01 15:05 UTC
 #EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" tvg-logo="https://tvrmoldova.md/media/favicon/apple-touch-icon.png" group-title="Молдова · Культура",TVR Moldova
@@ -18,6 +18,8 @@ https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8
 https://stream2.kanald.ro/kanald/master.m3u8
 #EXTINF:-1 tvg-id="rumyniya-kanal-d2" tvg-name="Kanal D2" tvg-logo="https://kanald2.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Kanal D2
 https://stream2.kanald.ro/iphone/knd-live_low/index.m3u8
+#EXTINF:-1 tvg-id="rumyniya-pro-tv" tvg-name="Pro TV" group-title="Румыния · Кино и сериалы",Pro TV
+https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/DuTCo53q_eisyV0KwqGrVw==,1798827561/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8
 #EXTINF:-1 tvg-id="rumyniya-antena-1" tvg-name="Antena 1" tvg-logo="https://antenaplay.ro/AntenaPlay_fb.jpg" group-title="Румыния · Развлекательные",Antena 1
 https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8
 #EXTINF:-1 tvg-id="belarus-stv" tvg-name="СТВ" group-title="Беларусь · Развлекательные",СТВ
@@ -26,6 +28,8 @@ https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8
 https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
 #EXTINF:-1 tvg-id="rossiya-lentv24" tvg-name="ЛенТВ24" tvg-logo="https://lentv24.ru/media/assets/og.jpg" group-title="Россия · Культура",ЛенТВ24
 https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn4vDA/1799272393/dd022de9cc6c8af89409513fa0a6117a/1080p_stream.m3u8
+#EXTINF:-1 tvg-id="rossiya-otr" tvg-name="ОТР" tvg-logo="https://cdn.otr-online.ru/public/img/apple-touch-icon.png" group-title="Россия · Культура",ОТР
+https://bl.webcaster.pro/media/start/free_21f9f06a0b4c6c923865eb969ed7dcef/5_1585122629/8ae8f4c86bd9c54cad542beeff640490/1798862086.m3u8?sr=65&seek=1798815000&uid=V679ST3Z-ARR8-C9LA-FAEE-GC4ZM60LT9U7&ref=https%3A%2F%2Fotr-online.ru%2F
 #EXTINF:-1 tvg-id="rossiya-rossiya-k-kultura" tvg-name="Россия К (Культура)" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/153/141/76.jpg" group-title="Россия · Культура",Россия К (Культура)
 https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
 #EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ
