@@ -20,8 +20,8 @@ if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", SEC_CONTACT_EMAIL):
         "variables -> Actions -> New repository secret, имя "
         "SEC_CONTACT_EMAIL, значение - твой контактный email (в чат и на "
         "скриншотах его не показывай).")
-SEC_UA = f"Andrey Stocks Research {SEC_CONTACT_EMAIL}"
-UA = {"User-Agent": "Andrey Stocks Research (personal research bot)",
+SEC_UA = f"Stocks Research {SEC_CONTACT_EMAIL}"
+UA = {"User-Agent": "Stocks Research (personal research bot)",
       "Accept-Encoding": "gzip"}
 LIMIT = int(os.environ.get("SCAN_LIMIT", "0")) or None
 
@@ -214,28 +214,61 @@ def prior_flow(facts, tags, anchor):
 MIN_MARKET_CAP = 50e6   # below this the share count is almost surely wrong
 MIN_PE = 1.0
 
-def latest_shares(facts):
-    """Share count: cover page (namespace dei) first, then diluted average."""
+def _fresh_share_value(items):
+    items = [i for i in items if i.get("end") and i.get("val")]
+    if not items:
+        return None, None
+    best = max(items, key=lambda i: (i["end"], i.get("filed", "")))
+    # A stale value (e.g. before share classes were split) is unsafe.
+    if (date.today() - date.fromisoformat(best["end"])).days <= 500:
+        return best["val"], best["end"]
+    return None, None
+
+def cover_shares(facts):
     try:
         items = facts["facts"]["dei"][
             "EntityCommonStockSharesOutstanding"]["units"]["shares"]
     except (KeyError, TypeError):
-        items = []
-    items = [i for i in items
-             if i.get("form") in ("10-K", "10-K/A", "10-Q", "10-Q/A")
-             and i.get("end") and i.get("val")]
-    if items:
-        best = max(items, key=lambda i: (i["end"], i.get("filed", "")))
-        # A stale cover value (e.g. before share classes were split) is unsafe.
-        if (date.today() - date.fromisoformat(best["end"])).days <= 500:
-            return best["val"]
-    items = annual_items(
-        facts, "WeightedAverageNumberOfDilutedSharesOutstanding", "shares")
-    if items:
-        best = max(items, key=lambda i: (i["end"], i.get("filed", "")))
-        if (date.today() - date.fromisoformat(best["end"])).days <= 500:
-            return best["val"]
-    return None
+        return None, None
+    return _fresh_share_value([i for i in items if i.get("form") in
+                               ("10-K", "10-K/A", "10-Q", "10-Q/A")])
+
+def diluted_shares(facts):
+    return _fresh_share_value(annual_items(
+        facts, "WeightedAverageNumberOfDilutedSharesOutstanding", "shares"))
+
+def resolve_shares(facts, ni=None, eps=None):
+    """(shares, corrected). Cover page counts only the public class at
+    multi-class companies (IBKR/HON): market cap, P/E, P/B and fair value
+    were understated several-fold. If cover and diluted average (or
+    profit/EPS) disagree by more than ~30%, trust the diluted/implied
+    count and mark the correction so the page can warn the novice."""
+    cover, cover_date = cover_shares(facts)
+    diluted, diluted_date = diluted_shares(facts)
+    implied = (ni / eps) if (ni and eps and ni / eps > 0) else None
+    # Diluted filed in thousands/millions: units error, not a correction.
+    if cover and diluted and diluted < cover * 0.01:
+        diluted = None
+    if cover and diluted and not 0.7 <= cover / diluted <= 1.43:
+        # Profit/EPS agrees with the cover: cover is right (split/issuance
+        # after the fiscal year, diluted average is simply old).
+        if implied and 0.7 <= cover / implied <= 1.43:
+            return cover, False
+        # Fresh cover many times the old diluted average, near a split
+        # ratio: trust the cover, do not understate cap several-fold.
+        ratio = cover / diluted
+        if (cover_date and diluted_date and cover_date > diluted_date
+                and any(abs(ratio / k - 1) < 0.15 for k in (2, 3, 4, 5, 10))):
+            return cover, False
+        return diluted, True
+    if cover and implied and not diluted and not 0.7 <= cover / implied <= 1.43:
+        return implied, True
+    if cover:
+        return cover, False
+    return diluted or implied, False
+
+def latest_shares(facts):
+    return resolve_shares(facts)[0]
 
 def check_shares(shares, price, ni, eps):
     """Return (shares, problem). Catches counts filed in thousands/millions."""
@@ -324,18 +357,30 @@ def quarterly_yoy(facts, tags):
         return None
     return cur / prev - 1
 
+def pe_mismatch_of(c):
+    """P/E disagrees with price/EPS: share count or profit is not what
+    it seems (multi-class shares, minority interest, split)."""
+    pe = c.get("pe")
+    if pe and pe > 0 and c.get("eps") and c.get("price") and c["eps"] > 0:
+        implied_pe = c["price"] / c["eps"]
+        return implied_pe > 1.8 * pe or implied_pe < 0.55 * pe
+    return False
+
 def sector_medians(companies):
-    """Median P/E per sector; peVsSector = pe / sector median - 1."""
+    """Median P/E per sector; peVsSector = pe / sector median - 1.
+    Mismatched P/E values are excluded: one wrong IBKR/HON must not
+    move the sector median for everyone else."""
     by = {}
     for c in companies:
         pe = c.get("pe")
-        if pe and 0 < pe < 200 and c.get("sector"):
+        if pe and 0 < pe < 200 and c.get("sector") and not pe_mismatch_of(c):
             by.setdefault(c["sector"], []).append(pe)
     med = {k: statistics.median(v) for k, v in by.items() if len(v) >= 5}
     for c in companies:
         m = med.get(c.get("sector"))
         c["sectorMedianPe"] = round(m, 1) if m else None
-        c["peVsSector"] = (c["pe"] / m - 1) if (m and c.get("pe")) else None
+        c["peVsSector"] = (c["pe"] / m - 1) if (m and c.get("pe")
+                                                and not pe_mismatch_of(c)) else None
     return med
 
 def clamp(x, lo=0, hi=100):
@@ -358,10 +403,7 @@ def score_company(c):
     debt = c.get("netDebtEbitda")
     # P/E that disagrees with price/EPS (minority interest, split):
     # numbers are not trustworthy for cheapness points.
-    pe_mismatch = False
-    if pe and pe > 0 and c.get("eps") and c.get("price") and c["eps"] > 0:
-        implied_pe = c["price"] / c["eps"]
-        pe_mismatch = implied_pe > 1.8 * pe or implied_pe < 0.55 * pe
+    pe_mismatch = pe_mismatch_of(c)
     c["peMismatch"] = pe_mismatch
     _fields = ["pe","pb","fcfYield","roe","roic","margin","netDebtEbitda",
                "revGrowth","epsGrowth","momentum6m","eps"]
@@ -371,9 +413,12 @@ def score_company(c):
     if pe and pe > 0 and not pe_mismatch: value.append(clamp(100 - (pe-8)*3))
     if c.get("peVsSector") is not None and not pe_mismatch:
         value.append(clamp(50 - c["peVsSector"] * 70))
-    if pb and pb > 0: value.append(clamp(100 - (pb-1)*18))
+    if pb and pb > 0 and not pe_mismatch: value.append(clamp(100 - (pb-1)*18))
     if fcfy is not None and not pe_mismatch: value.append(clamp(30 + fcfy*500))
-    if margin is not None and not pe_mismatch: value.append(clamp(50 + margin*60))
+    if margin is not None and not pe_mismatch:
+        # Margin points are capped: +137% (ADM) is a model warning,
+        # not extra cheapness points.
+        value.append(clamp(50 + min(margin, 0.5)*60))
     quality = []
     if roe is not None:
         roe_score = clamp(35 + roe*160)
@@ -431,11 +476,18 @@ def score_company(c):
     if roe is not None and roe > 0.2 and debt is not None and debt > 3:
         flags.append("ROE высокий при большом долге")
     margin_base = c.get("marginBase")
-    weak = ((debt is not None and debt > 4)
-            or (fcfy is not None and fcfy < 0)
-            or (c.get("revGrowth") is not None and c["revGrowth"] < 0)
-            or (c["qualityScore"] is not None and c["qualityScore"] < 40))
-    if margin_base is not None and margin_base > 0.6 and weak:
+    weak_signs = sum([
+        debt is not None and debt > 4,
+        fcfy is not None and fcfy < 0,
+        c.get("revGrowth") is not None and c["revGrowth"] < 0,
+        c.get("epsGrowth") is not None and c["epsGrowth"] < -0.2,
+        c.get("niCagr5") is not None and c["niCagr5"] < 0,
+        c.get("fcfToNi") is not None and c["fcfToNi"] > 2.5,
+        c["qualityScore"] is not None and c["qualityScore"] < 40])
+    # ADM lesson: trap must also fire at margin 25-60% when several
+    # weaknesses coincide; one weak sign alone is not a trap.
+    if margin_base is not None and ((margin_base > 0.6 and weak_signs >= 1)
+                                    or (margin_base > 0.25 and weak_signs >= 3)):
         flags.append("ловушка стоимости? дёшево при слабом бизнесе")
         if c["score"] is not None:
             c["score"] = round(max(0, c["score"] - 8), 1)
@@ -457,13 +509,22 @@ def score_company(c):
         if implied_pe > 1.8 * pe or implied_pe < 0.55 * pe:
             flags.append(f"P/E не сходится с прибылью на акцию "
                          f"({pe:.1f} против {implied_pe:.1f}): проверь отчёт")
+    if margin is not None and margin > 0.8:
+        flags.append("⚠ запас нереально большой, модель может ошибаться")
+    if c.get("sharesCorrected"):
+        flags.append("число акций с обложки отчёта не сходилось с разбавленным: "
+                     "капитализация и справедливая цена пересчитаны по разбавленному, "
+                     "цифры менее надёжны")
     if c.get("netIncome") is not None and c["netIncome"] < 0:
         flags.append("компания убыточна за год: чистая прибыль отрицательная")
     if c.get("oneOffNote"):
         flags.append("похоже на разовый доход: " + c["oneOffNote"])
     c["flags"] = flags
+    _trap = any("ловушка стоимости" in f for f in flags)
     c["verdict"] = ("недостаточно данных" if c["score"] is None else
-                    "дешёвая по модели" if (margin or 0) > 0.25 and c["score"] >= 60 and (c.get("netIncome") or 0) > 0 and not c.get("peMismatch")
+                    "дешёвая по модели" if 0.25 < (margin or 0) <= 0.8 and c["score"] >= 60
+                    and (c.get("netIncome") or 0) > 0 and not c.get("peMismatch")
+                    and not _trap and not oneoff_suspected(c)
                     else "нейтрально по модели")
     return c
 
@@ -558,7 +619,9 @@ def fill_metrics(c, facts):
         if pretax is not None and interest is not None:
             opinc = pretax + interest
     price = c.get("price")
-    shares, issue = check_shares(latest_shares(facts), price, ni, eps)
+    shares_raw, shares_corrected = resolve_shares(facts, ni, eps)
+    c["sharesCorrected"] = shares_corrected
+    shares, issue = check_shares(shares_raw, price, ni, eps)
     if issue:
         c["dataIssue"] = issue
     if shares and price:
@@ -588,6 +651,8 @@ def fill_metrics(c, facts):
             c["netDebtEbitda"] = (debt - cash) / opinc
     c["eps"] = eps
     c["netIncome"] = ni
+    _fcf_now = (ocf - capex) if ocf is not None and capex is not None else None
+    c["fcfToNi"] = (_fcf_now / ni) if (_fcf_now is not None and ni and ni > 0) else None
     prev_rev = prior_flow(
         facts, ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "Revenues", "SalesRevenueNet"], anchor)
@@ -698,8 +763,7 @@ def fill_metrics(c, facts):
             if price:
                 c["marginBase"] = fair / price - 1
                 # Margin of safety from the cautious border of the range.
-                c["margin"] = ((fair_low / price - 1)
-                               if fair_low > 0 else fair / price - 1)
+                c["margin"] = fair_low / price - 1
             c["dcfNote"] = (f"DCF диапазон: рост FCF {max(g-0.02,-0.02):.0%}"
                             f"..{g+0.02:.0%}/год 5 лет, дисконт {disc:.0%}, "
                             f"терминальный {term:.1%} (допущения сектора); "
@@ -823,6 +887,9 @@ def growth_scan(prev_growth, ciks):
                       if c.get("price") and c.get("marketCap")
                       and c["valueScore"] is not None
                       and len(parts) >= 2 else None)
+        if c["score"] is not None and any(
+                "ловушка стоимости" in f for f in (c.get("flags") or [])):
+            c["score"] = round(max(0, c["score"] - 8), 1)
         apply_oneoff_penalty(c)
         c["strengthScore"] = c["qualityScore"]
         c["verdict"] = ("недостаточно данных" if c["score"] is None else
@@ -1127,6 +1194,11 @@ def select_paper(companies, n=15, sector_cap=3):
     """Top-n by score with a sector cap: diversification by construction."""
     ranked = sorted([c for c in companies
                      if c.get("score") is not None and c.get("price")
+                     and (c.get("netIncome") or 0) > 0
+                     and (c.get("margin") or 0) <= 0.8
+                     and not oneoff_suspected(c)
+                     and not any("ловушка стоимости" in f
+                                 for f in (c.get("flags") or []))
                      and ordinary_stock_reason(c, check_liquidity=True)
                      is None],
                     key=lambda c: -c["score"])
@@ -1170,7 +1242,7 @@ CHECK3_RULES = {
     "maxDrawdown": -0.20, "maxTurnoverYear": 1.20,
 }
 _RED_FLAG = re.compile(
-    r"ловушка стоимости|долг есть, а операционной прибыли нет|"
+    r"ловушка стоимости|нереально большой|долг есть, а операционной прибыли нет|"
     r"ошибка в данных|компания убыточна")
 
 def check3_risk(c):
@@ -1193,8 +1265,10 @@ def check3_risk(c):
 def check3_candidates(companies, held, sector_counts):
     ranked = sorted(
         [c for c in companies
-         if c.get("score") is not None and c.get("price")
-         and (c.get("margin") or 0) > CHECK3_RULES["marginMin"]
+         if c.get("score") is not None and c["score"] >= 60 and c.get("price")
+         and CHECK3_RULES["marginMin"] < (c.get("margin") or 0) <= 0.8
+         and (c.get("netIncome") or 0) > 0 and not c.get("peMismatch")
+         and not oneoff_suspected(c)
          and check3_risk(c) in ("green", "yellow")
          and c["ticker"] not in held
          and ordinary_stock_reason(c, check_liquidity=True) is None],
@@ -1889,7 +1963,7 @@ def main():
         print("insider step error (kept None):", e)
     out.sort(key=lambda c: c["score"] if c["score"] is not None else -1,
              reverse=True)
-    pes = [c["pe"] for c in out if c.get("pe")]
+    pes = [c["pe"] for c in out if c.get("pe") and not pe_mismatch_of(c)]
     chart = prev.get("chart") or {}
     chart_dates = chart.get("dates") or []
     # «Потенциал» and «Проверка» are refreshed by this same scan.
@@ -2007,10 +2081,7 @@ def main():
         "pricedCount": priced,
         "totals": {"count": len(out),
                    "cheap": sum(1 for c in out
-                                if c.get("score") is not None
-                                and (c.get("margin") or 0) > 0.25
-                                and (c.get("netIncome") or 0) > 0
-                                and not c.get("peMismatch")),
+                                if c.get("verdict") == "дешёвая по модели"),
                    "medianPe": round(statistics.median(pes), 1) if pes else None},
         "value": out,
         "growth": growth,

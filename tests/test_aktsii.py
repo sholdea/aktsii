@@ -167,5 +167,51 @@ check('вывод для новичка в карточке', 'beginnerVerdict' 
 check('перспектива бизнеса в карточке', 'prospectOf' in s and 'Качество прошлого бизнеса' in s and 'не прогноз спроса' in s)
 check('качество прошлого по доле и данным', 'данных мало для оценки прошлого' in s and 'денег больше, чем долга' in s)
 check('пустые позиции отфильтрованы', 'filter(q=>q&&typeof q==="object")' in s)
+# Внешний аудит 01.01.2027: IBKR/HON/PURR (акции/P/B/медиана), ADM (алмаз/запас)
+check('алмаз: балл>=60 и запас 25-80%', 'c.score>=60' in s and '(c.margin||0)<=0.8' in s and 'нереально большой' in s)
+import importlib.util as _ilu
+os.environ.setdefault('SEC_CONTACT_EMAIL','test@example.com')
+_spec=_ilu.spec_from_file_location('scan_mod', os.path.join(HERE,'..','scan.py'))
+_scan=_ilu.module_from_spec(_spec); _spec.loader.exec_module(_scan)
+def _facts(cover,diluted):
+    from datetime import date as _d
+    today=_d.today().isoformat()
+    return {"facts":{"dei":{"EntityCommonStockSharesOutstanding":{"units":{"shares":[{"form":"10-K","end":today,"filed":today,"val":cover}]}}},
+      "us-gaap":{"WeightedAverageNumberOfDilutedSharesOutstanding":{"units":{"shares":[{"form":"10-K","end":today,"filed":today,"val":diluted,"fp":"FY","start":str(_d.today().year-1)+today[4:]}]}}}}}
+_sh,_corr=_scan.resolve_shares(_facts(444e6,1963e6))
+check('IBKR: разбавленные акции вместо обложки', _corr and _sh==1963e6, f'{_sh} {_corr}')
+_sh2,_corr2=_scan.resolve_shares(_facts(317e6,643e6))
+check('HON: разбавленные акции вместо обложки', _corr2 and _sh2==643e6, f'{_sh2} {_corr2}')
+_sh3,_corr3=_scan.resolve_shares(_facts(100e6,105e6))
+check('обычная компания: обложка без коррекции', not _corr3 and _sh3==100e6)
+_purr={"ticker":"PURR","sector":"Financials","price":10,"eps":0.5,"pe":5,"pb":1.13,"fcfYield":None,"margin":None,"netIncome":1e8,"sharesCorrected":True,"marketCap":1e9}
+_scan.score_company(_purr)
+check('PURR: баллы за P/B не начисляются при расхождении', _purr.get('valueScore') is None or _purr['valueScore']<90, str(_purr.get('valueScore')))
+_med=[{"sector":"X","pe":10,"price":100,"eps":10},{"sector":"X","pe":12,"price":120,"eps":10},{"sector":"X","pe":14,"price":140,"eps":10},{"sector":"X","pe":16,"price":160,"eps":10},{"sector":"X","pe":18,"price":180,"eps":10},{"sector":"X","pe":2,"price":100,"eps":2}]
+_scan.sector_medians(_med)
+check('медиана сектора без расходящегося P/E', _med[0]['sectorMedianPe']==14, str(_med[0]['sectorMedianPe']))
+check('расходящейся компании peVsSector не считается', _med[-1]['peVsSector'] is None)
+_adm={"ticker":"ADM","sector":"Consumer Staples","price":62.02,"eps":2.26,"pe":27.4,"pb":1.0,"fcfYield":0.142,"margin":1.373,"marginBase":1.611,"netIncome":1.08e9,"epsGrowth":-0.40,"niCagr5":-0.095,"revGrowth":-0.033,"fcfToNi":3.9,"marketCap":29.5e9,"roe":0.04,"qualityScore":None}
+_scan.score_company(_adm)
+check('ADM: предупреждение о нереальном запасе в флагах', any('нереально большой' in f for f in _adm['flags']), str(_adm['flags']))
+check('ADM: ловушка стоимости по падению прибыли и FCF>>прибыли', any('ловушка стоимости' in f for f in _adm['flags']), str(_adm['flags']))
+check('ADM: не дешёвая по модели', _adm['verdict']!='дешёвая по модели', _adm['verdict'])
+check('баллы за запас ограничены сверху', _adm['valueScore'] is not None and _adm['valueScore']<=85, str(_adm['valueScore']))
+check('User-Agent без личного имени', (chr(65)+'ndrey Stocks') not in open(os.path.join(HERE,'..','scan.py'),encoding='utf-8').read())
+
+_adm2=dict(_adm,margin=0.50,marginBase=0.55,momentum6m=0.30,flags=[])
+_scan.score_company(_adm2)
+check('ADM-подобная с запасом 50% тоже ловушка', any('ловушка стоимости' in f for f in _adm2['flags']) and _adm2['verdict']!='дешёвая по модели', str(_adm2['flags']))
+check('карточка тикера алмаз только через isCheap', 'isCheap(c)?" 💎 дешёвая по модели"' in s)
+check('флаг нереального запаса дублирован в JS до перескана', s.count('запас нереально большой')>=3)
+_sh4,_corr4=_scan.resolve_shares(_facts(400e6,100e6), ni=1e9, eps=2.5)
+check('сплит: свежая обложка не заменяется старым diluted', not _corr4 and _sh4==400e6, f'{_sh4} {_corr4}')
+_sh5,_corr5=_scan.resolve_shares(_facts(100e6,105000))
+check('diluted в тысячах не уничтожает компанию', not _corr5 and _sh5==100e6, f'{_sh5} {_corr5}')
+_cand={"ticker":"XXX","sector":"Energy","score":71.1,"price":10,"margin":1.37,"netIncome":1e8,"pe":15,"eps":0.67,"flags":["⚠ запас нереально большой, модель может ошибаться"],"instrumentType":"common stock","turnover":5e6}
+check('check3 не покупает запас +137%', _scan.check3_candidates([_cand],set(),{})==[])
+_cand2=dict(_cand,margin=0.5,flags=[],score=53.8)
+check('check3 не покупает балл ниже 60', _scan.check3_candidates([_cand2],set(),{})==[])
+
 print(f'\nИТОГО: PASS {passes}, FAIL {len(fails)}' + (f' — {fails}' if fails else ''))
 sys.exit(1 if fails else 0)
