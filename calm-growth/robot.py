@@ -4,7 +4,10 @@ daily closes (Yahoo Finance) and writes live.json next to this file.
 Rules: stocks, tech and gold are held while above their 200-day average,
 otherwise the money sits in bonds; BTC and ETH are held while higher than 30
 days ago, otherwise cash. Checked on the first trading day of each month.
-Costs: 0.10% of turnover. Any missing or stale price aborts the run."""
+Costs: 0.10% of turnover. Any missing or stale price aborts the run.
+The blue "core" line is the same target weights always invested, with no
+momentum parking: monthly rebalanced to target, same 0.10% turnover cost.
+It is a comparison line only; the exam rules above do not change."""
 import json, os, pathlib, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -67,6 +70,18 @@ def weights(signals):
         out[where] = out.get(where, 0) + weight
     return out
 
+def core_weights():
+    """Core: every part at its target weight, never parked."""
+    return {p[0]: p[2] for p in PARTS.values()}
+
+def rebalance(hold, target):
+    """Rebalance holdings to target weights; returns holdings after cost."""
+    value = sum(hold.values())
+    turnover = sum(abs(value * target.get(sym, 0) - hold.get(sym, 0))
+                   for sym in set(target) | set(hold) if sym != "cash")
+    value -= turnover * COST
+    return {sym: value * w for sym, w in target.items()}
+
 def simulate(data, prev=None):
     """Continue from the saved state: published points are never recalculated."""
     price = lambda s, d: 1.0 if s == "cash" else upto(data[s], d)[-1]
@@ -75,18 +90,44 @@ def simulate(data, prev=None):
         points, hold = list(prev["points"]), dict(state["hold"])
         signals, peak, worst = dict(state["signals"]), state["peak"], state["worst"]
         month, checked, bench = state["month"], prev["checked"], state["bench"]
+        saved_core = state.get("core_hold")
+        core_hold = (dict(saved_core) if isinstance(saved_core, dict)
+                     and set(saved_core) == set(core_weights())
+                     and all(isinstance(v, (int, float)) and v >= 0
+                             for v in saved_core.values()) else None)
     else:
-        points = [{"d": START, "v": CAPITAL, "sp": CAPITAL}]
+        points = [{"d": START, "v": CAPITAL, "sp": CAPITAL, "core": CAPITAL}]
         signals = dict(START_SIGNALS)
         hold = {s: CAPITAL * w for s, w in weights(signals).items()}
+        core_hold = {s: CAPITAL * w for s, w in core_weights().items()}
         month, checked, bench, peak, worst = START[:7], START, CAPITAL, CAPITAL, 0.0
     last = points[-1]["d"]
     # Only days with a price for every part and the benchmark are published.
     days = set.intersection(*(set(data[p[0]]) for p in PARTS.values()),
                             set(data[BENCH]))
+    if core_hold is None:
+        # Migration: the core line was added after the test started. Replay it
+        # from START over the already published days with real closes and fill
+        # only the new "core" field; published v/sp values never change.
+        core_hold = {s: CAPITAL * w for s, w in core_weights().items()}
+        prev_day, prev_month = START, START[:7]
+        for pt in points:
+            day = pt["d"]
+            if day <= START:
+                pt["core"] = CAPITAL
+                continue
+            core_hold = {s: v * price(s, day) / price(s, prev_day)
+                         for s, v in core_hold.items()}
+            if day[:7] != prev_month:
+                prev_month = day[:7]
+                core_hold = rebalance(core_hold, core_weights())
+            pt["core"] = round(sum(core_hold.values()), 2)
+            prev_day = day
     for day in sorted(d for d in days if d > last):
         # Daily price ratios from one download: later adjustments cancel out.
         hold = {s: v * price(s, day) / price(s, last) for s, v in hold.items()}
+        core_hold = {s: v * price(s, day) / price(s, last)
+                     for s, v in core_hold.items()}
         bench *= price(BENCH, day) / price(BENCH, last)
         value = sum(hold.values())
         if day[:7] != month:
@@ -97,16 +138,19 @@ def simulate(data, prev=None):
                            for s in set(target) | set(hold) if s != "cash")
             value -= turnover * COST
             hold = {s: value * w for s, w in target.items()}
+            core_hold = rebalance(core_hold, core_weights())
         peak = max(peak, value)
         worst = min(worst, value / peak - 1)
-        points.append({"d": day, "v": round(value, 2), "sp": round(bench, 2)})
+        points.append({"d": day, "v": round(value, 2), "sp": round(bench, 2),
+                       "core": round(sum(core_hold.values()), 2)})
         last = day
     parts = [{"key": k, "name": p[1], "weight": p[2], "on": signals[k], "rule": p[3]}
              for k, p in PARTS.items()]
     return {"updated": datetime.now(timezone.utc).date().isoformat(),
             "asOf": last, "checked": checked, "points": points,
             "drawdown": round(worst * 100, 2), "parts": parts,
-            "state": {"hold": hold, "signals": signals, "peak": peak,
+            "state": {"hold": hold, "core_hold": core_hold,
+                      "signals": signals, "peak": peak,
                       "worst": worst, "month": month, "bench": bench}}
 
 def alert(prev, out):
