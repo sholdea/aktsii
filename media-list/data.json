@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01 11:41 UTC",
+ "updated": "2027-01-01 15:05 UTC",
  "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 118,
  "with_stream": 18,
@@ -319,11 +319,11 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 3,
+    "pages_ok": 4,
     "pages_failed": 0,
-    "scripts": 62,
+    "scripts": 94,
     "iframes": 1,
-    "json_configs": 3,
+    "json_configs": 4,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -742,9 +742,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 4,
+    "pages_ok": 3,
     "pages_failed": 0,
-    "scripts": 12,
+    "scripts": 9,
     "iframes": 0,
     "json_configs": 10,
     "candidates": 0,
@@ -1096,6 +1096,7 @@
    "site": "https://etnotv.ro/",
    "watch": "https://etnotv.ro/",
    "lang": "румынский",
+   "logo": "https://etnotv.ro/assets/icons/favicon-48.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
@@ -1163,9 +1164,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "поток найден, но сервер отвечает 403 внешнему плееру: геоблок по правам или защита от чужих плееров, не обходим",
    "debug": {
-    "pages_ok": 10,
+    "pages_ok": 12,
     "pages_failed": 0,
-    "scripts": 50,
+    "scripts": 56,
     "iframes": 0,
     "json_configs": 1,
     "candidates": 1,
@@ -1232,10 +1233,10 @@
     "pages_failed": 0,
     "scripts": 28,
     "iframes": 0,
-    "json_configs": 1,
-    "candidates": 6,
-    "accepted": 1,
-    "rejected_ad": 4,
+    "json_configs": 2,
+    "candidates": 12,
+    "accepted": 2,
+    "rejected_ad": 8,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
@@ -1423,8 +1424,8 @@
     "scripts": 9,
     "iframes": 3,
     "json_configs": 1,
-    "candidates": 2,
-    "accepted": 1,
+    "candidates": 4,
+    "accepted": 2,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
@@ -2644,11 +2645,11 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 6,
-    "pages_failed": 1,
-    "scripts": 18,
+    "pages_ok": 7,
+    "pages_failed": 0,
+    "scripts": 19,
     "iframes": 5,
-    "json_configs": 20,
+    "json_configs": 21,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -3060,11 +3061,11 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 2,
-    "pages_failed": 0,
-    "scripts": 2,
+    "pages_ok": 1,
+    "pages_failed": 1,
+    "scripts": 1,
     "iframes": 0,
-    "json_configs": 3,
+    "json_configs": 1,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -3076,7 +3077,9 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": []
+   "errors": [
+    "https://tv3.ru/: URLError"
+   ]
   },
   {
    "name": "Муз-ТВ",
@@ -3309,7 +3312,7 @@
    "logo": "https://astanatv.kz/build/static/ogimage.jpg",
    "streams": [
     {
-     "url": "https://live.arnextech.kz/live/1798825230-gSe6iIUMVSljN3UkXIilJg/astana/llhls.m3u8?v=2",
+     "url": "https://live.arnextech.kz/live/1798837461-1DbMeiEYPMaROY0M9Lv14Q/astana/llhls.m3u8?v=2",
      "alive": true,
      "format": "hls",
      "new": true
@@ -3695,30 +3698,29 @@
    "site": "https://etvpluss.err.ee/",
    "watch": "https://etvpluss.err.ee/",
    "lang": "русский",
-   "logo": "https://s.err.ee/photo/crop/2020/04/22/772148h6e52t6.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "найденные адреса потока не отвечают плееру без токена",
+   "reason": "официальный сайт не ответил роботу",
    "debug": {
-    "pages_ok": 1,
-    "pages_failed": 0,
-    "scripts": 3,
+    "pages_ok": 0,
+    "pages_failed": 1,
+    "scripts": 0,
     "iframes": 0,
-    "json_configs": 10,
-    "candidates": 2,
-    "accepted": 1,
+    "json_configs": 0,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 1,
+    "checked": 0,
     "alive": 0,
-    "dead": {
-     "not_dash_manifest": 1
-    }
+    "dead": {}
    },
-   "errors": []
+   "errors": [
+    "https://etvpluss.err.ee/: HTTPError"
+   ]
   },
   {
    "name": "LTV7",
@@ -3892,9 +3894,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 4,
+    "pages_ok": 3,
     "pages_failed": 0,
-    "scripts": 4,
+    "scripts": 3,
     "iframes": 0,
     "json_configs": 0,
     "candidates": 0,
