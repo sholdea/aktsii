@@ -5,7 +5,8 @@ goals (free start, <=10000 EUR, ~1% participation, legal, real pain),
 keeps only the best, deduplicated, in data.json. Idea != proof of demand."""
 import hashlib, itertools, json, os, random, re, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data.json")
@@ -93,6 +94,38 @@ def score(pain, fmt, chan, market=None):
     s = strength * 4 + auto * 3 + reach * 2 - effort * 2 - cost + (market[3] if market else 0)
     return s  # max ~ 20+15+10-2=43
 
+
+def describe_idea(idea):
+    """Полное понятное описание идеи: без обещания дохода."""
+    who, pain, fmt = idea["who"], idea["pain"], idea["format"]
+    chan, price = idea["channel"], idea["price_eur"]
+    return {
+        "what": f"{fmt} для: {who}. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: {idea['twist']}.",
+        "pain": f"Чья боль: {who} — {pain}. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+        "payer": f"Кто платит и за что: платит сам пользователь ({who}) за готовый результат и экономию времени, ориентир цены {price} €. Это гипотеза цены, не доказательство, что купят.",
+        "monetization": f"Как зарабатывать: {chan}. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+        "start_costs": f"Стартовые расходы: около {idea['start_cost_eur']} € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+        "participation": f"Участие: {idea['participation']}. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+        "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+        "first_test": idea["test"],
+    }
+
+def _norm_date(value):
+    """Дата сигнала в ISO (YYYY-MM-DD) или пустая строка, если даты нет."""
+    if not value:
+        return ""
+    text = str(value).strip()
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            dt = parsedate_to_datetime(text)
+        except Exception:
+            return text[:10] if re.match(r"\d{4}-\d{2}-\d{2}", text) else ""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).date().isoformat()
+
 def make_idea(rng, combo):
     pain, fmt, chan, twist, market = combo
     if pain[3] not in market[1]:
@@ -119,6 +152,7 @@ def make_idea(rng, combo):
         "effort_0_10": fmt[1] * 2,
         "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе",
     }
+    idea["description"] = describe_idea(idea)
     idea["id"] = hashlib.sha256((title + twist + market[0] + language).encode()).hexdigest()[:12]
     return idea
 
@@ -187,10 +221,16 @@ SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "bani online", "искусственный интеллект",
                    "inteligență artificială", "трейдинг", "trading",
                    "инвестиции", "investiții", "акции", "acțiuni"]
-HN_QUERIES = ["side hustle", "passive income"]
+# Hacker News: официальный API/Algolia. Ask HN = боль и вопросы; Show HN =
+# только проверка «такое уже существует», не источник боли.
+HN_ASK_QUERIES = ["how do you handle", "is there a tool", "spreadsheet",
+                  "tired of", "what do you use for"]
+HN_PAIN_WORDS = ["how do you", "is there", "tool", "spreadsheet", "tired of",
+                 "what do you use", "looking for", "alternative to", "pain"]
+HN_SHOW_MIN_POINTS = 50
 FORUM_FEEDS = [
-    ("Форум Reddit r/Entrepreneur", "https://old.reddit.com/r/Entrepreneur/.rss"),
-    ("Форум Reddit r/sidehustle", "https://old.reddit.com/r/sidehustle/.rss"),
+    # Reddit в робот не включаем: автоматизированный/коммерческий доступ по
+    # Data API Terms требует одобренного применения; RSS неподдерживаемый.
     ("Россия: vc.ru стартапы и бизнес", "https://vc.ru/rss/all"),
     ("Россия: Habr", "https://habr.com/ru/rss/all/all/"),
     ("Румыния: StartupCafe", "https://startupcafe.ro/feed"),
@@ -206,8 +246,12 @@ TOPICMD_PAGES = [
     ("Молдова: Topic.md форум Internet", "https://www.topicmd.com/forum.php?action=viewforum&forumid=25"),
     ("Молдова: Topic.md форум Proiecte personale", "https://www.topicmd.com/forum.php?action=viewforum&forumid=35"),
 ]
-GITHUB_QUERIES = ["topic:passive-income stars:>50", "topic:side-hustle stars:>20",
-                  "topic:ai-agent stars:>500", "topic:etsy stars:>50"]
+# GitHub: только permissive-лицензии, живые проекты, без торговых ботов
+# (стоп-слова в SIGNAL_NEGATIVE). Дата свежести подставляется в fetch_signals.
+GITHUB_QUERIES = ["license:mit topic:etsy stars:20..5000 archived:false",
+                  "license:apache-2.0 topic:template stars:20..5000 archived:false",
+                  "license:mit topic:automation stars:20..5000 archived:false",
+                  "license:bsd-3-clause topic:tool stars:20..5000 archived:false"]
 
 def _signal_ok(title):
     t = title.lower()
@@ -235,7 +279,7 @@ def translate_signal(title, fetch=None):
         return title, "original"
     if re.search(r"[ăâîșț]", title.lower()) or any(
             w in title.lower() for w in ("venit", "afacere", "aplicație", "pentru", "moldova")):
-        # Андрей знает румынский: не переводим.
+        # Румынский не переводим.
         return title, "original"
     lang = "en"
     q = urllib.parse.quote(title)
@@ -281,16 +325,18 @@ def parse_forum_feed(xml_text, source):
     for node in root.iter():
         if node.tag.rsplit('}', 1)[-1] not in ('item', 'entry'):
             continue
-        title = link = ''
+        title = link = sig_date = ''
         for child in node:
             tag = child.tag.rsplit('}', 1)[-1]
             if tag == 'title' and child.text:
                 title = child.text.strip()
             elif tag == 'link':
                 link = (child.text or child.get('href') or '').strip()
+            elif tag in ('pubDate', 'published', 'updated', 'date') and child.text:
+                sig_date = _norm_date(child.text)
         ok = _belarus_signal_ok(title) if source.startswith("Беларусь:") else _signal_ok(title)
         if ok:
-            out.append({"title": title, "link": link, "source": source, "kind": "forum"})
+            out.append({"title": title, "link": link, "source": source, "kind": "forum", "date": sig_date})
     return out[:5]
 
 def parse_topicmd_signals(html_text, source):
@@ -313,7 +359,7 @@ def parse_topicmd_signals(html_text, source):
     return out[:5]
 
 
-def parse_hn_signals(json_text):
+def parse_hn_signals(json_text, kind="ask"):
     out = []
     try:
         hits = json.loads(json_text).get("hits", [])
@@ -321,10 +367,20 @@ def parse_hn_signals(json_text):
         return out
     for h in hits:
         title = (h.get("title") or "").strip()
-        if _signal_ok(title):
-            out.append({"title": title,
-                        "link": h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID','')}",
-                        "source": "Форум Hacker News", "kind": "forum"})
+        low = title.lower()
+        if not title or any(n in low for n in SIGNAL_NEGATIVE):
+            continue
+        if kind == "show":
+            if (h.get("points") or 0) < HN_SHOW_MIN_POINTS or not _signal_ok(title):
+                continue
+            source = "Hacker News Show HN — уже существует, проверка конкурентов"
+        else:
+            if not any(w in low for w in HN_PAIN_WORDS):
+                continue
+            source = "Hacker News Ask HN — боль и вопросы"
+        out.append({"title": title,
+                    "link": h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID','')}",
+                    "source": source, "kind": "forum", "date": _norm_date(h.get("created_at"))})
     return out[:5]
 
 def parse_github_signals(json_text):
@@ -341,10 +397,10 @@ def parse_github_signals(json_text):
         if _signal_ok(title):
             out.append({"title": title, "link": r.get("html_url", ""),
                         "source": "GitHub", "kind": "github", "license": lic,
-                        "stars": r.get("stargazers_count", 0)})
+                        "stars": r.get("stargazers_count", 0), "date": _norm_date(r.get("pushed_at") or r.get("created_at"))})
     return out[:5]
 
-def fetch_signals(fetch=None):
+def fetch_signals(fetch=None, old_signals=None):
     """fetch(url)->text подменяется в тестах; ошибки источников не падаем."""
     if fetch is None:
         def fetch(url):
@@ -353,13 +409,20 @@ def fetch_signals(fetch=None):
             with urllib.request.urlopen(req, timeout=20) as r:
                 return r.read().decode("utf-8", "replace")
     signals, errors = [], []
-    for q in HN_QUERIES:
+    for q in HN_ASK_QUERIES:
         try:
             url = ("https://hn.algolia.com/api/v1/search_by_date?query="
-                   + urllib.parse.quote(q) + "&tags=story&hitsPerPage=20")
-            signals += parse_hn_signals(fetch(url))
+                   + urllib.parse.quote(q) + "&tags=ask_hn&hitsPerPage=20")
+            signals += parse_hn_signals(fetch(url), kind="ask")
         except Exception as e:
-            errors.append(f"Форум Hacker News: {e}")
+            errors.append(f"Hacker News Ask HN: {e}")
+    try:
+        url = ("https://hn.algolia.com/api/v1/search_by_date?query="
+               + urllib.parse.quote("tool app template automation")
+               + "&tags=show_hn&hitsPerPage=30")
+        signals += parse_hn_signals(fetch(url), kind="show")
+    except Exception as e:
+        errors.append(f"Hacker News Show HN: {e}")
     for name, url in FORUM_FEEDS:
         try:
             signals += parse_forum_feed(fetch(url), name)
@@ -370,10 +433,13 @@ def fetch_signals(fetch=None):
             signals += parse_topicmd_signals(fetch(url), name)
         except Exception as e:
             errors.append(f"{name}: {e}")
+    from datetime import timedelta
+    fresh_after = (date.today() - timedelta(days=365)).isoformat()
     for q in GITHUB_QUERIES:
         try:
             url = ("https://api.github.com/search/repositories?q="
-                   + urllib.parse.quote(q) + "&sort=stars&order=desc&per_page=10")
+                   + urllib.parse.quote(q + f" pushed:>{fresh_after}")
+                   + "&sort=updated&order=desc&per_page=10")
             signals += parse_github_signals(fetch(url))
         except Exception as e:
             errors.append(f"GitHub {q}: {e}")
@@ -382,6 +448,18 @@ def fetch_signals(fetch=None):
         key = re.sub(r"\W+", "", it["title"].lower())
         if key not in seen:
             seen.add(key); uniq.append(it)
+    old_first = {}
+    for it in (old_signals or []):
+        k = re.sub(r"\W+", "", str(it.get("title", "")).lower())
+        if k and it.get("first_seen"):
+            old_first[k] = it["first_seen"]
+    today = date.today().isoformat()
+    for it in uniq:
+        k = re.sub(r"\W+", "", it["title"].lower())
+        it["first_seen"] = old_first.get(k, today)
+        if not it.get("date"):
+            it["date"] = it["first_seen"]
+    uniq.sort(key=lambda x: (x.get("date", ""), x.get("first_seen", "")), reverse=True)
     return add_translations(uniq[:20]), errors
 
 def main():
@@ -390,17 +468,24 @@ def main():
     combos = [c for c in itertools.product(PAINS, FORMATS, CHANNELS, TWISTS, MARKETS) if c[0][3] in c[4][1]]
     rng.shuffle(combos)
     fresh = [i for i in (make_idea(rng, c) for c in combos[:PER_DAY]) if i]
-    old = []
+    old, old_signals = [], []
     if os.path.exists(DATA):
         try:
-            old = json.load(open(DATA, encoding="utf-8")).get("ideas", [])
+            prev = json.load(open(DATA, encoding="utf-8"))
+            old = prev.get("ideas", []); old_signals = prev.get("signals", [])
         except Exception:
-            old = []
+            old, old_signals = [], []
+    for i in old:
+        if not (i.get("description") or {}).get("what") and i.get("who") and i.get("pain"):
+            try:
+                i["description"] = describe_idea(i)
+            except Exception:
+                pass
     by_id = {i["id"]: i for i in old}
     for i in fresh:
         by_id.setdefault(i["id"], i)
     best = select_best(list(by_id.values()), KEEP)
-    signals, signal_errors = fetch_signals()
+    signals, signal_errors = fetch_signals(old_signals=old_signals)
     out = {"updated": date.today().isoformat(), "tried_today": PER_DAY,
            "signals": signals, "signal_errors": signal_errors,
            "kept": len(best), "ideas": best,

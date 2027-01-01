@@ -15,6 +15,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 .starbtn{background:#243140;color:#e8edf2;border:1px solid #3a4a5c}
 .starbtn.on{background:#5a4512;border-color:#b98a1c;color:#ffe08a}
 .savedcard{border-color:#b98a1c}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{flex:1 1 240px;background:#243140;border:2px solid #3a4a5c}.tabs button[aria-selected="true"]{background:#2456a6;border-color:#7ee2a0}.desc{margin:10px 0;padding:10px;background:#121a22;border-radius:10px}.desc p{margin:6px 0;overflow-wrap:anywhere}
 @media(max-width:600px){button{width:100%}h1{font-size:1.25rem}}
 </style></head><body><main>
 <h1>💡 IdeaLab — генератор идей заработка</h1>
@@ -23,6 +24,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 оценивает по твоим целям и оставляет только лучшие. Не только Германия: Европа, США,
 Великобритания, Канада, Австралия, Япония, Сингапур, Швейцария, Нидерланды и Скандинавия.
 Работает без Muse и без токенов.</p>
+<div class="tabs" role="tablist" aria-label="Что смотреть">
+<button id="tabSignals" type="button" role="tab" aria-selected="true">Сигналы с форумов и GitHub</button>
+<button id="tabIdeas" type="button" role="tab" aria-selected="false">Идеи робота</button>
+</div>
+<section id="panelSignals"><div class="card" id="signals"><b>Сигналы с форумов и GitHub — новые наверху</b><p class="muted">Робот собирает только заголовки: Hacker News Ask HN (боль и вопросы людей) и Show HN (проверка «такое уже существует»), GitHub (только разрешительные лицензии), а также из России (vc.ru, Habr), Румынии (StartupCafe, HotNews) Молдовы (Bani.md, NewsMaker, форум TopicMd https://www.topicmd.com/forum.php?redirected=true — только заголовки тем про заработок онлайн, ИИ, трейдинг и инвестиции) и Беларуси (dev.by, Про бизнес, Onliner Деньги — только идеи на русском) для вдохновения. Из России, Румынии, Молдовы и Беларуси показываются только идеи, применимые в Евросоюзе и Германии; местные льготы, санкции и переводы отсекаются. Чужой код и тексты не копируются; с GitHub показаны только проекты с разрешительной лицензией (MIT, Apache-2.0 и т.п.). ForexFactory, Indie Hackers и Reddit в робот не включены: чистого легального фида/API для автоматизации нет, а ForexFactory — торговые системы и продавцы, то есть мусор по нашим правилам. Заголовок не доказательство спроса. Русские и румынские заголовки не переводятся; остальные — машинный перевод, оригинал мелким под ним.</p><div id="signalList">Загрузка сигналов робота…</div></div>
+</section>
+<section id="panelIdeas" hidden>
 <div class="card"><b>Фильтр твоих целей:</b> старт бесплатно или почти бесплатно, вклад до 10 000 €,
 твоё участие около 1%, законно, только свои тексты и код, чужие права не нарушаются,
 настоящая боль покупателя, а не выдуманная. Идея — не доказательство спроса и не обещание дохода:
@@ -57,34 +65,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <p class="muted" id="copyStatus"></p><div id="savedList"></div></div>
 <p class="muted" id="saveStatus" role="alert"></p>
 <p class="muted" id="meta">Загрузка списка робота…</p>
-<div class="card"><b>График: балл лучших идей</b><br><canvas id="chart" width="860" height="260" style="width:100%;height:auto"></canvas><p class="muted">Ожидаемость каждой идеи: спрос, конкуренция и усилия 0–10 под карточкой. Это оценка генератора, не обещание продаж. Приложения Android/iPhone: сначала бесплатная веб-версия, магазины только после доказательства спроса (Google Play 25 $ один раз, App Store 99 $/год).</p></div><div id="list"></div><div class="card" id="signals"><b>Сигналы с форумов и GitHub</b><p class="muted">Робот собирает только заголовки с форумов Hacker News/Reddit, GitHub, а также из России (vc.ru, Habr), Румынии (StartupCafe, HotNews) Молдовы (Bani.md, NewsMaker, форум TopicMd https://www.topicmd.com/forum.php?redirected=true — только заголовки тем про заработок онлайн, ИИ, трейдинг и инвестиции) и Беларуси (dev.by, Про бизнес, Onliner Деньги — только идеи на русском) для вдохновения. Из России, Румынии, Молдовы и Беларуси показываются только идеи, применимые в Евросоюзе и Германии; местные льготы, санкции и переводы отсекаются. Чужой код и тексты не копируются; с GitHub показаны только проекты с разрешительной лицензией (MIT, Apache-2.0 и т.п.). Заголовок не доказательство спроса. Русские и румынские заголовки не переводятся, Андрей эти языки знает; остальные — машинный перевод, оригинал мелким под ним.</p><div id="signalList">Загрузка сигналов робота…</div></div>
-<details id="how"><summary>Как устроено и workflow (один твой шаг)</summary>
-<p>Робот <code>generate.py</code> запускается на GitHub по расписанию, пишет лучшие идеи в
-<code>data.json</code> рядом с этой страницей. Кнопка «Сгенерировать сейчас» делает то же самое
-прямо в браузере, без сервера. Чтобы робот запускался сам, создай workflow один раз:</p>
-<pre>name: IdeaLab daily
-on:
-  schedule:
-    - cron: "15 6 * * *"
-  workflow_dispatch:
-permissions:
-  contents: write
-jobs:
-  generate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 idea-lab/generate.py
-      - run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add idea-lab/data.json
-          git diff --cached --quiet || git commit -m "IdeaLab daily ideas"
-          git pull --rebase
-          git push</pre>
-<p class="muted">Файл: <code>.github/workflows/idea-lab.yml</code>. Честно: уникальность комбинации
-не гарантия, что похожего продукта нет; перед продажей проверяем чужие права, правила площадки,
-Gewerbe и налоги. Доход не обещается.</p></details>
+<div class="card"><b>График: балл лучших идей</b><br><canvas id="chart" width="860" height="260" style="width:100%;height:auto"></canvas><p class="muted">Ожидаемость каждой идеи: спрос, конкуренция и усилия 0–10 под карточкой. Это оценка генератора, не обещание продаж. Приложения Android/iPhone: сначала бесплатная веб-версия, магазины только после доказательства спроса (Google Play 25 $ один раз, App Store 99 $/год).</p></div><div id="list"></div></section>
+<details id="how"><summary>Как устроено</summary>
+<p>Робот каждый день перебирает комбинации, оценивает их по целям выше и оставляет лучшие идеи; сигналы собирает только заголовками из открытых лент и API. Кнопка «Сгенерировать сейчас» делает тот же перебор прямо в браузере, без сервера.</p>
+<p class="muted">Честно: уникальность комбинации не гарантия, что похожего продукта нет; перед продажей проверяем чужие права, правила площадки, Gewerbe и налоги. Доход не обещается. Без Gewerbe допустима только проверка спроса бесплатным образцом, а не регулярные продажи.</p></details>
 <p class="muted">Обновлено роботом: <span id="upd">—</span> · следующее обновление: ежедневно утром после создания workflow ·
 страница скрыта от поиска (noindex), это не пароль.</p>
 </main>
@@ -95,7 +79,9 @@ const FORMATS=[["веб-приложение по ссылке",2,5],["набо�
 const CHANNELS=[["Etsy, цифровое скачивание",4,1],["YouTube, бесплатные видео -> платный набор",4,0],["GitHub Pages, бесплатная версия -> платная полная",2,0],["сообщества и форумы по теме",3,0],["Google-поиск, страница под запрос",3,0]];
 const TWISTS=["только собственные тексты и примеры","объяснение каждого шага простыми словами и примером в евро","ежедневная порция на 10 минут с продолжением с места","честная проверка на будущих данных, без обещаний","два языка сразу: объяснение на родном, практика на целевом","одна главная кнопка на первом экране","тёмная тема, телефон/планшет/компьютер","офлайн-копия одним файлом"];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function safeUrl(u){try{const x=new URL(String(u||''),location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
+function safeUrl(u){try{let v=String(u||'').trim();
+ for(let i=0;i<3;i++){const w=v.replace(/&amp;/gi,'&').replace(/&#0*38;/g,'&').replace(/&#x0*26;/gi,'&');if(w===v)break;v=w;}
+ const x=new URL(v,location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 let CURRENT=[],GEN_NO=0,PREV_KEYS=new Set();
 const SAVED_KEY="idealab-saved-v1";
 function ideaKey(i){return String(i.id||[i.title,i.twist,i.market,i.language].join("|"))}
@@ -109,10 +95,26 @@ function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify(SAVED)
 function isSaved(i){const k=ideaKey(i);return SAVED.some(x=>ideaKey(x)===k)}
 function starBtn(i,idx){const on=isSaved(i);
  return `<br><button type="button" class="starbtn${on?" on":""}" data-star-idx="${idx}" aria-pressed="${on}">${on?"⭐ Сохранено — не удалять":"☆ Мне интересно"}</button>`}
+
+function buildDescription(i){
+ if(i.description&&i.description.what)return i.description;
+ const who=i.who||"покупатели", pain=i.pain||"их задача сейчас решается неудобно", fmt=i.format||"цифровой продукт", chan=i.channel||"онлайн-канал", price=i.price_eur||"—";
+ return {
+  what:`${fmt} для: ${who}. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: ${i.twist||"собственные тексты и примеры"}.`,
+  pain:`Чья боль: ${who} — ${pain}. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.`,
+  payer:`Кто платит и за что: платит сам пользователь (${who}) за готовый результат и экономию времени, ориентир цены ${price} €. Это гипотеза цены, не доказательство, что купят.`,
+  monetization:`Как зарабатывать: ${chan}. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.`,
+  start_costs:`Стартовые расходы: около ${i.start_cost_eur??0} € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.`,
+  participation:`Участие: ${i.participation||"около 1%: публикация и проверка"}. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.`,
+  risks:`Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.`,
+  first_test:i.test||"Первый маленький тест спроса: 1 бесплатный образец + страница с описанием и кнопкой интереса, 60–90 дней; продолжать только при явном интересе."};
+}
+function descHtml(i){const d=buildDescription(i);
+ return `<div class="desc"><p><b>Что это:</b> ${esc(d.what)}</p><p>${esc(d.pain)}</p><p>${esc(d.payer)}</p><p>${esc(d.monetization)}</p><p>${esc(d.start_costs)}</p><p>${esc(d.participation)}</p><p>${esc(d.risks)}</p><p><b>Первый тест:</b> ${esc(d.first_test)}</p></div>`}
 function ideaCard(i,extra){return `<div class="card"><span class="score">Балл ${esc(i.score)}</span> · ${esc(i.price_eur)} €<br><b>${esc(i.title)}</b><br>
    Рынок: ${esc(i.market||"не указан")} · язык продукта: ${esc(i.language||"не указан")}<br>
    Канал: ${esc(i.channel)}<br>Особенность: ${esc(i.twist)}<br>
-   <span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>
+   ${descHtml(i)}<span class="muted">Старт: ${esc(i.start_cost_eur)} € · участие: ${esc(i.participation)}<br>
    Ожидаемость: спрос ${i.expectation?esc(i.expectation.demand_0_10):"—"}/10 · конкуренция ${i.expectation?esc(i.expectation.competition_0_10):"—"}/10 · усилия ${i.expectation?esc(i.expectation.effort_0_10):"—"}/10<br>${esc(i.test)}</span>${extra||""}</div>`}
 function renderSaved(){
  document.getElementById("btnSaved").textContent=`⭐ Сохранённые / не удалять (${SAVED.length})`;
@@ -162,8 +164,10 @@ function drawChart(ideas){
   x.fillRect(n*bw+4,230-bh,bw-8,bh);x.fillStyle="#e8edf2";x.font="13px system-ui";
   x.fillText(i.score,n*bw+6,222-bh);x.fillText(n+1,n*bw+6,250);});
 }
+function signalDate(i){return i.date||i.published_at||i.first_seen||""}
 function renderSignals(signals){const el=document.getElementById("signalList");if(!el)return;
- el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+esc(i.stars):''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
+ signals=[...signals].sort((a,b)=>String(signalDate(b)).localeCompare(String(signalDate(a))));
+ el.innerHTML=signals.length?signals.map(i=>`<p>• <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">${esc(i.title_ru||i.title)}</a>${i.title_ru&&i.title_ru!==i.title?`<br><span class="muted">${esc(i.title)}</span>`:""}<br><span class="muted">${signalDate(i)?'дата: '+esc(String(signalDate(i)).slice(0,10))+' · ':''}${esc(i.source)}${i.license?' · лицензия '+esc(i.license):''}${i.stars?' · ★ '+esc(i.stars):''}${i.translation?' · перевод: '+esc(i.translation):''}</span></p>`).join(""):"Сигналов пока нет: робот ещё не запускался с форумами и GitHub.";}
 async function loadBest(){
  try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
   document.getElementById("upd").textContent=d.updated;
@@ -187,7 +191,7 @@ function genNow(){
  for(let i=combos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[combos[i],combos[j]]=[combos[j],combos[i]];}
  const ideas=combos.slice(0,500).map(([p,f,c,t,m,lang])=>({
   title:f[0][0].toUpperCase()+f[0].slice(1)+" для: "+p[0]+" — "+p[1],
-  who:p[0],format:f[0],channel:c[0],twist:t,market:m[0],language:lang,
+  who:p[0],pain:p[1],format:f[0],channel:c[0],twist:t,market:m[0],language:lang,
   price_eur:[4.99,7.99,9.99,14.99,19.99][Math.floor(Math.random()*5)],start_cost_eur:c[2],
   participation:"около 1%: публикация и проверка",
   score:p[2]*4+f[2]*3+c[1]*2-f[1]*2-c[2]+m[3]+Math.floor(Math.random()*4),
@@ -223,5 +227,15 @@ document.getElementById("btnCut").onclick=()=>{
 };
 document.getElementById("btnBest").onclick=loadBest;
 document.getElementById("btnGen").addEventListener("click",genNow);
+function showTab(which){
+ const sig=which==="signals";
+ document.getElementById("panelSignals").hidden=!sig;
+ document.getElementById("panelIdeas").hidden=sig;
+ document.getElementById("tabSignals").setAttribute("aria-selected",String(sig));
+ document.getElementById("tabIdeas").setAttribute("aria-selected",String(!sig));
+}
+document.getElementById("tabSignals").onclick=()=>showTab("signals");
+document.getElementById("tabIdeas").onclick=()=>showTab("ideas");
+showTab("signals");
 loadBest();
 </script></body></html>
