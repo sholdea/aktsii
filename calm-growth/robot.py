@@ -8,7 +8,7 @@ Costs: 0.10% of turnover. Any missing or stale price aborts the run.
 The blue "core" line is the same target weights always invested, with no
 momentum parking: monthly rebalanced to target, same 0.10% turnover cost.
 It is a comparison line only; the exam rules above do not change."""
-import json, os, pathlib, time, urllib.request
+import json, math, os, pathlib, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 START = "2026-12-24"
@@ -93,8 +93,9 @@ def simulate(data, prev=None):
         saved_core = state.get("core_hold")
         core_hold = (dict(saved_core) if isinstance(saved_core, dict)
                      and set(saved_core) == set(core_weights())
-                     and all(isinstance(v, (int, float)) and v >= 0
-                             for v in saved_core.values()) else None)
+                     and all(isinstance(v, (int, float)) and math.isfinite(v)
+                             and v >= 0 for v in saved_core.values())
+                     and sum(saved_core.values()) > 0 else None)
     else:
         points = [{"d": START, "v": CAPITAL, "sp": CAPITAL, "core": CAPITAL}]
         signals = dict(START_SIGNALS)
@@ -105,23 +106,25 @@ def simulate(data, prev=None):
     # Only days with a price for every part and the benchmark are published.
     days = set.intersection(*(set(data[p[0]]) for p in PARTS.values()),
                             set(data[BENCH]))
-    if core_hold is None:
+    if core_hold is None or any("core" not in pt for pt in points):
         # Migration: the core line was added after the test started. Replay it
         # from START over the already published days with real closes and fill
         # only the new "core" field; published v/sp values never change.
         core_hold = {s: CAPITAL * w for s, w in core_weights().items()}
         prev_day, prev_month = START, START[:7]
-        for pt in points:
-            day = pt["d"]
-            if day <= START:
-                pt["core"] = CAPITAL
-                continue
+        by_day = {pt["d"]: pt for pt in points}
+        if START in by_day:
+            by_day[START]["core"] = CAPITAL
+        # Replay over trading days, not only published points, so the monthly
+        # rebalance lands on the first trading day even if points are sparse.
+        for day in sorted(d for d in days if START < d <= last):
             core_hold = {s: v * price(s, day) / price(s, prev_day)
                          for s, v in core_hold.items()}
             if day[:7] != prev_month:
                 prev_month = day[:7]
                 core_hold = rebalance(core_hold, core_weights())
-            pt["core"] = round(sum(core_hold.values()), 2)
+            if day in by_day:
+                by_day[day]["core"] = round(sum(core_hold.values()), 2)
             prev_day = day
     for day in sorted(d for d in days if d > last):
         # Daily price ratios from one download: later adjustments cancel out.
