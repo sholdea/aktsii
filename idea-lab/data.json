@@ -1,92 +1,174 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "tried_today": 500,
  "signals": [
   {
-   "title": "The Newest Social-Media Side Hustle: Attacking Big Brands in Undisclosed Ads",
-   "link": "https://www.wsj.com/cmo-today/the-newest-social-media-side-hustle-attacking-big-brands-in-undisclosed-ads-29359bfd",
-   "source": "Форум Hacker News",
+   "title": "Ask HN: How do you handle purposelessness?",
+   "link": "https://news.ycombinator.com/item?id=51141749",
+   "source": "Hacker News Ask HN — боль и вопросы",
    "kind": "forum",
-   "title_ru": "Новейшая подработка в социальных сетях: атака на крупные бренды с помощью нераскрытой рекламы",
-   "translation": "google"
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Как вы справляетесь с отсутствием цели?",
+   "translation": "mymemory"
   },
   {
-   "title": "Science as a Side Hustle",
-   "link": "https://tornikeo.com/science-as-a-side-hustle/",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Наука как подработка",
-   "translation": "google"
+   "title": "airmang/python-hwpx — Pure Python HWPX automation: read, edit, generate, and validate documents without Hancom Office.",
+   "link": "https://github.com/airmang/python-hwpx",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "Apache-2.0",
+   "stars": 136,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "airmang/python-hwpx — Автоматизация HWPX на чистом Python: чтение, редактирование, создание и проверка документов без Hancom Office.",
+   "translation": "mymemory"
   },
   {
-   "title": "The Hottest New Side Hustle Is Stripping Copper Wire and Posting About It",
-   "link": "https://www.wired.com/story/the-hottest-new-side-hustle-is-stripping-copper-wire-and-posting-about-it/",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Самая горячая новая подработка — зачистка медного провода и публикация об этом",
-   "translation": "google"
+   "title": "ameknite/rust-ci-cd-template — Template to maintain a rust project running CI/CD with Github Workflows.",
+   "link": "https://github.com/ameknite/rust-ci-cd-template",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "Apache-2.0",
+   "stars": 143,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "ameknite/rust-ci-cd-template — шаблон для поддержки проекта на Rust, использующего CI/CD с помощью GitHub Actions.",
+   "translation": "mymemory"
   },
   {
-   "title": "Side Hustle Tax Calc – Paste your 1099 income, see what you owe in 30 seconds",
-   "link": "https://taxcalc.botlabcollective.com",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Расчет налога на побочную суету – вставьте свой доход 1099 и узнайте, сколько вы должны за 30 секунд.",
-   "translation": "google"
+   "title": "taiga-family/polymorpheus — Polymorpheus is a tiny library for polymorphic templates in Angular.",
+   "link": "https://github.com/taiga-family/polymorpheus",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "Apache-2.0",
+   "stars": 431,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "taiga-family/polymorpheus — Polymorpheus — это небольшая библиотека для полиморфных шаблонов в Angular.",
+   "translation": "mymemory"
   },
   {
-   "title": "I got Opus 5.5 to make a whimsical video ad for my side hustle",
-   "link": "https://www.reddit.com/r/ClaudeAI/comments/1wptwrk/got_opus_55_to_build_an_advert_for_my_side_hustle/",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Я получил Opus 5.5, чтобы сделать причудливую видеорекламу для своей подработки.",
-   "translation": "google"
+   "title": "dreamshiftdev/dreamshift — Background AI agents with your tools, logins and connectors. They work until done and bring you only what needs you. Self-hosted, any model, web, desktop and phone apps.",
+   "link": "https://github.com/dreamshiftdev/dreamshift",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 612,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "dreamshiftdev/dreamshift — Фоновые ИИ-агенты с вашими инструментами, учетными данными и коннекторами. Они работают до тех пор, пока не выполнят задачу, и предоставляют вам только то, что вам нужно. Самостоятельное размещение, любые модели, веб-приложения, десктопные приложения и приложения для телефонов.",
+   "translation": "mymemory"
   },
   {
-   "title": "Forget Work. Passive Income Is the New American Dream",
-   "link": "https://www.wsj.com/lifestyle/careers/passive-income-dreams-2e67ee5c",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Забудьте о работе. Пассивный доход — новая американская мечта",
-   "translation": "google"
+   "title": "kairyou/jenkins-cli — Cross-platform CLI tool for triggering Jenkins builds. Written in Rust for high performance.",
+   "link": "https://github.com/kairyou/jenkins-cli",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 279,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "kairyou/jenkins-cli — кроссплатформенный инструмент командной строки для запуска сборок Jenkins. Написан на языке Rust для обеспечения высокой производительности.",
+   "translation": "mymemory"
   },
   {
-   "title": "I spent my whole career building passive income. Here's what I got wrong",
-   "link": "https://dariusforoux.com/i-spent-my-whole-career-building-passive-income-heres-what-i-got-wrong/",
-   "source": "Форум Hacker News",
-   "kind": "forum",
-   "title_ru": "Всю свою карьеру я посвятил созданию пассивного дохода. Вот в чем я ошибся",
-   "translation": "google"
+   "title": "rxmna8502/vybe-intelligence-vault — An auto-updating open-source vault for AI agents, RAG systems, MCP servers, prompts, tools, templates, and next-generation web development.",
+   "link": "https://github.com/rxmna8502/vybe-intelligence-vault",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 27,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "rxmna8502/vybe-intelligence-vault — Автоматически обновляемое хранилище с открытым исходным кодом для ИИ-агентов, систем RAG, серверов MCP, промптов, инструментов, шаблонов и веб-разработки нового поколения.",
+   "translation": "mymemory"
   },
   {
-   "title": "Аргентина подняла размер взноса для получения гражданства за инвестиции с $350 тысяч до $500 тысяч",
-   "link": "https://vc.ru/migration/3363843-argentina-uvelichila-vznos-dlya-grazhdanstva-za-investitsii?from=rss",
+   "title": "openwong2kim/wmux — The ADE for AI agents. Automate everything else. Do your true work.",
+   "link": "https://github.com/openwong2kim/wmux",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 496,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "openwong2kim/wmux — среда разработки приложений для ИИ-агентов. Автоматизируйте всё остальное. Занимайтесь тем, что действительно важно.",
+   "translation": "mymemory"
+  },
+  {
+   "title": "juju35/ha-system-hub — Home Assistant admin hub in one sidebar panel: System Monitor, Home Assistant's Docker containers, Marketplace updates, Integration Watchdog, batteries, Git Sync, failed automations and orphaned entities, as optional modules, with their Lovelace cards.",
+   "link": "https://github.com/juju35/ha-system-hub",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 44,
+   "date": "2027-01-01",
+   "first_seen": "2027-01-01",
+   "title_ru": "juju35/ha-system-hub — Центр администрирования Home Assistant на одной боковой панели: мониторинг системы, Docker-контейнеры Home Assistant, обновления Marketplace, сторожевой таймер интеграций, аккумуляторы, синхронизация с Git, неудачные автоматизации и «потерянные» сущности, а также дополнительные модули с их картами Lovelace.",
+   "translation": "mymemory"
+  },
+  {
+   "title": "Ask HN: What software tools aren't available ATM and for what reason?",
+   "link": "https://news.ycombinator.com/item?id=51136471",
+   "source": "Hacker News Ask HN — боль и вопросы",
+   "kind": "forum",
+   "date": "2026-12-31",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Какие программные инструменты сейчас недоступны и по какой причине?",
+   "translation": "mymemory"
+  },
+  {
+   "title": "Ask HN: Looking for a Best Friend",
+   "link": "https://news.ycombinator.com/item?id=51130232",
+   "source": "Hacker News Ask HN — боль и вопросы",
+   "kind": "forum",
+   "date": "2026-12-31",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Ищу лучшего друга",
+   "translation": "mymemory"
+  },
+  {
+   "title": "Запуск Apple Pay в России, спор Дурова* и Сноудена, продажа MSQRD Цукербергу и безлимитный мобильный интернет: назад в 2016 год",
+   "link": "https://vc.ru/story/2717193-zapusk-apple-pay-v-rossii-bezlimitnyj-internet-i-spory-durova-s-snoudenom?from=rss",
    "source": "Россия: vc.ru стартапы и бизнес",
    "kind": "forum",
-   "title_ru": "Аргентина подняла размер взноса для получения гражданства за инвестиции с $350 тысяч до $500 тысяч",
+   "date": "2026-12-31",
+   "first_seen": "2027-01-01",
+   "title_ru": "Запуск Apple Pay в России, спор Дурова* и Сноудена, продажа MSQRD Цукербергу и безлимитный мобильный интернет: назад в 2016 год",
    "translation": "original"
   },
   {
-   "title": "Открытое Windows-приложение для вывода звука Hi-Res по сети на AV-ресиверы и другие UPnP-устройства",
-   "link": "https://habr.com/ru/articles/1127272/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1127272",
-   "source": "Россия: Habr",
-   "kind": "forum",
-   "title_ru": "Открытое Windows-приложение для вывода звука Hi-Res по сети на AV-ресиверы и другие UPnP-устройства",
-   "translation": "original"
+   "title": "serenity-js/serenity-js-cucumber-webdriverio-template — Test your websites and web apps with Serenity/JS, WebdriverIO and Cucumber.js",
+   "link": "https://github.com/serenity-js/serenity-js-cucumber-webdriverio-template",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "Apache-2.0",
+   "stars": 21,
+   "date": "2026-12-31",
+   "first_seen": "2027-01-01",
+   "title_ru": "serenity-js/serenity-js-cucumber-webdriverio-template — Тестируйте свои веб-сайты и веб-приложения с помощью Serenity/JS, WebdriverIO и Cucumber.js",
+   "translation": "mymemory"
   },
   {
-   "title": "Как перестать беспокоиться и полюбить искусственный интеллект",
-   "link": "https://habr.com/ru/articles/1127258/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1127258",
-   "source": "Россия: Habr",
-   "kind": "forum",
-   "title_ru": "Как перестать беспокоиться и полюбить искусственный интеллект",
-   "translation": "original"
+   "title": "serenity-js/serenity-js-playwright-test-template — Test your web apps with Serenity/JS and Playwright Test",
+   "link": "https://github.com/serenity-js/serenity-js-playwright-test-template",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "Apache-2.0",
+   "stars": 26,
+   "date": "2026-12-31",
+   "first_seen": "2027-01-01",
+   "title_ru": "serenity-js/serenity-js-playwright-test-template — Тестируйте свои веб-приложения с помощью Serenity/JS и Playwright Test",
+   "translation": "mymemory"
   },
   {
    "title": "Corecția bursieră din noiembrie nu a oprit creșterea numărului de investitori în fondurile de acțiuni",
    "link": "https://hotnews.ro/corectia-bursiera-din-noiembrie-nu-a-oprit-cresterea-numarului-de-investitori-in-fondurile-de-actiuni-2445893",
    "source": "Румыния: HotNews Economie",
    "kind": "forum",
+   "date": "2026-12-30",
+   "first_seen": "2027-01-01",
    "title_ru": "Corecția bursieră din noiembrie nu a oprit creșterea numărului de investitori în fondurile de acțiuni",
    "translation": "original"
   },
@@ -95,94 +177,55 @@
    "link": "https://hotnews.ro/pretul-actiunilor-kering-scade-dupa-ce-fostul-sef-al-renault-a-comparat-clienti-cu-vaci-de-muls-2445782",
    "source": "Румыния: HotNews Economie",
    "kind": "forum",
+   "date": "2026-12-30",
+   "first_seen": "2027-01-01",
    "title_ru": "Prețul acțiunilor Kering scade după ce fostul șef al Renault a comparat clienți cu „vaci de muls”",
    "translation": "original"
   },
   {
-   "title": "garylab/MakeMoneyWithAI — A list of open-source AI projects you can use to generate income easily.",
-   "link": "https://github.com/garylab/MakeMoneyWithAI",
+   "title": "Ask HN: User friendly'ish static site tools for blogs?",
+   "link": "https://news.ycombinator.com/item?id=51097276",
+   "source": "Hacker News Ask HN — боль и вопросы",
+   "kind": "forum",
+   "date": "2026-12-29",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Удобные инструменты для создания статических сайтов для блогов?",
+   "translation": "mymemory"
+  },
+  {
+   "title": "Ask HN: Collectors, what would you want from a tool for your collection?",
+   "link": "https://news.ycombinator.com/item?id=51099314",
+   "source": "Hacker News Ask HN — боль и вопросы",
+   "kind": "forum",
+   "date": "2026-12-29",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Коллекционеры, что бы вы хотели получить от инструмента для своей коллекции?",
+   "translation": "mymemory"
+  },
+  {
+   "title": "semihbugrasezer/seerxo — Etsy titles, descriptions and tags, written for you. MCP server for Claude and ChatGPT, command line tool and Claude Code skill.",
+   "link": "https://github.com/semihbugrasezer/seerxo",
    "source": "GitHub",
    "kind": "github",
    "license": "MIT",
-   "stars": 1397,
-   "title_ru": "garylab/MakeMoneyWithAI — список проектов искусственного интеллекта с открытым исходным кодом, которые вы можете использовать для легкого получения дохода.",
-   "translation": "google"
+   "stars": 31,
+   "date": "2026-12-29",
+   "first_seen": "2027-01-01",
+   "title_ru": "semihbugrasezer/seerxo — заголовки, описания и теги для Etsy, написанные для вас. MCP-сервер для Claude и ChatGPT, инструмент командной строки и навык Claude Code.",
+   "translation": "mymemory"
   },
   {
-   "title": "saasify-sh/saasify — The easiest way to monetize your API. 🚀",
-   "link": "https://github.com/saasify-sh/saasify",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 1177,
-   "title_ru": "saasify-sh/saasify — Самый простой способ монетизировать ваш API. 🚀",
-   "translation": "google"
-  },
-  {
-   "title": "yourincomehome/awesome-passive-income — A curated list of ways to make money online",
-   "link": "https://github.com/yourincomehome/awesome-passive-income",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "CC0-1.0",
-   "stars": 449,
-   "title_ru": "yourincomehome/awesome-passive-income — тщательно подобранный список способов заработать деньги в Интернете.",
-   "translation": "google"
-  },
-  {
-   "title": "Panniantong/Agent-Reach — Give your AI agent eyes to see the entire internet. Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees.",
-   "link": "https://github.com/Panniantong/Agent-Reach",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 131580,
-   "title_ru": "Panniantong/Agent-Reach — дайте своему ИИ-агенту глаза, чтобы видеть весь Интернет. Читайте и ищите в Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — один интерфейс командной строки, нулевая плата за API.",
-   "translation": "google"
-  },
-  {
-   "title": "career-ops-hq/career-ops — Open-source AI job search agent and job finder with a shared map of who's hiring: millions of job postings from tens of thousands of companies. Scores each job 1-5 against your CV, tailors an ATS-friendly resume and cover letter, preps interviews and tracks applications. You press Submit. Runs locally in Claude Code, Codex and other AI CLIs.",
-   "link": "https://github.com/career-ops-hq/career-ops",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 91903,
-   "title_ru": "Career-ops-hq/career-ops — AI-агент по поиску работы с открытым исходным кодом и функцией поиска работы с общей картой тех, кто нанимает: миллионы объявлений о вакансиях от десятков тысяч компаний. Оценивает каждую вакансию по шкале от 1 до 5 по вашему резюме, подготавливает резюме и сопроводительное письмо для ATS, готовит собеседования и отслеживает заявки. Вы нажимаете «Отправить». Запускается локально в Claude Code, Codex и других интерфейсах командной строки AI.",
-   "translation": "google"
-  },
-  {
-   "title": "mvanhorn/last30days-skill — The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.",
-   "link": "https://github.com/mvanhorn/last30days-skill",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 89106,
-   "title_ru": "mvanhorn/last30days-skill — Агентская социальная поисковая система №1. Навыки ИИ-агента, который исследует любую тему в Reddit, X, YouTube, TikTok, HN, Polymarket и еще 15 источниках.",
-   "translation": "google"
-  },
-  {
-   "title": "hugohe3/ppt-master — AI turns documents or topics into real, native PowerPoint decks—with native shapes, transitions and animations, data-backed charts and tables on demand, audio narration from speaker notes, and support for your own .pptx templates. · by Hugo He",
-   "link": "https://github.com/hugohe3/ppt-master",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 87913,
-   "title_ru": "Hugohe3/ppt-master — искусственный интеллект превращает документы или темы в настоящие собственные колоды PowerPoint — с собственными формами, переходами и анимацией, диаграммами и таблицами на основе данных по запросу, аудиозаписью из заметок докладчика и поддержкой ваших собственных шаблонов .pptx. · Хьюго Хе",
-   "translation": "google"
-  },
-  {
-   "title": "shareAI-lab/learn-claude-code — Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to 1",
-   "link": "https://github.com/shareAI-lab/learn-claude-code",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 82217,
-   "title_ru": "ShareAI-lab/learn-claude-code — Bash — это все, что вам нужно. Нано-код, похожий на «агентский жгут», построенный от 0 до 1.",
-   "translation": "google"
+   "title": "Ask HN: How do you keep your community updated as a FOSS maintainer?",
+   "link": "https://news.ycombinator.com/item?id=51073179",
+   "source": "Hacker News Ask HN — боль и вопросы",
+   "kind": "forum",
+   "date": "2026-12-27",
+   "first_seen": "2027-01-01",
+   "title_ru": "Вопрос к HN: Как вы информируете свое сообщество в качестве сопровождающего FOSS?",
+   "translation": "mymemory"
   }
  ],
- "signal_errors": [
-  "Форум Reddit r/Entrepreneur: HTTP Error 404: Not Found",
-  "Форум Reddit r/sidehustle: HTTP Error 404: Not Found"
- ],
+ "signal_errors": [],
  "kept": 30,
  "ideas": [
   {
@@ -207,7 +250,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "c8a06263ec60"
+   "id": "c8a06263ec60",
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: переехавшие в Германию. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с объяснением каждого шага простыми словами и примером в евро.",
+    "pain": "Чья боль: переехавшие в Германию — не понимают письма ведомств. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (переехавшие в Германию) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Pdf-шпаргалка с аудио для: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen",
@@ -231,7 +284,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "736c512dfe9c"
+   "id": "736c512dfe9c",
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: ученики экзамена DTZ B1. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с ежедневной порцией на 10 минут и продолжением с места остановки.",
+    "pain": "Чья боль: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (ученики экзамена DTZ B1) за готовый результат и экономию времени, ориентир цены 14.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Pdf-шпаргалка с аудио для: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков",
@@ -253,7 +316,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "a049e2302372"
+   "id": "a049e2302372",
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: люди в Германии без немецкого. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с кнопкой одной главной задачи на первом экране, без перегрузки.",
+    "pain": "Чья боль: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди в Германии без немецкого) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Калькулятор в браузере для: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков",
@@ -275,7 +348,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "bf6c7a8c5f9e"
+   "id": "bf6c7a8c5f9e",
+   "description": {
+    "what": "калькулятор в браузере для: люди в Германии без немецкого. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с честной проверкой результата на будущих данных, без обещаний.",
+    "pain": "Чья боль: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди в Германии без немецкого) за готовый результат и экономию времени, ориентир цены 19.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Калькулятор в браузере для: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen",
@@ -297,7 +380,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "9a4030915f5d"
+   "id": "9a4030915f5d",
+   "description": {
+    "what": "калькулятор в браузере для: ученики экзамена DTZ B1. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с ежедневной порцией на 10 минут и продолжением с места остановки.",
+    "pain": "Чья боль: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (ученики экзамена DTZ B1) за готовый результат и экономию времени, ориентир цены 4.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Набор карточек anki для: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков",
@@ -319,7 +412,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "a1a41770e90f"
+   "id": "a1a41770e90f",
+   "description": {
+    "what": "набор карточек Anki для: люди в Германии без немецкого. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с офлайн-копией одним файлом, без зависимости от сервиса.",
+    "pain": "Чья боль: люди в Германии без немецкого — нет приложения-помощника для писем, терминов и звонков. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди в Германии без немецкого) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Набор карточек anki для: переехавшие в Германию — не понимают письма ведомств",
@@ -341,7 +444,51 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "243545645357"
+   "id": "243545645357",
+   "description": {
+    "what": "набор карточек Anki для: переехавшие в Германию. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с объяснением каждого шага простыми словами и примером в евро.",
+    "pain": "Чья боль: переехавшие в Германию — не понимают письма ведомств. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (переехавшие в Германию) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
+  },
+  {
+   "title": "Pdf-шпаргалка с аудио для: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen",
+   "who": "ученики экзамена DTZ B1",
+   "pain": "не знают, что говорить на Sprechen",
+   "format": "PDF-шпаргалка с аудио",
+   "channel": "сообщества и форумы по теме",
+   "twist": "с честной проверкой результата на будущих данных, без обещаний",
+   "market": "Германия",
+   "language": "украинский",
+   "price_eur": 9.99,
+   "start_cost_eur": 0,
+   "participation": "около 1%: публикация и проверка",
+   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
+   "score": 41,
+   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
+   "first_seen": "2027-01-01",
+   "expectation": {
+    "demand_0_10": 10,
+    "competition_0_10": 1,
+    "effort_0_10": 2,
+    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
+   },
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: ученики экзамена DTZ B1. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с честной проверкой результата на будущих данных, без обещаний.",
+    "pain": "Чья боль: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (ученики экзамена DTZ B1) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: сообщества и форумы по теме. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "1b58a8c7aa7e"
   },
   {
    "title": "Набор карточек anki для: переехавшие в Германию — не понимают письма ведомств",
@@ -365,29 +512,51 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "c23e928447f4"
+   "id": "c23e928447f4",
+   "description": {
+    "what": "набор карточек Anki для: переехавшие в Германию. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: на двух языках сразу: объяснение на родном, практика на целевом.",
+    "pain": "Чья боль: переехавшие в Германию — не понимают письма ведомств. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (переехавшие в Германию) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: Google-поиск, страница под запрос. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
-   "title": "Шаблоны текстов для копирования для: ученики экзамена DTZ B1 — не знают, что говорить на Sprechen",
-   "who": "ученики экзамена DTZ B1",
-   "pain": "не знают, что говорить на Sprechen",
-   "format": "шаблоны текстов для копирования",
-   "channel": "Etsy, цифровое скачивание",
-   "twist": "с тёмной темой и работой на телефоне, планшете и компьютере",
-   "price_eur": 14.99,
-   "start_cost_eur": 1,
+   "title": "Pdf-шпаргалка с аудио для: искатели работы — пропускают новые вакансии своей профессии",
+   "who": "искатели работы",
+   "pain": "пропускают новые вакансии своей профессии",
+   "format": "PDF-шпаргалка с аудио",
+   "channel": "YouTube, бесплатные видео -> платный набор",
+   "twist": "с кнопкой одной главной задачи на первом экране, без перегрузки",
+   "market": "Германия",
+   "language": "английский",
+   "price_eur": 7.99,
+   "start_cost_eur": 0,
    "participation": "около 1%: публикация и проверка",
    "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 40,
+   "score": 39,
    "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-30",
+   "first_seen": "2027-01-01",
    "expectation": {
-    "demand_0_10": 10,
-    "competition_0_10": 1,
+    "demand_0_10": 8,
+    "competition_0_10": 3,
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "7ce754d4c7e8"
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: искатели работы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с кнопкой одной главной задачи на первом экране, без перегрузки.",
+    "pain": "Чья боль: искатели работы — пропускают новые вакансии своей профессии. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (искатели работы) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "ba02bb13e8a3"
   },
   {
    "title": "Pdf-шпаргалка с аудио для: люди, изучающие английский — боятся говорить и молчат",
@@ -411,55 +580,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "ca2315d715b5"
-  },
-  {
-   "title": "Калькулятор в браузере для: люди с телефоном Android/iPhone — нет простого приложения одной задачи без рекламы и подписки",
-   "who": "люди с телефоном Android/iPhone",
-   "pain": "нет простого приложения одной задачи без рекламы и подписки",
-   "format": "калькулятор в браузере",
-   "channel": "YouTube, бесплатные видео -> платный набор",
-   "twist": "с кнопкой одной главной задачи на первом экране, без перегрузки",
-   "market": "Германия",
-   "language": "русский",
-   "price_eur": 4.99,
-   "start_cost_eur": 0,
-   "participation": "около 1%: публикация и проверка",
-   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 39,
-   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-31",
-   "expectation": {
-    "demand_0_10": 8,
-    "competition_0_10": 3,
-    "effort_0_10": 2,
-    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
-   },
-   "id": "98399042e523"
-  },
-  {
-   "title": "Pdf-шпаргалка с аудио для: искатели работы — пропускают новые вакансии своей профессии",
-   "who": "искатели работы",
-   "pain": "пропускают новые вакансии своей профессии",
-   "format": "PDF-шпаргалка с аудио",
-   "channel": "веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства)",
-   "twist": "с тёмной темой и работой на телефоне, планшете и компьютере",
-   "market": "Европа",
-   "language": "английский",
-   "price_eur": 4.99,
-   "start_cost_eur": 0,
-   "participation": "около 1%: публикация и проверка",
-   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 39,
-   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-31",
-   "expectation": {
-    "demand_0_10": 8,
-    "competition_0_10": 3,
-    "effort_0_10": 2,
-    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
-   },
-   "id": "45e66543a2b8"
+   "id": "ca2315d715b5",
+   "description": {
+    "what": "PDF-шпаргалка с аудио для: люди, изучающие английский. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с объяснением каждого шага простыми словами и примером в евро.",
+    "pain": "Чья боль: люди, изучающие английский — боятся говорить и молчат. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди, изучающие английский) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Калькулятор в браузере для: искатели работы — пропускают новые вакансии своей профессии",
@@ -483,7 +614,51 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "45af4760d6d1"
+   "id": "45af4760d6d1",
+   "description": {
+    "what": "калькулятор в браузере для: искатели работы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: на двух языках сразу: объяснение на родном, практика на целевом.",
+    "pain": "Чья боль: искатели работы — пропускают новые вакансии своей профессии. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (искатели работы) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
+  },
+  {
+   "title": "Калькулятор в браузере для: учителя языков — тратят вечера на карточки и упражнения",
+   "who": "учителя языков",
+   "pain": "тратят вечера на карточки и упражнения",
+   "format": "калькулятор в браузере",
+   "channel": "YouTube, бесплатные видео -> платный набор",
+   "twist": "только собственные тексты и примеры, чужие материалы не копируются",
+   "market": "Европа",
+   "language": "немецкий",
+   "price_eur": 14.99,
+   "start_cost_eur": 0,
+   "participation": "около 1%: публикация и проверка",
+   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
+   "score": 39,
+   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
+   "first_seen": "2027-01-01",
+   "expectation": {
+    "demand_0_10": 8,
+    "competition_0_10": 3,
+    "effort_0_10": 2,
+    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
+   },
+   "description": {
+    "what": "калькулятор в браузере для: учителя языков. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: только собственные тексты и примеры, чужие материалы не копируются.",
+    "pain": "Чья боль: учителя языков — тратят вечера на карточки и упражнения. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (учителя языков) за готовый результат и экономию времени, ориентир цены 14.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "a5fb6dac71be"
   },
   {
    "title": "Набор карточек anki для: люди, изучающие английский — боятся говорить и молчат",
@@ -507,7 +682,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "f0a7e1d644c8"
+   "id": "f0a7e1d644c8",
+   "description": {
+    "what": "набор карточек Anki для: люди, изучающие английский. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: только собственные тексты и примеры, чужие материалы не копируются.",
+    "pain": "Чья боль: люди, изучающие английский — боятся говорить и молчат. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди, изучающие английский) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Шаблоны текстов для копирования для: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами",
@@ -531,31 +716,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "87699e2e97dd"
-  },
-  {
-   "title": "Pdf-шпаргалка с аудио для: пожилые люди с телефоном — приложения перегружены, нужна одна большая кнопка",
-   "who": "пожилые люди с телефоном",
-   "pain": "приложения перегружены, нужна одна большая кнопка",
-   "format": "PDF-шпаргалка с аудио",
-   "channel": "YouTube, бесплатные видео -> платный набор",
-   "twist": "с офлайн-копией одним файлом, без зависимости от сервиса",
-   "market": "США",
-   "language": "русский",
-   "price_eur": 4.99,
-   "start_cost_eur": 0,
-   "participation": "около 1%: публикация и проверка",
-   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 39,
-   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-30",
-   "expectation": {
-    "demand_0_10": 8,
-    "competition_0_10": 3,
-    "effort_0_10": 2,
-    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
-   },
-   "id": "30746e0ccfcd"
+   "id": "87699e2e97dd",
+   "description": {
+    "what": "шаблоны текстов для копирования для: малые продавцы онлайн. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: только собственные тексты и примеры, чужие материалы не копируются.",
+    "pain": "Чья боль: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (малые продавцы онлайн) за готовый результат и экономию времени, ориентир цены 4.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Калькулятор в браузере для: пожилые люди с телефоном — приложения перегружены, нужна одна большая кнопка",
@@ -579,7 +750,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "92cfd3654ef6"
+   "id": "92cfd3654ef6",
+   "description": {
+    "what": "калькулятор в браузере для: пожилые люди с телефоном. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с честной проверкой результата на будущих данных, без обещаний.",
+    "pain": "Чья боль: пожилые люди с телефоном — приложения перегружены, нужна одна большая кнопка. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (пожилые люди с телефоном) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Набор карточек anki для: искатели работы — пропускают новые вакансии своей профессии",
@@ -603,7 +784,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "a326d2388520"
+   "id": "a326d2388520",
+   "description": {
+    "what": "набор карточек Anki для: искатели работы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с тёмной темой и работой на телефоне, планшете и компьютере.",
+    "pain": "Чья боль: искатели работы — пропускают новые вакансии своей профессии. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (искатели работы) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Набор карточек anki для: новички-инвесторы — не понимают, дешёвая акция или ловушка",
@@ -627,7 +818,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "4e0bda9474bc"
+   "id": "4e0bda9474bc",
+   "description": {
+    "what": "набор карточек Anki для: новички-инвесторы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: только собственные тексты и примеры, чужие материалы не копируются.",
+    "pain": "Чья боль: новички-инвесторы — не понимают, дешёвая акция или ловушка. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (новички-инвесторы) за готовый результат и экономию времени, ориентир цены 19.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Калькулятор в браузере для: люди, изучающие английский — боятся говорить и молчат",
@@ -651,7 +852,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "2b73d6fe10b5"
+   "id": "2b73d6fe10b5",
+   "description": {
+    "what": "калькулятор в браузере для: люди, изучающие английский. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с ежедневной порцией на 10 минут и продолжением с места остановки.",
+    "pain": "Чья боль: люди, изучающие английский — боятся говорить и молчат. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди, изучающие английский) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Шаблоны текстов для копирования для: новички-инвесторы — не понимают, дешёвая акция или ловушка",
@@ -675,7 +886,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "b086fe940cef"
+   "id": "b086fe940cef",
+   "description": {
+    "what": "шаблоны текстов для копирования для: новички-инвесторы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с тёмной темой и работой на телефоне, планшете и компьютере.",
+    "pain": "Чья боль: новички-инвесторы — не понимают, дешёвая акция или ловушка. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (новички-инвесторы) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Шаблоны текстов для копирования для: новички-инвесторы — не понимают, дешёвая акция или ловушка",
@@ -699,7 +920,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "de3bf7ebc1bf"
+   "id": "de3bf7ebc1bf",
+   "description": {
+    "what": "шаблоны текстов для копирования для: новички-инвесторы. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с объяснением каждого шага простыми словами и примером в евро.",
+    "pain": "Чья боль: новички-инвесторы — не понимают, дешёвая акция или ловушка. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (новички-инвесторы) за готовый результат и экономию времени, ориентир цены 4.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Шаблоны текстов для копирования для: создатели видео и уроков — долго делают субтитры и описания вручную",
@@ -723,7 +954,17 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "ecc37de167e1"
+   "id": "ecc37de167e1",
+   "description": {
+    "what": "шаблоны текстов для копирования для: создатели видео и уроков. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с офлайн-копией одним файлом, без зависимости от сервиса.",
+    "pain": "Чья боль: создатели видео и уроков — долго делают субтитры и описания вручную. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (создатели видео и уроков) за готовый результат и экономию времени, ориентир цены 9.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Шаблоны текстов для копирования для: учителя языков — тратят вечера на карточки и упражнения",
@@ -747,31 +988,51 @@
     "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "3c5a1ee12ca5"
+   "id": "3c5a1ee12ca5",
+   "description": {
+    "what": "шаблоны текстов для копирования для: учителя языков. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с тёмной темой и работой на телефоне, планшете и компьютере.",
+    "pain": "Чья боль: учителя языков — тратят вечера на карточки и упражнения. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (учителя языков) за готовый результат и экономию времени, ориентир цены 4.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
-   "title": "Веб-приложение по ссылке для: учителя языков — тратят вечера на карточки и упражнения",
+   "title": "Шаблоны текстов для копирования для: учителя языков — тратят вечера на карточки и упражнения",
    "who": "учителя языков",
    "pain": "тратят вечера на карточки и упражнения",
-   "format": "веб-приложение по ссылке",
-   "channel": "веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства)",
-   "twist": "с ежедневной порцией на 10 минут и продолжением с места остановки",
-   "market": "Германия",
-   "language": "немецкий",
-   "price_eur": 4.99,
+   "format": "шаблоны текстов для копирования",
+   "channel": "YouTube, бесплатные видео -> платный набор",
+   "twist": "на двух языках сразу: объяснение на родном, практика на целевом",
+   "market": "Великобритания",
+   "language": "украинский",
+   "price_eur": 14.99,
    "start_cost_eur": 0,
    "participation": "около 1%: публикация и проверка",
    "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 37,
+   "score": 38,
    "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-31",
+   "first_seen": "2027-01-01",
    "expectation": {
     "demand_0_10": 8,
-    "competition_0_10": 4,
-    "effort_0_10": 4,
+    "competition_0_10": 3,
+    "effort_0_10": 2,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "302da602b159"
+   "description": {
+    "what": "шаблоны текстов для копирования для: учителя языков. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: на двух языках сразу: объяснение на родном, практика на целевом.",
+    "pain": "Чья боль: учителя языков — тратят вечера на карточки и упражнения. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (учителя языков) за готовый результат и экономию времени, ориентир цены 14.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "7b038e5d2aa6"
   },
   {
    "title": "Веб-приложение по ссылке для: создатели видео и уроков — долго делают субтитры и описания вручную",
@@ -795,7 +1056,17 @@
     "effort_0_10": 4,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "a5aea65b288d"
+   "id": "a5aea65b288d",
+   "description": {
+    "what": "веб-приложение по ссылке для: создатели видео и уроков. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с ежедневной порцией на 10 минут и продолжением с места остановки.",
+    "pain": "Чья боль: создатели видео и уроков — долго делают субтитры и описания вручную. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (создатели видео и уроков) за готовый результат и экономию времени, ориентир цены 14.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Мини-курс из 7 писем/страниц для: фрилансеры и самозанятые — путаются в счетах, сроках и напоминаниях клиентам",
@@ -819,7 +1090,17 @@
     "effort_0_10": 4,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "bfc257ad0edb"
+   "id": "bfc257ad0edb",
+   "description": {
+    "what": "мини-курс из 7 писем/страниц для: фрилансеры и самозанятые. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с кнопкой одной главной задачи на первом экране, без перегрузки.",
+    "pain": "Чья боль: фрилансеры и самозанятые — путаются в счетах, сроках и напоминаниях клиентам. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (фрилансеры и самозанятые) за готовый результат и экономию времени, ориентир цены 19.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   },
   {
    "title": "Веб-приложение по ссылке для: фрилансеры и самозанятые — путаются в счетах, сроках и напоминаниях клиентам",
@@ -843,7 +1124,85 @@
     "effort_0_10": 4,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "5f68a2c83ae5"
+   "id": "5f68a2c83ae5",
+   "description": {
+    "what": "веб-приложение по ссылке для: фрилансеры и самозанятые. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с честной проверкой результата на будущих данных, без обещаний.",
+    "pain": "Чья боль: фрилансеры и самозанятые — путаются в счетах, сроках и напоминаниях клиентам. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (фрилансеры и самозанятые) за готовый результат и экономию времени, ориентир цены 7.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
+  },
+  {
+   "title": "Ежедневный робот-список на github для: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами",
+   "who": "малые продавцы онлайн",
+   "pain": "не умеют коротко и честно описать товар своими словами",
+   "format": "ежедневный робот-список на GitHub",
+   "channel": "веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства)",
+   "twist": "с офлайн-копией одним файлом, без зависимости от сервиса",
+   "market": "США",
+   "language": "английский",
+   "price_eur": 19.99,
+   "start_cost_eur": 0,
+   "participation": "около 1%: публикация и проверка",
+   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
+   "score": 37,
+   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
+   "first_seen": "2027-01-01",
+   "expectation": {
+    "demand_0_10": 8,
+    "competition_0_10": 3,
+    "effort_0_10": 4,
+    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
+   },
+   "description": {
+    "what": "ежедневный робот-список на GitHub для: малые продавцы онлайн. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с офлайн-копией одним файлом, без зависимости от сервиса.",
+    "pain": "Чья боль: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (малые продавцы онлайн) за готовый результат и экономию времени, ориентир цены 19.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства). Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "49ea1ba845b7"
+  },
+  {
+   "title": "Мини-курс из 7 писем/страниц для: люди с телефоном Android/iPhone — нет простого приложения одной задачи без рекламы и подписки",
+   "who": "люди с телефоном Android/iPhone",
+   "pain": "нет простого приложения одной задачи без рекламы и подписки",
+   "format": "мини-курс из 7 писем/страниц",
+   "channel": "YouTube, бесплатные видео -> платный набор",
+   "twist": "с ежедневной порцией на 10 минут и продолжением с места остановки",
+   "market": "США",
+   "language": "английский",
+   "price_eur": 19.99,
+   "start_cost_eur": 0,
+   "participation": "около 1%: публикация и проверка",
+   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
+   "score": 37,
+   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
+   "first_seen": "2027-01-01",
+   "expectation": {
+    "demand_0_10": 8,
+    "competition_0_10": 3,
+    "effort_0_10": 4,
+    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
+   },
+   "description": {
+    "what": "мини-курс из 7 писем/страниц для: люди с телефоном Android/iPhone. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с ежедневной порцией на 10 минут и продолжением с места остановки.",
+    "pain": "Чья боль: люди с телефоном Android/iPhone — нет простого приложения одной задачи без рекламы и подписки. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (люди с телефоном Android/iPhone) за готовый результат и экономию времени, ориентир цены 19.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   },
+   "id": "5a43e3e5f9d8"
   },
   {
    "title": "Веб-приложение по ссылке для: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами",
@@ -867,31 +1226,17 @@
     "effort_0_10": 4,
     "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
    },
-   "id": "0d4cb2ca4289"
-  },
-  {
-   "title": "Мини-курс из 7 писем/страниц для: люди с телефоном Android/iPhone — нет простого приложения одной задачи без рекламы и подписки",
-   "who": "люди с телефоном Android/iPhone",
-   "pain": "нет простого приложения одной задачи без рекламы и подписки",
-   "format": "мини-курс из 7 писем/страниц",
-   "channel": "веб-версия бесплатно, магазины приложений позже после спроса (Google Play 25 $ один раз, App Store 99 $/год — только после доказательства)",
-   "twist": "с кнопкой одной главной задачи на первом экране, без перегрузки",
-   "market": "Австралия",
-   "language": "английский",
-   "price_eur": 9.99,
-   "start_cost_eur": 0,
-   "participation": "около 1%: публикация и проверка",
-   "legal": "свои тексты/код, чужие права не используются; перед продажей проверить правила площадки, Gewerbe и налоги",
-   "score": 36,
-   "test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе",
-   "first_seen": "2026-12-31",
-   "expectation": {
-    "demand_0_10": 8,
-    "competition_0_10": 3,
-    "effort_0_10": 4,
-    "expected_90d": "оценка, не обещание: сначала тест спроса, продажи возможны от 0; продолжать только при явном интересе"
-   },
-   "id": "d5e5d026d15b"
+   "id": "0d4cb2ca4289",
+   "description": {
+    "what": "веб-приложение по ссылке для: малые продавцы онлайн. Продукт решает одну задачу простыми шагами, без перегрузки; особенность: с тёмной темой и работой на телефоне, планшете и компьютере.",
+    "pain": "Чья боль: малые продавцы онлайн — не умеют коротко и честно описать товар своими словами. Если боль редкая или слабая, платить не будут, поэтому спрос проверяется до большой работы.",
+    "payer": "Кто платит и за что: платит сам пользователь (малые продавцы онлайн) за готовый результат и экономию времени, ориентир цены 14.99 €. Это гипотеза цены, не доказательство, что купят.",
+    "monetization": "Как зарабатывать: YouTube, бесплатные видео -> платный набор. Сначала бесплатный образец для проверки интереса; платные продажи только после оформления Gewerbe и налогов, если спрос подтвердится.",
+    "start_costs": "Стартовые расходы: около 0 € на проверку спроса; магазины приложений и реклама — только после доказательства спроса, не на старте.",
+    "participation": "Участие: около 1%: публикация и проверка. Робот и страница делают рутину; решение о продолжении — по цифрам теста, не по надежде.",
+    "risks": "Риски и почему может не сработать: спроса может не быть, конкуренты уже закрыли задачу бесплатно, канал может не дать покупателей, а поддержка и правила площадки могут съесть время. Доход не обещается, продажи могут быть 0.",
+    "first_test": "Проверка спроса до большой работы: 1 бесплатный образец + 1 платное объявление, 60-90 дней; продолжать при продажах или явном интересе"
+   }
   }
  ],
  "note": "Идея не доказательство спроса и не обещание дохода. Уникальность комбинации не гарантия отсутствия похожих продуктов: перед продажей проверить чужие права и правила площадки."
