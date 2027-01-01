@@ -4,6 +4,26 @@ on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
+  # Extra chances: check again after any robot finishes.
+  workflow_run:
+    workflows:
+      - Daily scan
+      - Calm Growth robot
+      - Catalyst Radar robot
+      - Demo journal robot
+      - Humour queue robot
+      - IdeaLab daily
+      - Income collector
+      - Media list daily
+      - Media list deep scan weekly
+      - Job Radar robot
+      - Tests
+    types:
+      - completed
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
 
 permissions:
   actions: write
@@ -51,10 +71,17 @@ jobs:
               try:
                   r = subprocess.run(
                       ["gh", "api", f"repos/{os.environ['REPO']}/actions/workflows/{wf}/runs?per_page=5",
-                       "--jq", "[.workflow_runs[].status] | join(\",\")"],
+                       "--jq", "[.workflow_runs[] | .status + \" \" + .created_at] | join(\",\")"],
                       capture_output=True, text=True, check=False)
+                  if r.returncode != 0:
+                      print(wf, "cannot read runs, skip dispatch")
+                      return
                   if "queued" in r.stdout or "in_progress" in r.stdout:
                       print(wf, "already queued/running, skip dispatch")
+                      return
+                  # Loop guard: at most 3 runs of one robot per UTC day.
+                  if r.stdout.count(" " + today.isoformat()) >= 3:
+                      print(wf, "already ran 3 times today, skip dispatch")
                       return
               except Exception as e:
                   print(wf, "duplicate check failed", e)
