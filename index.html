@@ -816,7 +816,8 @@ function table(rows,cols,opts){
 function insiderCell(v,c){const net=c?c.insiderNet6m:null;if(v==null&&net==null)return "—";
  const people=(v==null?"—":fmt(v,0))+" чел.";
  if(net==null)return people;
- const a=Math.abs(net),sum=a>=1e6?fmt(a/1e6,1)+" млн $":a>=1e3?fmt(a/1e3,0)+" тыс. $":fmt(a,0)+" $";
+ // суммы из отчётов Form 4 в долларах: показываем в выбранной валюте
+ const a=Math.abs(net)/(sym()==="€"?rate(D.scanDate):1),sum=a>=1e6?fmt(a/1e6,1)+" млн "+sym():a>=1e3?fmt(a/1e3,0)+" тыс. "+sym():fmt(a,0)+" "+sym();
  if(net>0)return people+' · <span class="pos">+'+sum+"</span>";
  if(net<0)return people+' · <span class="neg">−'+sum+"</span>";
  return people+' · <span style="color:var(--muted)">0 $</span>'}
