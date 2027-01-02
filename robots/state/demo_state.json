@@ -41,14 +41,15 @@
         "symbol": "BTC-USD",
         "units": 0.011055,
         "invested_eur": 500,
-        "last_value_eur": 514.54
+        "last_value_eur": 493.91
       }
     ]
   },
   "proryv": {
     "closed": [],
-    "last_check": "2026-12-31",
-    "open": []
+    "last_check": "2027-01-01",
+    "open": [],
+    "pending": {}
   },
   "ritm": {
     "closed": [],
