@@ -1,40 +1,24 @@
 #EXTM3U
-# Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 118, в этом плейлисте: 18.
+# Универсальный плейлист для OTTPlayer, SS IPTV, Smart IPTV, VLC и других приложений: только HLS-потоки официальных каналов, играющие без специальных заголовков, один поток на канал. Каналов всего: 118, в этом плейлисте: 10.
 # Потоки с Referer/User-Agent и DASH .mpd здесь не лежат: они в VLC-версии playlist-vlc.m3u.
-# Обновлено роботом: 2027-01-01 15:05 UTC
+# Обновлено роботом: 2027-01-02 10:17 UTC
 #EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" tvg-logo="https://tvrmoldova.md/media/favicon/apple-touch-icon.png" group-title="Молдова · Культура",TVR Moldova
 https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="moldova-agro-tv-moldova" tvg-name="Agro TV Moldova" tvg-logo="https://agrotv.md/placeholder-agrotv.jpg" group-title="Молдова · Познавательные",Agro TV Moldova
 https://live.agrotv.md/hls/agrotv/index.m3u8
 #EXTINF:-1 tvg-id="moldova-vocea-basarabiei-tv" tvg-name="Vocea Basarabiei TV" tvg-logo="https://voceabasarabiei.md/wp-content/uploads/2022/07/cropped-favicon.png" group-title="Молдова · Познавательные",Vocea Basarabiei TV
 https://media.voceabasarabiei.md/vocea/bitrate_1080p.m3u8
-#EXTINF:-1 tvg-id="rumyniya-kiss-tv" tvg-name="Kiss TV" tvg-logo="https://kisstv.ro/apple-touch-icon.png" group-title="Румыния · Развлекательные",Kiss TV
-https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8
-#EXTINF:-1 tvg-id="rumyniya-magic-tv" tvg-name="Magic TV" tvg-logo="https://magictv.ro/apple-touch-icon.png" group-title="Румыния · Развлекательные",Magic TV
-https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8
-#EXTINF:-1 tvg-id="rumyniya-rock-tv" tvg-name="Rock TV" tvg-logo="https://rocktv.ro/apple-touch-icon.png" group-title="Румыния · Развлекательные",Rock TV
-https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8
 #EXTINF:-1 tvg-id="rumyniya-kanal-d-romania" tvg-name="Kanal D România" group-title="Румыния · Кино и сериалы",Kanal D România
 https://stream2.kanald.ro/kanald/master.m3u8
 #EXTINF:-1 tvg-id="rumyniya-kanal-d2" tvg-name="Kanal D2" tvg-logo="https://kanald2.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Kanal D2
 https://stream2.kanald.ro/iphone/knd-live_low/index.m3u8
-#EXTINF:-1 tvg-id="rumyniya-pro-tv" tvg-name="Pro TV" group-title="Румыния · Кино и сериалы",Pro TV
-https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/DuTCo53q_eisyV0KwqGrVw==,1798827561/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8
+#EXTINF:-1 tvg-id="rumyniya-pro-tv" tvg-name="Pro TV" tvg-logo="https://www.protv.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Pro TV
+https://cmero-ott-vod-prep-prot.ssl.cdn.cra.cz/0280/4805/rum-hls-s-axinom-sd0-sd1-sd2-sd3-sd4-hd1-hd2-NfjUV58j.ism/.m3u8
 #EXTINF:-1 tvg-id="rumyniya-antena-1" tvg-name="Antena 1" tvg-logo="https://antenaplay.ro/AntenaPlay_fb.jpg" group-title="Румыния · Развлекательные",Antena 1
 https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8
 #EXTINF:-1 tvg-id="belarus-stv" tvg-name="СТВ" group-title="Беларусь · Развлекательные",СТВ
 https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8
-#EXTINF:-1 tvg-id="rossiya-bst" tvg-name="БСТ" tvg-logo="https://bash.news/favicon.ico" group-title="Россия · Культура",БСТ
-https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
-#EXTINF:-1 tvg-id="rossiya-lentv24" tvg-name="ЛенТВ24" tvg-logo="https://lentv24.ru/media/assets/og.jpg" group-title="Россия · Культура",ЛенТВ24
-https://river-3-355.rtbcdn.ru/stream/genetta-305.m9.rutube.ru/vAxlC9dd7ZFj_W0rBn4vDA/1799272393/dd022de9cc6c8af89409513fa0a6117a/1080p_stream.m3u8
-#EXTINF:-1 tvg-id="rossiya-otr" tvg-name="ОТР" tvg-logo="https://cdn.otr-online.ru/public/img/apple-touch-icon.png" group-title="Россия · Культура",ОТР
-https://bl.webcaster.pro/media/start/free_21f9f06a0b4c6c923865eb969ed7dcef/5_1585122629/8ae8f4c86bd9c54cad542beeff640490/1798862086.m3u8?sr=65&seek=1798815000&uid=V679ST3Z-ARR8-C9LA-FAEE-GC4ZM60LT9U7&ref=https%3A%2F%2Fotr-online.ru%2F
 #EXTINF:-1 tvg-id="rossiya-rossiya-k-kultura" tvg-name="Россия К (Культура)" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/153/141/76.jpg" group-title="Россия · Культура",Россия К (Культура)
 https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
-#EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ
-https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
 #EXTINF:-1 tvg-id="kazahstan-astana-tv" tvg-name="Astana TV" tvg-logo="https://astanatv.kz/build/static/ogimage.jpg" group-title="Казахстан · Развлекательные",Astana TV
-https://live.arnextech.kz/live/1798837461-1DbMeiEYPMaROY0M9Lv14Q/astana/llhls.m3u8?v=2
-#EXTINF:-1 tvg-id="tadzhikistan-tv-safina" tvg-name="ТВ Сафина" tvg-logo="https://safina.tj/wp-content/uploads/2021/05/tvs_logo_3d_icon-150x150.png" group-title="Таджикистан · Культура",ТВ Сафина
-https://c42.radioboss.fm/hls/200/stream.m3u8
+https://live.arnextech.kz/live/1798906576-CiD0IaPMtVOQGFNAUMZZgA/astana/llhls.m3u8?v=2

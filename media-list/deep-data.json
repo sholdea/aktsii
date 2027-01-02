@@ -1,28 +1,8 @@
 {
- "updated": "2027-01-01 15:52 UTC",
+ "updated": "2027-01-02 10:17 UTC",
  "note": "Кандидаты глубокого еженедельного скана браузером: только официальные бесплатные каналы, токены не сохраняются, DRM/403 отбрасываются. Живые кандидаты вливаются в data.json и плейлисты, мёртвые при перепроверке удаляются.",
- "count": 5,
+ "count": 2,
  "channels": {
-  "Румыния|pro tv": {
-   "name": "Pro TV",
-   "country": "Румыния",
-   "stream": {
-    "url": "https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/DuTCo53q_eisyV0KwqGrVw==,1798827561/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://www.protv.ro/",
-   "found_at": "2027-01-01 15:52 UTC",
-   "last_checked": "2027-01-01 15:52 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 391,
-    "accepted": 1,
-    "rejected": {},
-    "dead": {}
-   }
-  },
   "Россия|россия к (культура)": {
    "name": "Россия К (Культура)",
    "country": "Россия",
@@ -34,7 +14,7 @@
    },
    "source_page": "https://tvkultura.ru/brand/show/brand_id/20898/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:52 UTC",
+   "last_checked": "2027-01-02 10:17 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 1095,
@@ -43,26 +23,6 @@
      "not_http": 2,
      "vod": 1
     },
-    "dead": {}
-   }
-  },
-  "Россия|отр": {
-   "name": "ОТР",
-   "country": "Россия",
-   "stream": {
-    "url": "https://bl.webcaster.pro/media/start/free_21f9f06a0b4c6c923865eb969ed7dcef/5_1585122629/8ae8f4c86bd9c54cad542beeff640490/1798862086.m3u8?sr=65&seek=1798815000&uid=V679ST3Z-ARR8-C9LA-FAEE-GC4ZM60LT9U7&ref=https%3A%2F%2Fotr-online.ru%2F",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://otr-online.ru/online/",
-   "found_at": "2027-01-01 15:52 UTC",
-   "last_checked": "2027-01-01 15:52 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 306,
-    "accepted": 1,
-    "rejected": {},
     "dead": {}
    }
   },
@@ -78,34 +38,12 @@
    },
    "source_page": "https://belarus24.by/",
    "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:52 UTC",
+   "last_checked": "2027-01-02 10:17 UTC",
    "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
     "requests_seen": 386,
     "accepted": 1,
     "rejected": {},
-    "dead": {}
-   }
-  },
-  "Таджикистан|тв сафина": {
-   "name": "ТВ Сафина",
-   "country": "Таджикистан",
-   "stream": {
-    "url": "https://stream.listopad.tj/safina/index.m3u8",
-    "alive": true,
-    "format": "hls",
-    "source": "deep"
-   },
-   "source_page": "https://safina.tj/",
-   "found_at": "2026-12-30 21:48 UTC",
-   "last_checked": "2027-01-01 15:52 UTC",
-   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
-   "debug": {
-    "requests_seen": 148,
-    "accepted": 2,
-    "rejected": {
-     "not_http": 4
-    },
     "dead": {}
    }
   }
