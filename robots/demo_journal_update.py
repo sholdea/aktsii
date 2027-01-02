@@ -74,7 +74,7 @@ def crypto_weights(btc, eth, i):
             "momentum-25": {"BTC": 0.25 if mom(btc) else 0.0}}
 
 
-def update_crypto(data, btc, eth, today):
+def update_crypto(data, btc, eth, today, fx=None):
     """Recompute the 3 strategies from the 24.12.2026 start, frozen rules:
     signal by daily close, position next day, commission 0.1% of turnover."""
     by_date_eth = {r["date"]: r for r in eth}
@@ -86,6 +86,12 @@ def update_crypto(data, btc, eth, today):
     cap = {k: 1000.0 for k in ("momentum-basket", "trend-volatility", "momentum-25")}
     cap_by_day = {}  # run-date -> capital, recomputed from closes every run
     prev_w = {k: {} for k in cap}
+    # prices are in dollars, the account is in euro: convert the invested part
+    rates = sorted((r["date"], r["close"]) for r in (fx or []) if r.get("close"))
+
+    def usd_per_eur(day):
+        past = [rate for when, rate in rates if when <= day]
+        return past[-1] if past else (rates[0][1] if rates else 1.0)
     # return day t is earned with the weight signalled at close t-1
     for t in range(idx[START_CRYPTO] + 1, len(btc)):
         if btc[t]["date"] >= today:      # only completed closes before today
@@ -98,7 +104,10 @@ def update_crypto(data, btc, eth, today):
             for asset, rows in (("BTC", btc), ("ETH", eth)):
                 weight = w[sid].get(asset, 0.0)
                 if weight:
-                    cap[sid] *= 1 + weight * (rows[t]["close"] / rows[t - 1]["close"] - 1)
+                    change = (rows[t]["close"] / rows[t - 1]["close"]
+                              * usd_per_eur(rows[t - 1]["date"])
+                              / usd_per_eur(rows[t]["date"]))
+                    cap[sid] *= 1 + weight * (change - 1)
             prev_w[sid] = w[sid]
         # point dated like a robot run that day: value at close t, shown t+1.
         # Backfills days the robot missed (GitHub schedule delays) from the
@@ -185,7 +194,7 @@ def update_formula(data, state, kind, today, fetch):
     Entry at next bar open after the signal close; stop/target checked on
     daily bars, stop first if both hit the same day (conservative)."""
     st = state[kind]
-    syms = RITM_SYMS if kind == "ritm" else {k: (v, 0.0) for k, v in PRORYV_SYMS.items()}
+    syms = RITM_SYMS if kind == "ritm" else {k: (v, RITM_SYMS[k][1]) for k, v in PRORYV_SYMS.items()}
     stop_mult, target_r, max_bars = (2.5, 2.0, 30) if kind == "ritm" else (1.0, 3.0, 15)
     max_open = 7 if kind == "ritm" else 4
     since = d(st["last_check"])
@@ -213,7 +222,7 @@ def update_formula(data, state, kind, today, fetch):
                     result_r = tr["dir"] * (r["close"] - tr["entry"]) / risk
                 tr["checked_to"] = r["date"].isoformat()
                 if result_r is not None:
-                    if kind == "ritm" and risk:
+                    if risk:
                         result_r -= cost_pts / risk   # round-trip cost, as in StrategyLab check
                     tr.update(exit_date=r["date"].isoformat(),
                               result_r=round(result_r, 3),
@@ -675,7 +684,8 @@ def main():
             if sym not in cache:
                 cache[sym] = fetch_ohlc(sym)
             return cache[sym]
-    update_crypto(data, fetch("BTC-USD"), fetch("ETH-USD"), today)  # daily, incl. weekends
+    update_crypto(data, fetch("BTC-USD"), fetch("ETH-USD"), today,
+                  fetch("EURUSD=X"))  # daily, incl. weekends
     if today.weekday() in (1, 2, 3, 4, 5):   # after Monday..Friday closes
         update_formula(data, state, "proryv", today, fetch)
     if today.weekday() == 2:
