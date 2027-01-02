@@ -11,8 +11,8 @@
    "stars": 56,
    "date": "2027-01-02",
    "first_seen": "2027-01-02",
-   "title_ru": "esphome/esphome-проект-шаблон",
-   "translation": "google"
+   "title_ru": "esphome/esphome-project-template",
+   "translation": "original"
   },
   {
    "title": "baranacikgoz/modular-monolith-ddd-vsa-webapi — A dotnet (.NET 10) modular monolith template and boilerplate for web APIs: DDD, vertical slices, clean architecture per feature, transactional outbox, Keycloak. Run one process, or split the modules into separate processes with one environment variable.",
@@ -23,8 +23,8 @@
    "stars": 173,
    "date": "2027-01-02",
    "first_seen": "2027-01-02",
-   "title_ru": "baranacikgoz/modular-monolith-ddd-vsa-webapi — модульный монолитный шаблон dotnet (.NET 10) и шаблон для веб-API: DDD, вертикальные срезы, чистая архитектура для каждой функции, транзакционный исходящий ящик, Keycloak. Запустите один процесс или разделите модули на отдельные процессы с одной переменной среды.",
-   "translation": "google"
+   "title_ru": "baranacikgoz/modular-monolith-ddd-vsa-webapi — A dotnet (.NET 10) modular monolith template and boilerplate for web APIs: DDD, vertical slices, clean architecture per feature, transactional outbox, Keycloak. Run one process, or split the modules into separate processes with one environment variable.",
+   "translation": "original"
   },
   {
    "title": "open-nudge/opentemplate — All-in-one Python template. One click. Everything included.",
@@ -35,20 +35,20 @@
    "stars": 43,
    "date": "2027-01-02",
    "first_seen": "2027-01-02",
-   "title_ru": "open-nudge/opentemplate — универсальный шаблон Python. Один щелчок. Все включено.",
-   "translation": "google"
+   "title_ru": "open-nudge/opentemplate — All-in-one Python template. One click. Everything included.",
+   "translation": "original"
   },
   {
-   "title": "littlebearapps/outlook-assistant — MCP server for Outlook email, calendar, and contacts — let your AI assistant manage your inbox directly from the conversation.",
-   "link": "https://github.com/littlebearapps/outlook-assistant",
+   "title": "rexleimo/aios — The local-first control plane for long-horizon coding agents: cross-session project memory (ContextDB), adaptive workflow routing, multi-agent teams, resumable overnight runs, and verifiable evidence — on top of Codex CLI, Claude Code, Gemini CLI, OpenCode, Hermes, Grok, WorkBuddy, Pi, ZCode, and Qoder.",
+   "link": "https://github.com/rexleimo/aios",
    "source": "GitHub",
    "kind": "github",
    "license": "MIT",
-   "stars": 43,
+   "stars": 64,
    "date": "2027-01-02",
    "first_seen": "2027-01-02",
-   "title_ru": "Littlebearapps/outlook-assistant — сервер MCP для электронной почты, календаря и контактов Outlook — позвольте вашему AI-помощнику управлять вашим почтовым ящиком прямо из разговора.",
-   "translation": "google"
+   "title_ru": "rexleimo/aios — The local-first control plane for long-horizon coding agents: cross-session project memory (ContextDB), adaptive workflow routing, multi-agent teams, resumable overnight runs, and verifiable evidence — on top of Codex CLI, Claude Code, Gemini CLI, OpenCode, Hermes, Grok, WorkBuddy, Pi, ZCode, and Qoder.",
+   "translation": "original"
   },
   {
    "title": "Lingwcy/eta — A general-purpose agent for your desktop and your cloud powered by pi-durable",
@@ -59,8 +59,32 @@
    "stars": 26,
    "date": "2027-01-02",
    "first_seen": "2027-01-02",
-   "title_ru": "Lingwcy/eta — универсальный агент для вашего рабочего стола и облака на базе pi-durable.",
-   "translation": "google"
+   "title_ru": "Lingwcy/eta — A general-purpose agent for your desktop and your cloud powered by pi-durable",
+   "translation": "original"
+  },
+  {
+   "title": "marcomoauro/substack-mcp — A Model Context Protocol (MCP) Server for Substack enabling LLM clients to interact with Substack's API for automations like creating posts, managing drafts, and more.",
+   "link": "https://github.com/marcomoauro/substack-mcp",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 101,
+   "date": "2027-01-02",
+   "first_seen": "2027-01-02",
+   "title_ru": "marcomoauro/substack-mcp — A Model Context Protocol (MCP) Server for Substack enabling LLM clients to interact with Substack's API for automations like creating posts, managing drafts, and more.",
+   "translation": "original"
+  },
+  {
+   "title": "AutomatestHQ/shaft — SHAFT (SHAFT Engine) by Automatest — Unified Java 25 test automation monorepo (shaft-engine, shaft-cli, shaft-mcp, shaft-ai, shaft-heal, shaft-bom) for web, mobile, API, CLI, DB, and desktop E2E testing.",
+   "link": "https://github.com/AutomatestHQ/shaft",
+   "source": "GitHub",
+   "kind": "github",
+   "license": "MIT",
+   "stars": 429,
+   "date": "2027-01-02",
+   "first_seen": "2027-01-02",
+   "title_ru": "AutomatestHQ/shaft — SHAFT (SHAFT Engine) by Automatest — Unified Java 25 test automation monorepo (shaft-engine, shaft-cli, shaft-mcp, shaft-ai, shaft-heal, shaft-bom) for web, mobile, API, CLI, DB, and desktop E2E testing.",
+   "translation": "original"
   },
   {
    "title": "airmang/python-hwpx — Pure Python HWPX automation: read, edit, generate, and validate documents without Hancom Office.",
@@ -71,8 +95,8 @@
    "stars": 136,
    "date": "2027-01-02",
    "first_seen": "2027-01-01",
-   "title_ru": "airmang/python-hwpx — автоматизация HWPX на чистом Python: чтение, редактирование, создание и проверка документов без Hancom Office.",
-   "translation": "google"
+   "title_ru": "airmang/python-hwpx — Pure Python HWPX automation: read, edit, generate, and validate documents without Hancom Office.",
+   "translation": "original"
   },
   {
    "title": "dreamshiftdev/dreamshift — Background AI agents with your tools, logins and connectors. They work until done and bring you only what needs you. Self-hosted, any model, web, desktop and phone apps.",
@@ -80,23 +104,11 @@
    "source": "GitHub",
    "kind": "github",
    "license": "MIT",
-   "stars": 624,
+   "stars": 626,
    "date": "2027-01-02",
    "first_seen": "2027-01-01",
-   "title_ru": "dreamshiftdev/dreamshift — Фоновые агенты ИИ с вашими инструментами, логинами и коннекторами. Они работают до тех пор, пока не закончат, и приносят вам только то, что вам нужно. Самостоятельное размещение, любая модель, веб-приложения, настольные компьютеры и телефонные приложения.",
-   "translation": "google"
-  },
-  {
-   "title": "openwong2kim/wmux — The ADE for AI agents. Automate everything else. Do your true work.",
-   "link": "https://github.com/openwong2kim/wmux",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 497,
-   "date": "2027-01-02",
-   "first_seen": "2027-01-01",
-   "title_ru": "openwong2kim/wmux — ADE для агентов ИИ. Автоматизируйте все остальное. Делайте свою настоящую работу.",
-   "translation": "google"
+   "title_ru": "dreamshiftdev/dreamshift — Background AI agents with your tools, logins and connectors. They work until done and bring you only what needs you. Self-hosted, any model, web, desktop and phone apps.",
+   "translation": "original"
   },
   {
    "title": "Ask HN: What tools are you using to avoid AI lock in?",
@@ -105,8 +117,8 @@
    "kind": "forum",
    "date": "2027-01-01",
    "first_seen": "2027-01-02",
-   "title_ru": "Спросите HN: Какие инструменты вы используете, чтобы избежать блокировки ИИ?",
-   "translation": "google"
+   "title_ru": "Ask HN: What tools are you using to avoid AI lock in?",
+   "translation": "original"
   },
   {
    "title": "Ask HN: How do you handle purposelessness?",
@@ -115,8 +127,8 @@
    "kind": "forum",
    "date": "2027-01-01",
    "first_seen": "2027-01-01",
-   "title_ru": "Спросите HN: Как вы справляетесь с бесцельностью?",
-   "translation": "google"
+   "title_ru": "Ask HN: How do you handle purposelessness?",
+   "translation": "original"
   },
   {
    "title": "serenity-js/serenity-js-playwright-test-template — Test your web apps with Serenity/JS and Playwright Test",
@@ -127,8 +139,8 @@
    "stars": 26,
    "date": "2027-01-01",
    "first_seen": "2027-01-01",
-   "title_ru": "serenity-js/serenity-js-playwright-test-template — протестируйте свои веб-приложения с помощью Serenity/JS и Playwright Test.",
-   "translation": "google"
+   "title_ru": "serenity-js/serenity-js-playwright-test-template — Test your web apps with Serenity/JS and Playwright Test",
+   "translation": "original"
   },
   {
    "title": "Ask HN: What software tools aren't available ATM and for what reason?",
@@ -137,8 +149,8 @@
    "kind": "forum",
    "date": "2026-12-31",
    "first_seen": "2027-01-01",
-   "title_ru": "Спросите HN: Какие программные инструменты недоступны для банкоматов и по какой причине?",
-   "translation": "google"
+   "title_ru": "Ask HN: What software tools aren't available ATM and for what reason?",
+   "translation": "original"
   },
   {
    "title": "Ask HN: Looking for a Best Friend",
@@ -147,8 +159,8 @@
    "kind": "forum",
    "date": "2026-12-31",
    "first_seen": "2027-01-01",
-   "title_ru": "Спросите HN: Ищем лучшего друга",
-   "translation": "google"
+   "title_ru": "Ask HN: Looking for a Best Friend",
+   "translation": "original"
   },
   {
    "title": "Запуск Apple Pay в России, спор Дурова* и Сноудена, продажа MSQRD Цукербергу и безлимитный мобильный интернет: назад в 2016 год",
@@ -187,8 +199,8 @@
    "kind": "forum",
    "date": "2026-12-29",
    "first_seen": "2027-01-01",
-   "title_ru": "Спросите HN: Удобные для пользователя инструменты статического сайта для блогов?",
-   "translation": "google"
+   "title_ru": "Ask HN: User friendly'ish static site tools for blogs?",
+   "translation": "original"
   },
   {
    "title": "Ask HN: Collectors, what would you want from a tool for your collection?",
@@ -197,8 +209,8 @@
    "kind": "forum",
    "date": "2026-12-29",
    "first_seen": "2027-01-01",
-   "title_ru": "Спросите HN: Коллекционеры, что бы вы хотели от инструмента для своей коллекции?",
-   "translation": "google"
+   "title_ru": "Ask HN: Collectors, what would you want from a tool for your collection?",
+   "translation": "original"
   },
   {
    "title": "semihbugrasezer/seerxo — Etsy titles, descriptions and tags, written for you. MCP server for Claude and ChatGPT, command line tool and Claude Code skill.",
@@ -209,20 +221,8 @@
    "stars": 31,
    "date": "2026-12-29",
    "first_seen": "2027-01-01",
-   "title_ru": "semihbugrasezer/seerxo — названия, описания и теги Etsy, написанные для вас. Сервер MCP для Клода и ChatGPT, инструмент командной строки и навыки работы с кодом Клода.",
-   "translation": "google"
-  },
-  {
-   "title": "MoneyPrintLabs/stallkit — Open-source Etsy seller automation CLI: bulk listings from CSV, order and tracking sync, SEO analysis, and designs-to-drafts via the official Etsy Open API v3. Runs locally with your own API app.",
-   "link": "https://github.com/MoneyPrintLabs/stallkit",
-   "source": "GitHub",
-   "kind": "github",
-   "license": "MIT",
-   "stars": 31,
-   "date": "2026-12-27",
-   "first_seen": "2027-01-02",
-   "title_ru": "MoneyPrintLabs/stallkit — CLI для автоматизации продавцов Etsy с открытым исходным кодом: массовые списки из CSV, синхронизация заказов и отслеживания, SEO-анализ и создание проектов через официальный Etsy Open API v3. Запускается локально с вашим собственным приложением API.",
-   "translation": "google"
+   "title_ru": "semihbugrasezer/seerxo — Etsy titles, descriptions and tags, written for you. MCP server for Claude and ChatGPT, command line tool and Claude Code skill.",
+   "translation": "original"
   }
  ],
  "signal_errors": [],
