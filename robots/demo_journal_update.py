@@ -357,7 +357,7 @@ def update_paper(data, state, today, fetch):
                              "Стопы и лимит 40% не сработали. Решения о сделках — еженедельно по журналу."))
 
 # ------------------------------------------------- momentum basket (S&P 500)
-# Frozen rules, fixed 30.12.2026 before the first composition (Andrey's "ok"):
+# Frozen rules, fixed 30.12.2026 before the first composition (owner approved):
 # top-20 S&P 500 by 12-month price growth (last completed close vs the close
 # 252 trading days earlier), weights inverse to 60-day volatility, cap 10%
 # per stock, monthly rebalance on the first robot run of a new month,

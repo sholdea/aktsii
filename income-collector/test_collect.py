@@ -13,7 +13,7 @@ assert score("Altersvorsorgedepot ab 2027") >= MIN_SCORE
 assert score("Aktien steigen heute") < MIN_SCORE
 assert score("Angriffe auf Telefonanlagen in Deutschland") < MIN_SCORE
 assert score("Günstiger Projektor im Test") < MIN_SCORE
-assert score("Wetter morgen in Straubing") < MIN_SCORE
+assert score("Wetter morgen in München") < MIN_SCORE
 # Обман отсекается целиком.
 assert score("Garantiert schnell reich mit Signalen") == -1
 assert score("Secret trick: guaranteed passive income") == -1

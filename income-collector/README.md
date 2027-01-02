@@ -23,7 +23,7 @@ superannuation и т.п.) отсекаются целиком: из Герман
 выбор в браузере, «Скопировать интересные» даёт список для Tinka —
 анализ только выбранного, токенов мало.
 
-## Шаг Андрея: создать workflow (один раз)
+## Шаг владельца: создать workflow (один раз)
 
 Открой https://github.com/sholdea/aktsii/new/main/.github/workflows
 Имя файла: `income-collector.yml`

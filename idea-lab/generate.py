@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """IdeaLab: daily combinatorial idea generator. No AI, no tokens, stdlib only.
-Combines pain x format x channel x market x product language x twist, scores against Andrey's
+Combines pain x format x channel x market x product language x twist, scores against the owner's
 goals (free start, <=10000 EUR, ~1% participation, legal, real pain),
 keeps only the best, deduplicated, in data.json. Idea != proof of demand."""
 import hashlib, itertools, json, os, random, re, urllib.parse, urllib.request
@@ -216,7 +216,7 @@ SIGNAL_POSITIVE = ["side hustle", "passive income", "earn", "income",
                    "venit pasiv", "afacere online", "mică afacere",
                    "produs digital", "aplicație pentru", "venit suplimentar",
                    "automatizare", "vânzări online",
-                   # Topic.md темы Андрея: заработок онлайн, ИИ, трейдинг, инвестиции
+                   # Topic.md темы владельца: заработок онлайн, ИИ, трейдинг, инвестиции
                    "заработок онлайн", "доход онлайн", "venit online",
                    "bani online", "искусственный интеллект",
                    "inteligență artificială", "трейдинг", "trading",

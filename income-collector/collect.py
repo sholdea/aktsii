@@ -23,7 +23,7 @@ STRONG = ["etf", "sparplan", "index fund", "indexfonds", "passive income",
           "aplicație pentru", "venit suplimentar", "automatizare",
           "заработок онлайн", "venit online", "bani online",
           "искусственный интеллект", "inteligență artificială"]
-# Чужие льготы и пенсионные программы: Андрею из Германии недоступны,
+# Чужие льготы и пенсионные программы недоступны из Германии,
 # заголовок отсекается целиком (Saver's Match, 401(k) и т.п. — не его цели).
 FOREIGN_BENEFITS = ["401(k)", "roth ira", "traditional ira", "saver's match",
           "savers match", "saver’s match", "superannuation", "kiwisaver",
@@ -241,7 +241,7 @@ def translate_title(title, fetch=None):
     fetch = fetch or _fetch
     lang = detect_lang(title)
     if lang in ("ru", "ro"):
-        # Андрей знает русский и румынский: не переводим.
+        # Русский и румынский не переводим.
         return title, "original"
     q = urllib.parse.quote(title)
     attempts = [
@@ -310,7 +310,7 @@ def parse_feed(xml_text, source, region=""):
 
 # Topic.md (молдавский форум): RSS нет, робот читает только первую страницу
 # разделов Economie/Internet/Proiecte personale и только заголовки тем.
-# Темы Андрея: заработок онлайн, ИИ, трейдинг, инвестиции (RU/RO/EN).
+# Темы владельца: заработок онлайн, ИИ, трейдинг, инвестиции (RU/RO/EN).
 TOPICMD_THEMES = ["заработок", "заработать", "доход онлайн", "venit online",
                   "bani online", "venit pasiv", "искусственный интеллект",
                   "inteligență artificială", "ии", "ai", "трейдинг",

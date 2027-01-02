@@ -24,7 +24,7 @@ check("how details at bottom", HTML.index('<div id="list">') < HTML.index('<deta
 check("two tabs signals first default", HTML.index('id="tabSignals"') < HTML.index('id="tabIdeas"') and 'aria-selected="true">Сигналы с форумов и GitHub' in HTML and 'id="panelIdeas" hidden' in HTML and 'showTab("signals")' in HTML)
 check("signals newest first label", "новые наверху" in HTML and "signalDate(b)" in HTML and "дата: " in HTML)
 check("full description builder", all(x in HTML for x in ["Что это:","Чья боль","Кто платит и за что","Как зарабатывать","Стартовые расходы","Участие:","Риски и почему может не сработать","Первый тест:","Доход не обещается"]))
-check("no personal name in idealab page", "Андрей эти языки знает" not in HTML)
+check("no personal name in idealab page", "эти языки знает" not in HTML)
 check("no workflow code for visitors", "actions/checkout" not in HTML and ".github/workflows" not in HTML)
 check("how phrase only at bottom", HTML.index("Как устроено") > HTML.index('id="signals"'))
 check("how details collapsed", '<details id="how" open' not in HTML)
