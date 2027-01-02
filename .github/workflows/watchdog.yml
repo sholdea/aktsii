@@ -1,10 +1,13 @@
 name: Watchdog stale robots
 
+# Starts a robot whose scheduled run has not appeared. GitHub may delay or
+# drop scheduled events, so this is checked often and after every robot.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "7,23,37,53 * * * *"
   workflow_dispatch:
-  # Extra chances: check again after any robot finishes.
+  push:
+    paths: [".github/workflows/**"]
   workflow_run:
     workflows:
       - Daily scan
@@ -34,88 +37,69 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Dispatch robots with stale data
+      - name: Start robots whose scheduled run is missing
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import json, subprocess, datetime, os
-          now = datetime.datetime.now(datetime.timezone.utc)
-          today = now.date()
-          weekend = today.weekday() >= 5
-          # (data file, date key, workflow, age limit days)
-          # Media transition: until media-list/data.json exists, the old
-          # iptv-scanner robot is still the live one and is checked instead.
-          import os as _os
-          media = _os.path.exists("media-list/data.json")
-          checks = [
-              ("media-list/data.json" if media else "iptv-scanner/data.json",
-               "updated", "media-list.yml" if media else "iptv-scanner.yml", 1),
-              ("idea-lab/data.json", "updated", "idea-lab.yml", 1),
-              ("job-radar/jobs.json", "updated", "job-radar.yml", 1),
-              ("demo-journal/data.json", "updated", "demo-journal.yml", 1),
-              ("calm-growth/live.json", "updated", "calm-growth.yml", 2),
-              ("data/data.json", "scanDate", "daily.yml", 2),
-              ("catalyst-radar/radar.json", "updated", "catalyst-radar.yml", 2),
-              ("income-collector/data.json", "updated", "income-collector.yml", 9),
-              ("media-list/deep-data.json" if media else "iptv-scanner/deep-data.json",
-               "updated", "media-deep.yml" if media else "iptv-deep.yml", 9),
-          ]
-          def dispatch(wf):
-              # Duplicate guard: never dispatch while a run is queued/running
-              # (humour is not idempotent: extra run = extra scenes).
-              try:
-                  r = subprocess.run(
-                      ["gh", "api", f"repos/{os.environ['REPO']}/actions/workflows/{wf}/runs?per_page=5",
-                       "--jq", "[.workflow_runs[] | .status + \" \" + .created_at] | join(\",\")"],
-                      capture_output=True, text=True, check=False)
-                  if r.returncode != 0:
-                      print(wf, "cannot read runs, skip dispatch")
-                      return
-                  if "queued" in r.stdout or "in_progress" in r.stdout:
-                      print(wf, "already queued/running, skip dispatch")
-                      return
-                  # Loop guard: at most 3 runs of one robot per UTC day.
-                  if r.stdout.count(" " + today.isoformat()) >= 3:
-                      print(wf, "already ran 3 times today, skip dispatch")
-                      return
-              except Exception as e:
-                  print(wf, "duplicate check failed", e)
-              print("dispatch", wf)
-              subprocess.run(["gh", "workflow", "run", wf, "--repo", os.environ["REPO"]], check=False)
-          for path, key, wf, limit in checks:
-              if limit == 2 and weekend:
-                  print(wf, "weekend, skip")
+          import datetime as dt, json, os, pathlib, re, subprocess
+          ROBOTS = ["daily", "calm-growth", "catalyst-radar", "demo-journal",
+                    "humour-queue", "idea-lab", "income-collector",
+                    "job-radar", "media-list", "media-deep"]
+          GRACE = dt.timedelta(minutes=60)   # give GitHub an hour first
+          now = dt.datetime.now(dt.timezone.utc)
+
+          def days(field):
+              if field == "*":
+                  return set(range(7))
+              out = set()
+              for part in field.split(","):
+                  a, _, b = part.partition("-")
+                  out.update(range(int(a), int(b or a) + 1))
+              return {d % 7 for d in out}
+
+          def last_due(text):
+              # first cron line, first time of day: later ones are backups
+              m = re.search(r'cron:\s*"(\S+) (\S+) \* \* (\S+)"', text)
+              if not m:
+                  return None
+              minute = int(m[1].split(",")[0]); hour = int(m[2].split(",")[0])
+              weekdays = days(m[3])          # cron: 0 = Sunday
+              for back in range(9):
+                  t = (now - dt.timedelta(days=back)).replace(
+                      hour=hour, minute=minute, second=0, microsecond=0)
+                  if t.isoweekday() % 7 in weekdays and t + GRACE <= now:
+                      return t
+              return None
+
+          def when(value):
+              return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+          for name in ROBOTS:
+              path = pathlib.Path(f".github/workflows/{name}.yml")
+              if not path.exists():
                   continue
-              try:
-                  d = json.load(open(path))
-                  raw = str(d.get(key, ""))[:10]
-                  day = datetime.date.fromisoformat(raw)
-              except Exception as e:
-                  print(path, "cannot read date, treating as stale", e)
-                  dispatch(wf)
+              due = last_due(path.read_text(encoding="utf-8"))
+              if due is None:
+                  print(name, "no schedule found")
                   continue
-              age = (today - day).days
-              print(path, raw, "age days", age, "limit", limit)
-              if age >= limit and not (limit == 1 and age == 1 and now.hour < 12):
-                  dispatch(wf)
-          # Humour has no date inside scenes.json: use the last commit date
-          # of the file. Queue empty = no commit; dispatch is then a no-op.
-          try:
-              out = subprocess.run(
-                  ["gh", "api", f"repos/{os.environ['REPO']}/commits?path=humour-deutsch/scenes.json&per_page=1",
-                   "--jq", ".[0].commit.committer.date"],
-                  capture_output=True, text=True, check=False)
-              raw = out.stdout.strip()[:10]
-              day = datetime.date.fromisoformat(raw)
-              age = (today - day).days
-              print("humour-deutsch/scenes.json last commit", raw, "age days", age)
-              if age >= 2:
-                  dispatch("humour-queue.yml")
-          except Exception as e:
-              print("humour check failed", e)
+              r = subprocess.run(
+                  ["gh", "api", f"repos/{os.environ['REPO']}/actions/workflows/"
+                   f"{path.name}/runs?per_page=10"], capture_output=True, text=True)
+              if r.returncode != 0:
+                  print(name, "cannot read runs, skipped")
+                  continue
+              runs = json.loads(r.stdout)["workflow_runs"]
+              if any(x["status"] != "completed" for x in runs):
+                  print(name, "already queued or running")
+              elif any(when(x["created_at"]) >= due for x in runs):
+                  print(name, "ran after", due.strftime("%d.%m %H:%M"))
+              else:
+                  print(name, "MISSING since", due.strftime("%d.%m %H:%M"), "-> start")
+                  subprocess.run(["gh", "workflow", "run", path.name,
+                                  "--repo", os.environ["REPO"]], check=False)
           PY
