@@ -57,3 +57,18 @@ def atr(rows, i, n=14):
             abs(r["low"] - rows[k - 1]["close"]))
         v = tr if v is None else (v * (n - 1) + tr) / n
     return v
+
+
+def split_factor(symbol, since):
+    """Product of all share splits after `since` (ISO date). Fails loudly."""
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+           + urllib.parse.quote(symbol) + "?range=5y&interval=1d&events=split")
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        res = json.load(r)["chart"]["result"][0]
+    factor = 1.0
+    for ev in ((res.get("events") or {}).get("splits") or {}).values():
+        day = datetime.fromtimestamp(ev["date"], timezone.utc).date()
+        if day.isoformat() > since:
+            factor *= ev["numerator"] / ev["denominator"]
+    return factor

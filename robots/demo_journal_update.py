@@ -28,7 +28,9 @@ import argparse, json, math, pathlib, re, statistics, sys
 from datetime import date, timedelta
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from yahoo import fetch_ohlc, sma, atr  # noqa: E402
+from yahoo import fetch_ohlc, sma, atr, split_factor  # noqa: E402
+
+OFFLINE = False     # set by --fixture: no network, no splits
 
 START_CRYPTO = date(2026, 12, 24)
 RITM_SYMS = {"EURUSD": ("EURUSD=X", 0.0001), "XAUUSD": ("GC=F", 0.3),
@@ -41,6 +43,10 @@ PRORYV_SYMS = {"ETHUSD": "ETH-USD", "XAUUSD": "GC=F",
 
 def d(s):
     return date.fromisoformat(s)
+
+
+def splits(symbol, since):
+    return 1.0 if OFFLINE else split_factor(symbol, since)
 
 
 def upsert_point(strategy, when, capital):
@@ -218,12 +224,21 @@ def update_formula(data, state, kind, today, fetch):
         # new signals (skip instrument already open: non-overlapping)
         if any(t["instrument"] == name for t in st["open"]):
             continue
-        for i, direction, a in scan_signals(kind, rows, since, today):
-            if len(st["open"]) >= max_open or i + 1 >= len(rows):
+        # a signal still waiting for its entry bar must be looked at again
+        pending = st.setdefault("pending", {})
+        waiting = pending.pop(name, None)
+        from_day = min(since, d(waiting) - timedelta(days=1)) if waiting else since
+        for i, direction, a in scan_signals(kind, rows, from_day, today):
+            if len(st["open"]) >= max_open:
+                continue
+            signal_date = rows[i]["date"].isoformat()
+            if any(t["instrument"] == name and t["signal_date"] == signal_date
+                   for t in st["open"] + st["closed"]):
+                continue
+            if i + 1 >= len(rows) or rows[i + 1]["date"] >= today:
+                pending[name] = signal_date  # entry bar not completed yet
                 continue
             entry_bar = rows[i + 1]
-            if entry_bar["date"] >= today:
-                continue  # entry bar not completed yet; next run will take it
             entry = entry_bar["open"]
             stop = entry - direction * stop_mult * a
             target = entry + direction * target_r * abs(entry - stop)
@@ -269,13 +284,14 @@ def update_paper(data, state, today, fetch):
     for pos in st["positions"]:
         bar = last_completed(fetch(pos["symbol"]), today)
         price_usd, price_dates = bar["close"], price_dates + [bar["date"]]
-        value = pos["units"] * price_usd / eurusd
+        factor = splits(pos["symbol"], pos.get("entry_date") or "2026-12-24")
+        value = pos["units"] * factor * price_usd / eurusd
         invested = pos.get("invested_eur")
         if invested is None:
             invested = pos["units"] * pos["entry_usd"] / eurusd
         profit = value - invested
         total += value
-        change = price_usd / pos["entry_usd"] - 1
+        change = price_usd * factor / pos["entry_usd"] - 1
         if change <= -0.15:
             notes.append(f"{pos['name']}: стоп −15% достигнут ({change*100:.1f}%), "
                          "решение о продаже — по журналу, не робот")
@@ -283,7 +299,7 @@ def update_paper(data, state, today, fetch):
         details.append({
             "name": pos["name"], "symbol": pos["symbol"],
             "investedEur": round(invested, 2),
-            "entryUsd": pos["entry_usd"], "priceUsd": round(price_usd, 4),
+            "entryUsd": round(pos["entry_usd"] / factor, 4), "priceUsd": round(price_usd, 4),
             "valueEur": round(value, 2), "profitEur": round(profit, 2),
             "profitPct": round(profit / invested * 100, 2) if invested else 0,
             "priceDate": bar["date"].isoformat()})
@@ -466,7 +482,8 @@ def update_momentum(data, state, today, fetch):
                 current = {}
                 for pos in st["positions"]:
                     bar = last_completed(fetch(pos["symbol"]), today)
-                    current[pos["symbol"]] = pos["units"] * bar["close"] / eurusd
+                    current[pos["symbol"]] = (pos["units"] * bar["close"] / eurusd
+                                               * splits(pos["symbol"], st["last_rebalance"]))
                 capital = st["cash_eur"] + sum(current.values())
             target = {p["ticker"]: capital * weights[p["ticker"]] for p in picks}
             turnover = sum(abs(target.get(k, 0.0) - current.get(k, 0.0))
@@ -503,7 +520,8 @@ def update_momentum(data, state, today, fetch):
         for pos in st["positions"]:
             bar = last_completed(fetch(pos["symbol"]), today)
             price_dates.append(bar["date"])
-            value = pos["units"] * bar["close"] / eurusd
+            value = (pos["units"] * bar["close"] / eurusd
+                     * splits(pos["symbol"], st["last_rebalance"]))
             total += value
             profit = value - pos["invested_eur"]
             details.append({
@@ -645,6 +663,8 @@ def main():
     data = json.loads(pathlib.Path(args.data).read_text())
     state = json.loads(pathlib.Path(args.state).read_text())
     if args.fixture:
+        global OFFLINE
+        OFFLINE = True
         fx = json.loads(pathlib.Path(args.fixture).read_text())
         cache = {sym: [{**b, "date": d(b["date"])} for b in bars]
                  for sym, bars in fx.items()}
@@ -656,7 +676,7 @@ def main():
                 cache[sym] = fetch_ohlc(sym)
             return cache[sym]
     update_crypto(data, fetch("BTC-USD"), fetch("ETH-USD"), today)  # daily, incl. weekends
-    if today.weekday() < 5:
+    if today.weekday() in (1, 2, 3, 4, 5):   # after Monday..Friday closes
         update_formula(data, state, "proryv", today, fetch)
     if today.weekday() == 2:
         update_formula(data, state, "ritm", today, fetch)
