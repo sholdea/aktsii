@@ -10,7 +10,7 @@ copied from the journals:
   / paper_trader_1000_journal.md (incl. the open 29.12.2026 correction:
   cash 520 EUR, start value 4 995 EUR).
 Paper-trader buy/sell DECISIONS (thesis/news) stay with Muse weekly; this
-robot only revalues and flags stop -15% / position >40% in state text.
+robot revalues, executes the -15% stop and flags a position >40%.
 
 Data: Yahoo Finance chart endpoint, no keys. Writes demo-journal/data.json
 + embeds it into demo-journal/index.html (same as sync_data.py), and the
@@ -283,14 +283,16 @@ def last_completed(rows, today):
 
 
 def update_paper(data, state, today, fetch):
-    """Daily revaluation of the paper trader (decisions stay weekly/human).
+    """Daily revaluation of the paper trader. The -15% stop is automatic;
+    all other decisions stay weekly/human.
     Value in EUR uses the current EUR/USD close, so profit vs invested_eur
     includes currency movement. Prices are last completed daily closes."""
     st = state["paper_trader"]
     fx_bar = last_completed(fetch("EURUSD=X"), today)
     eurusd = fx_bar["close"]
     total, notes, details, price_dates = st["cash_eur"], [], [], []
-    for pos in st["positions"]:
+    sold = []
+    for pos in list(st["positions"]):
         bar = last_completed(fetch(pos["symbol"]), today)
         price_usd, price_dates = bar["close"], price_dates + [bar["date"]]
         factor = splits(pos["symbol"], pos.get("entry_date") or "2026-12-24")
@@ -302,8 +304,18 @@ def update_paper(data, state, today, fetch):
         total += value
         change = price_usd * factor / pos["entry_usd"] - 1
         if change <= -0.15:
-            notes.append(f"{pos['name']}: стоп −15% достигнут ({change*100:.1f}%), "
-                         "решение о продаже — по журналу, не робот")
+            # the written rule, executed at the close that broke it (0.1% fee)
+            proceeds = round(value * 0.999, 2)
+            st["cash_eur"] = round(st["cash_eur"] + proceeds, 2)
+            total += proceeds - value
+            st["positions"].remove(pos)
+            st.setdefault("stopped", []).append(
+                {**pos, "sold_on": today.isoformat(), "proceeds_eur": proceeds})
+            sold.append({"date": today.isoformat(), "side": "Продажа (стоп −15%)",
+                         "instrument": f"{pos['name']} ({pos['symbol']})",
+                         "price": f"{price_usd:.2f} $", "amount": proceeds})
+            notes.append(f"{pos['name']}: продано по стопу −15% ({change*100:.1f}%).")
+            continue
         pos["last_value_eur"] = round(value, 2)
         details.append({
             "name": pos["name"], "symbol": pos["symbol"],
@@ -315,9 +327,21 @@ def update_paper(data, state, today, fetch):
     for pos in st["positions"]:
         if pos["last_value_eur"] / total > 0.40:
             notes.append(f"{pos['name']}: больше 40% портфеля, частичная фиксация по правилам")
-    price_date = max(price_dates)
+    # shadow account: what the capital would be if stopped positions were kept
+    without_stop = total
+    for old in st.get("stopped", []):
+        bar = last_completed(fetch(old["symbol"]), today)
+        factor = splits(old["symbol"], old.get("entry_date") or "2026-12-24")
+        without_stop += old["units"] * factor * bar["close"] / eurusd - old["proceeds_eur"]
+    if st.get("stopped"):
+        notes.append(f"Без стопа капитал был бы {without_stop:,.2f} евро.")
+    price_date = max(price_dates) if price_dates else fx_bar["date"]
     for s in data["strategies"]:
         if s["id"] == "paper-trader":
+            s.setdefault("trades", []).extend(sold)
+            auto = " С 02.01.2027 стоп −15% робот выполняет сам по цене закрытия."
+            if auto not in s.get("rules", ""):
+                s["rules"] = s.get("rules", "") + auto
             upsert_point(s, today, total)
             invested = total - st["cash_eur"]
             s["investedPct"] = round(invested / total * 100)
