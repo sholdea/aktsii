@@ -91,8 +91,18 @@ check("junk signals filtered", not gen._signal_ok("Complaint about Namecheap sid
 _tr = gen.add_translations([{"title": "Passive income app"}],
     fetch=lambda url: '[[["Приложение пассивного дохода","Passive income app"]]]')
 check("signal machine translation", _tr[0]["title_ru"] == "Приложение пассивного дохода" and _tr[0]["translation"] == "google")
-_tr2 = gen.add_translations([{"title": "Passive income app"}], fetch=lambda url: (_ for _ in ()).throw(Exception("down")))
-check("signal translation fallback original", _tr2[0]["title_ru"] == "Passive income app" and _tr2[0]["translation"] == "original")
+_down = lambda url: (_ for _ in ()).throw(Exception("down"))
+_tr2 = gen.add_translations([{"title": "Passive income app"}], fetch=_down)
+check("signal translation dictionary fallback", _tr2[0]["translation"] == "dictionary"
+      and "пассивный доход" in _tr2[0]["title_ru"].lower())
+_tr3 = gen.add_translations([{"title": "Zqxwv kjhg plokm"}], fetch=_down)
+check("signal translation failed honest", _tr3[0]["title_ru"] == "Zqxwv kjhg plokm"
+      and _tr3[0]["translation"] == "перевод не удался")
+_tr4 = gen.add_translations([{"title": "Open template tool"}], fetch=_down,
+                            argos=lambda s: "Открытый шаблон инструмента")
+check("signal translation argos fallback", _tr4[0]["translation"] == "argos"
+      and _tr4[0]["title_ru"] == "Открытый шаблон инструмента")
+check("translation labels on page", "перевод не удался" in HTML and "словарный" in HTML)
 
 check("ru ro sources", any("vc.ru" in u for _, u in gen.FORUM_FEEDS) and any("startupcafe.ro" in u for _, u in gen.FORUM_FEEDS))
 check("ru eu idea ok", gen._signal_ok("Пассивный доход: приложение для малого бизнеса"))

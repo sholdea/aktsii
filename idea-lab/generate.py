@@ -260,7 +260,8 @@ def _signal_ok(title):
     return any(p in t for p in SIGNAL_POSITIVE)
 
 # Бесплатный машинный перевод заголовков сигналов без токенов и ключа:
-# Google Translate (публичный gtx) -> MyMemory -> оригинал честно.
+# Google Translate (публичный gtx) -> MyMemory -> Argos офлайн ->
+# словарь -> честное «перевод не удался». Молча original больше нет.
 def _parse_google(text):
     data = json.loads(text)
     return "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
@@ -269,7 +270,147 @@ def _parse_mymemory(text):
     data = json.loads(text)
     return (data.get("responseData") or {}).get("translatedText", "").strip()
 
-def translate_signal(title, fetch=None):
+# Словарный запасной перевод, когда сервисы недоступны (Google/MyMemory
+# с IP GitHub Actions отвечают 429: квота на общий IP исчерпана, проверено
+# 02.01.2027). Словарь не заменяет машинный перевод, но заголовок становится
+# читаемым по-русски, а подпись честно говорит "dictionary".
+WORDS_RU = {
+ "passive":"пассивный","income":"доход","app":"приложение","apps":"приложения",
+ "tool":"инструмент","tools":"инструменты","template":"шаблон","templates":"шаблоны",
+ "automation":"автоматизация","automated":"автоматизированный","agent":"агент",
+ "agents":"агенты","ai":"ИИ","open":"открытый","source":"исходный код",
+ "free":"бесплатный","online":"онлайн","business":"бизнес","small":"малый",
+ "make":"зарабатывать","money":"деньги","earn":"зарабатывать","earning":"заработок",
+ "side":"подработка","hustle":"подработка","job":"работа","jobs":"работа",
+ "work":"работа","remote":"удалённая","freelance":"фриланс","sell":"продавать",
+ "selling":"продажа","shop":"магазин","store":"магазин","market":"рынок",
+ "digital":"цифровой","product":"продукт","products":"продукты","service":"сервис",
+ "platform":"платформа","website":"сайт","web":"веб","api":"API","data":"данные",
+ "local":"локальный","cloud":"облако","desktop":"компьютер","mobile":"мобильный",
+ "phone":"телефон","video":"видео","audio":"аудио","voice":"голос","text":"текст",
+ "language":"язык","learn":"учить","learning":"обучение","course":"курс",
+ "book":"книга","guide":"руководство","list":"список","best":"лучший",
+ "new":"новый","simple":"простой","easy":"лёгкий","fast":"быстрый",
+ "general":"универсальный","purpose":"назначение","all-in-one":"всё в одном",
+ "one":"один","click":"клик","everything":"всё","included":"включено",
+ "project":"проект","projects":"проекты","code":"код","developer":"разработчик",
+ "developers":"разработчики","software":"программы","test":"тест","testing":"тестирование",
+ "engine":"движок","framework":"фреймворк","library":"библиотека","server":"сервер",
+ "client":"клиент","user":"пользователь","users":"пользователи","personal":"личный",
+ "private":"приватный","privacy":"приватность","secure":"безопасный","security":"безопасность",
+ "avoid":"избежать","using":"используете","use":"использовать","what":"что",
+ "how":"как","why":"почему","when":"когда","where":"где","who":"кто",
+ "your":"ваш","you":"вы","for":"для","with":"с","without":"без","and":"и",
+ "the":"","a":"","an":"","to":"к","of":"","in":"в","on":"на","from":"из",
+ "background":"фоновые","login":"логин","logins":"логины","connector":"коннектор",
+ "connectors":"коннекторы","control":"управление","plane":"плоскость","long-horizon":"долгосрочных",
+ "coding":"программирования","cross-session":"между сессиями","memory":"память",
+ "adaptive":"адаптивная","workflow":"рабочий процесс","workflows":"рабочие процессы",
+ "routing":"маршрутизация","multi-agent":"многоагентная","teams":"команды",
+ "resumable":"возобновляемая","overnight":"ночная","execution":"выполнение",
+ "verifiable":"проверяемые","evidence":"доказательства","top":"поверх",
+ "modular":"модульный","monolith":"монолит","boilerplate":"заготовка",
+ "vertical":"вертикальные","slices":"срезы","clean":"чистая","architecture":"архитектура",
+ "feature":"функция","features":"функции","transactional":"транзакционный",
+ "outbox":"исходящие","identity":"идентификация","run":"запуск","single":"один",
+ "environment":"окружение","variable":"переменная","pure":"чистый",
+ "generate":"генерировать","edit":"редактировать","validate":"проверять",
+ "documents":"документы","document":"документ","file":"файл","files":"файлы",
+ "titles":"заголовки","descriptions":"описания","tags":"теги","written":"написанные",
+ "lock":"привязка","in":"в","ask":"спрашивают","show":"показывают",
+ "looking":"ищу","friend":"друг","help":"помощь","need":"нужно","want":"хочу",
+ "build":"строить","built":"построил","made":"сделал","create":"создать",
+ "generator":"генератор","ideas":"идеи","idea":"идея","startup":"стартап",
+ "invest":"инвестировать","investing":"инвестирование","stocks":"акции",
+ "trading":"трейдинг","crypto":"крипта","price":"цена","cheap":"дешёвый",
+ "home":"дом","house":"дом","garden":"сад","dog":"собака","cat":"кот",
+ "health":"здоровье","food":"еда","travel":"путешествия","car":"машина",
+ "children":"дети","kids":"дети","school":"школа","teacher":"учитель",
+ "german":"немецкий","english":"английский","russian":"русский",
+ "exam":"экзамен","speaking":"разговорная практика","practice":"практика",
+ "daily":"ежедневный","every":"каждый","day":"день","week":"неделя",
+ "month":"месяц","year":"год","today":"сегодня","first":"первый",
+ "real":"настоящий","problem":"проблема","solution":"решение",
+ "check":"проверка","find":"найти","search":"поиск","monitor":"мониторинг",
+ "alert":"оповещение","alerts":"оповещения","notification":"уведомление",
+ "calendar":"календарь","task":"задача","tasks":"задачи","note":"заметка",
+ "notes":"заметки","photo":"фото","image":"картинка","music":"музыка",
+ "game":"игра","games":"игры","fitness":"фитнес","sleep":"сон",
+}
+PHRASES_RU = {
+ "passive income":"пассивный доход","side hustle":"подработка",
+ "open source":"открытый исходный код","all-in-one":"всё в одном",
+ "machine learning":"машинное обучение","artificial intelligence":"искусственный интеллект",
+ "small business":"малый бизнес","make money":"зарабатывать деньги",
+ "work from home":"работа из дома","lock in":"привязки к поставщику",
+ "lock-in":"привязки к поставщику",
+}
+
+def dictionary_translate(title):
+    text = " " + title.strip() + " "
+    for phrase in sorted(PHRASES_RU, key=len, reverse=True):
+        text = re.sub(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)',
+                      PHRASES_RU[phrase], text, flags=re.I)
+    def repl(m):
+        w = m.group(0)
+        return WORDS_RU.get(w.lower(), w)
+    text = re.sub(r"[A-Za-zÄÖÜäöüß’'-]+", repl, text)
+    text = re.sub(r'\s+([,.:;!?])', r'\1', text)
+    text = re.sub(r'\s+', ' ', text).strip(' -')
+    return text[:1].upper() + text[1:] if text else title
+
+_ARGOS = {"tried": False, "fn": None}
+ARGOS_MODEL_URL = "https://argos-net.com/v1/translate-en_ru-1_9.argosmodel"
+
+def _argos_translate(title):
+    """Офлайн-перевод en->ru внутри робота, без квот сервисов.
+    Модель Argos (187 МБ) + ctranslate2/sentencepiece ставятся один раз
+    за запуск; любая ошибка -> None, робот не падает, дальше словарь."""
+    if not _ARGOS["tried"]:
+        _ARGOS["tried"] = True
+        try:
+            try:
+                import ctranslate2, sentencepiece
+            except ImportError:
+                import subprocess, sys
+                subprocess.run([sys.executable, "-m", "pip", "install", "--quiet",
+                                "ctranslate2", "sentencepiece"],
+                               check=True, timeout=600)
+                import ctranslate2, sentencepiece
+            import glob, tempfile, zipfile
+            tmp = tempfile.mkdtemp(prefix="idea-lab-argos-")
+            archive = os.path.join(tmp, "en_ru.argosmodel")
+            req = urllib.request.Request(ARGOS_MODEL_URL,
+                                         headers={"User-Agent": "idea-lab/1.0"})
+            with urllib.request.urlopen(req, timeout=300) as r, open(archive, "wb") as f:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(tmp)
+            base = glob.glob(os.path.join(tmp, "*", "model"))[0]
+            spm_path = glob.glob(os.path.join(tmp, "*", "sentencepiece.model"))[0]
+            sp = sentencepiece.SentencePieceProcessor(model_file=spm_path)
+            translator = ctranslate2.Translator(base, device="cpu")
+            def run(s):
+                toks = sp.encode(s, out_type=str)
+                out = translator.translate_batch([toks])[0].hypotheses[0]
+                return sp.decode(out)
+            _ARGOS["fn"] = run
+        except Exception:
+            _ARGOS["fn"] = None
+    if _ARGOS["fn"] is None:
+        return None
+    try:
+        out = (_ARGOS["fn"](title) or "").strip()
+        return out or None
+    except Exception:
+        return None
+
+def translate_signal(title, fetch=None, argos=None):
+    real_run = fetch is None
     if fetch is None:
         def fetch(url):
             req = urllib.request.Request(url, headers={"User-Agent": "idea-lab/1.0"})
@@ -294,11 +435,21 @@ def translate_signal(title, fetch=None):
                 return out, name
         except Exception:
             continue
-    return title, "original"
+    # Сервисы недоступны (429 на общем IP): офлайн Argos, затем словарь.
+    # Argos ставим только в настоящем запуске робота, не в тестах.
+    argos_fn = argos if argos is not None else (_argos_translate if real_run else None)
+    if argos_fn is not None:
+        out = argos_fn(title)
+        if out and out.lower() != title.lower() and re.search(r"[а-яё]", out, re.I):
+            return out, "argos"
+    out = dictionary_translate(title)
+    if out and out.lower() != title.lower() and re.search(r"[а-яё]", out, re.I):
+        return out, "dictionary"
+    return title, "перевод не удался"
 
-def add_translations(signals, fetch=None):
+def add_translations(signals, fetch=None, argos=None):
     for it in signals:
-        it["title_ru"], it["translation"] = translate_signal(it["title"], fetch=fetch)
+        it["title_ru"], it["translation"] = translate_signal(it["title"], fetch=fetch, argos=argos)
     return signals
 
 BELARUS_EU_IDEAS = ["пассивный доход", "подработка", "заработать онлайн",
