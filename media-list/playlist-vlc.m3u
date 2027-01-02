@@ -1,7 +1,7 @@
 #EXTM3U
-# Только живые потоки официальных каналов. Каналов всего: 118, с потоком для плеера: 12.
+# Только живые потоки официальных каналов. Каналов всего: 118, с потоком для плеера: 13.
 # Остальные каналы поток наружу не отдают: их смотреть на официальном сайте, полный список кнопкой на странице сканера.
-# Обновлено роботом: 2027-01-02 10:17 UTC
+# Обновлено роботом: 2027-01-02 10:48 UTC
 #EXTINF:-1 tvg-id="moldova-tvr-moldova" tvg-name="TVR Moldova" tvg-logo="https://tvrmoldova.md/media/favicon/apple-touch-icon.png" group-title="Молдова · Культура",TVR Moldova
 https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="moldova-agro-tv-moldova" tvg-name="Agro TV Moldova" tvg-logo="https://agrotv.md/placeholder-agrotv.jpg" group-title="Молдова · Познавательные",Agro TV Moldova
@@ -14,10 +14,6 @@ https://stream2.kanald.ro/kanald/master.m3u8
 https://stream2.kanald.ro/iphone/knd-live_low/index.m3u8
 #EXTINF:-1 tvg-id="rumyniya-kanal-d2" tvg-name="Kanal D2" tvg-logo="https://kanald2.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Kanal D2 (поток 2)
 https://stream1.kanald.ro/kanald2/master.m3u8
-#EXTINF:-1 tvg-id="rumyniya-pro-tv" tvg-name="Pro TV" tvg-logo="https://www.protv.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Pro TV (поток 1)
-https://cmero-ott-vod-prep-prot.ssl.cdn.cra.cz/0280/4805/rum-hls-s-axinom-sd0-sd1-sd2-sd3-sd4-hd1-hd2-NfjUV58j.ism/.m3u8
-#EXTINF:-1 tvg-id="rumyniya-pro-tv" tvg-name="Pro TV" tvg-logo="https://www.protv.ro/favicon.ico" group-title="Румыния · Кино и сериалы",Pro TV (поток 2)
-https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/7UzF2koCRo52FHVVJUkC1w==,1798893426/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8
 #EXTINF:-1 tvg-id="rumyniya-antena-1" tvg-name="Antena 1" tvg-logo="https://antenaplay.ro/AntenaPlay_fb.jpg" group-title="Румыния · Развлекательные",Antena 1
 https://live77cdn2.antenaplay.ro/live_a1ro/live_a1ro.m3u8
 #EXTINF:-1 tvg-id="belarus-belarus-3" tvg-name="Беларусь 3" tvg-logo="https://news.by/favicon.ico" group-title="Беларусь · Культура",Беларусь 3 (поток 1)
@@ -26,12 +22,22 @@ https://ngtrk.dc.beltelecom.by/ngtrk/smil:informacionnyy.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="belarus-belarus-3" tvg-name="Беларусь 3" tvg-logo="https://news.by/favicon.ico" group-title="Беларусь · Культура",Беларусь 3 (поток 2)
 #EXTVLCOPT:http-referrer=https://news.by/onlayn-veschanie
 https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus3.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="belarus-belarus-24" tvg-name="Беларусь 24" tvg-logo="https://belarus24.by/favicon.ico" group-title="Беларусь · Познавательные",Беларусь 24
-#EXTVLCOPT:http-referrer=https://belarus24.by/
+#EXTINF:-1 tvg-id="belarus-belarus-3" tvg-name="Беларусь 3" tvg-logo="https://news.by/favicon.ico" group-title="Беларусь · Культура",Беларусь 3 (поток 3)
+#EXTVLCOPT:http-referrer=https://news.by/onlayn-veschanie
 https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="belarus-stv" tvg-name="СТВ" group-title="Беларусь · Развлекательные",СТВ
 https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="rossiya-bst" tvg-name="БСТ" tvg-logo="https://bash.news/favicon.ico" group-title="Россия · Культура",БСТ (поток 1)
+https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
+#EXTINF:-1 tvg-id="rossiya-bst" tvg-name="БСТ" tvg-logo="https://bash.news/favicon.ico" group-title="Россия · Культура",БСТ (поток 2)
+https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8
 #EXTINF:-1 tvg-id="rossiya-rossiya-k-kultura" tvg-name="Россия К (Культура)" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/153/141/76.jpg" group-title="Россия · Культура",Россия К (Культура)
 https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
+#EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ (поток 1)
+https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
+#EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ (поток 2)
+https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="rossiya-tnv" tvg-name="ТНВ" tvg-logo="https://i.tnv.ru/landing/983/TNV.jpg" group-title="Россия · Культура",ТНВ (поток 3)
+https://planeta.mediacdn.ru/cdn/tnvplanet/playlist.m3u8
 #EXTINF:-1 tvg-id="kazahstan-astana-tv" tvg-name="Astana TV" tvg-logo="https://astanatv.kz/build/static/ogimage.jpg" group-title="Казахстан · Развлекательные",Astana TV
-https://live.arnextech.kz/live/1798906576-CiD0IaPMtVOQGFNAUMZZgA/astana/llhls.m3u8?v=2
+https://live.arnextech.kz/live/1798908458-jGy7yvExQ0O0L5NV5oKy8g/astana/llhls.m3u8?v=2

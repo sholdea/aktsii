@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-02 10:17 UTC",
+ "updated": "2027-01-02 10:48 UTC",
  "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
  "count": 118,
- "with_stream": 12,
+ "with_stream": 13,
  "channels": [
   {
    "name": "GRT (TV Gagauzia)",
@@ -45,19 +45,20 @@
    "site": "https://trm.md/",
    "watch": "https://trm.md/ro/live",
    "lang": "румынский",
+   "logo": "https://data.trm.md/img/pages/2013/11/30/start/start.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "в коде только реклама или видео по запросу, прямого эфира нет",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
+    "pages_ok": 3,
+    "pages_failed": 0,
+    "scripts": 31,
     "iframes": 0,
     "json_configs": 0,
-    "candidates": 0,
+    "candidates": 6,
     "accepted": 0,
     "rejected_ad": 0,
-    "rejected_vod": 0,
+    "rejected_vod": 6,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
@@ -65,10 +66,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://trm.md/ro/live: HTTPError",
-    "https://trm.md/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "name": "TVR Moldova",
@@ -154,19 +152,20 @@
    "site": "https://trm.md/",
    "watch": "https://trm.md/ro/live",
    "lang": "румынский",
+   "logo": "https://data.trm.md/img/pages/2013/11/30/start/start.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "в коде только реклама или видео по запросу, прямого эфира нет",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
+    "pages_ok": 3,
+    "pages_failed": 0,
+    "scripts": 31,
     "iframes": 0,
     "json_configs": 0,
-    "candidates": 0,
+    "candidates": 6,
     "accepted": 0,
     "rejected_ad": 0,
-    "rejected_vod": 0,
+    "rejected_vod": 6,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
@@ -174,10 +173,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://trm.md/ro/live: HTTPError",
-    "https://trm.md/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "name": "Global 24",
@@ -219,30 +215,30 @@
    "site": "https://n4.md/",
    "watch": "https://n4.md/live",
    "lang": "румынский",
+   "logo": "https://n4.md/wp-content/uploads/2020/07/Logo-N4.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
+    "pages_ok": 4,
+    "pages_failed": 0,
+    "scripts": 32,
     "iframes": 0,
-    "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "json_configs": 4,
+    "candidates": 2,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "URLError": 1
+    }
    },
-   "errors": [
-    "https://n4.md/live: HTTPError",
-    "https://n4.md/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -547,13 +543,14 @@
    "site": "https://exclusivtv.md/",
    "watch": "https://exclusivtv.md/",
    "lang": "румынский",
+   "logo": "https://exclusivtv.md/favicon.ico",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 1,
+    "pages_failed": 0,
+    "scripts": 3,
     "iframes": 0,
     "json_configs": 0,
     "candidates": 0,
@@ -567,9 +564,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://exclusivtv.md/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -773,29 +768,30 @@
    "site": "https://www.sperantatv.ro/",
    "watch": "https://www.sperantatv.ro/",
    "lang": "румынский",
+   "logo": "https://www.sperantatv.ro/wp-content/uploads/2024/09/Untitled-design-3.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
-    "iframes": 0,
-    "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "pages_ok": 7,
+    "pages_failed": 0,
+    "scripts": 89,
+    "iframes": 1,
+    "json_configs": 6,
+    "candidates": 2,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "segment_http_404": 1
+    }
    },
-   "errors": [
-    "https://www.sperantatv.ro/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "name": "TVR 3",
@@ -937,15 +933,16 @@
    "site": "https://www.trinitas.tv/",
    "watch": "https://www.trinitas.tv/live",
    "lang": "румынский",
+   "logo": "https://www.trinitas.tv/wp-content/themes/trinitas.tv/assets/imgs/favicons/favicon.ico",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
-    "iframes": 0,
-    "json_configs": 0,
+    "pages_ok": 7,
+    "pages_failed": 0,
+    "scripts": 32,
+    "iframes": 3,
+    "json_configs": 2,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -957,10 +954,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://www.trinitas.tv/live: HTTPError",
-    "https://www.trinitas.tv/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "ads": "мало рекламы",
@@ -1170,9 +1164,9 @@
    "status": "смотреть на официальном сайте",
    "reason": "поток найден, но сервер отвечает 403 внешнему плееру: геоблок по правам или защита от чужих плееров, не обходим",
    "debug": {
-    "pages_ok": 13,
+    "pages_ok": 12,
     "pages_failed": 0,
-    "scripts": 59,
+    "scripts": 56,
     "iframes": 0,
     "json_configs": 1,
     "candidates": 1,
@@ -1392,25 +1386,23 @@
    "logo": "https://www.realitatea.net/storage/site/realitatea-og-image.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "найденные адреса потока не отвечают плееру без токена",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
     "pages_ok": 4,
     "pages_failed": 0,
     "scripts": 5,
     "iframes": 1,
-    "json_configs": 2,
-    "candidates": 1,
-    "accepted": 1,
+    "json_configs": 1,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 1,
+    "checked": 0,
     "alive": 0,
-    "dead": {
-     "http_404": 1
-    }
+    "dead": {}
    },
    "errors": []
   },
@@ -1584,25 +1576,23 @@
    "logo": "https://www.nationaltv.ro/data_files/imgs/logo200.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "найденные адреса потока не отвечают плееру без токена",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
     "pages_ok": 11,
     "pages_failed": 1,
     "scripts": 28,
     "iframes": 5,
-    "json_configs": 3,
-    "candidates": 1,
-    "accepted": 1,
+    "json_configs": 1,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 1,
+    "checked": 0,
     "alive": 0,
-    "dead": {
-     "http_404": 1
-    }
+    "dead": {}
    },
    "errors": []
   },
@@ -1749,7 +1739,7 @@
    "status": "поток найден на официальном сайте",
    "reason": "поток найден в коде официального сайта и отвечает плееру",
    "debug": {
-    "pages_ok": 2,
+    "pages_ok": 3,
     "pages_failed": 0,
     "scripts": 2,
     "iframes": 0,
@@ -1853,43 +1843,30 @@
    "site": "https://www.protv.ro/",
    "watch": "https://www.protv.ro/live",
    "lang": "румынский",
-   "logo": "https://www.protv.ro/favicon.ico",
-   "streams": [
-    {
-     "url": "https://cmero-ott-vod-prep-prot.ssl.cdn.cra.cz/0280/4805/rum-hls-s-axinom-sd0-sd1-sd2-sd3-sd4-hd1-hd2-NfjUV58j.ism/.m3u8",
-     "alive": true,
-     "format": "hls",
-     "new": true
-    },
-    {
-     "url": "https://cmero-ott-vod-web-prep-sec.ssl.cdn.cra.cz/7UzF2koCRo52FHVVJUkC1w==,1798893426/0394/9141/rum-c-sd0-sd1-sd2-sd3-sd4-hd1-hd2-lTReiaPw.ism/.m3u8",
-     "alive": true,
-     "format": "hls",
-     "new": true
-    }
-   ],
-   "status": "поток найден на официальном сайте",
-   "reason": "поток найден в коде официального сайта и отвечает плееру",
+   "streams": [],
+   "status": "смотреть на официальном сайте",
+   "reason": "официальный сайт не ответил роботу",
    "debug": {
-    "pages_ok": 14,
-    "pages_failed": 0,
-    "scripts": 20,
-    "iframes": 6,
-    "json_configs": 60,
-    "candidates": 22,
-    "accepted": 12,
+    "pages_ok": 0,
+    "pages_failed": 2,
+    "scripts": 0,
+    "iframes": 0,
+    "json_configs": 0,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 4,
-    "alive": 2,
-    "dead": {
-     "segment_http_400": 2
-    }
+    "checked": 0,
+    "alive": 0,
+    "dead": {}
    },
-   "errors": []
+   "errors": [
+    "https://www.protv.ro/live: HTTPError",
+    "https://www.protv.ro/: HTTPError"
+   ]
   },
   {
    "ads": "много рекламы",
@@ -2031,14 +2008,13 @@
    "site": "https://proarena.ro/",
    "watch": "https://proarena.ro/",
    "lang": "румынский",
-   "logo": "https://voyo.protv.ro/favicon.ico",
    "streams": [],
    "status": "смотреть на официальном сайте",
    "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 2,
-    "pages_failed": 0,
-    "scripts": 1,
+    "pages_ok": 1,
+    "pages_failed": 1,
+    "scripts": 0,
     "iframes": 0,
     "json_configs": 0,
     "candidates": 0,
@@ -2076,7 +2052,14 @@
      "alive": true,
      "format": "hls",
      "referer": "https://news.by/onlayn-veschanie",
-     "new": true
+     "new": false
+    },
+    {
+     "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "referer": "https://news.by/onlayn-veschanie",
+     "new": false
     }
    ],
    "status": "поток найден на официальном сайте",
@@ -2116,27 +2099,27 @@
      "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8",
      "alive": true,
      "format": "hls",
-     "referer": "https://belarus24.by/",
-     "new": false
+     "source": "deep",
+     "referer": "https://belarus24.by/"
     }
    ],
-   "status": "поток найден на официальном сайте",
-   "reason": "поток найден в коде официального сайта и отвечает плееру",
+   "status": "поток найден глубоким сканом браузера",
+   "reason": "поток найден глубоким сканом браузера и отвечает плееру без токена",
    "debug": {
-    "pages_ok": 6,
-    "pages_failed": 0,
-    "scripts": 44,
+    "pages_ok": 5,
+    "pages_failed": 1,
+    "scripts": 37,
     "iframes": 0,
     "json_configs": 2,
-    "candidates": 1,
-    "accepted": 1,
+    "candidates": 0,
+    "accepted": 0,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
-    "token_stripped": 1,
-    "checked": 1,
-    "alive": 1,
+    "token_stripped": 0,
+    "checked": 0,
+    "alive": 0,
     "dead": {}
    },
    "errors": []
@@ -2187,13 +2170,13 @@
    "status": "смотреть на официальном сайте",
    "reason": "поток со страницы-списка отнесён к другому каналу",
    "debug": {
-    "pages_ok": 3,
-    "pages_failed": 0,
-    "scripts": 6,
+    "pages_ok": 2,
+    "pages_failed": 1,
+    "scripts": 4,
     "iframes": 0,
     "json_configs": 0,
-    "candidates": 6,
-    "accepted": 6,
+    "candidates": 5,
+    "accepted": 5,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
@@ -2205,7 +2188,9 @@
      "segment_RemoteDisconnected": 2
     }
    },
-   "errors": []
+   "errors": [
+    "https://news.by/: URLError"
+   ]
   },
   {
    "name": "Беларусь 5",
@@ -2302,8 +2287,8 @@
     "dead": {}
    },
    "errors": [
-    "https://mir24.tv/broadcast: URLError",
-    "https://mir24.tv/: URLError"
+    "https://mir24.tv/broadcast: HTTPError",
+    "https://mir24.tv/: HTTPError"
    ]
   },
   {
@@ -2382,29 +2367,41 @@
    "site": "https://bash.news/",
    "watch": "https://bash.news/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "logo": "https://bash.news/favicon.ico",
+   "streams": [
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "new": true
+    },
+    {
+     "url": "https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "reason": "поток найден в коде официального сайта и отвечает плееру",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 1,
+    "pages_failed": 0,
+    "scripts": 3,
     "iframes": 0,
-    "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "json_configs": 2,
+    "candidates": 4,
+    "accepted": 2,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
-    "alive": 0,
+    "checked": 2,
+    "alive": 2,
     "dead": {}
    },
-   "errors": [
-    "https://bash.news/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "ЛенТВ24",
@@ -2414,15 +2411,16 @@
    "site": "https://lentv24.ru/",
    "watch": "https://lentv24.ru/",
    "lang": "русский",
+   "logo": "https://lentv24.ru/media/assets/og.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
-    "iframes": 0,
-    "json_configs": 0,
+    "pages_ok": 2,
+    "pages_failed": 0,
+    "scripts": 4,
+    "iframes": 1,
+    "json_configs": 8,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -2434,9 +2432,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://lentv24.ru/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "ОТВ Екатеринбург",
@@ -2549,15 +2545,16 @@
    "site": "https://topspb.tv/",
    "watch": "https://topspb.tv/",
    "lang": "русский",
+   "logo": "https://topspb.tv/images/default-img.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
+    "pages_ok": 2,
     "pages_failed": 1,
-    "scripts": 0,
+    "scripts": 6,
     "iframes": 0,
-    "json_configs": 0,
+    "json_configs": 2,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -2569,9 +2566,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://topspb.tv/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "ТНВ",
@@ -2581,29 +2576,49 @@
    "site": "https://tnv.ru/",
    "watch": "https://tnv.ru/",
    "lang": "русский",
-   "streams": [],
-   "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "logo": "https://i.tnv.ru/landing/983/TNV.jpg",
+   "streams": [
+    {
+     "url": "https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8",
+     "alive": true,
+     "format": "hls",
+     "new": true
+    },
+    {
+     "url": "https://live-maidantv.cdnvideo.ru/maidantv/maidantv.smil/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "new": true
+    },
+    {
+     "url": "https://planeta.mediacdn.ru/cdn/tnvplanet/playlist.m3u8",
+     "alive": true,
+     "format": "hls",
+     "new": true
+    }
+   ],
+   "status": "поток найден на официальном сайте",
+   "reason": "поток найден в коде официального сайта и отвечает плееру",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 5,
+    "pages_failed": 0,
+    "scripts": 32,
     "iframes": 0,
-    "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "json_configs": 2,
+    "candidates": 9,
+    "accepted": 8,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
-    "alive": 0,
-    "dead": {}
+    "checked": 4,
+    "alive": 3,
+    "dead": {
+     "http_403": 1
+    }
    },
-   "errors": [
-    "https://tnv.ru/: URLError"
-   ]
+   "errors": []
   },
   {
    "name": "Карусель",
@@ -2616,23 +2631,25 @@
    "logo": "https://www.karusel-tv.ru/images/logo/2022-winter/placeholder.jpg?e707273a07",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
+   "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
     "pages_ok": 7,
     "pages_failed": 0,
-    "scripts": 18,
+    "scripts": 19,
     "iframes": 5,
-    "json_configs": 18,
-    "candidates": 0,
-    "accepted": 0,
+    "json_configs": 21,
+    "candidates": 3,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "http_404": 1
+    }
    },
    "errors": []
   },
@@ -2773,30 +2790,30 @@
    "site": "https://www.m24.ru/",
    "watch": "https://www.m24.ru/live",
    "lang": "русский",
+   "logo": "http://m24.ru/img/moskva24-share.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "поток найден, но сервер отвечает 403 внешнему плееру: геоблок по правам или защита от чужих плееров, не обходим",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
-    "iframes": 0,
-    "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "pages_ok": 10,
+    "pages_failed": 0,
+    "scripts": 76,
+    "iframes": 17,
+    "json_configs": 4,
+    "candidates": 2,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
-    "token_stripped": 0,
-    "checked": 0,
+    "token_stripped": 2,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "http_403": 1
+    }
    },
-   "errors": [
-    "https://www.m24.ru/live: URLError",
-    "https://www.m24.ru/: URLError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -2806,15 +2823,16 @@
    "site": "https://moya-planeta.ru/",
    "watch": "https://moya-planeta.ru/tv",
    "lang": "русский",
+   "logo": "https://moya-planeta.ru/static/images/main/og-logo.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
+    "pages_ok": 3,
+    "pages_failed": 0,
+    "scripts": 5,
     "iframes": 0,
-    "json_configs": 0,
+    "json_configs": 1,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -2826,10 +2844,7 @@
     "alive": 0,
     "dead": {}
    },
-   "errors": [
-    "https://moya-planeta.ru/tv: URLError",
-    "https://moya-planeta.ru/: URLError"
-   ]
+   "errors": []
   },
   {
    "ads": "средне",
@@ -2839,13 +2854,14 @@
    "site": "https://naukatv.ru/",
    "watch": "https://naukatv.ru/tv",
    "lang": "русский",
+   "logo": "https://naukatv.ru/static/images/main/og-logo.jpg",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 2,
-    "scripts": 0,
+    "pages_ok": 1,
+    "pages_failed": 1,
+    "scripts": 10,
     "iframes": 0,
     "json_configs": 0,
     "candidates": 0,
@@ -2860,8 +2876,7 @@
     "dead": {}
    },
    "errors": [
-    "https://naukatv.ru/tv: URLError",
-    "https://naukatv.ru/: URLError"
+    "https://naukatv.ru/tv: HTTPError"
    ]
   },
   {
@@ -2925,7 +2940,7 @@
     "checked": 1,
     "alive": 0,
     "dead": {
-     "URLError": 1
+     "http_502": 1
     }
    },
    "errors": []
@@ -2959,8 +2974,8 @@
     "dead": {}
    },
    "errors": [
-    "https://mir24.tv/broadcast: URLError",
-    "https://mir24.tv/: URLError"
+    "https://mir24.tv/broadcast: HTTPError",
+    "https://mir24.tv/: HTTPError"
    ]
   },
   {
@@ -3031,16 +3046,15 @@
    "site": "https://tv3.ru/",
    "watch": "https://tv3.ru/live",
    "lang": "русский",
-   "logo": "https://tv3.ru/favicon/apple-touch-icon.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
+   "reason": "официальный сайт не ответил роботу",
    "debug": {
-    "pages_ok": 1,
-    "pages_failed": 1,
-    "scripts": 1,
+    "pages_ok": 0,
+    "pages_failed": 2,
+    "scripts": 0,
     "iframes": 0,
-    "json_configs": 1,
+    "json_configs": 0,
     "candidates": 0,
     "accepted": 0,
     "rejected_ad": 0,
@@ -3053,6 +3067,7 @@
     "dead": {}
    },
    "errors": [
+    "https://tv3.ru/live: URLError",
     "https://tv3.ru/: URLError"
    ]
   },
@@ -3067,23 +3082,25 @@
    "logo": "https://muz-tv.ru/static/img/coverfb.png",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "адрес потока не найден в коде официального сайта: вероятно, плеер грузит его через JS/API после клика",
+   "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
     "pages_ok": 8,
     "pages_failed": 0,
-    "scripts": 103,
+    "scripts": 104,
     "iframes": 1,
-    "json_configs": 7,
-    "candidates": 0,
-    "accepted": 0,
+    "json_configs": 18,
+    "candidates": 3,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "http_404": 1
+    }
    },
    "errors": []
   },
@@ -3260,19 +3277,18 @@
     "pages_failed": 0,
     "scripts": 172,
     "iframes": 18,
-    "json_configs": 3,
-    "candidates": 3,
-    "accepted": 2,
+    "json_configs": 1,
+    "candidates": 2,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 2,
+    "checked": 1,
     "alive": 0,
     "dead": {
-     "http_403": 1,
-     "http_404": 1
+     "http_403": 1
     }
    },
    "errors": []
@@ -3288,7 +3304,7 @@
    "logo": "https://astanatv.kz/build/static/ogimage.jpg",
    "streams": [
     {
-     "url": "https://live.arnextech.kz/live/1798906576-CiD0IaPMtVOQGFNAUMZZgA/astana/llhls.m3u8?v=2",
+     "url": "https://live.arnextech.kz/live/1798908458-jGy7yvExQ0O0L5NV5oKy8g/astana/llhls.m3u8?v=2",
      "alive": true,
      "format": "hls",
      "new": true
@@ -3763,29 +3779,30 @@
    "site": "https://www.lrt.lt/",
    "watch": "https://www.lrt.lt/",
    "lang": "русский",
+   "logo": "https://www.lrt.lt/images/lrt_lt_logo_fb.jpg?v268",
    "streams": [],
    "status": "смотреть на официальном сайте",
-   "reason": "официальный сайт не ответил роботу",
+   "reason": "найденные адреса потока не отвечают плееру без токена",
    "debug": {
-    "pages_ok": 0,
-    "pages_failed": 1,
-    "scripts": 0,
+    "pages_ok": 1,
+    "pages_failed": 0,
+    "scripts": 6,
     "iframes": 0,
     "json_configs": 0,
-    "candidates": 0,
-    "accepted": 0,
+    "candidates": 1,
+    "accepted": 1,
     "rejected_ad": 0,
     "rejected_vod": 0,
     "rejected_token_path": 0,
     "rejected_html": 0,
     "token_stripped": 0,
-    "checked": 0,
+    "checked": 1,
     "alive": 0,
-    "dead": {}
+    "dead": {
+     "http_404": 1
+    }
    },
-   "errors": [
-    "https://www.lrt.lt/: HTTPError"
-   ]
+   "errors": []
   },
   {
    "name": "9 канал",
@@ -3882,7 +3899,7 @@
    "errors": []
   }
  ],
- "playlist_vlc": 15,
- "playlist_tv": 10,
- "playlist_universal": 10
+ "playlist_vlc": 18,
+ "playlist_tv": 11,
+ "playlist_universal": 11
 }
