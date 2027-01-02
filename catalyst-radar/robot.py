@@ -245,15 +245,23 @@ def main():
     if fresh < 0.8 * len(symbols):
         raise SystemExit("too many prices missing, nothing saved")
     known = {(s["date"], s["ticker"]) for s in data["signals"]}
-    for sym, series in market.items():
-        found = series and (day, sym) not in known and spike(series, day)
-        if not found:
-            continue
-        kind, strong, title, link, buyout = cause(sym, day)   # error aborts
-        data["signals"].append({"date": day, "ticker": sym, "type": kind,
-                                "strong": strong, "headline": title,
-                                "link": link, "buyout": buyout, **found})
-        time.sleep(0.3)
+    # catch up on sessions a failed or skipped run never scanned (3 at most)
+    last = data.get("updated") or ""
+    missed = [b[0] for b in spy_days if last and b[0] > last][-3:] or [day]
+    for scan_day in missed:
+        for sym, series in market.items():
+            found = (series and (scan_day, sym) not in known
+                     and spike(series, scan_day))
+            if not found:
+                continue
+            kind, strong, title, link, buyout = cause(sym, scan_day)  # error aborts
+            signal = {"date": scan_day, "ticker": sym, "type": kind,
+                      "strong": strong, "headline": title,
+                      "link": link, "buyout": buyout, **found}
+            if scan_day != day:
+                signal["late"] = True   # recorded after the fact
+            data["signals"].append(signal)
+            time.sleep(0.3)
     for s in data["signals"]:
         if s.get("trade", {}).get("closed"):
             continue                       # closed results are never rewritten
