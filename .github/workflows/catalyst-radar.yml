@@ -2,6 +2,7 @@ name: Catalyst Radar robot
 on:
   schedule:
     - cron: "30 22 * * 1-5"
+    - cron: "30 3 * * 2-6"   # backup run
   workflow_dispatch: {}
 permissions:
   contents: write
