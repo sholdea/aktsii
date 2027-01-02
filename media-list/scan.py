@@ -18,7 +18,7 @@
 Работает на GitHub без Muse и без токенов."""
 import base64, json, os, re, subprocess, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse, urljoin, parse_qsl, urlencode, unquote
 
@@ -605,19 +605,37 @@ def dedup_global(items):
             i["reason"] = "поток со страницы-списка отнесён к другому каналу"
     return items
 
-def previous_stream_keys():
-    """Адреса потоков из прошлого data.json, чтобы пометить новые."""
+def previous_streams():
+    """Потоки из прошлого data.json: адрес -> дата первой находки.
+
+    Дата None значит: поток уже был в прошлом скане, но дату тогда ещё
+    не записывали. Такой поток честно считаем старым, а не новым."""
     try:
         prev = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
-        return {normalize_stream(s["url"]) for c in prev.get("channels", []) for s in c.get("streams", [])}
+        return {normalize_stream(s["url"]): s.get("first_seen")
+                for c in prev.get("channels", []) for s in c.get("streams", [])}
     except Exception:
-        return set()
+        return {}
 
-def mark_new(items, prev_keys):
-    """Галочка new у потоков, которых не было в прошлом скане."""
+def mark_new(items, prev, today=None):
+    """Зелёный NEW: поток впервые найден за последние 5 дней.
+
+    first_seen сохраняется между сканами и не сдвигается. Граница:
+    находка 5 дней назад ещё NEW, 6 дней назад уже нет."""
+    today = today or datetime.now(timezone.utc).date()
     for i in items:
         for s in i["streams"]:
-            s["new"] = normalize_stream(s["url"]) not in prev_keys
+            key = normalize_stream(s["url"])
+            first = prev.get(key) if isinstance(prev, dict) else None
+            try:
+                first_day = date.fromisoformat(str(first)[:10])
+            except ValueError:
+                first_day = None
+            if first_day is None:
+                known_before = key in prev
+                first_day = today - timedelta(days=6) if known_before else today
+            s["first_seen"] = first_day.isoformat()
+            s["new"] = 0 <= (today - first_day).days <= 5
     return items
 
 def _stream_format(s):
@@ -720,7 +738,7 @@ def main():
                      "Германия": 15, "США": 16}
     items.sort(key=lambda x: (COUNTRY_ORDER.get(x["country"], 99), x["country"],
                               ADS_ORDER.get(x["ads"], 9), CAT_ORDER.get(x["category"], 9), x["name"]))
-    items = mark_new(dedup_global(items), previous_stream_keys())
+    items = mark_new(dedup_global(items), previous_streams())
     data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "note": "Только официальные бесплатные каналы. Каналы из санкционного списка ЕС (НТВ, Россия 1, Россия 24, Первый канал, РЕН ТВ, Звезда, Спас, ТВ Центр и др.) запрещены и не добавляются.  Потоки ищутся в коде официальных сайтов каналов: страницы эфира, скрипты, официальные iframe-плееры и CDN, которые канал сам вставил в свой сайт. Пиратские адреса не собираются, дубликатов адресов нет. Временные токены и подписи в адресах не сохраняются: поток проверяется без токена, не отвечает без него — удаляется как мёртвый и канал смотреть на официальном сайте. Часть каналов может быть недоступна из Германии по правам (геоблок) — тогда честно смотреть на официальном сайте.",
             "count": len(items),

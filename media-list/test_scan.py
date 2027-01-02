@@ -69,7 +69,7 @@ marked = scan.mark_new([{"streams": [{"url": "https://a.ru/old.m3u8"}, {"url": "
 check("new badge marking", marked[0]["streams"][0]["new"] is False and marked[0]["streams"][1]["new"] is True)
 check("player source extracted", scan.extract_streams('https://playercdn.cdnvideo.ru/player.html?account=x&source=//live.cdnvideo.ru/otr/playlist.m3u8', "https://otr-online.ru/", ["otr-online.ru"]) == ["https://live.cdnvideo.ru/otr/playlist.m3u8"])
 check("vod clip excluded", scan.extract_streams("https://www.m24.ru/b/c/2470624.m3u8", "https://www.m24.ru/live", ["m24.ru"]) == [])
-check("new badge on page", "🆕 new" in page)
+check("new badge on page", "🆕 NEW" in page and "tag-new" in page and "за последние 5 дней" in page)
 pl_items=[{"name":"A","country":"Россия","category":"Культура","streams":[{"url":"https://a.ru/1.m3u8","alive":True},{"url":"https://a.ru/2.m3u8","alive":True}]},
 {"name":"B","country":"Молдова","category":"Кино и сериалы","streams":[]},
 {"name":"C","country":"Румыния","category":"Культура","streams":[{"url":"https://c.ro/x.m3u8","alive":False}]}]
@@ -78,7 +78,7 @@ check("playlist only alive streams", pl_n==2 and "https://a.ru/1.m3u8" in pl_tex
 check("playlist honest header counts", "Каналов всего: 3" in pl_text and "с потоком для плеера: 1" in pl_text)
 check("playlist stream numbering", "A (поток 1)" in pl_text and "A (поток 2)" in pl_text)
 check("universal playlist main link and robot file", "Универсальный плейлист для OTTPlayer, Smart TV и VLC" in page
-      and "https://sholdea.github.io/aktsii/iptv-scanner/playlist.m3u" in page
+      and "https://sholdea.github.io/aktsii/media-list/playlist.m3u" in page
       and "playlist.m3u8" in (Path(__file__).parent/"scan.py").read_text(encoding="utf-8"))
 check("page playlist honest label", "только живые потоки" in page and 'id="btnAll"' in page and "нет потока для плеера" in page)
 check("url-encoded stream in player code", scan.extract_streams('hls:"https%3A%2F%2Fwww.tvrplus.ro%2Flive.m3u8"', "https://www.tvrplus.ro/", ["tvrplus.ro"]) == ["https://www.tvrplus.ro/live.m3u8"])
@@ -331,5 +331,25 @@ _fake = [{"name": "НТВ", "country": "Россия", "category": "Кино и 
 check("banned excluded from playlist", scan.build_playlist(_fake, variant="tv")[1] == 0
       and scan.build_playlist(_fake, variant="vlc")[1] == 0)
 check("long stream links wrap on phone", "overflow-wrap:anywhere" in page)
+
+# NEW: зелёный статус находок за последние 5 дней, граница 5/6
+from datetime import date as _date
+_today = _date(2027, 1, 10)
+_prev = {scan.normalize_stream("https://a.ru/5d.m3u8"): "2027-01-05",
+         scan.normalize_stream("https://a.ru/6d.m3u8"): "2027-01-04",
+         scan.normalize_stream("https://a.ru/old.m3u8"): None}
+_m = scan.mark_new([{"streams": [{"url": "https://a.ru/5d.m3u8"},
+                                 {"url": "https://a.ru/6d.m3u8"},
+                                 {"url": "https://a.ru/old.m3u8"},
+                                 {"url": "https://a.ru/today.m3u8"}]}], _prev, today=_today)
+_st = _m[0]["streams"]
+check("NEW граница 5 дней ещё новый", _st[0]["new"] is True and _st[0]["first_seen"] == "2027-01-05")
+check("NEW граница 6 дней уже не новый", _st[1]["new"] is False)
+check("NEW старый поток без даты не становится новым", _st[2]["new"] is False)
+check("NEW сегодняшняя находка новая с датой", _st[3]["new"] is True and _st[3]["first_seen"] == "2027-01-10")
+check("no iptv-scanner links", "iptv-scanner" not in page)
+check("external playlists explained without links",
+      "Готовые чужие плейлисты" in page and "iptv-org.github.io" not in page
+      and "Free-TV" not in page)
 print(f"\n{'ALL PASS' if not fails else 'FAILURES: ' + str(fails)}")
 sys.exit(1 if fails else 0)

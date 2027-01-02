@@ -465,9 +465,16 @@ def merge_deep_into_data(data, deep, sources=None, checker=None, now_iso=None):
             stats["deep_dead_removed"] += 1
             continue
         stats["deep_alive"] += 1
+        found = str(cand.get("found_at") or now_iso)[:10]
+        try:
+            age = (datetime.strptime(now_iso[:10], "%Y-%m-%d").date()
+                   - datetime.strptime(found, "%Y-%m-%d").date()).days
+        except ValueError:
+            found, age = now_iso[:10], 0
         entry = {"url": url, "alive": True,
                  "format": stream.get("format") or stream_format(url),
-                 "source": "deep"}
+                 "source": "deep", "first_seen": found,
+                 "new": 0 <= age <= 5}
         if detail.get("referer"):
             entry["referer"] = detail["referer"]
         if detail.get("user_agent"):

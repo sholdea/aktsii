@@ -11,7 +11,7 @@ main{max-width:900px;margin:0 auto;padding:16px}h1{font-size:1.45rem}
 button,select,input{background:#0b0f13;color:#e8edf2;border:1px solid #2b3542;border-radius:10px;padding:11px;font-size:1rem;min-height:48px;margin:4px 4px 4px 0;max-width:100%}
 button{background:#2456a6;border:0;cursor:pointer;color:#fff}
 a{color:#8fc1ff;overflow-wrap:anywhere;word-break:break-word}code{overflow-wrap:anywhere;word-break:break-word}img{max-width:100%}.muted{color:#9fb0c0;font-size:.92rem}.tag{display:inline-block;background:#243041;border-radius:20px;padding:2px 10px;margin:2px;font-size:.88rem}
-.star{background:none;border:0;font-size:1.4rem;min-height:48px;cursor:pointer;color:#9fb0c0}.star.on{color:#ffd84d}
+.star{background:none;border:0;font-size:1.4rem;min-height:48px;cursor:pointer;color:#9fb0c0}.star.on{color:#ffd84d}.tag-new{background:#14532d;color:#bbf7d0;font-weight:700}
 details{margin:14px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;border-radius:10px;overflow:auto}
 @media(max-width:600px){button,select,input{width:100%}h1{font-size:1.2rem}}
@@ -31,13 +31,17 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;padding:12px;b
 <p class="muted" id="tvNote">Скопируй ссылку <code>https://sholdea.github.io/aktsii/media-list/playlist.m3u</code> и вставь её в приложение (OTTPlayer, Smart TV, VLC или другое) как URL плейлиста. Скачивать файл не надо: приложение само будет подтягивать обновления робота. В универсальном плейлисте только HLS-потоки без специальных заголовков, один поток на канал. Дополнительно есть <a href="playlist-vlc.m3u" download>полная версия только для VLC</a> с потоками, которым нужен Referer, и DASH.</p>
 <p class="muted" id="playlistNote">В приложении все официальные каналы. В плейлист .m3u попадают только каналы с живым потоком для плеера: канал без потока в .m3u положить нельзя, плеер адрес сайта не проиграет. Все каналы с пометкой «нет потока» — в списке .txt, смотреть их на официальном сайте. Временные токены в адресах не сохраняем: такой адрес в плеере потом даёт ошибку, поэтому поток только с токеном в плейлист не кладём.</p>
 <p class="muted" id="meta">Загружаю список робота…</p></div>
+<div class="card"><h2>Готовые чужие плейлисты: почему их здесь нет</h2>
+<p>Робот не собирает чужие готовые плейлисты, а сам проверяет официальные сайты каналов из белого списка. Поэтому в его списке нет пиратских адресов и каналов из санкционного списка ЕС.</p>
+<p>Проверено 02.01.2027: в готовом русском плейлисте iptv-org есть НТВ, РЕН ТВ и Россия-24, а в румынском и молдавском — платные каналы через чужие прокси-адреса. Ссылку на такой список сюда ставить нельзя: это не официальный и не проверенный список, и гарантировать легальность каждого канала в нём никто не может.</p>
+<p>Честная замена — плейлист выше: его собирает наш робот только из официальных бесплатных каналов, без санкционных. Каналов в нём меньше, зато каждый адрес найден на официальном сайте канала.</p></div>
 <div id="list"></div>
 <details><summary>▶ Описание: как устроена проверка</summary>
 <div class="card">
 <p>Робот обходит только официальные сайты каналов из белого списка и ищет адреса потоков в коде этих сайтов. Пиратские пакеты и чужие адреса не собираются: в Германии это против закона. Дубликатов нет: один адрес — один раз. Каналы из санкционного списка ЕС не добавляются никогда.</p>
 <p>Честно: не каждый канал отдаёт поток наружу, часть закрыта по правам для Германии (геоблок). Тогда кнопка ведёт смотреть на официальный сайт канала — это законный путь. Временные токены в адресах потоков не сохраняются.</p>
 <p>Звёздочка ★ — избранное в твоём браузере, робот её не видит.</p>
-<p class="muted">Версия 01.01.2027. Робот обновляет список ежедневно ночью, глубокая проверка — в воскресенье. Страница скрыта от поиска (noindex), это не пароль.</p>
+<p class="muted">Версия 02.01.2027. Робот обновляет список ежедневно ночью, глубокая проверка — в воскресенье. Страница скрыта от поиска (noindex), это не пароль.</p>
 </div></details>
 <script>
 let channels=[],favOnly=false;
@@ -49,13 +53,14 @@ function safeUrl(u){try{let v=String(u||'').trim();
  for(let i=0;i<3;i++){const w=v.replace(/&amp;/gi,'&').replace(/&#0*38;/g,'&').replace(/&#x0*26;/gi,'&');if(w===v)break;v=w;}
  const x=new URL(v,location.href);return(x.protocol==='http:'||x.protocol==='https:')?x.href:'#'}catch(e){return '#'}}
 function cleanStreamUrl(u){try{const url=new URL(u);[...url.searchParams.keys()].forEach(k=>{const n=k.toLowerCase();if(/token|signature|secret/.test(n)||["e","s","sig","sign","hash","key","auth","session","sid","exp","expires","expire","expiry","hdnea","hdntl"].includes(n))url.searchParams.delete(k)});return url.toString()}catch(e){return u}}
+function isNew(s){if(s.first_seen){const age=(Date.now()-new Date(s.first_seen+"T00:00:00Z"))/864e5;return age>=-1&&age<=5}return !!s.new}
 function render(){
  const c=$("countrySel").value,t=$("catSel").value,a=$("adsSel").value,l=$("langSel").value,q=$("search").value.toLowerCase();
  const rows=channels.filter(x=>(!c||x.country===c)&&(!l||x.lang===l)&&(!t||x.category===t)&&(!a||x.ads===a)&&(!q||x.name.toLowerCase().includes(q))&&(!favOnly||favs.has(x.name)));
  let lastCountry="";
  $("list").innerHTML=rows.length?rows.map(x=>{
   const head=x.country!==lastCountry?`<h2>${esc(x.country)}</h2>`:""; lastCountry=x.country;
-  const st=(x.streams||[]).map(s=>`<div>${s.new?'<span class="tag">🆕 new</span> ':""}🟢 поток отвечает: <a href="${esc(safeUrl(cleanStreamUrl(s.url)))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
+  const st=(x.streams||[]).map(s=>`<div>${isNew(s)?'<span class="tag tag-new">🆕 NEW · найдено за последние 5 дней</span> ':""}🟢 поток отвечает: <a href="${esc(safeUrl(cleanStreamUrl(s.url)))}">${esc(cleanStreamUrl(s.url))}</a></div>`).join("");
   return head+`<div class="card"><button class="star ${favs.has(x.name)?"on":""}" data-name="${esc(x.name)}" aria-label="Избранное">${favs.has(x.name)?"★":"☆"}</button>
   <b>${esc(x.name)}</b> <span class="tag">${esc(x.country)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.ads)}</span>${x.lang?`<span class="tag">${esc(x.lang)}</span>`:""}
   <div class="muted">${esc(x.status)}${x.reason&&!(x.streams||[]).length?` — ${esc(x.reason)}`:""}</div>${st}
@@ -79,15 +84,8 @@ $("btnAll").onclick=()=>{
  a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/plain;charset=utf-8"}));
  a.download="mediateka-vse-kanaly.txt";a.click();URL.revokeObjectURL(a.href);
 };
-fetch("playlist.m3u?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{
- if(!r.ok){playlistUrl="https://sholdea.github.io/aktsii/iptv-scanner/playlist.m3u";
-  document.querySelectorAll('a[href="playlist.m3u"]').forEach(a=>a.href="../iptv-scanner/playlist.m3u");
-  document.querySelectorAll('a[href="playlist-vlc.m3u"]').forEach(a=>a.href="../iptv-scanner/playlist-vlc.m3u");
-  const n=$("tvNote"); if(n)n.innerHTML=n.innerHTML.replace("media-list/playlist.m3u","iptv-scanner/playlist.m3u");}
-}).catch(()=>{});
 function loadData(){return fetch("data.json?v="+Date.now(),{cache:"no-store"})
- .then(r=>{if(!r.ok)throw 0;return r.json()})
- .catch(()=>fetch("../iptv-scanner/data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()))}
+ .then(r=>{if(!r.ok)throw 0;return r.json()})}
 loadData().then(d=>{
  channels=d.channels||[];
  [...new Set(channels.map(x=>x.country))].forEach(cn=>{const o=document.createElement("option");o.textContent=cn;$("countrySel").appendChild(o)});
