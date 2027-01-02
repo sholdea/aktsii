@@ -227,6 +227,26 @@ def safe_bars(symbol):
     except Exception:
         return symbol, None
 
+def scan_days(spy_days, last, day, limit=5):
+    """Sessions to scan: every session after the last saved update, at
+    most `limit` of them, so a failed or skipped run does not lose its
+    day forever. Already scanned day is rescanned (duplicates are
+    filtered by the known set). Returns (days, dropped_count): sessions
+    older than the limit are counted, never silently forgotten."""
+    missed = [b[0] for b in spy_days if last and b[0] > last]
+    if not missed:
+        return [day], 0
+    return missed[-limit:], max(0, len(missed) - limit)
+
+def dropped_total(previous, dropped):
+    """Cumulative count of sessions never scanned. It only grows: a
+    later clean run must not erase the record of lost days."""
+    try:
+        prev = max(0, int(previous or 0))
+    except (TypeError, ValueError):
+        prev = 0
+    return prev + max(0, int(dropped or 0))
+
 def main():
     data = json.loads(PATH.read_text(encoding="utf-8")) if PATH.exists() else {"signals": []}
     spy = bars("SPY", "2y")
@@ -245,9 +265,13 @@ def main():
     if fresh < 0.8 * len(symbols):
         raise SystemExit("too many prices missing, nothing saved")
     known = {(s["date"], s["ticker"]) for s in data["signals"]}
-    # catch up on sessions a failed or skipped run never scanned (3 at most)
-    last = data.get("updated") or ""
-    missed = [b[0] for b in spy_days if last and b[0] > last][-3:] or [day]
+    # catch up on sessions a failed or skipped run never scanned (5 at most)
+    missed, dropped = scan_days(spy_days, data.get("updated") or "", day)
+    lost_total = dropped_total(data.get("droppedTotal"), dropped)
+    if dropped:
+        print(f"WARNING: {dropped} older sessions were never scanned "
+              f"and are outside the 5-session catch-up window; "
+              f"{lost_total} lost in total")
     for scan_day in missed:
         for sym, series in market.items():
             found = (series and (scan_day, sym) not in known
@@ -261,6 +285,7 @@ def main():
             if scan_day != day:
                 signal["late"] = True   # recorded after the fact
             data["signals"].append(signal)
+            known.add((scan_day, sym))
             time.sleep(0.3)
     for s in data["signals"]:
         if s.get("trade", {}).get("closed"):
@@ -276,6 +301,7 @@ def main():
             s["type"], s["strong"] = classify(s.get("headline", ""))
     fill_slots(data["signals"])
     data.update(start=start, updated=day, scanned=fresh, exam=EXAM,
+                scannedDays=missed, droppedDays=dropped, droppedTotal=lost_total,
                 equity=equity(data["signals"], spy, start))
     PATH.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print("signals total:", len(data["signals"]))
