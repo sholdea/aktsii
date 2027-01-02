@@ -1022,6 +1022,24 @@ PAPER_TOTAL = 10000.0
 # Raise to freeze new v2 check portfolios once (rev 2: share count fix).
 PAPER_V2_REV = 2
 
+def split_factor(symbol, since):
+    """How many shares one share bought on `since` has become through splits.
+    None if Yahoo cannot be asked: then the position counts as unpriced."""
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+           "?range=5y&interval=1d&events=split")
+    try:
+        res = json.loads(get(url, ua="Mozilla/5.0"))["chart"]["result"][0]
+        factor = 1.0
+        for ev in ((res.get("events") or {}).get("splits") or {}).values():
+            day = datetime.fromtimestamp(ev["date"], timezone.utc).date()
+            if day.isoformat() > since:
+                factor *= ev["numerator"] / ev["denominator"]
+        return factor
+    except Exception as e:
+        print("split check failed", symbol, e)
+        return None
+
+
 def paper_update(prev_paper, start=None, spy_start=None, prev_history=None):
     """Revalue the paper portfolio at fresh prices vs SPY from start."""
     tickers = [p[0] for p in prev_paper] + ["SPY"]
@@ -1030,11 +1048,13 @@ def paper_update(prev_paper, start=None, spy_start=None, prev_history=None):
     rows, total, missing = [], 0.0, []
     for ticker, name, buy in prev_paper:
         now = px.get(ticker, {}).get("price")
-        if not now or not buy:
+        factor = split_factor(ticker, start or PAPER_START) if now else None
+        if not now or not buy or not factor:
             missing.append(ticker)
             rows.append({"ticker": ticker, "name": name, "buy": buy,
                          "now": now, "value": None, "returnPct": None})
             continue
+        buy = buy / factor      # frozen price, expressed in today's shares
         value = per * now / buy
         total += value
         rows.append({"ticker": ticker, "name": name, "buy": buy,
@@ -1401,12 +1421,14 @@ def check3_update(companies, prev):
                     reason = _check3_why_sell(c, p, "red")
                 elif c.get("margin") is not None and c["margin"] <= 0:
                     reason = _check3_why_sell(c, p, "margin")
-            if reason and c.get("price"):
+            factor = split_factor(p["ticker"], p["buyDate"]) if reason else 1
+            if reason and c.get("price") and factor:
+                p["split"] = factor
                 sells.append((p, c, reason))
         sells.sort(key=lambda x: 0 if "срочно" in x[2] else 1)
         sells = sells[:CHECK3_RULES["maxReplacementsPerMonth"]]
         for p, c, reason in sells:
-            proceeds = p["shares"] * c["price"]
+            proceeds = p["shares"] * p.get("split", 1) * c["price"]
             fee = proceeds * CHECK3_RULES["costRate"]
             cash += proceeds - fee
             costs += fee
@@ -1459,9 +1481,11 @@ def check3_update(companies, prev):
         p["scoreNow"] = c.get("score", p.get("scoreNow"))
         p["marginNow"] = c.get("margin", p.get("marginNow"))
         p["riskNow"] = check3_risk(c) if c else p.get("riskNow")
-        if now:
-            p["value"] = round(p["shares"] * now, 2)
-            p["returnPct"] = round((now / p["buyPrice"] - 1) * 100, 2)
+        factor = split_factor(p["ticker"], p["buyDate"]) if now else None
+        if now and factor:
+            p["split"] = factor
+            p["value"] = round(p["shares"] * factor * now, 2)
+            p["returnPct"] = round((now * factor / p["buyPrice"] - 1) * 100, 2)
             total += p["value"]
         else:
             missing.append(p["ticker"])
