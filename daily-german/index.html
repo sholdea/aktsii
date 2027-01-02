@@ -252,7 +252,7 @@ $("themeTitle").textContent = theme.title;
 const md = String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0");
 function renderGreeting(){
   const name = (profile.name||"").trim();
-  let text = HOLIDAYS[md] ? "🎄 " + HOLIDAYS[md].replace("Andrey", name || "друг") : "";
+  let text = HOLIDAYS[md] ? "🎄 " + HOLIDAYS[md].replace("{name}", name || "друг") : "";
   if (name && !HOLIDAYS[md]) text = "Hallo, " + name + "! Привет, " + name + ", готов" + (profile.gender==="f" ? "а" : "") + " к сегодняшней практике?";
   if (name && HOLIDAYS[md]) text += " Hallo, " + name + "!";
   $("greeting").hidden = !text;
