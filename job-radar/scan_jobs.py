@@ -73,6 +73,10 @@ def main():
            "cities": CITIES, "professions": PROFESSIONS, "related_professions": [p for _, p, _ in RELATED_SEARCHES], "related_total": sum(1 for j in jobs.values() if j.get("related")), "radius_km": RADIUS_KM, "max_age_days": MAX_AGE_DAYS,
            "total": len(jobs), "errors": errors,
            "jobs": sorted(jobs.values(), key=lambda x: x.get("published") or "", reverse=True)}
+    if errors:
+        # A failed search must not look like "no vacancies today".
+        print("jobs.json kept as it was:", errors, "search(es) failed")
+        return
     (BASE / "jobs.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     per = {c: sum(1 for j in jobs.values() if c in j["cities"]) for c in CITIES}
     print("TOTAL", len(jobs), "errors", errors)
