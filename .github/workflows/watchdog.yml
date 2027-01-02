@@ -102,4 +102,5 @@ jobs:
                   print(name, "MISSING since", due.strftime("%d.%m %H:%M"), "-> start")
                   subprocess.run(["gh", "workflow", "run", path.name,
                                   "--repo", os.environ["REPO"]], check=False)
+                  break   # one start per check: the rest wait their turn
           PY
